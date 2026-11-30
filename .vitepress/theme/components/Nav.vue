@@ -5,7 +5,7 @@
         <!-- 导航栏左侧 -->
         <div class="left-nav">
           <div class="site-name" @click="router.go(isEn ? '/en/' : '/')">
-            {{ site.title }}
+            Chasing Light
           </div>
         </div>
         <!-- 导航栏菜单 -->

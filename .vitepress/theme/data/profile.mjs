@@ -5,7 +5,7 @@ export const profile = {
     zh: "张笑通",
     en: "Xiaotong Zhang",
   },
-  avatar: "/images/logo/logo.webp", // TODO: 建议替换为正方形个人头像（≥400px，webp）
+  avatar: "/images/avatar.jpg",
   role: {
     zh: "光电信息工程在读硕士研究生",
     en: "M.Eng. Student in Optical & Electronic Information Engineering",

@@ -104,7 +104,7 @@ export const themeConfig = {
     author: {
       name: "张笑通",
       enName: "Xiaotong Zhang",
-      cover: "/images/logo/logo.webp",
+      cover: "/images/avatar.jpg",
       email: "xiaotongzhang.zxt@gmail.com",
       link: "https://restar-xt.github.io",
     },
