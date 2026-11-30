@@ -161,55 +161,6 @@ export const copyText = async (data) => {
 };
 
 /**
- * 图片 URL 复制到剪贴板
- * @param {string} imageURL 要复制到剪贴板的图片的URL
- */
-export const copyImage = async (imageURL) => {
-  if (!navigator.clipboard) {
-    console.error("浏览器不支持 Clipboard API");
-    return;
-  }
-  try {
-    const response = await fetch(imageURL);
-    const blob = await response.blob();
-    await navigator.clipboard.write([
-      new ClipboardItem({
-        [blob.type]: blob,
-      }),
-    ]);
-    console.log("图片已复制到剪贴板");
-    $message.success("图片已复制到剪贴板");
-  } catch (error) {
-    console.error("复制图片出错：", error);
-    $message.error("复制图片错误，请重试");
-  }
-};
-
-/**
- * 下载图片
- * @param {string} imageUrl 要下载的图片的URL地址
- */
-export const downloadImage = (imageUrl) => {
-  try {
-    // 获取当前日期并转换为字符串形式，作为文件名
-    const date = new Date();
-    const timestamp = date.toISOString().replace(/[:.]/g, "-");
-    const imageName = `image-${timestamp}.jpg`;
-    const anchor = document.createElement("a");
-    anchor.download = imageName;
-    anchor.href = imageUrl;
-    anchor.target = "_blank";
-    anchor.style.display = "none";
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-  } catch (error) {
-    console.error("下载图片出错：", error);
-    $message.error("下载图片错误，请重试");
-  }
-};
-
-/**
  * 获取根据当前时间的问候语
  * @returns {string} 当前时间对应的问候语
  */

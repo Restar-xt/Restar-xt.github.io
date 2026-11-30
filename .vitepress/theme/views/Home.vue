@@ -106,26 +106,17 @@ const postData = computed(() => {
 });
 
 // 恢复滚动位置
-const restoreScrollY = (val) => {
-  if (typeof window === "undefined" || val) return false;
+onMounted(() => {
   const scrollY = store.lastScrollY;
+  if (!scrollY) return;
+  store.lastScrollY = 0;
   nextTick().then(() => {
-    console.log("滚动位置：", scrollY);
-    // 平滑滚动
     window.scrollTo({
       top: scrollY,
       behavior: "smooth",
     });
-    // 清除滚动位置
-    store.lastScrollY = 0;
   });
-};
-
-// 监听加载结束
-watch(
-  () => store.loadingStatus,
-  (val) => restoreScrollY(val),
-);
+});
 </script>
 
 <style lang="scss" scoped>

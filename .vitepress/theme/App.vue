@@ -1,14 +1,12 @@
 <template>
   <!-- 背景图片 -->
   <Background />
-  <!-- 加载提示 -->
-  <Loading />
   <!-- 中控台 -->
   <Control />
   <!-- 导航栏 -->
   <Nav />
   <!-- 主内容 -->
-  <main :class="['mian-layout', { loading: loadingStatus, 'is-post': isPostPage }]">
+  <main :class="['mian-layout', { 'is-post': isPostPage }]">
     <!-- 404 -->
     <NotFound v-if="page.isNotFound" />
     <!-- 首页 -->
@@ -22,20 +20,16 @@
     </template>
   </main>
   <!-- 页脚 -->
-  <FooterLink v-show="!loadingStatus" :showBar="isPostPage && !page.isNotFound" />
-  <Footer v-show="!loadingStatus" />
+  <FooterLink :showBar="isPostPage && !page.isNotFound" />
+  <Footer />
   <!-- 悬浮菜单 -->
   <Teleport to="body">
     <!-- 左侧菜单 -->
     <div :class="['left-menu', { hidden: footerIsShow }]">
       <!-- 全局设置 -->
       <Settings />
-      <!-- 全局播放器 -->
-      <Player />
     </div>
   </Teleport>
-  <!-- 右键菜单 -->
-  <RightMenu ref="rightMenuRef" />
   <!-- 全局消息 -->
   <Message />
 </template>
@@ -48,22 +42,14 @@ import { calculateScroll, specialDayGray } from "@/utils/helper";
 const route = useRoute();
 const store = mainStore();
 const { frontmatter, page, theme } = useData();
-const { loadingStatus, footerIsShow, themeValue, themeType, backgroundType, fontFamily, fontSize } =
+const { footerIsShow, themeValue, themeType, backgroundType, fontFamily, fontSize } =
   storeToRefs(store);
-
-// 右键菜单
-const rightMenuRef = ref(null);
 
 // 判断是否为文章页面
 const isPostPage = computed(() => {
   const routePath = decodeURIComponent(route.path);
   return routePath.includes("/posts/");
 });
-
-// 开启右键菜单
-const openRightMenu = (e) => {
-  rightMenuRef.value?.openRightMenu(e);
-};
 
 // 复制时触发
 const copyTip = () => {
@@ -139,8 +125,6 @@ onMounted(() => {
   changeSiteFont();
   // 滚动监听
   window.addEventListener("scroll", calculateScroll);
-  // 右键监听
-  window.addEventListener("contextmenu", openRightMenu);
   // 复制监听
   window.addEventListener("copy", copyTip);
   // 监听系统颜色
@@ -149,7 +133,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener("scroll", calculateScroll);
-  window.removeEventListener("contextmenu", openRightMenu);
 });
 </script>
 
@@ -163,9 +146,6 @@ onBeforeUnmount(() => {
   animation: show 0.5s forwards;
   animation-duration: 0.5s;
   display: block;
-  &.loading {
-    display: none;
-  }
   @media (max-width: 768px) {
     padding: 1rem 1.5rem;
     &.is-post {

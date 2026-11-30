@@ -22,19 +22,20 @@
         <span class="tip">技能</span>
         <span class="title2">开启创造力</span>
         <div class="skills-list">
-          <a
+          <component
             v-for="(item, index) in skillsData"
+            :is="item.link ? 'a' : 'span'"
             :key="index"
             :style="{ '--color': item.color }"
             :href="item.link"
             class="skills-item"
-            target="_blank"
+            :target="item.link ? '_blank' : undefined"
           >
             <div class="skills-logo">
               <i :class="`iconfont icon-${item.icon}`"></i>
             </div>
             <span class="skills-name">{{ item.name }}</span>
-          </a>
+          </component>
         </div>
       </div>
       <!-- 生涯 -->
@@ -61,9 +62,7 @@
           在
           <a href="https://www.16personalities.com/ch/" target="_blank">16personalities</a>
           了解更多关于
-          <a href="https://www.16personalities.com/ch/istj-%E4%BA%BA%E6%A0%BC" target="_blank">
-            守卫者
-          </a>
+          守卫者
         </span>
         <img
           src="https://free.picui.cn/free/2025/07/31/688af6cd4f663.png"
@@ -78,31 +77,7 @@
         <span class="title2">and Control it。</span>
       </div>
     </div>
-    <div class="about-content" style="grid-template-columns: 2fr 3fr">
-      <!-- 数据 -->
-      <div
-        class="about-item static image"
-        style="
-          --color: #0f1114;
-          background-image: url(https://pic.efefee.cn/uploads/2024/04/15/661c8fbf226d3.webp);
-        "
-      >
-        <div class="image-content">
-          <span class="tip">数据</span>
-          <span class="title2">访问统计</span>
-          <div class="static-data">
-            <div v-for="(item, key, index) in statisticsData" :key="index" class="static-item">
-              <span class="static-name">{{ key }}</span>
-              <span class="static-num">{{ item }}</span>
-            </div>
-          </div>
-          <div class="image-desc opacity">
-            <span class="left">
-              统计信息来自 <a href="https://v6.51.la/" target="_blank">51la</a>
-            </span>
-          </div>
-        </div>
-      </div>
+    <div class="about-content" style="grid-template-columns: 1fr">
       <!-- 信息 -->
       <div class="about-item child">
         <div
@@ -143,10 +118,6 @@
 </template>
 
 <script setup>
-import { getStatistics } from "@/api";
-
-const { theme } = useData();
-
 // 技能数据
 const skillsData = [
   {
@@ -177,28 +148,13 @@ const skillsData = [
     name: "Ansys Zemax OpticStudio",
     color: "#31A8FF",
     icon: "opticstudio",
-    link: "https://www.adobe.com/cn/lead/creativecloud/business.html",
   },
   {
     name: "Matlab",
     color: "#4AA181",
     icon: "matlab",
-    link: "https://chat.openai.com/",
   },
 ];
-
-// 站点统计数据
-const statisticsData = ref(null);
-
-// 获取站点统计数据
-const getStatisticsData = async () => {
-  const result = await getStatistics(theme.value.tongji["51la"]);
-  statisticsData.value = result;
-};
-
-onMounted(() => {
-  getStatisticsData();
-});
 </script>
 
 <style lang="scss" scoped>
@@ -438,26 +394,6 @@ onMounted(() => {
           left: 0;
           box-shadow: inset 0 -70px 204px 10px var(--color);
           z-index: 0;
-        }
-      }
-      &.static {
-        .static-data {
-          display: grid;
-          gap: 12px;
-          grid-template-columns: 1fr 1fr;
-          margin: 20px 0;
-          .static-item {
-            display: flex;
-            flex-direction: column;
-            .static-name {
-              font-size: 15px;
-              opacity: 0.8;
-            }
-            .static-num {
-              font-size: 34px;
-              font-weight: bold;
-            }
-          }
         }
       }
       &.map {
