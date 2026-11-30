@@ -199,12 +199,10 @@ export const themeConfig = {
       enable: true,
       // 封面布局方式: left | right | both
       coverLayout: "right",
-      // 默认封面(随机展示)
-      defaultCover: [
-        "https://img.imgos.cn/cdn/20260127/750f204c0757ab7ad424e2cc83fd0b64.jpg",
-        "https://img.imgos.cn/cdn/20260127/9dc89b37624b782deddb6830ca5da738.jpg",
-        "https://img.imgos.cn/cdn/20260127/a0a41b1a2066991f5471c19bf9501c3b.jpg",
-      ],
+      // Zemax 相关文章专用封面
+      zemaxCover: "/images/blog/zemax.png",
+      // 其余文章默认封面（按文章 ID 确定性交替展示）
+      defaultCover: ["/images/blog/1.png", "/images/blog/2.png"],
     },
   },
   // 页脚信息

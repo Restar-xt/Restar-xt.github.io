@@ -22,7 +22,10 @@
       :style="compact ? {} : { animationDelay: `${0.2 + index / 12}s` }"
       @click="toPost(item.regularPath)"
     >
-      <div v-if="!simple && !compact && showCover(item)" class="post-cover">
+      <div
+        v-if="!simple && !compact && showCover(item)"
+        :class="['post-cover', { 'is-zemax': isZemaxPost(item), 'is-diagram': !isZemaxPost(item) && !item.cover }]"
+      >
         <img :src="getCover(item)" :alt="item.title" loading="lazy" />
       </div>
 
@@ -129,11 +132,22 @@ const gridStyle = computed(() =>
 // 判断是否显示封面
 const showCover = () => themeConfig.value?.cover?.showCover?.enable;
 
-// 获取封面图片（按 id 确定性选取默认封面，避免 SSR/CSR hydration 不一致）
+// 判断文章是否属于 Zemax 相关分类或标签
+const isZemaxPost = (item) => {
+  const cats = Array.isArray(item?.categories) ? item.categories : [];
+  const tags = Array.isArray(item?.tags) ? item.tags : [];
+  const text = [...cats, ...tags, item?.title || ""].join(" ").toLowerCase();
+  return text.includes("zemax");
+};
+
+// 获取封面图片：文章自定义 cover > Zemax 分类专用图 > 本地光学示意图（1.png / 2.png 确定性交替）
 const getCover = (item) => {
   const { cover } = themeConfig.value ?? {};
   if (!cover?.showCover?.enable) return false;
   if (item?.cover) return item.cover;
+  if (isZemaxPost(item) && cover.showCover.zemaxCover) {
+    return cover.showCover.zemaxCover;
+  }
   if (Array.isArray(cover.showCover.defaultCover) && cover.showCover.defaultCover.length) {
     const idx = Math.abs(Number(item?.id || 0)) % cover.showCover.defaultCover.length;
     return cover.showCover.defaultCover[idx];
@@ -178,6 +192,22 @@ const toPost = (path) => {
       flex: 0 0 35%;
       overflow: hidden;
       transform: translateZ(0);
+
+      &.is-zemax {
+        background-color: #000000;
+        img {
+          object-fit: cover;
+        }
+      }
+
+      &.is-diagram {
+        background-color: #ffffff;
+        padding: 8px;
+        border-left: 1px solid var(--main-card-border);
+        img {
+          object-fit: contain;
+        }
+      }
 
       img {
         width: 100%;

@@ -23,8 +23,8 @@ export const publications = [
       { name: "Ning Pan" },
       { name: "Jian Bai", corresponding: true },
     ],
-    // 左侧展示图：可直接替换 public/images/pubs/ 下的真实光路/方法框图（推荐 webp，宽约 800px）
-    image: "/images/pubs/photonics-asia-2026-pal.svg",
+    // 左侧展示图
+    image: "/images/pubs/photonics-asia-2026-pal.png",
     award: null,
     links: {
       pdf: "",

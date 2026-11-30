@@ -34,7 +34,7 @@
       </h3>
 
       <p v-if="note.authors" class="note-authors">{{ note.authors }}</p>
-      <p v-if="note.venue" class="note-venue">{{ note.venue }}<span v-if="note.year">, {{ note.year }}</span></p>
+      <p v-if="note.venue" class="note-venue">{{ note.venue }}</p>
       <p v-if="note.summary" class="note-summary">{{ tr(note.summary) }}</p>
 
       <div class="note-actions">
@@ -110,7 +110,9 @@ const doiUrl = computed(() => {
       justify-content: center;
       width: 100%;
       height: 100%;
+      padding: 6px;
       border-radius: 10px;
+      background-color: #ffffff;
       overflow: hidden;
     }
 

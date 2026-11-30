@@ -244,7 +244,9 @@ const statusLabel = computed(() => {
       justify-content: center;
       width: 100%;
       height: 100%;
+      padding: 6px;
       border-radius: 10px;
+      background-color: #ffffff;
       overflow: hidden;
     }
 
