@@ -179,11 +179,11 @@ onMounted(() => {
 <style lang="scss" scoped>
 .academic-home {
   width: 100%;
-  max-width: 1180px;
+  max-width: 1340px;
   margin: 0.75rem auto 2rem;
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: 255px minmax(0, 1fr);
+  gap: 1.65rem;
   align-items: start;
   user-select: text;
   animation: fade-up 0.5s backwards;

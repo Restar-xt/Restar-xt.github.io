@@ -212,9 +212,9 @@ const statusLabel = computed(() => {
 <style lang="scss" scoped>
 .paper-card {
   display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: 1.25rem;
-  padding: 1.15rem 1.25rem;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 1.35rem;
+  padding: 1.15rem 1.3rem;
   cursor: default;
   user-select: text;
   align-items: start;
@@ -264,6 +264,7 @@ const statusLabel = computed(() => {
       top: 0.5rem;
       left: -0.45rem;
       z-index: 2;
+      max-width: calc(100% + 0.25rem);
       box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.25);
     }
 

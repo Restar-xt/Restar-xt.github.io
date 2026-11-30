@@ -199,7 +199,7 @@ onMounted(() => {
 <style lang="scss" scoped>
 .publications-page {
   width: 100%;
-  max-width: 1040px;
+  max-width: 1180px;
   margin: 0.75rem auto 2.5rem;
   display: flex;
   flex-direction: column;

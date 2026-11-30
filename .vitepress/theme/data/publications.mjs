@@ -6,7 +6,7 @@ export const publications = [
   {
     id: "zhang2026photonicsasia-pal",
     type: "conference", // journal | conference | patent | preprint | thesis
-    status: "published", // published | accepted | under-review
+    status: "accepted", // published | accepted | under-review
     selected: true,
     highlight: false,
     year: 2026,
@@ -23,8 +23,8 @@ export const publications = [
       { name: "Ning Pan" },
       { name: "Jian Bai", corresponding: true },
     ],
-    // 后续可在 public/images/pubs/ 放入方法/光路框图（webp，宽约 800px）并填写路径
-    image: "",
+    // 左侧展示图：可直接替换 public/images/pubs/ 下的真实光路/方法框图（推荐 webp，宽约 800px）
+    image: "/images/pubs/photonics-asia-2026-pal.svg",
     award: null,
     links: {
       pdf: "",

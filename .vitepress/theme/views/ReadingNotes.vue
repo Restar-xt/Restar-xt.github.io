@@ -31,10 +31,16 @@
 
 <script setup>
 import readingNotes from "@/data/readingNotes.mjs";
+import initFancybox from "@/utils/initFancybox";
 import { useI18n } from "@/i18n";
 
+const { theme } = useData();
 const { t } = useI18n();
 const keyword = ref("");
+
+onMounted(() => {
+  initFancybox(theme.value);
+});
 
 const filteredNotes = computed(() => {
   const kw = keyword.value.trim().toLowerCase();
@@ -61,7 +67,7 @@ const filteredNotes = computed(() => {
 <style lang="scss" scoped>
 .reading-notes-page {
   width: 100%;
-  max-width: 1040px;
+  max-width: 1180px;
   margin: 0.75rem auto 2.5rem;
   display: flex;
   flex-direction: column;

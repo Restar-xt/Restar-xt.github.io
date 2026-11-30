@@ -1,36 +1,57 @@
-<!-- 论文阅读笔记卡片（独立于个人 Publications） -->
+<!-- 论文阅读笔记卡片（左图右文布局，与 PaperCard 保持一致，支持无图降级） -->
 <template>
-  <article class="reading-note-card s-card">
-    <div class="note-top">
-      <div class="note-badges">
-        <span class="venue-badge">{{ note.badge || note.venue }}</span>
-        <span v-for="tag in note.tags" :key="tag" class="tag-pill">#{{ tag }}</span>
-      </div>
-      <span v-if="note.noteDate" class="note-date">{{ t("reading.notedAt") }} {{ note.noteDate }}</span>
+  <article :class="['reading-note-card', 's-card', { 'note-text-only': !note.image }]">
+    <!-- 左侧论文示意图 -->
+    <div v-if="note.image" class="note-media">
+      <a
+        :href="note.image"
+        data-fancybox="reading-notes"
+        :data-caption="tr(note.title)"
+        class="media-link paper-link"
+      >
+        <img :src="note.image" :alt="tr(note.title)" loading="lazy" class="note-img" />
+      </a>
+      <span v-if="note.badge || note.venue" class="venue-badge overlay">
+        {{ note.badge || note.venue }}
+      </span>
     </div>
 
-    <h3 class="note-title">
-      <a v-if="note.post" :href="note.post">{{ tr(note.title) }}</a>
-      <span v-else>{{ tr(note.title) }}</span>
-    </h3>
+    <!-- 右侧内容 -->
+    <div class="note-content">
+      <div class="note-top">
+        <div class="note-badges">
+          <span v-if="!note.image && (note.badge || note.venue)" class="venue-badge">
+            {{ note.badge || note.venue }}
+          </span>
+          <span v-for="tag in note.tags" :key="tag" class="tag-pill">#{{ tag }}</span>
+        </div>
+        <span v-if="note.noteDate" class="note-date">{{ t("reading.notedAt") }} {{ note.noteDate }}</span>
+      </div>
 
-    <p v-if="note.authors" class="note-authors">{{ note.authors }}</p>
-    <p v-if="note.summary" class="note-summary">{{ tr(note.summary) }}</p>
+      <h3 class="note-title">
+        <a v-if="note.post" :href="note.post">{{ tr(note.title) }}</a>
+        <span v-else>{{ tr(note.title) }}</span>
+      </h3>
 
-    <div class="note-actions">
-      <a v-if="note.post" :href="note.post" class="pill-btn primary">
-        <span aria-hidden="true">📖</span>
-        <span>{{ t("reading.readNote") }}</span>
-      </a>
-      <a
-        v-if="doiUrl"
-        :href="doiUrl"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="pill-btn paper-link"
-      >
-        {{ t("reading.originalPaper") }} ↗
-      </a>
+      <p v-if="note.authors" class="note-authors">{{ note.authors }}</p>
+      <p v-if="note.venue" class="note-venue">{{ note.venue }}<span v-if="note.year">, {{ note.year }}</span></p>
+      <p v-if="note.summary" class="note-summary">{{ tr(note.summary) }}</p>
+
+      <div class="note-actions">
+        <a v-if="note.post" :href="note.post" class="pill-btn primary">
+          <span aria-hidden="true">📖</span>
+          <span>{{ t("reading.readNote") }}</span>
+        </a>
+        <a
+          v-if="doiUrl"
+          :href="doiUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pill-btn paper-link"
+        >
+          {{ t("reading.originalPaper") }} ↗
+        </a>
+      </div>
     </div>
   </article>
 </template>
@@ -56,16 +77,71 @@ const doiUrl = computed(() => {
 
 <style lang="scss" scoped>
 .reading-note-card {
-  padding: 1.05rem 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.42rem;
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 1.35rem;
+  padding: 1.15rem 1.3rem;
+  align-items: start;
   cursor: default;
   user-select: text;
 
   &:hover {
     border-color: var(--main-color);
     box-shadow: 0 8px 18px -6px var(--main-color-bg);
+  }
+
+  &.note-text-only {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+
+  .note-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 10px;
+    background-color: var(--main-card-second-background);
+    border: 1px solid var(--main-card-border);
+    overflow: visible;
+
+    .media-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .note-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.3s ease;
+    }
+
+    &:hover .note-img {
+      transform: scale(1.03);
+    }
+
+    .venue-badge.overlay {
+      position: absolute;
+      top: 0.5rem;
+      left: -0.45rem;
+      z-index: 2;
+      max-width: calc(100% + 0.25rem);
+      color: var(--badge-text);
+      background-color: var(--badge-journal);
+      box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  .note-content {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.38rem;
   }
 
   .note-top {
@@ -80,19 +156,27 @@ const doiUrl = computed(() => {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
-    .venue-badge {
-      padding: 0.14rem 0.56rem;
-      border-radius: 6px;
-      font-size: 0.74rem;
-      font-weight: 700;
+    gap: 0.45rem;
+    .tag-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
       color: var(--main-color);
       background-color: var(--main-color-bg);
+      padding: 0.08rem 0.5rem;
+      border-radius: 999px;
     }
-    .tag-pill {
-      font-size: 0.75rem;
-      color: var(--main-font-second-color);
-    }
+  }
+
+  .venue-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--main-color);
+    background-color: var(--main-color-bg);
   }
 
   .note-date {
@@ -102,9 +186,9 @@ const doiUrl = computed(() => {
   }
 
   .note-title {
-    margin: 0.1rem 0 0;
+    margin: 0.05rem 0 0;
     font-family: var(--font-serif);
-    font-size: 1.04rem;
+    font-size: 1.06rem;
     font-weight: 600;
     line-height: 1.45;
     a {
@@ -117,6 +201,12 @@ const doiUrl = computed(() => {
 
   .note-authors {
     margin: 0;
+    font-size: 0.85rem;
+    color: var(--main-font-second-color);
+  }
+
+  .note-venue {
+    margin: 0;
     font-size: 0.84rem;
     font-style: italic;
     color: var(--main-font-second-color);
@@ -125,16 +215,16 @@ const doiUrl = computed(() => {
   .note-summary {
     margin: 0.15rem 0 0;
     font-size: 0.88rem;
-    line-height: 1.6;
+    line-height: 1.62;
     color: var(--main-font-color);
-    opacity: 0.9;
+    opacity: 0.92;
   }
 
   .note-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-top: 0.3rem;
+    margin-top: 0.35rem;
 
     .pill-btn {
       display: inline-flex;
@@ -167,6 +257,15 @@ const doiUrl = computed(() => {
           color: var(--badge-text);
         }
       }
+    }
+  }
+
+  @media (max-width: 720px) {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    .note-media .venue-badge.overlay {
+      left: 0.5rem;
+      max-width: calc(100% - 1rem);
     }
   }
 }

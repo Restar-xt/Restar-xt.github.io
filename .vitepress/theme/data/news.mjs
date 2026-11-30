@@ -4,28 +4,26 @@ export const news = [
     date: "2026.11",
     icon: "🚀",
     content: {
-      zh: "个人主页升级为中英双语学术主页，并整合光学设计与全景环带成像技术博客。",
-      en: "Upgraded my personal site to a bilingual academic homepage integrated with my optical design technical blog.",
+      zh: "新的个人主页正式上线！",
+      en: "My new bilingual academic homepage is now live!",
     },
-    link: "/blog",
   },
   {
-    date: "2026.01",
-    icon: "📝",
+    date: "2026.10",
+    icon: "🎉",
     content: {
-      zh: "开始更新《基础成像系统设计》系列笔记，第一篇《双胶合消色差物镜的设计》已发布。",
-      en: "Started a new series on fundamental imaging optical design, beginning with cemented achromatic doublets.",
+      zh: "我的工作 “Broadband panoramic annular lens design assisted by Q-adaptive particle swarm optimization” 被 Photonics Asia 2026 接收！",
+      en: "Our paper “Broadband panoramic annular lens design assisted by Q-adaptive particle swarm optimization” has been accepted to Photonics Asia 2026!",
     },
-    link: "/posts/2026/近现代光学系统设计概论第4章1-双胶合消色差物镜",
+    link: "/publications",
   },
   {
-    date: "2025.10",
-    icon: "🔬",
+    date: "2026.05",
+    icon: "🏆",
     content: {
-      zh: "整理发布全景环带光学系统（PAL）参数演进与设计挑战专题笔记。",
-      en: "Published study notes on panoramic annular lens (PAL) design challenges and parameter evolution.",
+      zh: "参加宇瞳杯光学设计竞赛，获得全国三等奖。",
+      en: "Won the National Third Prize in the Yutong Cup Optical Design Competition.",
     },
-    link: "/posts/2025/全景环带光学系统—面临的挑战与设计参数",
   },
   {
     date: "2025.09",
@@ -36,19 +34,35 @@ export const news = [
     },
   },
   {
-    date: "2025.07",
-    icon: "✨",
-    content: {
-      zh: "基于 VitePress 搭建个人学术与技术站点，系统记录几何光学像差与 Zemax OpticStudio 学习笔记。",
-      en: "Launched my personal technical site to document geometrical aberration theory and Zemax OpticStudio workflows.",
-    },
-  },
-  {
     date: "2025.06",
-    icon: "🎉",
+    icon: "🎓",
     content: {
       zh: "获电子科技大学（UESTC）光电信息科学与工程工学学士学位。",
       en: "Received B.Eng. in Optoelectronic Information Science and Engineering from UESTC.",
+    },
+  },
+  {
+    date: "2024.06",
+    icon: "📄",
+    content: {
+      zh: "作为第一发明人的国家发明专利《一种基于双视野的矿井人员行为检测与危险等级划分方法》进入实质审查阶段。",
+      en: "Our Chinese invention patent “A Dual-FoV Method for Mine Personnel Behavior Detection and Hazard Level Classification” (first inventor) entered substantive examination.",
+    },
+  },
+  {
+    date: "2023.12",
+    icon: "🏆",
+    content: {
+      zh: "作为第一主持人负责的国家级大创项目“智能航运摄像头”以优秀结题，获得电子科技大学“韫慧奖”一等奖（全校仅 5 项）。",
+      en: "Led the National Undergraduate Innovation Project “Intelligent Shipping Camera” to an Excellent completion and won the First Prize of the UESTC Yunhui Award (only 5 recipients university-wide).",
+    },
+  },
+  {
+    date: "2022.03",
+    icon: "⚡",
+    content: {
+      zh: "正式加入电子科技大学电子设计竞赛学校集训队。",
+      en: "Officially joined the UESTC National Undergraduate Electronic Design Contest Training Team.",
     },
   },
 ];
