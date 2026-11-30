@@ -51,6 +51,8 @@ export default {
     empty: "No publications match the current filter.",
     statusAccepted: "Accepted",
     statusUnderReview: "Under Review",
+    statusGranted: "Granted",
+    statusSubstantiveExam: "Substantive Examination",
     pdf: "PDF",
     doi: "DOI",
     code: "Code",

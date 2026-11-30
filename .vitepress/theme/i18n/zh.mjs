@@ -51,6 +51,8 @@ export default {
     empty: "没有符合当前筛选条件的成果。",
     statusAccepted: "已录用",
     statusUnderReview: "审稿中",
+    statusGranted: "已授权",
+    statusSubstantiveExam: "实质审查中",
     pdf: "PDF",
     doi: "DOI",
     code: "代码",

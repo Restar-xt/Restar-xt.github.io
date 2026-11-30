@@ -14,7 +14,7 @@
       <span v-if="paper.badge" :class="['paper-badge', badgeClass]">
         {{ paper.badge }}
       </span>
-      <span v-if="statusLabel" class="status-badge">
+      <span v-if="statusLabel" :class="['status-badge', statusClass]">
         {{ statusLabel }}
       </span>
     </div>
@@ -26,7 +26,7 @@
         <span v-if="paper.badge" :class="['paper-badge', 'inline', badgeClass]">
           {{ paper.badge }}
         </span>
-        <span v-if="statusLabel" class="status-badge inline">
+        <span v-if="statusLabel" :class="['status-badge', 'inline', statusClass]">
           {{ statusLabel }}
         </span>
       </div>
@@ -205,6 +205,14 @@ const badgeClass = computed(() => {
 const statusLabel = computed(() => {
   if (props.paper.status === "under-review") return t("pub.statusUnderReview");
   if (props.paper.status === "accepted") return t("pub.statusAccepted");
+  if (props.paper.status === "granted") return t("pub.statusGranted");
+  if (props.paper.status === "substantive-examination") return t("pub.statusSubstantiveExam");
+  return "";
+});
+
+const statusClass = computed(() => {
+  if (props.paper.status === "granted") return "status-granted";
+  if (props.paper.status === "accepted") return "status-accepted";
   return "";
 });
 </script>
@@ -326,6 +334,13 @@ const statusLabel = computed(() => {
     color: var(--badge-preprint);
     background-color: var(--main-card-background);
     border: 1px dashed var(--badge-preprint);
+
+    &.status-granted,
+    &.status-accepted {
+      color: var(--badge-conference);
+      border-style: solid;
+      border-color: var(--badge-conference);
+    }
   }
 
   .paper-content {
