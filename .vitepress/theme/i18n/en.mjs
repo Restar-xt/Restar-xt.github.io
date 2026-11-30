@@ -18,7 +18,7 @@ export default {
     news: "News",
     showMoreNews: "Show more",
     showLessNews: "Show less",
-    selectedPubs: "Selected Publications",
+    selectedPubs: "Selected Publications & Patents",
     allPubs: "All Publications",
     readingNotes: "Paper Reading Notes",
     allReadingNotes: "All Notes",
@@ -76,6 +76,7 @@ export default {
     notedAt: "Noted",
     searchPlaceholder: "Search title, author, or tag…",
     empty: "No reading notes match your query.",
+    backToNotes: "Back to Paper Reading Notes",
   },
   blog: {
     welcome: "Welcome to ",

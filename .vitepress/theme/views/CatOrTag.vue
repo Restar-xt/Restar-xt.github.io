@@ -20,7 +20,7 @@
         class="type-item s-card"
       >
         <i class="iconfont icon-folder" />
-        <span class="name">{{ key }}</span>
+        <span class="name">{{ trCat(key) }}</span>
         <span class="num">{{ item.count }}</span>
       </a>
     </div>
@@ -32,7 +32,7 @@
         class="type-item s-card"
       >
         <i class="iconfont icon-hashtag" />
-        <span class="name">{{ key }}</span>
+        <span class="name">{{ trCat(key) }}</span>
         <span class="num">{{ item.count }}</span>
       </a>
     </div>
@@ -43,7 +43,7 @@
 import { useI18n } from "@/i18n";
 
 const { theme } = useData();
-const { t } = useI18n();
+const { t, trCat } = useI18n();
 const props = defineProps({
   // 页面类型
   type: {

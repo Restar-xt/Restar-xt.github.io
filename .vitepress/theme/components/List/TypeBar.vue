@@ -7,7 +7,7 @@
         :href="`/pages/categories/${currentTypeName}`"
         class="type-item choose"
       >
-        {{ currentTypeName }}
+        {{ trCat(currentTypeName) }}
       </a>
       <a :href="isEn ? '/en/blog' : '/blog'" :class="['type-item', { choose: !currentTypeName }]">
         {{ t("blog.allPosts") }}
@@ -18,7 +18,7 @@
         :href="`/pages/categories/${key}`"
         :class="['type-item', { hidden: currentTypeName === key }]"
       >
-        {{ key }}
+        {{ trCat(key) }}
       </a>
     </div>
     <a href="/pages/categories" class="more-type">
@@ -29,7 +29,7 @@
   <div v-else-if="type === 'tags'" class="type-bar s-card hover">
     <div class="all-type">
       <a v-if="currentTypeName" :href="`/pages/tags/${currentTypeName}`" class="type-item choose">
-        {{ currentTypeName }}
+        {{ trCat(currentTypeName) }}
         <span class="num">{{ theme.tagsData?.[currentTypeName]?.count || 0 }}</span>
       </a>
       <a
@@ -38,7 +38,7 @@
         :href="`/pages/tags/${key}`"
         :class="['type-item', { hidden: currentTypeName === key }]"
       >
-        {{ key }}
+        {{ trCat(key) }}
         <span class="num">{{ item.count }}</span>
       </a>
     </div>
@@ -53,7 +53,7 @@
 import { useI18n } from "@/i18n";
 
 const { theme, params } = useData();
-const { t, isEn } = useI18n();
+const { t, trCat, isEn } = useI18n();
 
 defineProps({
   type: {

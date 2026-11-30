@@ -1,9 +1,11 @@
 ---
 title: Designing Optics Using Zemax Chapter8 Aberrations of the Image  Surface-Petzval curvature and distortion（匹兹凡场曲和畸变）
+titleEn: "Designing Optics Using Zemax — Chapter 8: Petzval Curvature and Distortion"
 tags: [Zemax]
 categories: [光设软件基础-Zemax]
 date: 2025-9-24
 description: 本笔记参考 《Designing Optics Using Zemax》
+descriptionEn: Study notes based on "Designing Optics Using Zemax OpticStudio".
 articleGPT: 本章主要介绍在在将镜头输入 OpticStudio® 后，如何分析系统匹兹凡场曲与畸变。
 references:
   - title: 《Designing Optics Using Zemax OpticStudio》

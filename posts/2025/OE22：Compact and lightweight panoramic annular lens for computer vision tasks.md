@@ -1,9 +1,12 @@
 ---
 title: OE22-Compact and lightweight panoramic annular lens for computer vision tasks
+titleEn: "Optics Express: Compact and Lightweight Panoramic Annular Lens for Computer Vision Tasks"
+readingNote: true
 tags: [PAL]
 categories: [PAL论文]
 date: 2025-10-16
 description: Shaohua Gao-用于计算机视觉任务的紧凑轻型全景环带镜头。
+descriptionEn: Reading note on Gao et al. (Optics Express, 2022) — compact and lightweight PAL design.
 articleGPT: 暂无
 references:
   - title: Compact and lightweight panoramic annular lens for computer vision tasks

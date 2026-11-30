@@ -1,9 +1,11 @@
 ---
 title: Tips1 Zemax导入现货光学元件
+titleEn: "Zemax Tips 1: Importing Stock Optical Component Catalogs"
 tags: [Zemax]
-categories: [光设软件TIPS]
+categories: [光设软件基础-Zemax]
 date: 2025-10-09
-description: 
+description: 介绍如何在 Zemax OpticStudio 中导入并使用现货光学元件库。
+descriptionEn: How to import and use off-the-shelf optical lens catalogs in Zemax OpticStudio.
 articleGPT: 本章主要介绍如何在Zemax中导入现货光学元件库以及如何使用现货光学元件库
 references:
   - title: 爱特蒙特Zemax现货光学元件目录

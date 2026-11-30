@@ -3,31 +3,41 @@
   <div v-if="postMetaData" class="post">
     <div class="post-meta">
       <div class="meta">
-        <div class="categories">
-          <a
-            v-for="(item, index) in postMetaData.categories"
-            :key="index"
-            :href="`/pages/categories/${item}`"
-            class="cat-item"
-          >
-            <i class="iconfont icon-folder" />
-            <span class="name">{{ item }}</span>
-          </a>
-        </div>
-        <div class="tags">
-          <a
-            v-for="(item, index) in postMetaData.tags"
-            :key="index"
-            :href="`/pages/tags/${item}`"
-            class="tag-item"
-          >
-            <i class="iconfont icon-hashtag" />
-            <span class="name">{{ item }}</span>
-          </a>
-        </div>
+        <template v-if="postMetaData.readingNote">
+          <div class="categories">
+            <a :href="isEn ? '/en/reading-notes' : '/reading-notes'" class="cat-item">
+              <i class="iconfont icon-article" />
+              <span class="name">← {{ t("reading.backToNotes") }}</span>
+            </a>
+          </div>
+        </template>
+        <template v-else>
+          <div class="categories">
+            <a
+              v-for="(item, index) in postMetaData.categories"
+              :key="index"
+              :href="`/pages/categories/${item}`"
+              class="cat-item"
+            >
+              <i class="iconfont icon-folder" />
+              <span class="name">{{ trCat(item) }}</span>
+            </a>
+          </div>
+          <div class="tags">
+            <a
+              v-for="(item, index) in postMetaData.tags"
+              :key="index"
+              :href="`/pages/tags/${item}`"
+              class="tag-item"
+            >
+              <i class="iconfont icon-hashtag" />
+              <span class="name">{{ trCat(item) }}</span>
+            </a>
+          </div>
+        </template>
       </div>
       <h1 class="title">
-        {{ postMetaData.title || t("post.untitled") }}
+        {{ trPostTitle(postMetaData) || t("post.untitled") }}
       </h1>
       <div class="other-meta">
         <span class="meta date">
@@ -63,8 +73,8 @@
         <References />
         <!-- 版权 -->
         <Copyright v-if="frontmatter.copyright !== false" :postData="postMetaData" />
-        <!-- 其他信息 -->
-        <div class="other-meta">
+        <!-- 其他信息（论文阅读笔记隐藏已删除的博客标签链接） -->
+        <div v-if="!postMetaData.readingNote" class="other-meta">
           <div class="all-tags">
             <a
               v-for="(item, index) in postMetaData.tags"
@@ -73,14 +83,14 @@
               class="tag-item"
             >
               <i class="iconfont icon-hashtag" />
-              <span class="name">{{ item }}</span>
+              <span class="name">{{ trCat(item) }}</span>
             </a>
           </div>
         </div>
         <!-- 下一篇 -->
-        <NextPost />
+        <NextPost v-if="!postMetaData.readingNote" />
         <!-- 相关文章 -->
-        <RelatedPost />
+        <RelatedPost v-if="!postMetaData.readingNote" />
       </article>
       <Aside showToc />
     </div>
@@ -94,12 +104,13 @@ import initFancybox from "@/utils/initFancybox";
 import { useI18n } from "@/i18n";
 
 const { page, theme, frontmatter } = useData();
-const { t, isEn } = useI18n();
+const { t, trPostTitle, trCat, isEn } = useI18n();
 
-// 获取对应文章数据
+// 获取对应文章数据（兼容博客文章与论文阅读笔记）
 const postMetaData = computed(() => {
   const postId = generateId(page.value.relativePath);
-  return theme.value.postData.find((item) => item.id === postId);
+  const pool = [...(theme.value.postData || []), ...(theme.value.readingNotePosts || [])];
+  return pool.find((item) => item.id === postId);
 });
 
 onMounted(() => {

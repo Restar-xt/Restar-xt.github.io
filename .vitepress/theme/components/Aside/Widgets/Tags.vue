@@ -12,7 +12,7 @@
         :href="`/pages/tags/${tag}`"
         class="tags"
       >
-        <span class="name">{{ tag }}</span>
+        <span class="name">{{ trCat(tag) }}</span>
         <sup class="num">{{ item.count }}</sup>
       </a>
     </div>
@@ -24,7 +24,7 @@
 import { useI18n } from "@/i18n";
 
 const { theme } = useData();
-const { t } = useI18n();
+const { t, trCat } = useI18n();
 </script>
 
 <style lang="scss" scoped>

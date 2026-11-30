@@ -1,9 +1,11 @@
 ---
 title: Designing Optics Using Zemax Chapter10 Reducing Aberrations（优化函数-减少像差）
+titleEn: "Designing Optics Using Zemax — Chapter 10: Reducing Aberrations"
 tags: [Zemax]
 categories: [光设软件基础-Zemax]
 date: 2025-10-14
 description: 本笔记参考 《Designing Optics Using Zemax》
+descriptionEn: Study notes based on "Designing Optics Using Zemax OpticStudio".
 articleGPT: 在本章中，我们将重点探讨通过OpticStudio的局部优化功能（Optimize > Optimize!）来降低第六至八章中识别的初级像差。需特别说明的是，该手段非全面的镜头性能优化方案。实践中，单纯消减初级像差并不可取——由于实际镜头可能具备大孔径和/或大视场特性，会引发高阶像差。将初级像差归零化处理会阻碍其与高阶像差形成平衡（通常导致成像质量恶化）。
 references:
   - title: 《Designing Optics Using Zemax OpticStudio》

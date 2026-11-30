@@ -1,9 +1,11 @@
 ---
 title: Designing Optics Using Zemax Chapter6 Spherical Aberration  （球差）
+titleEn: "Designing Optics Using Zemax — Chapter 6: Spherical Aberration"
 tags: [Zemax]
 categories: [光设软件基础-Zemax]
 date: 2025-9-23
 description: 本笔记参考 《Designing Optics Using Zemax》
+descriptionEn: Study notes based on "Designing Optics Using Zemax OpticStudio".
 articleGPT: 本章主要介绍在在将镜头输入 OpticStudio® 后，如何分析系统球差。主要介绍了横向光线像差曲线 transverse ray curve、点列图Spot diagram等手段。
 references:
   - title: 《Designing Optics Using Zemax OpticStudio》

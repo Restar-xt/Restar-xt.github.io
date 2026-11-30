@@ -24,10 +24,12 @@ export const createRssFile = async (config, themeConfig) => {
     copyright: `Copyright © 2020-present ${siteMeta.author.name}`,
     updated: new Date(),
   });
-  // 加载文章
-  let posts = await createContentLoader("posts/**/*.md", {
-    render: true,
-  }).load();
+  // 加载文章（排除论文阅读笔记）
+  let posts = (
+    await createContentLoader("posts/**/*.md", {
+      render: true,
+    }).load()
+  ).filter((p) => !p.frontmatter?.readingNote);
   // 日期降序排序
   posts = posts.sort((a, b) => {
     const dateA = new Date(a.frontmatter.date);

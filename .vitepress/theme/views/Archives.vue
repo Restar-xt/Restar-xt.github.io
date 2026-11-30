@@ -14,7 +14,7 @@
             class="posts-item s-card hover"
             @click="router.go(post.regularPath)"
           >
-            <span class="title">{{ post.title }}</span>
+            <span class="title">{{ trPostTitle(post) }}</span>
             <div class="tags">
               <a
                 v-for="(tags, tagsIndex) in post.tags"
@@ -23,7 +23,7 @@
                 class="type-item"
               >
                 <i class="iconfont icon-hashtag" />
-                <span class="name">{{ tags }}</span>
+                <span class="name">{{ trCat(tags) }}</span>
               </a>
             </div>
           </div>
@@ -38,7 +38,7 @@ import { useI18n } from "@/i18n";
 
 const { theme } = useData();
 const router = useRouter();
-const { t } = useI18n();
+const { t, trPostTitle, trCat } = useI18n();
 </script>
 
 <style lang="scss" scoped>

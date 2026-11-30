@@ -41,10 +41,12 @@ const comparePostPriority = (a, b) => {
 };
 
 /**
- * 获取所有文章，读取其内容并解析 front matter
+ * 获取所有文章（原始完整列表，含论文阅读笔记）
+ * @param {Object} options
+ * @param {boolean} options.includeReadingNotes - 是否包含标记了 readingNote: true 的论文阅读笔记
  * @returns {Promise<Object[]>} - 文章对象数组
  */
-export const getAllPosts = async () => {
+export const getAllPosts = async ({ includeReadingNotes = false } = {}) => {
   try {
     // 获取所有 Markdown 文件的路径
     let paths = await getPostMDFilePaths();
@@ -60,7 +62,20 @@ export const getAllPosts = async () => {
           const { birthtimeMs, mtimeMs } = stat;
           // 解析 front matter
           const { data } = matter(content);
-          const { title, date, categories, description, tags, top, cover, lang, translation } = data;
+          const {
+            title,
+            titleEn,
+            date,
+            categories,
+            description,
+            descriptionEn,
+            tags,
+            top,
+            cover,
+            lang,
+            translation,
+            readingNote,
+          } = data;
           // 计算文章的过期天数
           const expired = Math.floor(
             (new Date().getTime() - new Date(date).getTime()) / (1000 * 60 * 60 * 24),
@@ -69,17 +84,20 @@ export const getAllPosts = async () => {
           return {
             id: generateId(item),
             title: title || "未命名文章",
+            titleEn: titleEn ?? null,
             date: date ? new Date(date).getTime() : birthtimeMs,
             lastModified: mtimeMs,
             expired,
             tags,
             categories,
             description,
+            descriptionEn: descriptionEn ?? null,
             regularPath: `/${item.replace(".md", ".html")}`,
             top,
             cover,
             lang: lang ?? "zh-CN",
             translation: translation ?? null,
+            readingNote: Boolean(readingNote),
           };
         } catch (error) {
           console.error(`处理文章文件 '${item}' 时出错:`, error);
@@ -89,6 +107,9 @@ export const getAllPosts = async () => {
     );
     // 根据日期排序文章
     posts.sort(comparePostPriority);
+    if (!includeReadingNotes) {
+      return posts.filter((p) => !p.readingNote);
+    }
     return posts;
   } catch (error) {
     console.error("获取所有文章时出错:", error);

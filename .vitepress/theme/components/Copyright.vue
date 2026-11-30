@@ -1,7 +1,7 @@
 <template>
   <div class="copyright s-card">
     <div class="title">
-      <span class="post-name">{{ postData?.title || t("post.untitled") }}</span>
+      <span class="post-name">{{ trPostTitle(postData) || t("post.untitled") }}</span>
       <a :href="theme.siteMeta.site + route.path" class="post-link" target="_blank">
         {{ theme.siteMeta.site + route.path }}
       </a>
@@ -39,7 +39,7 @@ import { formatTimestamp } from "@/utils/helper";
 import { useI18n } from "@/i18n";
 
 const { theme } = useData();
-const { t, isEn } = useI18n();
+const { t, trPostTitle, isEn } = useI18n();
 const props = defineProps({
   // 文章数据
   postData: {

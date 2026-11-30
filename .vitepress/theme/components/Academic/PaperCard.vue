@@ -49,7 +49,7 @@
       <p v-if="paper.authors?.length" class="paper-authors">
         <template v-for="(author, idx) in paper.authors" :key="idx">
           <span :class="['author-name', { 'is-me': isMe(author.name) }]">
-            {{ author.name }}<sup v-if="author.equal">*</sup><sup v-if="author.corresponding">†</sup>
+            {{ tr(author.name) }}<sup v-if="author.equal">*</sup><sup v-if="author.corresponding">†</sup>
           </span>
           <span v-if="idx < paper.authors.length - 1" class="sep">, </span>
         </template>
@@ -173,7 +173,11 @@ const showAbstract = ref(false);
 
 const displayTitle = computed(() => tr(props.paper.title));
 
-const isMe = (name) => me.some((m) => m.toLowerCase() === (name || "").trim().toLowerCase());
+const isMe = (name) => {
+  const candidates =
+    name && typeof name === "object" ? [name.zh, name.en].filter(Boolean) : [name || ""];
+  return candidates.some((c) => me.some((m) => m.toLowerCase() === String(c).trim().toLowerCase()));
+};
 
 const doiUrl = computed(() => {
   const raw = props.paper.links?.doi;

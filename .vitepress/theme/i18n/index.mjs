@@ -8,6 +8,15 @@ const dict = {
   "en-US": en,
 };
 
+// 分类与标签英文显示映射（保留原始 URL 路径不变）
+const categoryEnMap = {
+  "光设软件基础-Zemax": "Zemax OpticStudio",
+  光设理论基础: "Optical Design Theory",
+  基础成像系统设计: "Fundamental Imaging Systems",
+  光学系统设计: "Optical System Design",
+  基础理论: "Fundamentals",
+};
+
 export const useI18n = () => {
   const { lang } = useData();
   const isEn = computed(() => (lang.value || "zh-CN").toLowerCase().startsWith("en"));
@@ -33,7 +42,16 @@ export const useI18n = () => {
     return v ?? "";
   };
 
-  return { t, tr, isEn, lang };
+  // 英文模式下翻译文章标题、描述与分类/标签展示名
+  const trPostTitle = (post) =>
+    isEn.value && post?.titleEn ? post.titleEn : post?.title || "";
+
+  const trPostDesc = (post) =>
+    isEn.value && post?.descriptionEn ? post.descriptionEn : post?.description || "";
+
+  const trCat = (name) => (isEn.value && categoryEnMap[name] ? categoryEnMap[name] : name);
+
+  return { t, tr, trPostTitle, trPostDesc, trCat, isEn, lang };
 };
 
 export { zh, en };

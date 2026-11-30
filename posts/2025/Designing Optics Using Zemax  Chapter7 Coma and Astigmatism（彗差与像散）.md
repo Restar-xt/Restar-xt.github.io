@@ -1,9 +1,11 @@
 ---
 title: Designing Optics Using Zemax Chapter7 Coma and Astigmatism（彗差与像散）
+titleEn: "Designing Optics Using Zemax — Chapter 7: Coma and Astigmatism"
 tags: [Zemax]
 categories: [光设软件基础-Zemax]
 date: 2025-9-24
 description: 本笔记参考 《Designing Optics Using Zemax》
+descriptionEn: Study notes based on "Designing Optics Using Zemax OpticStudio".
 articleGPT: 本章主要介绍在在将镜头输入 OpticStudio® 后，如何分析系统彗差与像散。
 references:
   - title: 《Designing Optics Using Zemax OpticStudio》

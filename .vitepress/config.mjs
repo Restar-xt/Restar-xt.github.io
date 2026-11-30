@@ -16,8 +16,10 @@ import AutoImport from "unplugin-auto-import/vite";
 import Components from "unplugin-vue-components/vite";
 import path from "path";
 
-// 获取全局数据
-const postData = await getAllPosts();
+// 获取全局数据（postData 仅含博客文章，allPosts 含论文阅读笔记供 Post.vue 渲染）
+const allPosts = await getAllPosts({ includeReadingNotes: true });
+const postData = allPosts.filter((p) => !p.readingNote);
+const readingNotePosts = allPosts.filter((p) => p.readingNote);
 
 // 获取主题配置
 const themeConfig = await getThemeConfig();
@@ -118,6 +120,7 @@ export default withPwa(
       ...themeConfig,
       // 必要数据
       postData: postData,
+      readingNotePosts: readingNotePosts,
       tagsData: getAllType(postData),
       categoriesData: getAllCategories(postData),
       archivesData: getAllArchives(postData),

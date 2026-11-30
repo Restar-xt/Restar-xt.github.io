@@ -134,7 +134,9 @@ const filteredPubs = computed(() => {
         p.badge,
         p.venue?.en,
         p.venue?.zh,
-        ...(p.authors || []).map((a) => a.name),
+        ...(p.authors || []).flatMap((a) =>
+          a.name && typeof a.name === "object" ? [a.name.zh, a.name.en] : [a.name],
+        ),
       ]
         .filter(Boolean)
         .join(" ")

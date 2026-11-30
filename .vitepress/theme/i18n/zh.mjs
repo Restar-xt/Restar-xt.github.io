@@ -18,8 +18,8 @@ export default {
     news: "最新动态",
     showMoreNews: "展开更多动态",
     showLessNews: "收起动态",
-    selectedPubs: "代表性论文",
-    allPubs: "全部论文",
+    selectedPubs: "代表性论文与专利",
+    allPubs: "全部成果",
     readingNotes: "论文阅读笔记",
     allReadingNotes: "全部笔记",
     latestPosts: "最新文章",
@@ -76,6 +76,7 @@ export default {
     notedAt: "记录于",
     searchPlaceholder: "搜索论文标题、作者或标签…",
     empty: "没有符合当前条件的论文阅读笔记。",
+    backToNotes: "返回论文阅读笔记",
   },
   blog: {
     welcome: "你好，欢迎来到",

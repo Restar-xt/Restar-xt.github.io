@@ -33,7 +33,7 @@
         <div v-if="!simple && !compact && item?.categories" class="post-category">
           <span v-for="cat in item?.categories" :key="cat" class="cat-name">
             <i class="iconfont icon-folder" />
-            {{ cat }}
+            {{ trCat(cat) }}
           </span>
           <!-- 置顶 -->
           <span v-if="item?.top" class="top">
@@ -47,14 +47,14 @@
         </div>
 
         <div class="post-title-row">
-          <span class="post-title">{{ item.title }}</span>
+          <span class="post-title">{{ trPostTitle(item) }}</span>
           <span v-if="compact && showLangBadge" class="lang-badge">
             {{ isPostEn(item) ? t("blog.langEn") : t("blog.langZh") }}
           </span>
         </div>
 
-        <span v-if="!compact && item?.description" class="post-desc">
-          {{ item.description }}
+        <span v-if="!compact && trPostDesc(item)" class="post-desc">
+          {{ trPostDesc(item) }}
         </span>
 
         <div v-if="!simple" class="post-meta">
@@ -66,7 +66,7 @@
               @click.stop="router.go(`/pages/tags/${tag}`)"
             >
               <i class="iconfont icon-hashtag" />
-              {{ tag }}
+              {{ trCat(tag) }}
             </span>
           </div>
           <span class="post-time">{{ formatTimestamp(item?.date, isEn) }}</span>
@@ -83,7 +83,7 @@ import { useI18n } from "@/i18n";
 
 const store = mainStore();
 const router = useRouter();
-const { t, isEn } = useI18n();
+const { t, trPostTitle, trPostDesc, trCat, isEn } = useI18n();
 
 const props = defineProps({
   // 列表数据

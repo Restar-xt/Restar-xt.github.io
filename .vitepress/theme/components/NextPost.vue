@@ -16,7 +16,7 @@
       {{ isNextPost ? t("post.nextPost") : t("post.prevPost") }}
     </span>
     <span class="post-title">
-      {{ nextPostData?.title || t("post.noTitle") }}
+      {{ trPostTitle(nextPostData) || t("post.noTitle") }}
     </span>
   </div>
 </template>
@@ -30,7 +30,7 @@ import { useI18n } from "@/i18n";
 const router = useRouter();
 const store = mainStore();
 const { theme, page } = useData();
-const { t } = useI18n();
+const { t, trPostTitle } = useI18n();
 const { footerIsShow, infoPosition } = storeToRefs(store);
 
 // 文章信息
