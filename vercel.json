@@ -5,7 +5,10 @@
   "redirects": [
     { "source": "/page", "destination": "/blog", "permanent": true },
     { "source": "/page/1", "destination": "/blog", "permanent": true },
-    { "source": "/page/:num", "destination": "/blog/page/:num", "permanent": true }
+    { "source": "/page/:num", "destination": "/blog/page/:num", "permanent": true },
+    { "source": "/en", "destination": "/", "permanent": true },
+    { "source": "/en/about", "destination": "/pages/about", "permanent": true },
+    { "source": "/en/:path*", "destination": "/:path*", "permanent": true }
   ],
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/sitemap.xml" },

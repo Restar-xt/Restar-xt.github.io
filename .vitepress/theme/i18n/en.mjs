@@ -94,7 +94,7 @@ export default {
     categoryPrefix: "Category",
     tagPrefix: "Tag",
     enFallbackNotice:
-      "No English posts yet — showing all technical notes (currently written in Chinese).",
+      "Post contents are currently written in Chinese (titles & summaries shown in English).",
     langZh: "ZH",
     langEn: "EN",
   },

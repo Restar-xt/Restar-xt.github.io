@@ -1,78 +1,50 @@
-// 主题配置
-export const navZh = [
-  { text: "首页", link: "/" },
-  { text: "论文", link: "/publications" },
-  { text: "阅读笔记", link: "/reading-notes" },
-  {
-    text: "博客",
-    items: [
-      { text: "文章列表", link: "/blog", icon: "article" },
-      { text: "全部分类", link: "/pages/categories", icon: "folder" },
-      { text: "全部标签", link: "/pages/tags", icon: "hashtag" },
-      { text: "文章归档", link: "/pages/archives", icon: "time" },
-    ],
-  },
-  { text: "关于", link: "/pages/about" },
-];
-
+// 主题配置（默认英文 /，中文 /zh/）
 export const navEn = [
-  { text: "Home", link: "/en/" },
-  { text: "Publications", link: "/en/publications" },
-  { text: "Notes", link: "/en/reading-notes" },
+  { text: "Home", link: "/" },
+  { text: "Publications", link: "/publications" },
+  { text: "Notes", link: "/reading-notes" },
   {
     text: "Blog",
     items: [
-      { text: "All Posts", link: "/en/blog", icon: "article" },
+      { text: "All Posts", link: "/blog", icon: "article" },
       { text: "Categories", link: "/pages/categories", icon: "folder" },
       { text: "Tags", link: "/pages/tags", icon: "hashtag" },
       { text: "Archives", link: "/pages/archives", icon: "time" },
     ],
   },
-  { text: "About", link: "/en/about" },
+  { text: "About", link: "/pages/about" },
 ];
 
-export const sitemapZh = [
-  {
-    text: "学术",
-    items: [
-      { text: "学术主页", link: "/" },
-      { text: "发表论文", link: "/publications" },
-      { text: "论文阅读笔记", link: "/reading-notes" },
-      { text: "关于与简历", link: "/pages/about" },
-    ],
-  },
+export const navZh = [
+  { text: "首页", link: "/zh/" },
+  { text: "论文", link: "/zh/publications" },
+  { text: "阅读笔记", link: "/zh/reading-notes" },
   {
     text: "博客",
     items: [
-      { text: "近期文章", link: "/blog" },
-      { text: "全部分类", link: "/pages/categories" },
-      { text: "全部标签", link: "/pages/tags" },
-      { text: "文章归档", link: "/pages/archives" },
+      { text: "文章列表", link: "/zh/blog", icon: "article" },
+      { text: "全部分类", link: "/pages/categories", icon: "folder" },
+      { text: "全部标签", link: "/pages/tags", icon: "hashtag" },
+      { text: "文章归档", link: "/pages/archives", icon: "time" },
     ],
   },
-  {
-    text: "本站",
-    items: [
-      { text: "English", link: "/en/" },
-      { text: "版权协议", link: "/pages/cc" },
-    ],
-  },
+  { text: "关于", link: "/zh/about" },
 ];
 
 export const sitemapEn = [
   {
     text: "Academic",
     items: [
-      { text: "Home", link: "/en/" },
-      { text: "Publications", link: "/en/publications" },
-      { text: "Reading Notes", link: "/en/reading-notes" },
-      { text: "About & CV", link: "/en/about" },
+      { text: "Home", link: "/" },
+      { text: "Publications", link: "/publications" },
+      { text: "Reading Notes", link: "/reading-notes" },
+      { text: "About & CV", link: "/pages/about" },
     ],
   },
   {
     text: "Blog",
     items: [
-      { text: "All Posts", link: "/en/blog" },
+      { text: "All Posts", link: "/blog" },
       { text: "Categories", link: "/pages/categories" },
       { text: "Tags", link: "/pages/tags" },
       { text: "Archives", link: "/pages/archives" },
@@ -81,8 +53,36 @@ export const sitemapEn = [
   {
     text: "Site",
     items: [
-      { text: "简体中文", link: "/" },
+      { text: "简体中文", link: "/zh/" },
       { text: "License", link: "/pages/cc" },
+    ],
+  },
+];
+
+export const sitemapZh = [
+  {
+    text: "学术",
+    items: [
+      { text: "学术主页", link: "/zh/" },
+      { text: "发表论文", link: "/zh/publications" },
+      { text: "论文阅读笔记", link: "/zh/reading-notes" },
+      { text: "关于与简历", link: "/zh/about" },
+    ],
+  },
+  {
+    text: "博客",
+    items: [
+      { text: "近期文章", link: "/zh/blog" },
+      { text: "全部分类", link: "/pages/categories" },
+      { text: "全部标签", link: "/pages/tags" },
+      { text: "文章归档", link: "/pages/archives" },
+    ],
+  },
+  {
+    text: "本站",
+    items: [
+      { text: "English", link: "/" },
+      { text: "版权协议", link: "/pages/cc" },
     ],
   },
 ];
@@ -91,15 +91,15 @@ export const themeConfig = {
   // 站点信息
   siteMeta: {
     // 站点标题
-    title: "张笑通",
+    title: "Xiaotong Zhang",
     // 站点描述
-    description: "光学设计 · 全景环带成像 · 学习记录",
+    description: "Optical Design · Panoramic Annular Imaging",
     // 站点logo
     logo: "/images/logo/logo.webp",
     // 站点地址（若绑定自定义域名如 https://starbling.blog 请同步修改此处）
     site: "https://restar-xt.github.io",
     // 语言
-    lang: "zh-CN",
+    lang: "en-US",
     // 作者
     author: {
       name: "张笑通",
@@ -187,8 +187,8 @@ export const themeConfig = {
       ],
     ],
   },
-  // 导航栏菜单（默认中文，英文 locale 在 config.mjs 中覆盖）
-  nav: navZh,
+  // 导航栏菜单（默认英文，中文 locale 在 config.mjs 中覆盖）
+  nav: navEn,
   // 封面配置
   cover: {
     // 是否开启双栏布局
@@ -224,7 +224,7 @@ export const themeConfig = {
       // { icon: "orcid", label: "ORCID", link: "https://orcid.org/0000-0000-0000-0000" },
     ],
     // sitemap
-    sitemap: sitemapZh,
+    sitemap: sitemapEn,
   },
   // 侧边栏
   aside: {

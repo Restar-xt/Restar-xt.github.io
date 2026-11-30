@@ -167,31 +167,31 @@ const switchSiteLang = (target) => {
     if (frontmatter.value?.translation) {
       router.go(frontmatter.value.translation);
     } else {
-      router.go(target === "en" ? "/en/blog" : "/blog");
+      router.go(target === "zh" ? "/zh/blog" : "/blog");
       if (typeof $message !== "undefined") $message.info(t("msg.noTranslation"), { duration: 3500 });
     }
     return;
   }
 
-  const mapToEn = {
-    "/": "/en/",
-    "/publications": "/en/publications",
-    "/reading-notes": "/en/reading-notes",
-    "/blog": "/en/blog",
-    "/pages/about": "/en/about",
-  };
   const mapToZh = {
-    "/en": "/",
-    "/en/publications": "/publications",
-    "/en/reading-notes": "/reading-notes",
-    "/en/blog": "/blog",
-    "/en/about": "/pages/about",
+    "/": "/zh/",
+    "/publications": "/zh/publications",
+    "/reading-notes": "/zh/reading-notes",
+    "/blog": "/zh/blog",
+    "/pages/about": "/zh/about",
+  };
+  const mapToEn = {
+    "/zh": "/",
+    "/zh/publications": "/publications",
+    "/zh/reading-notes": "/reading-notes",
+    "/zh/blog": "/blog",
+    "/zh/about": "/pages/about",
   };
 
-  if (target === "en") {
-    router.go(mapToEn[current] || "/en/");
+  if (target === "zh") {
+    router.go(mapToZh[current] || "/zh/");
   } else {
-    router.go(mapToZh[current] || "/");
+    router.go(mapToEn[current] || "/");
   }
 };
 </script>

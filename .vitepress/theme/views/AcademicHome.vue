@@ -37,7 +37,7 @@
           icon="📝"
           :title="t('home.selectedPubs')"
           :moreText="t('home.allPubs')"
-          :moreLink="isEn ? '/en/publications' : '/publications'"
+          :moreLink="isEn ? '/publications' : '/zh/publications'"
         />
         <div class="pubs-list">
           <PaperCard
@@ -61,7 +61,7 @@
           icon="📚"
           :title="t('home.readingNotes')"
           :moreText="t('home.allReadingNotes')"
-          :moreLink="isEn ? '/en/reading-notes' : '/reading-notes'"
+          :moreLink="isEn ? '/reading-notes' : '/zh/reading-notes'"
         />
         <div class="pubs-list">
           <ReadingNoteCard v-for="note in featuredNotes" :key="note.id" :note="note" />
@@ -75,7 +75,7 @@
           icon="✍️"
           :title="t('home.latestPosts')"
           :moreText="t('home.morePosts')"
-          :moreLink="isEn ? '/en/blog' : '/blog'"
+          :moreLink="isEn ? '/blog' : '/zh/blog'"
         />
         <PostList :listData="latestPosts" compact :showLangBadge="isEn" />
       </section>

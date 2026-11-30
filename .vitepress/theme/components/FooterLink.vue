@@ -4,7 +4,7 @@
     <div v-if="showBar" class="footer-bar">
       <span class="site-title">{{ site.title }}</span>
       <span class="site-desc">{{ site.description }}</span>
-      <a :href="isEn ? '/en/' : '/'" class="to-home">{{ t("footer.learnMore") }}</a>
+      <a :href="isEn ? '/' : '/zh/'" class="to-home">{{ t("footer.learnMore") }}</a>
     </div>
     <div class="footer-social">
       <a

@@ -24,8 +24,8 @@
               : showTags
                 ? `/pages/tags/${showTags}`
                 : isEn
-                  ? '/en/blog'
-                  : '/blog'
+                  ? '/blog'
+                  : '/zh/blog'
           "
         />
       </div>

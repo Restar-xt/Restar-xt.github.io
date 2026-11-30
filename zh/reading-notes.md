@@ -1,4 +1,4 @@
 ---
 layout: reading-notes
-title: Paper Reading Notes
+title: 论文阅读笔记
 ---

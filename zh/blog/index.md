@@ -1,4 +1,4 @@
 ---
 layout: home
-title: Blog
+title: 技术博客
 ---

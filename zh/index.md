@@ -1,4 +1,4 @@
 ---
 layout: academic
-title: Academic Homepage
+title: 学术主页
 ---

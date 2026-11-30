@@ -1,5 +1,5 @@
 ---
-title: About & CV
+title: 关于与简历
 aside: false
 ---
 

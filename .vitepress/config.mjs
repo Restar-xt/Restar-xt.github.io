@@ -24,27 +24,27 @@ const readingNotePosts = allPosts.filter((p) => p.readingNote);
 // 获取主题配置
 const themeConfig = await getThemeConfig();
 
-// 中英文页面对应关系（用于 hreflang 注入）
+// 中英文页面对应关系（默认英文 /，中文 /zh/，用于 hreflang 注入）
 const pairedRoutes = [
-  { zhFile: "index.md", enFile: "en/index.md", zhPath: "/", enPath: "/en/" },
+  { enFile: "index.md", zhFile: "zh/index.md", enPath: "/", zhPath: "/zh/" },
   {
-    zhFile: "publications.md",
-    enFile: "en/publications.md",
-    zhPath: "/publications",
-    enPath: "/en/publications",
+    enFile: "publications.md",
+    zhFile: "zh/publications.md",
+    enPath: "/publications",
+    zhPath: "/zh/publications",
   },
   {
-    zhFile: "reading-notes.md",
-    enFile: "en/reading-notes.md",
-    zhPath: "/reading-notes",
-    enPath: "/en/reading-notes",
+    enFile: "reading-notes.md",
+    zhFile: "zh/reading-notes.md",
+    enPath: "/reading-notes",
+    zhPath: "/zh/reading-notes",
   },
-  { zhFile: "blog/index.md", enFile: "en/blog/index.md", zhPath: "/blog", enPath: "/en/blog" },
+  { enFile: "blog/index.md", zhFile: "zh/blog/index.md", enPath: "/blog", zhPath: "/zh/blog" },
   {
-    zhFile: "pages/about.md",
-    enFile: "en/about.md",
-    zhPath: "/pages/about",
-    enPath: "/en/about",
+    enFile: "pages/about.md",
+    zhFile: "zh/about.md",
+    enPath: "/pages/about",
+    zhPath: "/zh/about",
   },
 ];
 
@@ -73,25 +73,11 @@ const buildPersonJsonLd = (siteUrl) => {
 // https://vitepress.dev/reference/site-config
 export default withPwa(
   defineConfig({
-    // 双语 locales 配置
+    // 双语 locales 配置（默认英文 /，中文 /zh/）
     locales: {
       root: {
-        label: "简体中文",
-        lang: "zh-CN",
-        title: profile.name.zh,
-        description: "光学设计 · 全景环带成像 · 学习记录",
-        themeConfig: {
-          nav: navZh,
-          footer: {
-            ...themeConfig.footer,
-            sitemap: sitemapZh,
-          },
-        },
-      },
-      en: {
         label: "English",
         lang: "en-US",
-        link: "/en/",
         title: profile.name.en,
         description: "Optical Design · Panoramic Annular Imaging",
         themeConfig: {
@@ -99,6 +85,20 @@ export default withPwa(
           footer: {
             ...themeConfig.footer,
             sitemap: sitemapEn,
+          },
+        },
+      },
+      zh: {
+        label: "简体中文",
+        lang: "zh-CN",
+        link: "/zh/",
+        title: profile.name.zh,
+        description: "光学设计 · 全景环带成像 · 学习记录",
+        themeConfig: {
+          nav: navZh,
+          footer: {
+            ...themeConfig.footer,
+            sitemap: sitemapZh,
           },
         },
       },
@@ -152,14 +152,14 @@ export default withPwa(
       const pair = pairedRoutes.find((p) => p.zhFile === rel || p.enFile === rel);
       if (pair) {
         pageData.frontmatter.head.push(
-          ["link", { rel: "alternate", hreflang: "zh-CN", href: `${siteBase}${pair.zhPath}` }],
           ["link", { rel: "alternate", hreflang: "en", href: `${siteBase}${pair.enPath}` }],
-          ["link", { rel: "alternate", hreflang: "x-default", href: `${siteBase}${pair.zhPath}` }],
+          ["link", { rel: "alternate", hreflang: "zh-CN", href: `${siteBase}${pair.zhPath}` }],
+          ["link", { rel: "alternate", hreflang: "x-default", href: `${siteBase}${pair.enPath}` }],
         );
       }
 
       // 学术首页注入 JSON-LD Person
-      if (rel === "index.md" || rel === "en/index.md") {
+      if (rel === "index.md" || rel === "zh/index.md") {
         pageData.frontmatter.head.push([
           "script",
           { type: "application/ld+json" },

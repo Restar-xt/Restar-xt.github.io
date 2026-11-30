@@ -7,7 +7,7 @@
       <template v-else>
         <h1 class="title">404</h1>
         <span class="title-tip">{{ t("notFound.tip") }}</span>
-        <button class="to-home" @click="router.go(isEn ? '/en/' : '/')">
+        <button class="to-home" @click="router.go(isEn ? '/' : '/zh/')">
           {{ t("notFound.backHome") }}
         </button>
       </template>
@@ -22,18 +22,25 @@ const router = useRouter();
 const { t, isEn } = useI18n();
 const isRedirecting = ref(false);
 
-// 老路由兼容：GitHub Pages 不支持服务端重定向，在此将 /page/:n 自动转到 /blog/page/:n
+// 老路由兼容：/page/:n → /blog/page/:n，/en/* → /*（默认英文）
 onMounted(() => {
   if (typeof window === "undefined") return;
   const pathname = window.location.pathname;
-  const match = pathname.match(/^\/page\/(\d+)\/?$/);
-  if (match) {
-    const num = Number(match[1]);
+  const pageMatch = pathname.match(/^\/page\/(\d+)\/?$/);
+  if (pageMatch) {
+    const num = Number(pageMatch[1]);
     isRedirecting.value = true;
     router.go(num <= 1 ? "/blog" : `/blog/page/${num}`);
   } else if (pathname === "/page" || pathname === "/page/") {
     isRedirecting.value = true;
     router.go("/blog");
+  } else if (pathname === "/en" || pathname === "/en/") {
+    isRedirecting.value = true;
+    router.go("/");
+  } else if (pathname.startsWith("/en/")) {
+    isRedirecting.value = true;
+    const stripped = pathname.replace(/^\/en/, "") || "/";
+    router.go(stripped === "/about" ? "/pages/about" : stripped);
   }
 });
 </script>

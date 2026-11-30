@@ -4,7 +4,7 @@
       <div class="nav-all">
         <!-- 导航栏左侧 -->
         <div class="left-nav">
-          <div class="site-name" @click="router.go(isEn ? '/en/' : '/')">
+          <div class="site-name" @click="router.go(isEn ? '/' : '/zh/')">
             Chasing Light
           </div>
         </div>
@@ -156,8 +156,8 @@ const isBlogArea = computed(() => {
   return (
     p === "/blog" ||
     p.startsWith("/blog/") ||
-    p === "/en/blog" ||
-    p.startsWith("/en/blog/") ||
+    p === "/zh/blog" ||
+    p.startsWith("/zh/blog/") ||
     p.includes("/posts/") ||
     p.startsWith("/pages/archives") ||
     p.startsWith("/pages/categories") ||

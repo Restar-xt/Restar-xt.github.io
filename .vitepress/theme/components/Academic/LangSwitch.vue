@@ -1,4 +1,4 @@
-<!-- 中英双语切换按钮 -->
+<!-- 中英双语切换按钮（默认英文 /，中文 /zh/） -->
 <template>
   <button
     type="button"
@@ -7,9 +7,9 @@
     :aria-label="t('nav.switchLang')"
     @click="switchLanguage"
   >
-    <span :class="{ active: !isEn }">中</span>
-    <span class="slash">/</span>
     <span :class="{ active: isEn }">EN</span>
+    <span class="slash">/</span>
+    <span :class="{ active: !isEn }">中</span>
   </button>
 </template>
 
@@ -23,26 +23,26 @@ const { frontmatter } = useData();
 const store = mainStore();
 const { t, isEn } = useI18n();
 
-// 中英文页面精确映射表
-const zhToEnMap = {
-  "/": "/en/",
-  "/index": "/en/",
-  "/publications": "/en/publications",
-  "/reading-notes": "/en/reading-notes",
-  "/blog": "/en/blog",
-  "/blog/": "/en/blog",
-  "/pages/about": "/en/about",
+// 英文(/) ⇄ 中文(/zh/) 精确映射表
+const enToZhMap = {
+  "/": "/zh/",
+  "/index": "/zh/",
+  "/publications": "/zh/publications",
+  "/reading-notes": "/zh/reading-notes",
+  "/blog": "/zh/blog",
+  "/blog/": "/zh/blog",
+  "/pages/about": "/zh/about",
 };
 
-const enToZhMap = {
-  "/en": "/",
-  "/en/": "/",
-  "/en/index": "/",
-  "/en/publications": "/publications",
-  "/en/reading-notes": "/reading-notes",
-  "/en/blog": "/blog",
-  "/en/blog/": "/blog",
-  "/en/about": "/pages/about",
+const zhToEnMap = {
+  "/zh": "/",
+  "/zh/": "/",
+  "/zh/index": "/",
+  "/zh/publications": "/publications",
+  "/zh/reading-notes": "/reading-notes",
+  "/zh/blog": "/blog",
+  "/zh/blog/": "/blog",
+  "/zh/about": "/pages/about",
 };
 
 const normalizePath = (p) => {
@@ -62,7 +62,7 @@ const switchLanguage = () => {
       router.go(translation);
       return;
     }
-    const targetBlog = targetLang === "en-US" ? "/en/blog" : "/blog";
+    const targetBlog = targetLang === "zh-CN" ? "/zh/blog" : "/blog";
     router.go(targetBlog);
     if (typeof $message !== "undefined") {
       $message.info(t("msg.noTranslation"), { duration: 3500 });
@@ -70,21 +70,21 @@ const switchLanguage = () => {
     return;
   }
 
-  if (targetLang === "en-US") {
-    const mapped = zhToEnMap[current] || zhToEnMap[current + "/"];
-    if (mapped) {
-      router.go(mapped);
-    } else if (current.startsWith("/blog/page/")) {
-      router.go("/en/blog");
-    } else {
-      router.go("/en/");
-    }
-  } else {
+  if (targetLang === "zh-CN") {
     const mapped = enToZhMap[current] || enToZhMap[current + "/"];
     if (mapped) {
       router.go(mapped);
-    } else if (current.startsWith("/en/")) {
-      router.go(current.replace(/^\/en/, "") || "/");
+    } else if (current.startsWith("/blog/page/")) {
+      router.go(`/zh${current}`);
+    } else {
+      router.go("/zh/");
+    }
+  } else {
+    const mapped = zhToEnMap[current] || zhToEnMap[current + "/"];
+    if (mapped) {
+      router.go(mapped);
+    } else if (current.startsWith("/zh/")) {
+      router.go(current.replace(/^\/zh/, "") || "/");
     } else {
       router.go("/");
     }

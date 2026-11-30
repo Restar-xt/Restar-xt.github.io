@@ -5,7 +5,7 @@
       <div class="meta">
         <template v-if="postMetaData.readingNote">
           <div class="categories">
-            <a :href="isEn ? '/en/reading-notes' : '/reading-notes'" class="cat-item">
+            <a :href="isEn ? '/reading-notes' : '/zh/reading-notes'" class="cat-item">
               <i class="iconfont icon-article" />
               <span class="name">← {{ t("reading.backToNotes") }}</span>
             </a>

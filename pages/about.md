@@ -1,10 +1,10 @@
 ---
-title: 关于本站
+title: About & CV
 aside: false
 ---
 
 <script setup>
-import About from "@/views/About.vue"
+import About from "@/views/About.vue";
 </script>
 
 <About />

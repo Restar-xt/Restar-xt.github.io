@@ -28,9 +28,9 @@ import { useI18n } from "@/i18n";
 const { t, tr, isEn } = useI18n();
 
 const resolveLink = (link) => {
-  if (!isEn.value || !link) return link;
+  if (isEn.value || !link) return link;
   if (["/publications", "/reading-notes", "/blog"].includes(link)) {
-    return `/en${link}`;
+    return `/zh${link}`;
   }
   return link;
 };

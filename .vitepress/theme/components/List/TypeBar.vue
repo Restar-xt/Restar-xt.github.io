@@ -9,7 +9,7 @@
       >
         {{ trCat(currentTypeName) }}
       </a>
-      <a :href="isEn ? '/en/blog' : '/blog'" :class="['type-item', { choose: !currentTypeName }]">
+      <a :href="isEn ? '/blog' : '/zh/blog'" :class="['type-item', { choose: !currentTypeName }]">
         {{ t("blog.allPosts") }}
       </a>
       <a
