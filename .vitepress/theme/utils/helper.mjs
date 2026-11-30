@@ -1,5 +1,14 @@
 import { mainStore } from "@/store";
 import { throttle } from "lodash-es";
+import { zh, en } from "@/i18n";
+
+const getActiveDict = (isEn) => {
+  if (typeof isEn === "boolean") return isEn ? en : zh;
+  if (typeof document !== "undefined") {
+    return (document.documentElement.lang || "").toLowerCase().startsWith("en") ? en : zh;
+  }
+  return zh;
+};
 
 /**
  * 计算滚动高度和滚动百分比
@@ -10,11 +19,9 @@ export const calculateScroll = throttle(
       if (typeof window === "undefined" || typeof document === "undefined") return false;
       const store = mainStore();
       const scrollY = window.scrollY || window.pageYOffset;
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const scrollPercentage = ((scrollY / totalHeight) * 100).toFixed(0);
-      // 判断滚动方向
+      const totalHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const scrollPercentage = Math.min(100, Math.max(0, Math.round((scrollY / totalHeight) * 100)));
       const scrollDirection = scrollY > store.scrollData.height ? "down" : "up";
-      // 储存计算结果
       store.scrollData = {
         height: Number(scrollY.toFixed(0)),
         percentage: Number(scrollPercentage),
@@ -30,27 +37,23 @@ export const calculateScroll = throttle(
 
 /**
  * 平滑滚动至目标高度或元素
- * @param {number|HTMLElement} target - 目标高度或元素
+ * @param {number|HTMLElement|string} target - 目标高度或元素
  */
 export const smoothScrolling = (target = 0) => {
   try {
     if (typeof window === "undefined") return false;
     if (typeof target === "number") {
-      // 滚动至指定高度
       window.scrollTo({ top: target, behavior: "smooth" });
     } else if (target instanceof HTMLElement) {
-      // 滚动至元素
-      const top = target.getBoundingClientRect().top - 80;
+      const top = target.getBoundingClientRect().top + window.scrollY - 80;
       window.scrollTo({ top, behavior: "smooth" });
     } else if (typeof target === "string" && target.startsWith("#")) {
-      // 滚动至 ID
       const element = document.querySelector(target);
       if (element) {
-        const top = element.getBoundingClientRect().top - 80;
+        const top = element.getBoundingClientRect().top + window.scrollY - 80;
         window.scrollTo({ top, behavior: "smooth" });
       }
     } else {
-      // 滚动至顶部
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   } catch (error) {
@@ -59,101 +62,82 @@ export const smoothScrolling = (target = 0) => {
 };
 
 /**
- * 格式化时间戳为相应的日期格式
- * 如果时间戳表示的时间为7天内，则返回 'n天内'
- * 如果时间戳表示的时间为7天之后但在当年，则返回 '月/日'
- * 如果时间戳表示的时间在当年之前，则返回 '年/月/日'
- * @param {number} timestamp - 时间戳（以毫秒为单位）
- * @return {string} 返回日期格式的字符串
+ * 格式化时间戳为相应的日期格式（支持中英双语）
  */
-export const formatTimestamp = (timestamp) => {
-  let now = new Date();
-  // 获取今天0点
-  let today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  // 获取昨天0点
-  let yesterday = new Date(today.getTime() - 1000 * 60 * 60 * 24);
-  let targetDate = new Date(timestamp);
-  // 是否为昨天
+export const formatTimestamp = (timestamp, isEn) => {
+  const dict = getActiveDict(isEn);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const yesterday = new Date(today.getTime() - 1000 * 60 * 60 * 24);
+  const targetDate = new Date(timestamp);
+
   if (targetDate >= yesterday && targetDate < today) {
-    return "1天前";
-  } else {
-    let difference = Math.floor((today - targetDate) / (1000 * 60 * 60 * 24));
-    if (difference <= 0) {
-      return "今日内";
-    } else if (difference < 7) {
-      return `${difference}天前`;
-    } else {
-      let year = targetDate.getFullYear();
-      let month = targetDate.getMonth() + 1;
-      let day = targetDate.getDate();
-      if (year === now.getFullYear()) {
-        return `${month}/${day}`;
-      } else {
-        return `${year}/${month}/${day}`;
-      }
-    }
+    return dict.date.oneDayAgo;
   }
+  const difference = Math.floor((today - targetDate) / (1000 * 60 * 60 * 24));
+  if (difference <= 0) {
+    return dict.date.today;
+  }
+  if (difference < 7) {
+    return dict.date.daysAgo.replace("{n}", String(difference));
+  }
+  const year = targetDate.getFullYear();
+  const month = targetDate.getMonth() + 1;
+  const day = targetDate.getDate();
+  if (year === now.getFullYear()) {
+    return `${month}/${day}`;
+  }
+  return `${year}/${month}/${day}`;
 };
 
 /**
  * 计算给定日期与当前日期相差的天数
- * @param {string} dateStr - 要计算差值的日期，为字符串形式
- * @returns {number} 天数差值
  */
 export const daysFromNow = (dateStr) => {
   const currentDate = new Date();
   const inputDate = new Date(dateStr);
   const timeDiff = currentDate - inputDate;
-  const dayDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
-  return dayDiff;
+  return Math.max(0, Math.floor(timeDiff / (1000 * 60 * 60 * 24)));
 };
 
 /**
  * 随机前往一篇文章
- * @param {Object} postData - 文章数据
- * @returns {number} 天数差值
  */
 let lastIndex = -1;
 export const shufflePost = (postData) => {
+  if (!postData?.length) return "/blog";
   let randomIndex;
   do {
-    // 随机生成一个索引值
     randomIndex = Math.floor(Math.random() * postData.length);
   } while (randomIndex === lastIndex && postData.length > 1);
-  // 更新上一次的索引值
   lastIndex = randomIndex;
-  // 随机文章
-  const randomPost = postData[randomIndex];
-  console.log(randomPost);
-  // 跳转到随机文章
-  return randomPost.regularPath;
+  return postData[randomIndex].regularPath;
 };
 
 /**
  * 复制文本到剪贴板
- * @param {string} data 要复制到剪贴板的文本
  */
-export const copyText = async (data) => {
+export const copyText = async (data, isEn) => {
+  const dict = getActiveDict(isEn);
   if (navigator.clipboard) {
     try {
       await navigator.clipboard.writeText(data);
-      $message.success("复制成功，在转载时请标注本文地址");
+      if (typeof $message !== "undefined") $message.success(dict.msg.copied);
     } catch (error) {
       console.error("复制出错：", error);
-      $message.error("复制出现错误，请重试");
+      if (typeof $message !== "undefined") $message.error(dict.msg.copyFailed);
     }
   } else {
-    // 如果浏览器不支持 navigator.clipboard
     const textArea = document.createElement("textarea");
     textArea.value = data;
     document.body.appendChild(textArea);
     textArea.select();
     try {
       document.execCommand("copy");
-      $message.success("复制成功，在转载时请标注本文地址");
+      if (typeof $message !== "undefined") $message.success(dict.msg.copied);
     } catch (err) {
       console.error("复制出错：", err);
-      $message.error("复制出现错误，请重试");
+      if (typeof $message !== "undefined") $message.error(dict.msg.copyFailed);
     } finally {
       document.body.removeChild(textArea);
     }
@@ -161,37 +145,25 @@ export const copyText = async (data) => {
 };
 
 /**
- * 获取根据当前时间的问候语
- * @returns {string} 当前时间对应的问候语
+ * 获取根据当前时间的问候语（支持中英双语）
  */
-export const getGreetings = () => {
+export const getGreetings = (isEn) => {
+  const dict = getActiveDict(isEn);
   const hour = new Date().getHours();
-  let hello;
-  if (hour < 6) {
-    hello = "凌晨好，昨晚睡得怎么样？";
-  } else if (hour < 9) {
-    hello = "早上好，今天也要开心哦！";
-  } else if (hour < 12) {
-    hello = "上午好，今天也要加油哦！";
-  } else if (hour < 14) {
-    hello = "中午好，吃饱了精神好！";
-  } else if (hour < 17) {
-    hello = "下午好，继续加油！";
-  } else if (hour < 19) {
-    hello = "傍晚好，是时候放松一下了！";
-  } else if (hour < 22) {
-    hello = "晚上好，是时候休息了！";
-  } else {
-    hello = "夜深了，明天继续加油！";
-  }
-  return hello;
+  if (hour < 6) return dict.aside.greetings.earlyMorning;
+  if (hour < 9) return dict.aside.greetings.morning;
+  if (hour < 12) return dict.aside.greetings.forenoon;
+  if (hour < 14) return dict.aside.greetings.noon;
+  if (hour < 17) return dict.aside.greetings.afternoon;
+  if (hour < 19) return dict.aside.greetings.evening;
+  if (hour < 22) return dict.aside.greetings.night;
+  return dict.aside.greetings.lateNight;
 };
 
 // 打乱数组 - Fisher-Yates 洗牌算法
 export const shuffleArray = (array) => {
   for (let i = array.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    // 解构赋值进行元素互换
     [array[i], array[j]] = [array[j], array[i]];
   }
   return array;
@@ -206,12 +178,8 @@ export const specialDayGray = () => {
     { date: "9-18", name: "九·一八事变纪念日" },
     { date: "12-13", name: "南京大屠杀死难者国家公祭日" },
   ];
-  // 获取当天日期
   const today = new Date();
-  const month = today.getMonth() + 1;
-  const day = today.getDate();
-  const currentDate = `${month}-${day}`;
-  // 查找纪念日
+  const currentDate = `${today.getMonth() + 1}-${today.getDate()}`;
   const specialDay = specialDays.find((day) => day.date === currentDate);
   if (specialDay) {
     document.documentElement.classList.add("gray");

@@ -27,27 +27,34 @@
         </div>
       </div>
       <h1 class="title">
-        {{ postMetaData.title || "未命名文章" }}
+        {{ postMetaData.title || t("post.untitled") }}
       </h1>
       <div class="other-meta">
         <span class="meta date">
           <i class="iconfont icon-date" />
-          {{ formatTimestamp(postMetaData.date) }}
+          {{ formatTimestamp(postMetaData.date, isEn) }}
         </span>
         <span class="update meta">
           <i class="iconfont icon-time" />
-          {{ formatTimestamp(page?.lastUpdated || postMetaData.lastModified) }}
+          {{ formatTimestamp(page?.lastUpdated || postMetaData.lastModified, isEn) }}
         </span>
+        <a
+          v-if="frontmatter.translation"
+          :href="frontmatter.translation"
+          class="meta translation-link"
+        >
+          🌐 {{ t("post.readTranslation") }}
+        </a>
       </div>
     </div>
     <div class="post-content">
       <article class="post-article s-card">
         <!-- 过期提醒 -->
         <div class="expired s-card" v-if="postMetaData?.expired >= 180">
-          本文发表于 <strong>{{ postMetaData?.expired }}</strong> 天前，其中的信息可能已经事过境迁
+          {{ t("post.expiredNotice", { days: postMetaData?.expired }) }}
         </div>
         <section v-if="frontmatter.articleGPT && frontmatter.articleGPT !== '暂无'" class="post-summary">
-          <h2>文章摘要</h2>
+          <h2>{{ t("post.summary") }}</h2>
           <p>{{ frontmatter.articleGPT }}</p>
         </section>
         <!-- 文章内容 -->
@@ -84,8 +91,10 @@
 import { formatTimestamp } from "@/utils/helper";
 import { generateId } from "@/utils/commonTools";
 import initFancybox from "@/utils/initFancybox";
+import { useI18n } from "@/i18n";
 
 const { page, theme, frontmatter } = useData();
+const { t, isEn } = useI18n();
 
 // 获取对应文章数据
 const postMetaData = computed(() => {

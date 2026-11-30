@@ -1,26 +1,26 @@
 <template>
   <div class="copyright s-card">
     <div class="title">
-      <span class="post-name">{{ postData?.title || "未命名文章" }}</span>
+      <span class="post-name">{{ postData?.title || t("post.untitled") }}</span>
       <a :href="theme.siteMeta.site + route.path" class="post-link" target="_blank">
         {{ theme.siteMeta.site + route.path }}
       </a>
     </div>
     <div class="post-meta">
       <div class="meta-item">
-        <span class="tip">作者</span>
+        <span class="tip">{{ t("post.author") }}</span>
         <span class="name">{{ theme.siteMeta.author.name }}</span>
       </div>
       <div class="meta-item">
-        <span class="tip">发布于</span>
-        <span class="name">{{ formatTimestamp(postData?.date) }}</span>
+        <span class="tip">{{ t("post.publishedAt") }}</span>
+        <span class="name">{{ formatTimestamp(postData?.date, isEn) }}</span>
       </div>
       <div class="meta-item">
-        <span class="tip">更新于</span>
-        <span class="name">{{ formatTimestamp(postData?.lastModified) }}</span>
+        <span class="tip">{{ t("post.updatedAt") }}</span>
+        <span class="name">{{ formatTimestamp(postData?.lastModified, isEn) }}</span>
       </div>
       <div class="meta-item cc">
-        <span class="tip">许可协议</span>
+        <span class="tip">{{ t("post.license") }}</span>
         <a
           class="name"
           href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans"
@@ -30,14 +30,16 @@
         </a>
       </div>
     </div>
-    <span class="meta-tip">署名-非商业性使用-相同方式共享 4.0 国际</span>
+    <span class="meta-tip">{{ t("post.licenseDesc") }}</span>
   </div>
 </template>
 
 <script setup>
 import { formatTimestamp } from "@/utils/helper";
+import { useI18n } from "@/i18n";
 
 const { theme } = useData();
+const { t, isEn } = useI18n();
 const props = defineProps({
   // 文章数据
   postData: {

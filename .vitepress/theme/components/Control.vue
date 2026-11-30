@@ -13,12 +13,12 @@
         <div class="control-content" @click.stop>
           <!-- 功能菜单 -->
           <div class="menu">
-            <div class="menu-item open" title="显示模式切换" @click.stop="store.changeThemeType">
+            <div class="menu-item open" :title="t('settings.themeSwitch')" @click.stop="store.changeThemeType">
               <i :class="`iconfont icon-${store.themeType}`"></i>
             </div>
             <div
               :class="['menu-item', { open: store.backgroundBlur }]"
-              title="背景模糊开关"
+              :title="t('settings.bgBlur')"
               @click.stop="store.changeShowStatus('backgroundBlur')"
             >
               <i class="iconfont icon-blur"></i>
@@ -32,8 +32,10 @@
 
 <script setup>
 import { mainStore } from "@/store";
+import { useI18n } from "@/i18n";
 
 const store = mainStore();
+const { t } = useI18n();
 
 const closeControlRef = ref(null);
 

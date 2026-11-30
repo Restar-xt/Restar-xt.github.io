@@ -9,6 +9,8 @@ import {
 } from "./theme/utils/getPostData.mjs";
 import { jumpRedirect } from "./theme/utils/commonTools.mjs";
 import { getThemeConfig } from "./init.mjs";
+import { navZh, navEn, sitemapZh, sitemapEn } from "./theme/assets/themeConfig.mjs";
+import profile from "./theme/data/profile.mjs";
 import markdownConfig from "./theme/utils/markdownConfig.mjs";
 import AutoImport from "unplugin-auto-import/vite";
 import Components from "unplugin-vue-components/vite";
@@ -20,12 +22,79 @@ const postData = await getAllPosts();
 // 获取主题配置
 const themeConfig = await getThemeConfig();
 
+// 中英文页面对应关系（用于 hreflang 注入）
+const pairedRoutes = [
+  { zhFile: "index.md", enFile: "en/index.md", zhPath: "/", enPath: "/en/" },
+  {
+    zhFile: "publications.md",
+    enFile: "en/publications.md",
+    zhPath: "/publications",
+    enPath: "/en/publications",
+  },
+  { zhFile: "blog/index.md", enFile: "en/blog/index.md", zhPath: "/blog", enPath: "/en/blog" },
+  {
+    zhFile: "pages/about.md",
+    enFile: "en/about.md",
+    zhPath: "/pages/about",
+    enPath: "/en/about",
+  },
+];
+
+// JSON-LD Person 结构化数据（注入学术首页）
+const buildPersonJsonLd = (siteUrl) => {
+  const sameAs = [profile.links?.github, profile.links?.scholar, profile.links?.orcid].filter(
+    Boolean,
+  );
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile.name.en,
+    alternateName: profile.name.zh,
+    url: siteUrl,
+    email: profile.links?.email,
+    jobTitle: profile.role.en,
+    affiliation: {
+      "@type": "Organization",
+      name: profile.affiliation.en,
+    },
+    knowsAbout: profile.researchInterests.map((i) => i.en),
+    ...(sameAs.length ? { sameAs } : {}),
+  });
+};
+
 // https://vitepress.dev/reference/site-config
 export default withPwa(
   defineConfig({
-    title: themeConfig.siteMeta.title,
-    description: themeConfig.siteMeta.description,
-    lang: themeConfig.siteMeta.lang,
+    // 双语 locales 配置
+    locales: {
+      root: {
+        label: "简体中文",
+        lang: "zh-CN",
+        title: `${profile.name.zh} | StarBling`,
+        description: "光学设计 · 全景环带成像 · 学习记录",
+        themeConfig: {
+          nav: navZh,
+          footer: {
+            ...themeConfig.footer,
+            sitemap: sitemapZh,
+          },
+        },
+      },
+      en: {
+        label: "English",
+        lang: "en-US",
+        link: "/en/",
+        title: `${profile.name.en} | StarBling`,
+        description: "Optical Design · Panoramic Annular Imaging",
+        themeConfig: {
+          nav: navEn,
+          footer: {
+            ...themeConfig.footer,
+            sitemap: sitemapEn,
+          },
+        },
+      },
+    },
     // 简洁的 URL
     cleanUrls: true,
     // 最后更新时间戳
@@ -59,14 +128,35 @@ export default withPwa(
     },
     // 构建排除
     srcExclude: ["**/README.md", "**/TODO.md"],
-    // transformHead
+    // transformPageData: canonical + hreflang + Person JSON-LD
     transformPageData: async (pageData) => {
-      // canonical URL
-      const canonicalUrl = `${themeConfig.siteMeta.site}/${pageData.relativePath}`
+      const siteBase = themeConfig.siteMeta.site.replace(/\/$/, "");
+      const rel = pageData.relativePath.replace(/\\/g, "/");
+      const canonicalUrl = `${siteBase}/${rel}`
         .replace(/index\.md$/, "")
         .replace(/\.md$/, "");
+
       pageData.frontmatter.head ??= [];
       pageData.frontmatter.head.push(["link", { rel: "canonical", href: canonicalUrl }]);
+
+      // 注入 hreflang
+      const pair = pairedRoutes.find((p) => p.zhFile === rel || p.enFile === rel);
+      if (pair) {
+        pageData.frontmatter.head.push(
+          ["link", { rel: "alternate", hreflang: "zh-CN", href: `${siteBase}${pair.zhPath}` }],
+          ["link", { rel: "alternate", hreflang: "en", href: `${siteBase}${pair.enPath}` }],
+          ["link", { rel: "alternate", hreflang: "x-default", href: `${siteBase}${pair.zhPath}` }],
+        );
+      }
+
+      // 学术首页注入 JSON-LD Person
+      if (rel === "index.md" || rel === "en/index.md") {
+        pageData.frontmatter.head.push([
+          "script",
+          { type: "application/ld+json" },
+          buildPersonJsonLd(siteBase),
+        ]);
+      }
     },
     // transformHtml
     transformHtml: (html) => {
@@ -158,7 +248,7 @@ export default withPwa(
           },
         ],
         // 缓存文件
-        globPatterns: ["**/*.{js,css,html,ico,png,jpg,jpeg,gif,svg,woff2,ttf}"],
+        globPatterns: ["**/*.{js,css,html,ico,png,jpg,jpeg,gif,svg,woff2}"],
         // 排除路径
         navigateFallbackDenylist: [/^\/sitemap.xml$/, /^\/rss.xml$/, /^\/robots.txt$/],
       },
@@ -168,8 +258,8 @@ export default withPwa(
         description: themeConfig.siteMeta.description,
         display: "standalone",
         start_url: "/",
-        theme_color: "#fff",
-        background_color: "#efefef",
+        theme_color: "#1f5f9e",
+        background_color: "#f6f7f9",
         icons: [
           {
             src: "/images/logo/favicon-32x32.webp",

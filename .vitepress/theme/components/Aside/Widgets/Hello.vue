@@ -6,12 +6,12 @@
       <div class="site-logo">
         <Clock />
       </div>
-      <span class="site-desc" v-html="theme.aside.hello.text" />
+      <span class="site-desc" v-html="t('aside.helloText')" />
     </div>
     <div class="info">
       <div class="name">
         <span class="author">{{ theme.siteMeta.author.name }}</span>
-        <span class="desc">{{ theme.siteMeta.description }}</span>
+        <span class="desc">{{ site.description }}</span>
       </div>
       <div class="link">
         <a href="https://github.com/Restar-xt/" target="_blank" class="social-link">
@@ -27,32 +27,37 @@
 
 <script setup>
 import { getGreetings } from "@/utils/helper";
+import { useI18n } from "@/i18n";
 
-const { theme } = useData();
+const { theme, site } = useData();
+const { t, isEn } = useI18n();
 
 // 问候数据
 const helloClick = ref(0);
 const helloTimeOut = ref(null);
-const helloText = ref(getGreetings());
+const helloText = ref(getGreetings(isEn.value));
 
 // 恢复问候语
 const resetHello = () => {
   helloClick.value = 0;
-  helloText.value = getGreetings();
+  helloText.value = getGreetings(isEn.value);
 };
+
+watch(isEn, () => resetHello());
 
 // 更改问候语
 const changeHello = () => {
   clearTimeout(helloTimeOut.value);
   helloClick.value++;
+  const eggs = t("aside.easterEgg");
   if (helloClick.value === 1) {
-    helloText.value = "点这里干什么？";
+    helloText.value = eggs[0];
   } else if (helloClick.value === 2) {
-    helloText.value = "怎么还点？";
+    helloText.value = eggs[1];
   } else if (helloClick.value === 3) {
-    helloText.value = "那你点吧！";
+    helloText.value = eggs[2];
   } else if (helloClick.value === 100) {
-    helloText.value = "怎么还在点？？？";
+    helloText.value = eggs[3];
   } else {
     helloText.value = `x ${helloClick.value - 3}`;
   }

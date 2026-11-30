@@ -1,10 +1,10 @@
 <template>
   <div v-if="type === 'text'" :class="['banner', bannerType]" id="main-banner">
-    <h1 class="title">你好，欢迎来到{{ theme.siteMeta.title }}</h1>
+    <h1 class="title">{{ t("blog.welcome") }}{{ site.title }}</h1>
     <div class="subtitle">
       <Transition name="fade" mode="out-in">
         <span :key="hitokotoData?.hitokoto" class="text">
-          {{ hitokotoData?.hitokoto ? hitokotoData?.hitokoto : theme.siteMeta.description }}
+          {{ hitokotoData?.hitokoto ? hitokotoData?.hitokoto : site.description }}
         </span>
       </Transition>
     </div>
@@ -43,9 +43,11 @@
 <script setup>
 import { mainStore } from "@/store";
 import { getHitokoto } from "@/api";
+import { useI18n } from "@/i18n";
 
 const store = mainStore();
-const { theme } = useData();
+const { site } = useData();
+const { t, isEn } = useI18n();
 const props = defineProps({
   // 类型
   type: {
@@ -85,15 +87,16 @@ const hitokotoTimeOut = ref(null);
 // banner
 const bannerType = ref(null);
 
-// 获取一言数据
+// 获取一言数据（仅中文模式）
 const getHitokotoData = async () => {
+  if (isEn.value) return;
   try {
     const result = await getHitokoto();
     const { hitokoto, from, from_who } = result;
     hitokotoData.value = { hitokoto, from, from_who };
   } catch (error) {
-    $message.error("一言获取失败");
-    console.error("一言获取失败：", error);
+    if (typeof $message !== "undefined") $message.error(t("msg.hitokotoFailed"));
+    console.error("Hitokoto fetch error:", error);
   }
 };
 
@@ -149,9 +152,9 @@ onBeforeUnmount(() => {
     }
   }
   .title {
-    font-family: "Site Title";
-    font-weight: bold;
-    font-size: 2.75rem;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 2.5rem;
   }
   .subtitle {
     width: 80%;

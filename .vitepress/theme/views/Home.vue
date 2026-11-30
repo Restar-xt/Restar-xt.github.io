@@ -1,13 +1,17 @@
-<!-- 首页 -->
+<!-- 博客列表页（/blog 及 /en/blog，原首页） -->
 <template>
   <div class="home">
     <Banner v-if="showHeader" :height="store.bannerType" />
     <div class="home-content">
       <div class="posts-content">
+        <!-- 英文博客尚无英文文章时的提示 -->
+        <div v-if="showEnFallbackNotice" class="en-fallback-notice s-card">
+          {{ t("blog.enFallbackNotice") }}
+        </div>
         <!-- 分类总览 -->
         <TypeBar :type="showTags ? 'tags' : 'categories'" />
         <!-- 文章列表 -->
-        <PostList :listData="postData" />
+        <PostList :listData="postData" :showLangBadge="showEnFallbackNotice" />
         <!-- 分页 -->
         <Pagination
           :total="allListTotal"
@@ -19,7 +23,9 @@
               ? `/pages/categories/${showCategories}`
               : showTags
                 ? `/pages/tags/${showTags}`
-                : ''
+                : isEn
+                  ? '/en/blog'
+                  : '/blog'
           "
         />
       </div>
@@ -31,9 +37,12 @@
 
 <script setup>
 import { mainStore } from "@/store";
+import { useI18n } from "@/i18n";
 
 const { theme } = useData();
 const store = mainStore();
+const { t, isEn } = useI18n();
+
 const props = defineProps({
   // 显示首页头部
   showHeader: {
@@ -60,16 +69,35 @@ const props = defineProps({
 // 每页文章数
 const postSize = theme.value.postSize;
 
-// 列表总数量
-const allListTotal = computed(() => {
-  const data = props.showCategories
-    ? theme.value.categoriesData[props.showCategories]?.articles
-    : props.showTags
-      ? theme.value.tagsData[props.showTags]?.articles
-      : theme.value.postData;
-  // 返回数量
-  return data ? data.length : 0;
+// 英文博客：优先仅展示 lang: en 文章，没有则展示全部文章并标出语言
+const enOnlyPosts = computed(() =>
+  (theme.value.postData || []).filter((p) => (p.lang || "zh-CN").toLowerCase().startsWith("en")),
+);
+
+const showEnFallbackNotice = computed(
+  () =>
+    isEn.value &&
+    !props.showCategories &&
+    !props.showTags &&
+    enOnlyPosts.value.length === 0 &&
+    (theme.value.postData || []).length > 0,
+);
+
+const sourceList = computed(() => {
+  if (props.showCategories) {
+    return theme.value.categoriesData[props.showCategories]?.articles || [];
+  }
+  if (props.showTags) {
+    return theme.value.tagsData[props.showTags]?.articles || [];
+  }
+  if (isEn.value && enOnlyPosts.value.length > 0) {
+    return enOnlyPosts.value;
+  }
+  return theme.value.postData || [];
 });
+
+// 列表总数量
+const allListTotal = computed(() => sourceList.value.length);
 
 // 获得当前页数
 const getCurrentPage = () => {
@@ -87,22 +115,7 @@ const getCurrentPage = () => {
 // 根据页数计算列表数据
 const postData = computed(() => {
   const page = getCurrentPage();
-  console.log("当前页数：", page);
-  let data = null;
-  // 分类数据
-  if (props.showCategories) {
-    data = theme.value.categoriesData[props.showCategories]?.articles;
-  }
-  // 标签数据
-  else if (props.showTags) {
-    data = theme.value.tagsData[props.showTags]?.articles;
-  }
-  // 文章数据
-  else {
-    data = theme.value.postData;
-  }
-  // 返回列表
-  return data ? data.slice(page * postSize, page * postSize + postSize) : [];
+  return sourceList.value.slice(page * postSize, page * postSize + postSize);
 });
 
 // 恢复滚动位置
@@ -128,6 +141,15 @@ onMounted(() => {
     .posts-content {
       width: calc(100% - 300px);
       transition: width 0.3s;
+      .en-fallback-notice {
+        margin-bottom: 1rem;
+        padding: 0.75rem 1.1rem;
+        font-size: 0.88rem;
+        color: var(--main-font-second-color);
+        border-left: 4px solid var(--main-color);
+        border-radius: 6px 12px 12px 6px;
+        cursor: default;
+      }
     }
     .main-aside {
       width: 300px;

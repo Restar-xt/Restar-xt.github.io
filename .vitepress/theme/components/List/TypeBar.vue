@@ -9,7 +9,9 @@
       >
         {{ currentTypeName }}
       </a>
-      <a href="/" :class="['type-item', { choose: !currentTypeName }]">首页</a>
+      <a :href="isEn ? '/en/blog' : '/blog'" :class="['type-item', { choose: !currentTypeName }]">
+        {{ t("blog.allPosts") }}
+      </a>
       <a
         v-for="(_, key, index) in theme.categoriesData"
         :key="index"
@@ -21,7 +23,7 @@
     </div>
     <a href="/pages/categories" class="more-type">
       <i class="iconfont icon-arrow-right" />
-      更多
+      {{ t("blog.more") }}
     </a>
   </div>
   <div v-else-if="type === 'tags'" class="type-bar s-card hover">
@@ -42,22 +44,24 @@
     </div>
     <a href="/pages/tags" class="more-type">
       <i class="iconfont icon-arrow-right" />
-      更多
+      {{ t("blog.more") }}
     </a>
   </div>
 </template>
 
 <script setup>
+import { useI18n } from "@/i18n";
+
 const { theme, params } = useData();
-const props = defineProps({
-  // 显示类别
+const { t, isEn } = useI18n();
+
+defineProps({
   type: {
     type: String,
     default: "categories",
   },
 });
 
-// 获取当前路由路径
 const currentTypeName = computed(() => {
   return params.value?.name || null;
 });
@@ -91,9 +95,9 @@ const currentTypeName = computed(() => {
     .type-item {
       display: flex;
       align-items: center;
-      padding: 0.1rem 0.5rem;
+      padding: 0.1rem 0.6rem;
       margin-right: 6px;
-      font-weight: bold;
+      font-weight: 600;
       border-radius: 8px;
       white-space: nowrap;
       height: 30px;
@@ -108,7 +112,7 @@ const currentTypeName = computed(() => {
         border-radius: 8px;
       }
       &.choose {
-        color: var(--main-card-background);
+        color: var(--badge-text);
         background-color: var(--main-color);
         .num {
           color: var(--main-color);
@@ -118,7 +122,7 @@ const currentTypeName = computed(() => {
         display: none;
       }
       &:hover {
-        color: var(--main-card-background);
+        color: var(--badge-text);
         background-color: var(--main-color);
       }
     }

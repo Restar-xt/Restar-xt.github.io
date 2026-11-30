@@ -3,112 +3,139 @@
   <div class="settings">
     <div class="set-btn s-card" @click="store.changeShowStatus('showSeetings')">
       <i class="iconfont icon-style"></i>
-      <span class="set-text">个性化配置</span>
+      <span class="set-text">{{ t("settings.title") }}</span>
     </div>
     <!-- 设置面板 -->
     <Modal
       :show="store.showSeetings"
-      title="个性化配置"
+      :title="t('settings.title')"
       titleIcon="style"
       @mask-click="store.changeShowStatus('showSeetings')"
       @modal-close="store.changeShowStatus('showSeetings')"
     >
       <div class="set-list">
-        <span class="title">字体</span>
+        <!-- 语言 -->
+        <span class="title">{{ t("settings.language") }}</span>
         <div class="set-item">
-          <span class="set-label">全站字体</span>
+          <span class="set-label">{{ t("settings.siteLanguage") }}</span>
+          <div class="set-options">
+            <span
+              :class="['options', { choose: !isEn }]"
+              @click="switchSiteLang('zh')"
+            >
+              简体中文
+            </span>
+            <span
+              :class="['options', { choose: isEn }]"
+              @click="switchSiteLang('en')"
+            >
+              English
+            </span>
+          </div>
+        </div>
+
+        <!-- 字体 -->
+        <span class="title">{{ t("settings.font") }}</span>
+        <div class="set-item">
+          <span class="set-label">{{ t("settings.siteFont") }}</span>
           <div class="set-options">
             <span
               :class="['options', { choose: fontFamily === 'hmos' }]"
               @click="fontFamily = 'hmos'"
             >
-              HarmonyOS Sans
+              {{ t("settings.fontHmos") }}
             </span>
             <span
               :class="['options', { choose: fontFamily === 'lxgw' }]"
               @click="fontFamily = 'lxgw'"
             >
-              霞鹜文楷
+              {{ t("settings.fontLxgw") }}
             </span>
           </div>
         </div>
         <div class="set-item">
-          <span class="set-label">全站字体大小</span>
+          <span class="set-label">{{ t("settings.fontSize") }}</span>
           <div class="set-options">
             <span class="options" @click="store.changeFontSize(false)"> - </span>
             <span class="num">{{ fontSize }}</span>
             <span class="options" @click="store.changeFontSize(true)"> + </span>
           </div>
         </div>
-        <span class="title">壁纸个性化</span>
+
+        <!-- 壁纸个性化 -->
+        <span class="title">{{ t("settings.wallpaper") }}</span>
         <div class="set-item">
-          <span class="set-label">全站背景</span>
+          <span class="set-label">{{ t("settings.siteBackground") }}</span>
           <div class="set-options">
             <span
               :class="['options', { choose: backgroundType === 'close' }]"
               @click="backgroundType = 'close'"
             >
-              关闭
+              {{ t("settings.bgClose") }}
             </span>
             <span
               :class="['options', { choose: backgroundType === 'patterns' }]"
               @click="backgroundType = 'patterns'"
             >
-              纹理
+              {{ t("settings.bgPatterns") }}
             </span>
             <span
               :class="['options', { choose: backgroundType === 'image' }]"
               @click="(backgroundType = 'image'), (themeType = 'dark')"
             >
-              图片
+              {{ t("settings.bgImage") }}
             </span>
           </div>
         </div>
         <div v-if="backgroundType === 'image'" class="set-item">
-          <span class="set-label">背景图片地址</span>
+          <span class="set-label">{{ t("settings.bgUrl") }}</span>
           <div class="set-options">
             <input
               v-model="backgroundUrl"
               type="url"
               pattern="https?://.+"
-              title="请输入有效的网址，例如：http://www.example.com"
+              :title="t('settings.bgUrlTip')"
               required
             />
           </div>
         </div>
-        <span class="title">首页样式</span>
+
+        <!-- 博客样式 -->
+        <span class="title">{{ t("settings.homeStyle") }}</span>
         <div class="set-item">
-          <span class="set-label">Banner 高度</span>
+          <span class="set-label">{{ t("settings.bannerHeight") }}</span>
           <div class="set-options">
             <span
               :class="['options', { choose: bannerType === 'half' }]"
               @click="bannerType = 'half'"
             >
-              半屏
+              {{ t("settings.bannerHalf") }}
             </span>
             <span
               :class="['options', { choose: bannerType === 'full' }]"
               @click="bannerType = 'full'"
             >
-              全屏
+              {{ t("settings.bannerFull") }}
             </span>
           </div>
         </div>
-        <span class="title">杂项调整</span>
+
+        <!-- 杂项调整 -->
+        <span class="title">{{ t("settings.misc") }}</span>
         <div class="set-item">
-          <span class="set-label">额外信息显示位置</span>
+          <span class="set-label">{{ t("settings.extraInfoPos") }}</span>
           <div class="set-options">
             <span
               :class="['options', { choose: infoPosition === 'normal' }]"
               @click="infoPosition = 'normal'"
             >
-              默认位置
+              {{ t("settings.posNormal") }}
             </span>
             <span
               :class="['options', { choose: infoPosition === 'fixed' }]"
               @click="infoPosition = 'fixed'"
             >
-              右下角
+              {{ t("settings.posFixed") }}
             </span>
           </div>
         </div>
@@ -120,10 +147,41 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { mainStore } from "@/store";
+import { useI18n } from "@/i18n";
 
+const route = useRoute();
+const router = useRouter();
+const { frontmatter } = useData();
 const store = mainStore();
+const { t, isEn } = useI18n();
 const { themeType, fontFamily, fontSize, infoPosition, backgroundType, backgroundUrl, bannerType } =
   storeToRefs(store);
+
+const switchSiteLang = (target) => {
+  if ((target === "en" && isEn.value) || (target === "zh" && !isEn.value)) return;
+  store.preferredLang = target === "en" ? "en-US" : "zh-CN";
+  store.changeShowStatus("showSeetings");
+
+  const current = decodeURIComponent(route.path || "/").replace(/\.html$/, "").replace(/\/$/, "") || "/";
+  if (current.includes("/posts/")) {
+    if (frontmatter.value?.translation) {
+      router.go(frontmatter.value.translation);
+    } else {
+      router.go(target === "en" ? "/en/blog" : "/blog");
+      if (typeof $message !== "undefined") $message.info(t("msg.noTranslation"), { duration: 3500 });
+    }
+    return;
+  }
+
+  const mapToEn = { "/": "/en/", "/publications": "/en/publications", "/blog": "/en/blog", "/pages/about": "/en/about" };
+  const mapToZh = { "/en": "/", "/en/publications": "/publications", "/en/blog": "/blog", "/en/about": "/pages/about" };
+
+  if (target === "en") {
+    router.go(mapToEn[current] || "/en/");
+  } else {
+    router.go(mapToZh[current] || "/");
+  }
+};
 </script>
 
 <style lang="scss" scoped>
@@ -153,12 +211,12 @@ const { themeType, fontFamily, fontSize, infoPosition, backgroundType, backgroun
       transition: opacity 0.3s;
     }
     &:hover {
-      width: 140px;
-      color: var(--main-card-background);
+      width: 148px;
+      color: var(--badge-text);
       border-color: var(--main-color);
       background-color: var(--main-color);
       .iconfont {
-        color: var(--main-card-background);
+        color: var(--badge-text);
       }
       .set-text {
         opacity: 1;
@@ -197,18 +255,19 @@ const { themeType, fontFamily, fontSize, infoPosition, backgroundType, backgroun
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.9375rem;
+        font-size: 0.9rem;
         border-radius: 8px;
-        margin: 4px 8px;
-        padding: 6px 8px;
+        margin: 4px 6px;
+        padding: 6px 10px;
         min-width: 30px;
         background-color: var(--main-card-border);
+        cursor: pointer;
         transition:
           color 0.3s,
           background-color 0.3s;
         &.choose,
         &:hover {
-          color: var(--main-card-background);
+          color: var(--badge-text);
           background-color: var(--main-color);
           box-shadow: 0 8px 16px -4px var(--main-border-shadow);
         }
@@ -239,10 +298,8 @@ const { themeType, fontFamily, fontSize, infoPosition, backgroundType, backgroun
       align-items: flex-start;
       .set-options {
         margin-top: 8px;
-        .options {
-          &:first-child {
-            margin-left: 0;
-          }
+        .options:first-child {
+          margin-left: 0;
         }
       }
     }

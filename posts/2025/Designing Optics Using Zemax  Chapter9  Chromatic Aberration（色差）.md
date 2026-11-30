@@ -7,7 +7,7 @@ description: 本笔记参考 《Designing Optics Using Zemax》
 articleGPT: 本章主要介绍在在将镜头输入 OpticStudio® 后，如何分析系统色差。
 references:
   - title: 《Designing Optics Using Zemax OpticStudio》
-  - url: https://ebooks.spiedigitallibrary.org/ebooks/PM/designing-optics-using-zemax-opticstudio/eISBN-9781510668577/10.1117/3.100004
+    url: https://ebooks.spiedigitallibrary.org/ebooks/PM/designing-optics-using-zemax-opticstudio/eISBN-9781510668577/10.1117/3.100004
    
 ---
 

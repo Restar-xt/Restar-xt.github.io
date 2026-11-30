@@ -3,6 +3,7 @@
   // 标题
   div > {
     h1 {
+      font-family: var(--font-serif);
       font-size: 2rem;
       text-align: center;
       border-bottom: 1px dashed var(--main-color-bg);
@@ -14,6 +15,7 @@
       }
     }
     h2 {
+      font-family: var(--font-serif);
       font-size: 1.6rem;
       line-height: 1.6;
       border-bottom: 1px dashed var(--main-color-bg);
@@ -80,7 +82,7 @@
       padding: 0 6px;
       border-radius: 6px;
       background-color: var(--main-card-border);
-      font-family: "Fira Code", var(--main-font-family), monospace;
+      font-family: var(--font-mono);
       font-optical-sizing: auto;
       white-space: nowrap;
       transform: translateY(-2px);
@@ -271,7 +273,7 @@
         user-select: text;
         border-left: 1px solid var(--main-card-border);
         code {
-          font-family: "Fira Code", var(--main-font-family), monospace;
+          font-family: var(--font-mono);
           font-optical-sizing: auto;
           .line {
             display: inline-block;

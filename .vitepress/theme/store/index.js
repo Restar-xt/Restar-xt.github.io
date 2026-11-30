@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { zh, en } from "@/i18n";
 
 export const mainStore = defineStore("main", {
   state: () => {
@@ -6,15 +7,15 @@ export const mainStore = defineStore("main", {
       // 主题类别
       themeType: "auto",
       themeValue: "light",
+      // 语言偏好与提示标记
+      preferredLang: null,
+      langHintShown: false,
       // banner
       bannerType: "half",
       // 滚动高度
       scrollData: {
-        // 滚动高度
         height: 0,
-        // 滚动百分比
         percentage: 0,
-        // 滚动方向
         direction: "down",
       },
       // 页脚可见性
@@ -35,7 +36,7 @@ export const mainStore = defineStore("main", {
       infoPosition: "fixed",
       // 上次滚动位置
       lastScrollY: 0,
-      // 站点背景
+      // 站点背景（仅博客区域生效）
       backgroundType: "patterns",
       backgroundUrl: "https://tuapi.eees.cc/api.php?category={dongman,fengjing}&type=302",
     };
@@ -45,13 +46,13 @@ export const mainStore = defineStore("main", {
     // 切换应用状态
     changeShowStatus(value, blur = true) {
       this[value] = !this[value];
-      // 阻止滚动
       document.body.style.overflowY = this[value] ? "hidden" : "";
-      // 全局模糊
       const globalApp = document.getElementById("app");
-      this[value] && this.backgroundBlur && blur
-        ? globalApp.classList.add("blur")
-        : globalApp.classList.remove("blur");
+      if (globalApp) {
+        this[value] && this.backgroundBlur && blur
+          ? globalApp.classList.add("blur")
+          : globalApp.classList.remove("blur");
+      }
     },
     // 更改字体大小
     changeFontSize(isAdd = false) {
@@ -69,29 +70,37 @@ export const mainStore = defineStore("main", {
     },
     // 切换明暗模式
     changeThemeType() {
-      // 禁止壁纸模式切换
-      if (this.backgroundType === "image") {
-        $message.warning("无法在壁纸模式下切换明暗模式", {
-          duration: 1500,
-        });
+      const isEn =
+        typeof document !== "undefined" &&
+        (document.documentElement.lang || "").toLowerCase().startsWith("en");
+      const msg = isEn ? en.msg : zh.msg;
+
+      // 禁止壁纸模式切换（仅在当前确实应用了壁纸 class 时限制）
+      if (
+        this.backgroundType === "image" &&
+        typeof document !== "undefined" &&
+        document.documentElement.classList.contains("image")
+      ) {
+        if (typeof $message !== "undefined") {
+          $message.warning(msg.themeBlockedInImage, { duration: 1500 });
+        }
         return false;
       }
+
       this.themeType === "auto"
         ? (this.themeType = "dark")
         : this.themeType === "dark"
           ? (this.themeType = "light")
           : (this.themeType = "auto");
-      // 弹窗提示
+
       if (typeof $message !== "undefined") {
         const text =
           this.themeType === "light"
-            ? "浅色模式"
+            ? msg.themeLight
             : this.themeType === "dark"
-              ? "深色模式"
-              : "跟随系统";
-        $message.info("当前主题为" + text, {
-          duration: 1500,
-        });
+              ? msg.themeDark
+              : msg.themeAuto;
+        $message.info(text, { duration: 1500 });
       }
     },
   },
@@ -101,6 +110,8 @@ export const mainStore = defineStore("main", {
       key: "siteData",
       paths: [
         "themeType",
+        "preferredLang",
+        "langHintShown",
         "bannerType",
         "backgroundBlur",
         "backgroundType",

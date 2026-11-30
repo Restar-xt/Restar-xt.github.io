@@ -4,25 +4,25 @@
       <div class="copyright">
         <span class="time">© {{ startYear }}–{{ thisYear }} </span>
         <a :href="theme.siteMeta.author.link" class="author link" target="_blank">
-          {{ theme.siteMeta.author.name }}
+          {{ isEn ? theme.siteMeta.author.enName || theme.siteMeta.author.name : theme.siteMeta.author.name }}
         </a>
       </div>
       <div class="meta">
         <a class="power link" href="https://vitepress.dev/" target="_blank">
-          <span class="by">Powered by</span>
+          <span class="by">{{ t("footer.poweredBy") }}</span>
           <span class="name">VitePress</span>
         </a>
         <a class="theme link power" href="https://github.com/imsyy/vitepress-theme-curve" target="_blank">
-          <span class="name">主题</span>
+          <span class="name">{{ t("footer.theme") }}</span>
         </a>
         <a class="rss link" href="/rss.xml" target="_blank">
           <i class="iconfont icon-rss" />
-          <span class="name">订阅</span>
+          <span class="name">{{ t("footer.rss") }}</span>
         </a>
         <a
           class="cc link"
           href="/pages/cc"
-          aria-label="版权协议"
+          :aria-label="t('footer.ccLabel')"
           target="_blank"
         >
           <i class="iconfont icon-line" />
@@ -38,19 +38,17 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { mainStore } from "@/store";
+import { useI18n } from "@/i18n";
 
 const store = mainStore();
 const { theme } = useData();
 const { footerIsShow } = storeToRefs(store);
+const { t, isEn } = useI18n();
 
-// 视窗监听器
 const observer = ref(null);
-
-// 实时年份
 const startYear = new Date(theme.value.since).getFullYear();
 const thisYear = computed(() => new Date().getFullYear());
 
-// 监听页脚视窗
 const isShowFooter = () => {
   const footerDom = document.getElementById("main-footer");
   if (!footerDom) return false;
@@ -60,7 +58,6 @@ const isShowFooter = () => {
       footerIsShow.value = entry.isIntersecting ? true : false;
     });
   });
-  // 添加监视器
   observer.value?.observe(footerDom);
 };
 

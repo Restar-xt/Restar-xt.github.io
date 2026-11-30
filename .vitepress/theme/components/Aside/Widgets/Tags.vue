@@ -3,7 +3,7 @@
   <div class="tags-cloud s-card">
     <div class="title">
       <i class="iconfont icon-hashtag"></i>
-      <span class="title-name">热门标签</span>
+      <span class="title-name">{{ t("aside.hotTags") }}</span>
     </div>
     <div class="all-tags">
       <a
@@ -16,12 +16,15 @@
         <sup class="num">{{ item.count }}</sup>
       </a>
     </div>
-    <a href="/pages/tags" class="more-tags">查看全部</a>
+    <a href="/pages/tags" class="more-tags">{{ t("aside.viewAll") }}</a>
   </div>
 </template>
 
 <script setup>
+import { useI18n } from "@/i18n";
+
 const { theme } = useData();
+const { t } = useI18n();
 </script>
 
 <style lang="scss" scoped>

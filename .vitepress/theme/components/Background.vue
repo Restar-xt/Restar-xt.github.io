@@ -18,8 +18,10 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { mainStore } from "@/store";
+import { useI18n } from "@/i18n";
 
 const store = mainStore();
+const { t } = useI18n();
 const { backgroundType, backgroundUrl, themeValue } = storeToRefs(store);
 
 // 加载失败
@@ -27,7 +29,7 @@ const coverError = (e) => {
   // 替换为透明图片
   e.target.src =
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' version='1.1' width='100%25' height='100%25'%3E%3C/svg%3E";
-  $message.error("背景图片加载失败，请重新设置");
+  if (typeof $message !== "undefined") $message.error(t("msg.bgLoadError"));
 };
 
 // 加载完成

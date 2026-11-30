@@ -7,7 +7,7 @@ description: Shaohua Gao-用于计算机视觉任务的紧凑轻型全景环带�
 articleGPT: 暂无
 references:
   - title: Compact and lightweight panoramic annular lens for computer vision tasks
-  - url: https://opg.optica.org/oe/fulltext.cfm?uri=oe-30-17-29940
+    url: https://opg.optica.org/oe/fulltext.cfm?uri=oe-30-17-29940
    
 ---
 

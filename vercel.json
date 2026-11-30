@@ -2,9 +2,15 @@
   "cleanUrls": true,
   "framework": "vitepress",
   "outputDirectory": "./.vitepress/dist",
+  "redirects": [
+    { "source": "/page", "destination": "/blog", "permanent": true },
+    { "source": "/page/1", "destination": "/blog", "permanent": true },
+    { "source": "/page/:num", "destination": "/blog/page/:num", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/sitemap.xml" },
-    { "source": "/feed.xml", "destination": "/feed.xml" },
+    { "source": "/rss.xml", "destination": "/rss.xml" },
+    { "source": "/feed.xml", "destination": "/rss.xml" },
     { "source": "/:path*", "destination": "/index.html" }
   ]
 }

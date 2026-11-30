@@ -7,34 +7,48 @@
         <div class="menu-mask" @click="store.changeShowStatus('mobileMenuShow')" />
         <Transition name="toLeft" mode="out-in">
           <div v-show="store.mobileMenuShow" class="menu-content s-card">
-            <!-- 关闭按钮 -->
-            <div class="close-control" @click="store.changeShowStatus('mobileMenuShow')">
-              <i class="iconfont icon-close"></i>
+            <div class="drawer-top">
+              <LangSwitch />
+              <!-- 关闭按钮 -->
+              <div class="close-control" @click="store.changeShowStatus('mobileMenuShow')">
+                <i class="iconfont icon-close"></i>
+              </div>
             </div>
             <!-- 菜单 -->
             <div class="menu-list">
-              <div v-for="(item, index) in nav" :key="index" class="menu-item">
-                <span class="link-title"> {{ item.text }}</span>
-                <div v-if="item.items" class="link-child">
-                  <div
-                    v-for="(child, childIndex) in item.items"
-                    :key="childIndex"
-                    class="link-child-btn"
-                    @click="pageJump(child.link)"
-                  >
-                    <i v-if="child.icon" :class="`iconfont icon-${child.icon}`" />
-                    <span class="name">{{ child.text }}</span>
-                  </div>
+              <div v-for="(item, index) in theme.nav" :key="index" class="menu-item">
+                <!-- 直接链接项 -->
+                <div
+                  v-if="item.link && !item.items"
+                  class="link-single-btn"
+                  @click="pageJump(item.link)"
+                >
+                  <span class="name">{{ item.text }}</span>
                 </div>
+                <!-- 带子菜单的分组 -->
+                <template v-else>
+                  <span class="link-title">{{ item.text }}</span>
+                  <div v-if="item.items" class="link-child">
+                    <div
+                      v-for="(child, childIndex) in item.items"
+                      :key="childIndex"
+                      class="link-child-btn"
+                      @click="pageJump(child.link)"
+                    >
+                      <i v-if="child.icon" :class="`iconfont icon-${child.icon}`" />
+                      <span class="name">{{ child.text }}</span>
+                    </div>
+                  </div>
+                </template>
               </div>
             </div>
             <hr />
             <!-- 标签 -->
             <div class="tags-list menu-item">
-              <span class="link-title"> 标签</span>
+              <span class="link-title">{{ t("nav.tags") }}</span>
               <div class="link-child">
                 <div
-                  v-for="(item, tag, index) in tagsData"
+                  v-for="(item, tag, index) in theme.tagsData"
                   :key="index"
                   class="link-child-btn"
                   @click="pageJump(`/pages/tags/${tag}`)"
@@ -53,15 +67,13 @@
 
 <script setup>
 import { mainStore } from "@/store";
+import { useI18n } from "@/i18n";
 
 const store = mainStore();
 const router = useRouter();
 const { theme } = useData();
+const { t } = useI18n();
 
-// 菜单数据
-const { nav, tagsData } = theme.value;
-
-// 页面跳转
 const pageJump = (url) => {
   if (!url) return false;
   store.changeShowStatus("mobileMenuShow");
@@ -96,10 +108,13 @@ const pageJump = (url) => {
     border-radius: 12px 0 0 12px;
     padding: 20px;
     overflow: auto;
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
     .close-control {
-      position: absolute;
-      top: 10px;
-      right: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -122,7 +137,7 @@ const pageJump = (url) => {
       &:hover {
         background-color: var(--main-color);
         .iconfont {
-          color: var(--main-card-background);
+          color: var(--badge-text);
         }
       }
     }
@@ -134,15 +149,33 @@ const pageJump = (url) => {
     }
     .menu-item {
       margin-bottom: 12px;
+      .link-single-btn {
+        display: flex;
+        align-items: center;
+        border-radius: 10px;
+        padding: 11px 14px;
+        font-size: 15px;
+        font-weight: 600;
+        background-color: var(--main-card-second-background);
+        border: 1px solid var(--main-card-border);
+        cursor: pointer;
+        transition:
+          color 0.2s,
+          border-color 0.2s;
+        &:hover {
+          color: var(--main-color);
+          border-color: var(--main-color);
+        }
+      }
       .link-title {
         font-size: 14px;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
         display: inline-block;
         color: var(--main-font-second-color);
       }
       .link-child {
         display: grid;
-        gap: 12px;
+        gap: 10px;
         grid-template-columns: 1fr 1fr;
         .link-child-btn {
           display: flex;
@@ -153,20 +186,21 @@ const pageJump = (url) => {
           padding: 10px 12px;
           background-color: var(--main-card-background);
           border: 1px solid var(--main-card-border);
-          box-shadow: 0 8px 16px -4px var(--main-border-shadow);
-          font-size: 15px;
+          box-shadow: 0 6px 12px -4px var(--main-border-shadow);
+          font-size: 14px;
+          cursor: pointer;
           .iconfont {
             margin-right: 6px;
             opacity: 0.6;
           }
           .name {
-            max-width: 80px;
+            max-width: 84px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
           }
           .num {
-            opacity: 0.4;
+            opacity: 0.5;
             font-size: 12px;
             margin-bottom: auto;
             margin-left: 4px;

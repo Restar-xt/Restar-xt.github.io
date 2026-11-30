@@ -7,7 +7,7 @@ description: 本笔记参考《Introduction to aberrations in optical imaging sy
 articleGPT: 这是Introduction to aberrations in optical imaging systems的Basic concepts in geometrical optics一节笔记，主要介绍几何光学中的一些基础概念，例如光线、光路、波前、物像空间、光阑等等，是研究像差的理论基础
 references:
   - title: Introduction to aberrations in optical imaging systems     $\text{Jos\'{e}\ Sasi\'{a}n}$
-  - url: https://www.cambridge.org/core/books/introduction-to-aberrations-in-optical-imaging-systems/4541B166F94266355F024514C7185216
+    url: https://www.cambridge.org/core/books/introduction-to-aberrations-in-optical-imaging-systems/4541B166F94266355F024514C7185216
    
 ---
 # Aberrations Chapter1-Basic concepts in geometrical optics

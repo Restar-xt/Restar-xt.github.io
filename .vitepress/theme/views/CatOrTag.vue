@@ -2,12 +2,14 @@
 <template>
   <div class="cat-or-tag">
     <div class="title">
-      <h1 class="title-name">{{ type === "categories" ? "全部分类" : "全部标签" }}</h1>
+      <h1 class="title-name">
+        {{ type === "categories" ? t("blog.allCategories") : t("blog.allTags") }}
+      </h1>
       <span v-if="type === 'categories'" class="title-num">
-        共有 {{ Object.keys(theme.categoriesData)?.length || 0 }} 个分类
+        {{ t("blog.totalCategories", { n: Object.keys(theme.categoriesData)?.length || 0 }) }}
       </span>
       <span v-else class="title-num">
-        共有 {{ Object.keys(theme.tagsData)?.length || 0 }} 个标签
+        {{ t("blog.totalTags", { n: Object.keys(theme.tagsData)?.length || 0 }) }}
       </span>
     </div>
     <div v-if="type === 'categories'" class="type-lists">
@@ -38,7 +40,10 @@
 </template>
 
 <script setup>
+import { useI18n } from "@/i18n";
+
 const { theme } = useData();
+const { t } = useI18n();
 const props = defineProps({
   // 页面类型
   type: {

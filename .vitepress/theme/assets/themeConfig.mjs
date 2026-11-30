@@ -1,23 +1,108 @@
 // 主题配置
+export const navZh = [
+  { text: "首页", link: "/" },
+  { text: "论文", link: "/publications" },
+  {
+    text: "博客",
+    items: [
+      { text: "文章列表", link: "/blog", icon: "article" },
+      { text: "全部分类", link: "/pages/categories", icon: "folder" },
+      { text: "全部标签", link: "/pages/tags", icon: "hashtag" },
+      { text: "文章归档", link: "/pages/archives", icon: "time" },
+    ],
+  },
+  { text: "关于", link: "/pages/about" },
+];
+
+export const navEn = [
+  { text: "Home", link: "/en/" },
+  { text: "Publications", link: "/en/publications" },
+  {
+    text: "Blog",
+    items: [
+      { text: "All Posts", link: "/en/blog", icon: "article" },
+      { text: "Categories", link: "/pages/categories", icon: "folder" },
+      { text: "Tags", link: "/pages/tags", icon: "hashtag" },
+      { text: "Archives", link: "/pages/archives", icon: "time" },
+    ],
+  },
+  { text: "About", link: "/en/about" },
+];
+
+export const sitemapZh = [
+  {
+    text: "学术",
+    items: [
+      { text: "学术主页", link: "/" },
+      { text: "全部论文", link: "/publications" },
+      { text: "关于与简历", link: "/pages/about" },
+    ],
+  },
+  {
+    text: "博客",
+    items: [
+      { text: "近期文章", link: "/blog" },
+      { text: "全部分类", link: "/pages/categories" },
+      { text: "全部标签", link: "/pages/tags" },
+      { text: "文章归档", link: "/pages/archives" },
+    ],
+  },
+  {
+    text: "本站",
+    items: [
+      { text: "English", link: "/en/" },
+      { text: "版权协议", link: "/pages/cc" },
+    ],
+  },
+];
+
+export const sitemapEn = [
+  {
+    text: "Academic",
+    items: [
+      { text: "Home", link: "/en/" },
+      { text: "Publications", link: "/en/publications" },
+      { text: "About & CV", link: "/en/about" },
+    ],
+  },
+  {
+    text: "Blog",
+    items: [
+      { text: "All Posts", link: "/en/blog" },
+      { text: "Categories", link: "/pages/categories" },
+      { text: "Tags", link: "/pages/tags" },
+      { text: "Archives", link: "/pages/archives" },
+    ],
+  },
+  {
+    text: "Site",
+    items: [
+      { text: "简体中文", link: "/" },
+      { text: "License", link: "/pages/cc" },
+    ],
+  },
+];
+
 export const themeConfig = {
   // 站点信息
   siteMeta: {
     // 站点标题
-    title: "StarBling's blog",
+    title: "StarBling",
     // 站点描述
-    description: "Chasing the light and control it",
+    description: "光学设计 · 全景环带成像 · 学习记录",
     // 站点logo
     logo: "/images/logo/logo.webp",
-    // 站点地址
-    site: "https://starbling.blog",
+    // 站点地址（若绑定自定义域名如 https://starbling.blog 请同步修改此处）
+    site: "https://restar-xt.github.io",
     // 语言
     lang: "zh-CN",
     // 作者
     author: {
       name: "StarBling",
+      enName: "Xiaotong Zhang",
       cover: "/images/logo/logo.webp",
       email: "xiaotongzhang.zxt@gmail.com",
-      link: "https://www.starbling.blog",
+      link: "https://restar-xt.github.io",
     },
   },
   // 建站日期
@@ -58,7 +143,9 @@ export const themeConfig = {
           href: "https://mirrors.sustech.edu.cn",
         },
       ],
-      // HarmonyOS font
+      ["link", { rel: "preconnect", href: "https://use.sevencdn.com" }],
+      ["link", { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" }],
+      // HarmonyOS Sans SC（中文无衬线）
       [
         "link",
         {
@@ -67,12 +154,22 @@ export const themeConfig = {
           href: "https://s1.hdslb.com/bfs/static/jinkela/long/font/regular.css",
         },
       ],
+      // 霞鹜文楷（可选阅读字体）
       [
         "link",
         {
           crossorigin: "anonymous",
           rel: "stylesheet",
           href: "https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/lxgw-wenkai-screen-webfont/1.7.0/style.css",
+        },
+      ],
+      // Inter + Source Serif 4 + Noto Serif SC + Fira Code（国内镜像按 unicode-range 切片）
+      [
+        "link",
+        {
+          crossorigin: "anonymous",
+          href: "https://use.sevencdn.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,400&display=swap",
+          rel: "stylesheet",
         },
       ],
       // iconfont
@@ -84,34 +181,10 @@ export const themeConfig = {
           href: "https://cdn2.codesign.qq.com/icons/g5ZpEgx3z4VO6j2/latest/iconfont.css",
         },
       ],
-      // Embed code
-      ["link", { rel: "preconnect", href: "https://use.sevencdn.com" }],
-      ["link", { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" }],
-      [
-        "link",
-        {
-          crossorigin: "anonymous",
-          href: "https://use.sevencdn.com/css2?family=Fira+Code:wght@300..700&display=swap",
-          rel: "stylesheet",
-        },
-      ],
     ],
   },
-  // 导航栏菜单
-  nav: [
-    {
-      text: "文库",
-      items: [
-        { text: "文章列表", link: "/pages/archives", icon: "article" },
-        { text: "全部分类", link: "/pages/categories", icon: "folder" },
-        { text: "全部标签", link: "/pages/tags", icon: "hashtag" },
-      ],
-    },
-    {
-      text: "我的",
-      items: [{ text: "关于本站", link: "/pages/about", icon: "contacts" }],
-    },
-  ],
+  // 导航栏菜单（默认中文，英文 locale 在 config.mjs 中覆盖）
+  nav: navZh,
   // 封面配置
   cover: {
     // 是否开启双栏布局
@@ -121,54 +194,42 @@ export const themeConfig = {
       // 是否开启封面显示 文章不设置cover封面会显示异常，可以设置下方默认封面
       enable: true,
       // 封面布局方式: left | right | both
-      coverLayout: 'right',
+      coverLayout: "right",
       // 默认封面(随机展示)
       defaultCover: [
-        'https://img.imgos.cn/cdn/20260127/750f204c0757ab7ad424e2cc83fd0b64.jpg',
-        'https://img.imgos.cn/cdn/20260127/9dc89b37624b782deddb6830ca5da738.jpg',
-        'https://img.imgos.cn/cdn/20260127/a0a41b1a2066991f5471c19bf9501c3b.jpg'
-      ]
-    }
+        "https://img.imgos.cn/cdn/20260127/750f204c0757ab7ad424e2cc83fd0b64.jpg",
+        "https://img.imgos.cn/cdn/20260127/9dc89b37624b782deddb6830ca5da738.jpg",
+        "https://img.imgos.cn/cdn/20260127/a0a41b1a2066991f5471c19bf9501c3b.jpg",
+      ],
+    },
   },
   // 页脚信息
   footer: {
-    // 社交链接（请确保为偶数个）
+    // 社交链接（支持内置 SVG 图标：email / github / scholar / orcid）
     social: [
       {
         icon: "email",
+        label: "Email",
         link: "mailto:xiaotongzhang.zxt@gmail.com",
       },
       {
         icon: "github",
+        label: "GitHub",
         link: "https://github.com/Restar-xt/",
-      }
+      },
+      // 如有 Google Scholar / ORCID，取消注释并填入链接即可在页脚自动展示：
+      // { icon: "scholar", label: "Google Scholar", link: "https://scholar.google.com/citations?user=YOUR_ID" },
+      // { icon: "orcid", label: "ORCID", link: "https://orcid.org/0000-0000-0000-0000" },
     ],
     // sitemap
-    sitemap: [
-      {
-        text: "博客",
-        items: [
-          { text: "近期文章", link: "/" },
-          { text: "全部分类", link: "/pages/categories" },
-          { text: "全部标签", link: "/pages/tags" },
-          { text: "文章归档", link: "/pages/archives" },
-        ],
-      },
-      {
-        text: "本站",
-        items: [
-          { text: "关于本站", link: "/pages/about" },
-          { text: "版权协议", link: "/pages/cc" },
-        ],
-      },
-    ],
+    sitemap: sitemapZh,
   },
   // 侧边栏
   aside: {
     // 站点简介
     hello: {
       enable: true,
-      text: "这里有关于<strong>光学设计</strong>相关的问题和看法，也会有一些<strong>论文研究方法</strong>的分享，其中大部分内容会侧重于<strong>全景环带成像</strong>。希望你可以在这里找到对你有用的知识和教程。"
+      text: "这里有关于<strong>光学设计</strong>相关的问题和看法，也会有一些<strong>论文研究方法</strong>的分享，其中大部分内容会侧重于<strong>全景环带成像</strong>。希望你可以在这里找到对你有用的知识和教程。",
     },
     // 目录
     toc: {
@@ -203,6 +264,8 @@ export const themeConfig = {
       "post-link",
       "skills-item",
       "link-card",
+      "paper-link",
+      "academic-link",
     ],
   },
 };

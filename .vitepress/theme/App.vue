@@ -1,17 +1,21 @@
 <template>
-  <!-- 背景图片 -->
-  <Background />
+  <!-- 背景图片（学术页面默认关闭，仅博客及文章页启用） -->
+  <Background v-if="!isAcademicPage" />
   <!-- 中控台 -->
   <Control />
   <!-- 导航栏 -->
   <Nav />
   <!-- 主内容 -->
-  <main :class="['mian-layout', { 'is-post': isPostPage }]">
+  <main :class="['main-layout', { 'is-post': isPostPage, 'is-academic': isAcademicPage }]">
     <!-- 404 -->
     <NotFound v-if="page.isNotFound" />
-    <!-- 首页 -->
-    <Home v-if="frontmatter.layout === 'home'" showHeader />
-    <!-- 页面 -->
+    <!-- 学术首页 -->
+    <AcademicHome v-else-if="frontmatter.layout === 'academic'" />
+    <!-- 全部论文页 -->
+    <Publications v-else-if="frontmatter.layout === 'publications'" />
+    <!-- 博客首页 -->
+    <Home v-else-if="frontmatter.layout === 'home'" showHeader />
+    <!-- 其他页面 -->
     <template v-else>
       <!-- 文章页面 -->
       <Post v-if="isPostPage" />
@@ -38,10 +42,12 @@
 import { storeToRefs } from "pinia";
 import { mainStore } from "@/store";
 import { calculateScroll, specialDayGray } from "@/utils/helper";
+import { useI18n } from "@/i18n";
 
 const route = useRoute();
 const store = mainStore();
-const { frontmatter, page, theme } = useData();
+const { frontmatter, page } = useData();
+const { t, isEn } = useI18n();
 const { footerIsShow, themeValue, themeType, backgroundType, fontFamily, fontSize } =
   storeToRefs(store);
 
@@ -51,33 +57,31 @@ const isPostPage = computed(() => {
   return routePath.includes("/posts/");
 });
 
+// 判断是否为学术页面（学术首页、论文页）
+const isAcademicPage = computed(() => {
+  return frontmatter.value.layout === "academic" || frontmatter.value.layout === "publications";
+});
+
 // 复制时触发
 const copyTip = () => {
   const copiedText = window.getSelection().toString();
-  // 检查文本内容是否不为空
   if (copiedText.trim().length > 0 && typeof $message !== "undefined") {
-    $message.success("复制成功，在转载时请标注本文地址");
+    $message.success(t("msg.copied"));
   }
 };
 
 // 更改正确主题类别
 const changeSiteThemeType = () => {
-  // 主题 class
   const themeClasses = {
     dark: "dark",
     light: "light",
     auto: "auto",
   };
-  // 必要数据
   const htmlElement = document.documentElement;
-  console.log("当前模式：", themeType.value);
-  // 清除所有 class
   Object.values(themeClasses).forEach((themeClass) => {
     htmlElement.classList.remove(themeClass);
   });
-  // 添加新的 class
   if (themeType.value === "auto") {
-    // 根据当前操作系统颜色方案更改明暗主题
     const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     const autoThemeClass = systemPrefersDark ? themeClasses.dark : themeClasses.light;
     htmlElement.classList.add(autoThemeClass);
@@ -86,7 +90,7 @@ const changeSiteThemeType = () => {
     htmlElement.classList.add(themeClasses[themeType.value]);
     themeValue.value = themeClasses[themeType.value];
   }
-  if (backgroundType.value === "image") {
+  if (backgroundType.value === "image" && !isAcademicPage.value) {
     htmlElement.classList.add("image");
   } else {
     htmlElement.classList.remove("image");
@@ -105,9 +109,30 @@ const changeSiteFont = () => {
   }
 };
 
-// 监听设置变化
+// 首次访问语言提示（不做自动跳转，对 SEO 和分享链接友好）
+const showFirstVisitLangHint = () => {
+  if (typeof window === "undefined" || store.langHintShown || store.preferredLang) return;
+  const browserLang = (navigator.language || "").toLowerCase();
+  if (!isEn.value && browserLang.startsWith("en")) {
+    store.langHintShown = true;
+    setTimeout(() => {
+      if (typeof $message !== "undefined") {
+        $message.info(t("msg.langHintEn"), { duration: 4500, close: true });
+      }
+    }, 1200);
+  } else if (isEn.value && browserLang.startsWith("zh")) {
+    store.langHintShown = true;
+    setTimeout(() => {
+      if (typeof $message !== "undefined") {
+        $message.info(t("msg.langHintZh"), { duration: 4500, close: true });
+      }
+    }, 1200);
+  }
+};
+
+// 监听设置与页面变化
 watch(
-  () => [themeType.value, backgroundType.value],
+  () => [themeType.value, backgroundType.value, isAcademicPage.value],
   () => changeSiteThemeType(),
 );
 watch(
@@ -116,38 +141,32 @@ watch(
 );
 
 onMounted(() => {
-  console.log(frontmatter.value, page.value, theme.value);
-  // 全站置灰
   specialDayGray();
-  // 更改主题类别
   changeSiteThemeType();
-  // 切换系统字体样式
   changeSiteFont();
-  // 滚动监听
+  showFirstVisitLangHint();
   window.addEventListener("scroll", calculateScroll);
-  // 复制监听
   window.addEventListener("copy", copyTip);
-  // 监听系统颜色
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", changeSiteThemeType);
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener("scroll", calculateScroll);
+  window.removeEventListener("copy", copyTip);
 });
 </script>
 
 <style lang="scss" scoped>
-.mian-layout {
+.main-layout {
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
   padding: 1rem 2rem;
-  // 手动实现加载动画
   animation: show 0.5s forwards;
   animation-duration: 0.5s;
   display: block;
   @media (max-width: 768px) {
-    padding: 1rem 1.5rem;
+    padding: 1rem 1.25rem;
     &.is-post {
       padding: 0;
     }

@@ -1,64 +1,101 @@
 @use "./font.scss";
 @use "./animation.scss";
 
-// 全局颜色变量
+// 全局颜色变量（主题：光学蓝 + 光源琥珀）
 :root {
-  --main-color: #425aef;
-  --main-color-bg: #4259ef0d;
-  --main-site-background: #f7f9fe;
-  --main-card-background: #fff;
-  --main-card-second-background: #f7f7f9;
-  --main-font-color: #363636;
-  --main-font-second-color: #3c3c43cc;
-  --main-card-border: #e3e8f7;
-  --main-border-shadow: #2c2d300c;
-  --main-scrollbar-bar: rgba(60, 60, 67, 0.4);
-  --main-mask-background: rgba(255, 255, 255, 0.95);
-  --main-mask-Inverse-background: rgba(0, 0, 0, 0.08);
+  --main-color: #1f5f9e;
+  --main-color-bg: #1f5f9e14;
+  --accent-color: #c98a12;
+  --accent-color-bg: #c98a1218;
+  --main-site-background: #f6f7f9;
+  --main-card-background: #ffffff;
+  --main-card-second-background: #f0f3f6;
+  --main-font-color: #1f2328;
+  --main-font-second-color: #59636e;
+  --main-card-border: #e3e7ec;
+  --main-border-shadow: #1f23280d;
+  --main-scrollbar-bar: rgba(89, 99, 110, 0.35);
+  --main-mask-background: rgba(255, 255, 255, 0.92);
+  --main-mask-Inverse-background: rgba(31, 35, 40, 0.06);
   --main-mask-second-background: rgba(255, 255, 255, 0.45);
-  --main-color-opacity: rgba(255, 255, 255, 0.15);
-  --main-dark-opacity: rgba(255, 255, 255, 0.15);
-  --main-dark-shadow: #0000006e;
-  --main-info-color: #50bfff;
-  --main-info-color-gray: #50bfff60;
-  --main-warning-color: #ffa500;
-  --main-warning-color-gray: #f7ba2a60;
-  --main-success-color: #13ce66;
-  --main-success-color-gray: #13ce6660;
-  --main-error-color: #ff3842;
-  --main-error-color-gray: #ff38423b;
-  --main-color-blue: #0084ff;
+  --main-color-opacity: rgba(255, 255, 255, 0.16);
+  --main-dark-opacity: rgba(255, 255, 255, 0.16);
+  --main-dark-shadow: #0000004d;
+  --main-info-color: #1f5f9e;
+  --main-info-color-gray: #1f5f9e40;
+  --main-warning-color: #c98a12;
+  --main-warning-color-gray: #c98a1240;
+  --main-success-color: #0f7b6c;
+  --main-success-color-gray: #0f7b6c40;
+  --main-error-color: #d93848;
+  --main-error-color-gray: #d938483b;
+  --main-color-blue: #1f5f9e;
   --main-color-white: #ffffff40;
-  --main-color-gray: #999;
-  --main-color-red: #ff3842;
-  --main-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu,
-    Cantarell, "Helvetica Neue", sans-serif;
+  --main-color-gray: #6e7781;
+  --main-color-red: #d93848;
+  // 论文类型角标配色
+  --badge-journal: #1f5f9e;
+  --badge-conference: #0f7b6c;
+  --badge-patent: #6b4fbb;
+  --badge-preprint: #6e7781;
+  --badge-text: #ffffff;
+  // 字体栈
+  --font-sans: "Inter", "HarmonyOS_Regular", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-serif: "Source Serif 4", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --font-mono: "Fira Code", Consolas, "Courier New", monospace;
+  --main-font-family: var(--font-sans);
+  --body-line-height: 1.75;
 }
 
 html.dark {
-  --main-color: #dfac46;
-  --main-color-bg: #f2b94b23;
-  --main-site-background: #18171d;
-  --main-card-background: #1b1c20;
-  --main-card-second-background: #21232a;
-  --main-font-color: #f7f7fa;
-  --main-font-second-color: #a1a2b8;
-  --main-card-border: #3d3d3f;
+  --main-color: #6ea8e8;
+  --main-color-bg: #6ea8e81f;
+  --accent-color: #f0b94a;
+  --accent-color-bg: #f0b94a24;
+  --main-site-background: #0e1116;
+  --main-card-background: #161b22;
+  --main-card-second-background: #1c222b;
+  --main-font-color: #e6edf3;
+  --main-font-second-color: #9198a1;
+  --main-card-border: #2a313c;
   --main-border-shadow: #00000050;
-  --main-scrollbar-bar: rgba(200, 200, 223, 0.4);
-  --main-mask-background: rgba(0, 0, 0, 0.95);
+  --main-scrollbar-bar: rgba(145, 152, 161, 0.35);
+  --main-mask-background: rgba(14, 17, 22, 0.92);
   --main-mask-Inverse-background: rgba(255, 255, 255, 0.08);
-  --main-mask-second-background: rgba(0, 0, 0, 0.45);
-  --main-color-opacity: rgba(0, 0, 0, 0.15);
+  --main-mask-second-background: rgba(14, 17, 22, 0.45);
+  --main-color-opacity: rgba(0, 0, 0, 0.18);
+  --main-info-color: #6ea8e8;
+  --main-warning-color: #f0b94a;
+  --main-success-color: #3fb8a4;
+  // 论文类型角标配色（暗色）
+  --badge-journal: #6ea8e8;
+  --badge-conference: #3fb8a4;
+  --badge-patent: #a68bf0;
+  --badge-preprint: #8b949e;
+  --badge-text: #0e1116;
 }
 
-// 字体
+// 字体与中英文排版
 html {
   &.hmos {
-    --main-font-family: "HarmonyOS_Regular", sans-serif;
+    --main-font-family: var(--font-sans);
   }
   &.lxgw {
-    --main-font-family: "LXGW WenKai Screen", sans-serif;
+    --main-font-family: "Inter", "LXGW WenKai Screen", "PingFang SC", sans-serif;
+  }
+  &[lang^="zh"] {
+    --body-line-height: 1.85;
+    letter-spacing: 0.01em;
+    body {
+      text-autospace: normal;
+      text-spacing-trim: normal;
+    }
+    .post-content p {
+      text-align: justify;
+    }
+  }
+  &[lang^="en"] {
+    --body-line-height: 1.65;
   }
   .iconfont {
     font-size: 1rem;

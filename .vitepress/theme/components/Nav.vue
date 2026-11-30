@@ -4,15 +4,24 @@
       <div class="nav-all">
         <!-- 导航栏左侧 -->
         <div class="left-nav">
-          <div class="site-name" @click="router.go('/')">
+          <div class="site-name" @click="router.go(isEn ? '/en/' : '/')">
             {{ site.title }}
           </div>
         </div>
         <!-- 导航栏菜单 -->
         <div class="nav-center">
           <div class="site-menu">
-            <div v-for="(item, index) in theme.nav" :key="index" class="menu-item">
-              <span class="link-btn"> {{ item.text }}</span>
+            <div
+              v-for="(item, index) in theme.nav"
+              :key="index"
+              :class="['menu-item', { active: isNavActive(item) }]"
+            >
+              <span
+                class="link-btn"
+                @click="item.link ? router.go(item.link) : null"
+              >
+                {{ item.text }}
+              </span>
               <div v-if="item.items" class="link-child">
                 <span
                   v-for="(child, childIndex) in item.items"
@@ -26,15 +35,55 @@
               </div>
             </div>
           </div>
-          <span class="site-title" @click="smoothScrolling">
-            {{ (frontmatter.home ? site.description : page.title) || site.description }}
+          <span
+            class="site-title"
+            :data-top-tip="t('nav.backToTop')"
+            @click="smoothScrolling"
+          >
+            {{ page.title || site.description }}
           </span>
         </div>
+        <!-- 导航栏右侧 -->
         <div class="right-nav">
-          <!-- 随机文章 -->
+          <!-- 语言切换 -->
+          <LangSwitch class="nav-lang" />
+          <!-- 明暗主题快速切换 -->
+          <button
+            type="button"
+            class="menu-btn nav-btn theme-toggle-btn"
+            :title="t('nav.toggleTheme')"
+            :aria-label="t('nav.toggleTheme')"
+            @click="store.changeThemeType"
+          >
+            <svg
+              v-if="store.themeValue === 'dark'"
+              class="nav-svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"
+              />
+            </svg>
+            <svg
+              v-else
+              class="nav-svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+          <!-- 随机文章（仅博客区域显示） -->
           <div
-            class="menu-btn nav-btn"
-            title="随机前往一篇文章"
+            v-if="isBlogArea"
+            class="menu-btn nav-btn pc"
+            :title="t('nav.randomPost')"
             @click="router.go(shufflePost(theme.postData))"
           >
             <i class="iconfont icon-shuffle"></i>
@@ -43,7 +92,7 @@
           <div
             id="open-control"
             class="menu-btn nav-btn pc"
-            title="打开中控台"
+            :title="t('nav.controlPanel')"
             @click="store.changeShowStatus('controlShow')"
           >
             <i class="iconfont icon-dashboard" />
@@ -55,13 +104,13 @@
               'menu-btn',
               { hidden: scrollData.height === 0, long: scrollData.percentage > 90 },
             ]"
-            title="返回顶部"
+            :title="t('nav.backToTop')"
             @click="smoothScrolling"
           >
             <div class="to-top-btn">
               <Transition name="fade" mode="out-in">
                 <span :key="scrollData.percentage > 90" class="num">
-                  {{ scrollData.percentage <= 90 ? scrollData.percentage : "返回顶部" }}
+                  {{ scrollData.percentage <= 90 ? scrollData.percentage : t("nav.backToTop") }}
                 </span>
               </Transition>
               <i class="iconfont icon-up"></i>
@@ -70,7 +119,7 @@
           <!-- 移动端菜单 -->
           <div
             class="menu-btn nav-btn mobile"
-            title="打开菜单"
+            :title="t('nav.openMenu')"
             @click="store.changeShowStatus('mobileMenuShow')"
           >
             <i class="iconfont icon-toc" />
@@ -87,11 +136,48 @@
 import { storeToRefs } from "pinia";
 import { mainStore } from "@/store";
 import { smoothScrolling, shufflePost } from "@/utils/helper";
+import { useI18n } from "@/i18n";
 
+const route = useRoute();
 const router = useRouter();
 const store = mainStore();
 const { scrollData } = storeToRefs(store);
-const { site, theme, frontmatter, page } = useData();
+const { site, theme, page } = useData();
+const { t, isEn } = useI18n();
+
+const normalizedPath = computed(() => {
+  const p = decodeURIComponent(route.path || "/").replace(/\.html$/, "");
+  return p.length > 1 && p.endsWith("/") ? p.slice(0, -1) : p;
+});
+
+// 是否处于博客区域（随机文章按钮仅在博客区域展示）
+const isBlogArea = computed(() => {
+  const p = normalizedPath.value;
+  return (
+    p === "/blog" ||
+    p.startsWith("/blog/") ||
+    p === "/en/blog" ||
+    p.startsWith("/en/blog/") ||
+    p.includes("/posts/") ||
+    p.startsWith("/pages/archives") ||
+    p.startsWith("/pages/categories") ||
+    p.startsWith("/pages/tags")
+  );
+});
+
+const isNavActive = (item) => {
+  const p = normalizedPath.value;
+  if (item.link) {
+    const target = item.link.length > 1 && item.link.endsWith("/")
+      ? item.link.slice(0, -1)
+      : item.link;
+    return p === target;
+  }
+  if (item.items) {
+    return item.items.some((child) => p === child.link || p.startsWith(child.link + "/")) || p.includes("/posts/");
+  }
+  return false;
+};
 </script>
 
 <style lang="scss" scoped>
@@ -159,20 +245,21 @@ const { site, theme, frontmatter, page } = useData();
     max-width: 1400px;
     padding: 0 2rem;
     display: grid;
-    grid-template-columns: minmax(200px, 1fr) auto minmax(200px, 1fr);
+    grid-template-columns: minmax(180px, 1fr) auto minmax(180px, 1fr);
     align-items: center;
     .left-nav {
       display: flex;
       flex-direction: row;
       align-items: center;
-      min-width: 200px;
+      min-width: 160px;
       .site-name {
         position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
+        font-family: var(--font-serif);
         font-size: 18px;
-        font-weight: bold;
+        font-weight: 700;
         height: 34px;
         padding: 0 6px;
         white-space: nowrap;
@@ -191,9 +278,9 @@ const { site, theme, frontmatter, page } = useData();
           left: 0;
           width: 100%;
           height: 100%;
-          color: var(--main-card-background);
+          color: var(--badge-text);
           background-color: var(--main-color);
-          font-size: 22px;
+          font-size: 20px;
           border-radius: 25px;
           opacity: 0;
           transition: opacity 0.3s;
@@ -217,7 +304,7 @@ const { site, theme, frontmatter, page } = useData();
       flex-direction: row;
       width: 100%;
       height: 60px;
-      overflow: hidden;
+      overflow: visible;
       transition: top 0.3s;
       .site-menu {
         position: absolute;
@@ -235,7 +322,7 @@ const { site, theme, frontmatter, page } = useData();
           opacity 0.3s;
         .menu-item {
           position: relative;
-          padding: 0 0.4rem;
+          padding: 0 0.25rem;
           display: flex;
           flex-direction: column;
           align-items: center;
@@ -245,39 +332,47 @@ const { site, theme, frontmatter, page } = useData();
             display: flex;
             align-items: center;
             justify-content: center;
-            letter-spacing: 0.2rem;
-            padding: 0 0.8rem 0 1rem;
-            font-weight: bold;
+            letter-spacing: 0.04em;
+            padding: 0 0.9rem;
+            font-weight: 600;
+            font-size: 0.94rem;
             height: 35px;
             line-height: 35px;
             border-radius: 50px;
+            white-space: nowrap;
             transition:
-              color 0.3s,
-              background-color 0.3s;
+              color 0.25s,
+              background-color 0.25s;
+          }
+          &.active {
+            .link-btn {
+              color: var(--main-color);
+              background-color: var(--main-color-bg);
+            }
           }
           .link-child {
             position: absolute;
-            top: 35px;
-            margin-top: 8px;
-            padding: 6px 2px;
+            top: 38px;
+            margin-top: 6px;
+            padding: 6px 4px;
             display: flex;
             flex-direction: row;
             align-items: center;
             background-color: var(--main-card-background);
             border: 1px solid var(--main-color);
-            box-shadow: 0 8px 12px -3px var(--main-color-bg);
+            box-shadow: 0 8px 18px -4px var(--main-border-shadow);
             border-radius: 50px;
-            transform: translateY(-10px) scale(0.8);
+            transform: translateY(-10px) scale(0.85);
             opacity: 0;
             visibility: hidden;
             transition:
-              opacity 0.3s,
-              visibility 0.3s,
-              transform 0.3s;
+              opacity 0.25s,
+              visibility 0.25s,
+              transform 0.25s;
             &::before {
               content: "";
               position: absolute;
-              top: -14px;
+              top: -16px;
               left: 0;
               width: 100%;
               height: 20px;
@@ -286,57 +381,31 @@ const { site, theme, frontmatter, page } = useData();
               display: flex;
               align-items: center;
               border-radius: 100px;
-              margin: 0 4px;
-              padding: 0.6rem 0.8rem;
+              margin: 0 3px;
+              padding: 0.5rem 0.85rem;
+              font-size: 0.9rem;
               white-space: nowrap;
               transition:
-                color 0.3s,
-                padding 0.3s,
-                background-color 0.3s,
-                box-shadow 0.3s;
+                color 0.25s,
+                padding 0.25s,
+                background-color 0.25s;
               .iconfont {
-                margin-right: 8px;
-                font-size: 20px;
-                transition: color 0.3s;
+                margin-right: 6px;
+                font-size: 17px;
+                transition: color 0.25s;
               }
               &:hover {
-                color: var(--main-card-background);
+                color: var(--badge-text);
                 background-color: var(--main-color);
-                box-shadow: 0 8px 12px -3px var(--main-color-bg);
-                padding: 0.6rem 1rem;
                 .iconfont {
-                  color: var(--main-card-background);
+                  color: var(--badge-text);
                 }
-              }
-            }
-          }
-          &:first-child {
-            .link-child {
-              &::after {
-                content: "";
-                position: absolute;
-                top: -60px;
-                left: 0;
-                width: 50%;
-                height: 60px;
-              }
-            }
-          }
-          &:last-child {
-            .link-child {
-              &::after {
-                content: "";
-                position: absolute;
-                top: -60px;
-                right: 0;
-                width: 50%;
-                height: 60px;
               }
             }
           }
           &:hover {
             .link-btn {
-              color: var(--main-card-background);
+              color: var(--badge-text);
               background-color: var(--main-color);
             }
             .link-child {
@@ -351,11 +420,12 @@ const { site, theme, frontmatter, page } = useData();
         position: relative;
         display: inline-block;
         width: 100%;
-        min-width: 280px;
+        min-width: 240px;
+        max-width: 440px;
         height: 35px;
-        font-weight: bold;
-        font-size: 18px;
-        padding: 4px 8px;
+        font-weight: 700;
+        font-size: 16px;
+        padding: 5px 8px;
         text-align: center;
         text-overflow: ellipsis;
         overflow: hidden;
@@ -365,7 +435,7 @@ const { site, theme, frontmatter, page } = useData();
           opacity 0.3s;
         cursor: pointer;
         &::after {
-          content: "返回顶部";
+          content: attr(data-top-tip);
           position: absolute;
           top: 0;
           left: 0;
@@ -374,9 +444,9 @@ const { site, theme, frontmatter, page } = useData();
           justify-content: center;
           width: 100%;
           height: 35px;
-          font-size: 16px;
+          font-size: 15px;
           border-radius: 50px;
-          color: var(--main-card-background);
+          color: var(--badge-text);
           background-color: var(--main-color);
           opacity: 0;
           transition: opacity 0.3s;
@@ -402,9 +472,12 @@ const { site, theme, frontmatter, page } = useData();
       flex-direction: row;
       justify-content: flex-end;
       align-items: center;
-      min-width: 200px;
+      min-width: 160px;
+      .nav-lang {
+        margin-right: 0.25rem;
+      }
       .menu-btn {
-        margin-left: 0.5rem;
+        margin-left: 0.4rem;
         &.mobile {
           display: none;
         }
@@ -415,6 +488,18 @@ const { site, theme, frontmatter, page } = useData();
           &.pc {
             display: none;
           }
+        }
+      }
+      .theme-toggle-btn {
+        border: none;
+        background: transparent;
+        color: var(--main-font-color);
+        .nav-svg {
+          width: 19px;
+          height: 19px;
+        }
+        &:hover {
+          color: var(--badge-text);
         }
       }
       .to-top {
@@ -431,8 +516,8 @@ const { site, theme, frontmatter, page } = useData();
           display: flex;
           align-items: center;
           justify-content: center;
-          width: 25px;
-          height: 25px;
+          width: 26px;
+          height: 26px;
           border-radius: 40px;
           background-color: var(--main-font-color);
           transition:
@@ -441,13 +526,14 @@ const { site, theme, frontmatter, page } = useData();
             background-color 0.3s;
           .num {
             position: absolute;
-            font-size: 12px;
+            font-size: 11px;
             color: var(--main-card-background);
+            white-space: nowrap;
             transition: opacity 0.1s;
           }
           .icon-up {
             position: absolute;
-            color: var(--main-card-background);
+            color: var(--badge-text);
             opacity: 0;
             transition: opacity 0.3s;
           }
@@ -460,9 +546,9 @@ const { site, theme, frontmatter, page } = useData();
           margin: 0;
         }
         &.long {
-          width: 80px;
+          width: 84px;
           .to-top-btn {
-            width: 70px;
+            width: 78px;
           }
         }
         &:hover {
@@ -478,9 +564,9 @@ const { site, theme, frontmatter, page } = useData();
             }
           }
           &.long {
-            width: 80px;
+            width: 84px;
             .to-top-btn {
-              width: 80px;
+              width: 84px;
               height: 35px;
             }
           }
@@ -494,22 +580,26 @@ const { site, theme, frontmatter, page } = useData();
       display: flex;
       flex-direction: row;
       justify-content: space-between;
-      padding: 1rem 1.5rem;
+      padding: 0 1.25rem;
       .left-nav,
       .right-nav {
         min-width: auto;
       }
       .nav-center {
-        // display: none;
         position: absolute;
         top: 0;
         left: 0;
+        overflow: hidden;
         background-color: var(--main-card-background);
         border-bottom: 1px solid var(--main-card-border);
         z-index: 100;
+        .site-menu {
+          display: none;
+        }
         .site-title {
           font-size: 15px;
           height: auto;
+          min-width: 0;
         }
       }
     }
@@ -518,23 +608,25 @@ const { site, theme, frontmatter, page } = useData();
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 35px;
-    height: 35px;
+    width: 34px;
+    height: 34px;
     padding: 0;
-    transition: background-color 0.3s;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
     border-radius: 50%;
     cursor: pointer;
     .iconfont {
-      font-size: 20px;
+      font-size: 19px;
       line-height: 1;
       transition:
-        color 0.3s,
-        opacity 0.3s;
+        color 0.25s,
+        opacity 0.25s;
     }
     &:hover {
       background-color: var(--main-color);
       .iconfont {
-        color: var(--main-card-background);
+        color: var(--badge-text);
       }
     }
   }

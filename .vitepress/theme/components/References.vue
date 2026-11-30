@@ -1,9 +1,9 @@
 <!-- 参考资料 -->
 <template>
-  <div v-if="references" class="references s-card">
+  <div v-if="references?.length" class="references s-card">
     <div class="title">
       <i class="iconfont icon-quote"></i>
-      <span class="title-text">参考资料</span>
+      <span class="title-text">{{ t("post.references") }}</span>
     </div>
     <ul class="list">
       <a
@@ -14,16 +14,19 @@
         target="_blank"
       >
         <span class="item-title">{{ item.title }}</span>
-    </a>
+      </a>
     </ul>
   </div>
 </template>
 
 <script setup>
+import { useI18n } from "@/i18n";
+
 const { frontmatter } = useData();
+const { t } = useI18n();
 
 // 参考资料
-const references = frontmatter.value?.references;
+const references = computed(() => frontmatter.value?.references);
 </script>
 
 <style lang="scss" scoped>

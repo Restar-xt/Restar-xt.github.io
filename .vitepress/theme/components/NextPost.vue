@@ -13,10 +13,10 @@
     @click="router.go(nextPostData?.regularPath)"
   >
     <span class="post-tip">
-      {{ isNextPost ? "下一篇阅读" : "阅读上一篇" }}
+      {{ isNextPost ? t("post.nextPost") : t("post.prevPost") }}
     </span>
     <span class="post-title">
-      {{ nextPostData?.title || "暂无标题" }}
+      {{ nextPostData?.title || t("post.noTitle") }}
     </span>
   </div>
 </template>
@@ -25,10 +25,12 @@
 import { storeToRefs } from "pinia";
 import { mainStore } from "@/store";
 import { generateId } from "@/utils/commonTools";
+import { useI18n } from "@/i18n";
 
 const router = useRouter();
 const store = mainStore();
 const { theme, page } = useData();
+const { t } = useI18n();
 const { footerIsShow, infoPosition } = storeToRefs(store);
 
 // 文章信息

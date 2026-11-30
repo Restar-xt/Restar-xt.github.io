@@ -12,7 +12,7 @@
       "
     >
       <i class="iconfont icon-page-right" />
-      <span class="page-text">上页</span>
+      <span class="page-text">{{ t("blog.prevPage") }}</span>
     </div>
     <div class="page-number">
       <div
@@ -24,7 +24,7 @@
         <span class="page-num">{{ item }}</span>
       </div>
       <!-- 快速跳转 -->
-      <div :class="['fast-jump', { focus: inputFocus }]" title="快速跳转">
+      <div :class="['fast-jump', { focus: inputFocus }]" :title="t('blog.fastJump')">
         <input
           v-model.number="jumpInput"
           :min="1"
@@ -42,14 +42,17 @@
       class="page-item next"
       @click="jumpPage(`${routePath}/page/${currentPage + 1}`, currentPage + 1)"
     >
-      <span class="page-text">下页</span>
+      <span class="page-text">{{ t("blog.nextPage") }}</span>
       <i class="iconfont icon-page-right" />
     </div>
   </div>
 </template>
 
 <script setup>
+import { useI18n } from "@/i18n";
+
 const router = useRouter();
+const { t } = useI18n();
 
 // 分页数据
 const props = defineProps({
@@ -87,6 +90,13 @@ const inputFocus = ref(false);
 // 页数数据
 const currentPage = ref(props.page);
 const totalPages = computed(() => Math.ceil(props.total / props.limit));
+
+watch(
+  () => props.page,
+  (val) => {
+    currentPage.value = val;
+  },
+);
 
 // 分页指示器数据
 const pageNumber = computed(() => {

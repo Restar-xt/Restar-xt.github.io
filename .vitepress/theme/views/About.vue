@@ -1,35 +1,45 @@
 <template>
   <div class="about">
-    <h1 class="title">关于本站</h1>
+    <h1 class="title">{{ t("about.title") }}</h1>
+
     <div class="about-content" style="grid-template-columns: 3fr 2fr">
       <!-- 介绍 -->
       <div class="about-item hello">
-        <span class="text1">你好，很高兴认识你👋</span>
-        <span class="text2 title2">我是 StarBling</span>
-        <span class="text3">是浙江大学在读硕士生</span>
+        <span class="text1">{{ t("about.helloLine1") }}</span>
+        <span class="text2 title2">{{ t("about.helloLine2Prefix") }}{{ tr(profile.name) }}</span>
+        <span class="text3">{{ tr(profile.role) }} · {{ tr(profile.affiliation) }}</span>
       </div>
-      <!-- 追求 -->
+      <!-- 研究方向 -->
       <div class="about-item pursuit">
-        <span class="tip">致力</span>
-        <span class="title2">研究</span>
-        <span class="title2">大视场光学系统架构</span>
-        <span class="title2">全景环带凝视成像系统</span>
+        <span class="tip">{{ t("about.pursuitTip") }}</span>
+        <span class="title2">{{ t("about.pursuitTitle") }}</span>
+        <div class="interest-list">
+          <span
+            v-for="(item, idx) in profile.researchInterests"
+            :key="idx"
+            class="interest-line"
+          >
+            {{ tr(item) }}
+          </span>
+        </div>
       </div>
     </div>
+
     <div class="about-content" style="grid-template-columns: 2fr 3fr">
-      <!-- 技能 -->
+      <!-- 技能（数据驱动） -->
       <div class="about-item skills">
-        <span class="tip">技能</span>
-        <span class="title2">开启创造力</span>
+        <span class="tip">{{ t("about.skillsTip") }}</span>
+        <span class="title2">{{ t("about.skillsTitle") }}</span>
         <div class="skills-list">
           <component
-            v-for="(item, index) in skillsData"
+            v-for="(item, index) in profile.skills"
             :is="item.link ? 'a' : 'span'"
             :key="index"
             :style="{ '--color': item.color }"
             :href="item.link"
             class="skills-item"
             :target="item.link ? '_blank' : undefined"
+            :rel="item.link ? 'noopener noreferrer' : undefined"
           >
             <div class="skills-logo">
               <i :class="`iconfont icon-${item.icon}`"></i>
@@ -38,131 +48,101 @@
           </component>
         </div>
       </div>
-      <!-- 生涯 -->
+
+      <!-- 生涯（从 timeline.mjs 读取） -->
       <div class="about-item career">
-        <span class="tip">生涯</span>
-        <span class="title2">
-          <i>無限進步</i>
-        </span>
-        <div class="list">
-          <span class="list-item" style="--color: #357ef5">2025-2028(expected) · 浙江大学ZJU · 光电信息工程硕士</span>
-          <span class="list-item" style="--color: #eb372a">2021-2025 · 电子科技大学UESTC · 光电信息科学与工程学士</span>
-          <span class="list-item" style="--color: #eb372a">2022-2024 · 电子科技大学UESTC · 现代光电测控与仪器实验室MOMILE LAB </span>
+        <span class="tip">{{ t("about.careerTip") }}</span>
+        <span class="title2">{{ t("about.careerTitle") }}</span>
+        <div class="career-timeline">
+          <Timeline :items="allTimeline" />
         </div>
-  
       </div>
     </div>
-    <div class="about-content" style="grid-template-columns: 3fr 2fr">
-      <!-- 性格 -->
-      <div class="about-item character" style="--color: #4298b4">
-        <span class="tip">性格</span>
-        <span class="title2">热情的守卫者</span>
-        <span class="title2" style="color: var(--color)">ISFJ-T </span>
+
+    <!-- 性格与目标卡片（仅中文版保留，符合改进方案第 7 节） -->
+    <div v-if="!isEn" class="about-content" style="grid-template-columns: 3fr 2fr">
+      <div class="about-item character" style="--color: #1f5f9e">
+        <span class="tip">{{ t("about.characterTip") }}</span>
+        <span class="title2">{{ t("about.characterTitle") }}</span>
+        <span class="title2" style="color: var(--color)">ISFJ-T</span>
         <span class="more">
-          在
-          <a href="https://www.16personalities.com/ch/" target="_blank">16personalities</a>
-          了解更多关于
-          守卫者
+          {{ t("about.characterMorePrefix") }}
+          <a href="https://www.16personalities.com/ch/" target="_blank" rel="noopener noreferrer">
+            16personalities
+          </a>
+          {{ t("about.characterMoreSuffix") }}
         </span>
         <img
           src="https://free.picui.cn/free/2025/07/31/688af6cd4f663.png"
-          alt="male"
+          alt="ISFJ"
           class="male"
         />
       </div>
-      <!-- 目标 -->
       <div class="about-item">
-        <span class="tip">目标</span>
-        <span class="title1" style="margin-top: 20px">Chasing the Light，</span>
-        <span class="title2">and Control it。</span>
+        <span class="tip">{{ t("about.goalTip") }}</span>
+        <span class="title1" style="margin-top: 20px">Chasing the Light,</span>
+        <span class="title2">and Control it.</span>
       </div>
     </div>
+
+    <!-- 所在地与基本信息 -->
     <div class="about-content" style="grid-template-columns: 1fr">
-      <!-- 信息 -->
       <div class="about-item child">
         <div
           class="about-item map image"
           style="background-image: url(https://pic.efefee.cn/uploads/2024/04/15/661cbccc56af5.webp)"
         >
-          <span class="position">我现在住在 <strong>中国，浙江省</strong></span>
+          <span class="position">
+            {{ t("about.locationPrefix") }} <strong>{{ tr(profile.location) }}</strong>
+          </span>
         </div>
         <div class="about-item info">
           <div class="info-item">
-            <span class="info-name">生于</span>
-            <span class="info-num" style="--color: #43a6c6">2003</span>
+            <span class="info-name">{{ t("about.born") }}</span>
+            <span class="info-num" style="--color: var(--main-color)">{{ profile.born }}</span>
           </div>
           <div class="info-item">
-            <span class="info-name">Now</span>
-            <span class="info-num" style="--color: #dfac46">在读硕士研究生</span>
+            <span class="info-name">{{ t("about.now") }}</span>
+            <span class="info-num" style="--color: var(--accent-color)">
+              {{ tr(profile.role) }}
+            </span>
           </div>
         </div>
       </div>
     </div>
+
     <!-- 心路历程 -->
     <div class="about-content" style="display: flex">
       <div class="about-item">
-        <span class="tip">心路历程</span>
-        <span class="title2">为什么建站？</span>
-        <p class="text">
-          创建这个站的时候，想要就是能够有一个自己能够<strong>积累知识</strong>、<strong>积累兴趣</strong>的地方。和他人分享，会让这些成为<strong>积累和沉淀</strong>。如果能够帮助到更多的人，帮助更多人解决问题，那一定是非常棒的事情。
-        </p>
-        <p class="text">
-          这里大多都是<strong>技术向</strong>的文章，可能不太会有很多人看，权当是做个自我记录吧。当然，如果某篇文章能够帮助到你，那我也是很开心的。
-        </p>
-        <p class="text">
-          这些就是创造这个小站的本意，<strong>也是我分享生活的方式</strong>。有幸能和你相遇在这里，相信我们能共同留下一段美好记忆。
-        </p>
+        <span class="tip">{{ t("about.storyTip") }}</span>
+        <span class="title2">{{ t("about.storyTitle") }}</span>
+        <p class="text" v-html="t('about.storyP1')" />
+        <p class="text" v-html="t('about.storyP2')" />
+        <p class="text" v-html="t('about.storyP3')" />
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-// 技能数据
-const skillsData = [
-  {
-    name: "HTML5",
-    color: "#e34f26",
-    icon: "html5",
-    link: "https://developer.mozilla.org/zh-CN/docs/Web/HTML",
-  },
-  {
-    name: "CSS3",
-    color: "#563d7c",
-    icon: "css3",
-    link: "https://developer.mozilla.org/zh-CN/docs/Web/CSS",
-  },
-  {
-    name: "Python",
-    color: "#3776AB",
-    icon: "python",
-    link: "https://www.python.org/",
-  },
-  {
-    name: "Git",
-    color: "#F05032",
-    icon: "git",
-    link: "https://git-scm.com/",
-  },
-  {
-    name: "Ansys Zemax OpticStudio",
-    color: "#31A8FF",
-    icon: "opticstudio",
-  },
-  {
-    name: "Matlab",
-    color: "#4AA181",
-    icon: "matlab",
-  },
-];
+import profile from "@/data/profile.mjs";
+import { education, experience } from "@/data/timeline.mjs";
+import { useI18n } from "@/i18n";
+
+const { t, tr, isEn } = useI18n();
+
+const allTimeline = computed(() => [...education, ...experience]);
 </script>
 
 <style lang="scss" scoped>
 .about {
+  user-select: text;
   .title {
-    font-size: 2.4rem;
+    font-family: var(--font-serif);
+    font-size: 2.2rem;
     text-align: center;
     border: none;
+    margin-bottom: 1.5rem;
   }
   .about-content {
     display: grid;
@@ -174,30 +154,34 @@ const skillsData = [
       display: flex;
       flex-direction: column;
       width: 100%;
-      padding: 1.2rem 2rem;
-      border-radius: 12px;
+      padding: 1.4rem 1.8rem;
+      border-radius: 16px;
       background-color: var(--main-card-background);
       border: 1px solid var(--main-card-border);
-      box-shadow: 0 8px 12px -4px var(--main-border-shadow);
+      box-shadow: 0 8px 14px -6px var(--main-border-shadow);
       overflow: hidden;
       .tip {
-        font-size: 14px;
-        opacity: 0.8;
-        margin-bottom: 12px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--main-font-second-color);
+        margin-bottom: 10px;
       }
       .title1 {
-        font-size: 36px;
-        font-weight: bold;
-        opacity: 0.6;
+        font-family: var(--font-serif);
+        font-size: 30px;
+        font-weight: 700;
+        opacity: 0.65;
       }
       .title2 {
-        font-size: 36px;
-        font-weight: bold;
-        margin-right: 4rem;
+        font-family: var(--font-serif);
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.3;
       }
       .text {
-        font-size: 18px;
-        margin: 0.6rem 0;
+        font-size: 16px;
+        line-height: var(--body-line-height);
+        margin: 0.55rem 0;
       }
       &.child {
         background-color: transparent;
@@ -213,24 +197,32 @@ const skillsData = [
         justify-content: center;
         padding: 2rem;
         color: #fff;
-        background-image: linear-gradient(120deg, #5b27ff 0%, #00d4ff 100%);
+        background-image: linear-gradient(125deg, #164778 0%, #1f5f9e 55%, #0f7b6c 100%);
         background-size: 200% 200%;
-        animation: gradientFlow 6s ease infinite;
+        animation: gradientFlow 8s ease infinite;
+        .text1 {
+          font-size: 1rem;
+          opacity: 0.9;
+        }
         .title2 {
-          line-height: 2;
+          font-size: 2.1rem;
+          margin: 0.35rem 0;
+        }
+        .text3 {
+          font-size: 0.96rem;
+          opacity: 0.92;
         }
       }
       &.pursuit {
-        .title2 {
-          line-height: 1.2;
-          &:last-child {
-            display: inline-block;
-            background-size: 100% 100%;
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-repeat: no-repeat;
-            background-image: linear-gradient(45deg, #fa7671 50%, #f45f7f);
+        .interest-list {
+          margin-top: 0.75rem;
+          display: flex;
+          flex-direction: column;
+          gap: 0.4rem;
+          .interest-line {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--main-color);
           }
         }
       }
@@ -242,33 +234,28 @@ const skillsData = [
           font-size: 14px;
           color: var(--main-color-gray);
           a {
-            color: var(--main-color-gray);
-            &:hover {
-              color: var(--color);
-            }
+            color: var(--main-color);
           }
         }
         .male {
           position: absolute;
           top: 20px;
           right: -10px;
-          height: 140%;
+          height: 135%;
           width: auto;
           transition: transform 0.5s;
           transform-origin: top center;
           @media (max-width: 768px) {
-            height: 80%;
+            height: 75%;
           }
         }
-        &:hover {
-          .male {
-            transform: scale(1.2);
-          }
+        &:hover .male {
+          transform: scale(1.12);
         }
       }
       &.skills {
         .skills-list {
-          margin-top: 12px;
+          margin-top: 10px;
           display: flex;
           flex-direction: row;
           flex-wrap: wrap;
@@ -277,19 +264,19 @@ const skillsData = [
             align-items: center;
             margin-right: 10px;
             margin-top: 10px;
-            padding: 8px 12px 8px 8px;
+            padding: 7px 12px 7px 7px;
             border-radius: 40px;
             background-color: var(--main-site-background);
             border: 1px solid var(--main-card-border);
-            box-shadow: 0 8px 12px -4px var(--main-border-shadow);
-            transition: background-color 0.3s;
-            cursor: pointer;
+            transition:
+              background-color 0.25s,
+              border-color 0.25s;
             .skills-logo {
               display: flex;
               align-items: center;
               justify-content: center;
-              width: 32px;
-              height: 32px;
+              width: 30px;
+              height: 30px;
               margin-right: 8px;
               border-radius: 50%;
               background-color: var(--color);
@@ -298,106 +285,28 @@ const skillsData = [
               }
             }
             .skills-name {
-              font-weight: bold;
-              transition: color 0.3s;
+              font-weight: 600;
+              font-size: 0.9rem;
             }
             &:hover {
+              border-color: var(--main-color);
               background-color: var(--main-card-background);
             }
           }
         }
       }
       &.career {
-        .title2 {
-          letter-spacing: 0.2rem;
-          font-size: 40px;
-        }
-        .list {
-          margin-top: 12px;
-          display: flex;
-          flex-direction: column;
-          .list-item {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            margin-bottom: 12px;
-            color: var(--main-font-second-color);
-            &::before {
-              content: "";
-              display: block;
-              width: 16px;
-              height: 16px;
-              background-color: var(--color);
-              border-radius: 50%;
-              margin-right: 8px;
-            }
-          }
-        }
-        .career-img {
-          position: absolute;
-          bottom: -10px;
-          left: 0;
-          width: 100%;
-          @media (max-width: 768px) {
-            position: static;
-          }
-        }
-      }
-      &.game {
-        min-height: 300px;
-        @media (max-width: 768px) {
-          min-height: 240px;
-        }
-      }
-      &.like {
-        min-height: 400px;
-        @media (max-width: 768px) {
-          min-height: 300px;
+        .career-timeline {
+          margin-top: 1rem;
         }
       }
       &.image {
         background-position: center;
         background-size: cover;
         background-repeat: no-repeat;
-        .image-content {
-          flex-grow: 1;
-          display: flex;
-          flex-direction: column;
-          z-index: 2;
-          color: #fff;
-          .image-desc {
-            width: 100%;
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-            margin-top: auto;
-            &.opacity {
-              font-size: 14px;
-              color: #eee;
-              opacity: 0.8;
-              a {
-                color: #eee;
-                &:hover {
-                  color: var(--main-color);
-                }
-              }
-            }
-          }
-        }
-        &::after {
-          content: "";
-          position: absolute;
-          width: 100%;
-          height: 100%;
-          top: 0;
-          left: 0;
-          box-shadow: inset 0 -70px 204px 10px var(--color);
-          z-index: 0;
-        }
       }
       &.map {
-        min-height: 170px;
+        min-height: 160px;
         background-size: 100%;
         transition: background 1.5s ease-in-out;
         cursor: pointer;
@@ -411,16 +320,15 @@ const skillsData = [
           left: 0;
           bottom: 0;
           width: 100%;
-          padding: 20px 30px;
+          padding: 16px 26px;
           color: #fff;
-          background-color: #636352;
-          font-size: 20px;
-          transition: bottom 1s;
+          background-color: rgba(20, 27, 36, 0.72);
+          backdrop-filter: blur(6px);
+          font-size: 18px;
+          transition: bottom 0.6s;
         }
         &:hover {
-          background-size: 120%;
-          background-position-x: 0;
-          background-position-y: 36%;
+          background-size: 115%;
           .position {
             bottom: -80px;
           }
@@ -428,20 +336,21 @@ const skillsData = [
       }
       &.info {
         flex-direction: row;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: flex-start;
+        gap: 1.5rem 2.5rem;
         .info-item {
           display: flex;
           flex-direction: column;
-          margin-right: 32px;
           .info-name {
-            font-size: 14px;
-            margin-bottom: 8px;
+            font-size: 13.5px;
+            margin-bottom: 6px;
             color: var(--main-font-second-color);
           }
           .info-num {
-            font-size: 34px;
-            font-weight: bold;
+            font-size: 1.45rem;
+            font-weight: 700;
             color: var(--color);
           }
         }

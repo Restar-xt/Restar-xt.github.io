@@ -3,7 +3,7 @@
   <div v-if="tocData && tocData?.length" class="toc s-card">
     <div class="toc-title">
       <i class="iconfont icon-toc" />
-      <span class="name">目录</span>
+      <span class="name">{{ t("post.toc") }}</span>
     </div>
     <div id="toc-all" class="toc-list" :style="{ '--height': activeTocHeight + 'px' }">
       <span
@@ -26,9 +26,11 @@
 <script setup>
 import { mainStore } from "@/store";
 import { throttle } from "lodash-es";
+import { useI18n } from "@/i18n";
 
 const route = useRoute();
 const store = mainStore();
+const { t } = useI18n();
 
 const tocData = ref(null);
 const postDom = ref(null);

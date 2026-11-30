@@ -4,9 +4,11 @@
     <div class="title">
       <span class="name">
         <i class="iconfont icon-star"></i>
-        相关推荐
+        {{ t("post.relatedPosts") }}
       </span>
-      <span class="shuffle" @click="router.go(shufflePost(theme.postData))"> 随便逛逛 </span>
+      <span class="shuffle" @click="router.go(shufflePost(theme.postData))">
+        {{ t("post.shuffleBrowse") }}
+      </span>
     </div>
     <!-- 文章列表 -->
     <PostList :listData="relatedData" simple />
@@ -16,28 +18,22 @@
 <script setup>
 import { generateId } from "@/utils/commonTools";
 import { shufflePost } from "@/utils/helper";
+import { useI18n } from "@/i18n";
 
 const router = useRouter();
 const { theme, page, frontmatter } = useData();
+const { t } = useI18n();
 
 // 文章信息
 const relatedData = ref(null);
 
 // 获取同一分类的文章
 const getRelatedData = () => {
-  // 分类名
   const catName = frontmatter.value.categories?.[0];
-  // 指定分类数据
-  const postData = theme.value.categoriesData?.[catName]?.articles;
-  // 本篇索引
-  const postId = generateId(page.value?.filePath);
-  // 过滤掉当前文章
+  const postData = theme.value.categoriesData?.[catName]?.articles || [];
+  const postId = generateId(page.value?.filePath || "");
   const filteredPosts = postData.filter((post) => post.id !== postId);
-  // 取出两篇文章
-  relatedData.value = filteredPosts.slice(0, 2);
-  if (relatedData.value.length === 0) {
-    relatedData.value = null;
-  }
+  relatedData.value = filteredPosts.length ? filteredPosts.slice(0, 2) : null;
 };
 
 watch(

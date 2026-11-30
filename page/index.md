@@ -3,10 +3,9 @@ title: 正在重定向
 ---
 
 <script setup>
-import { onMounted } from "vue"
-import { useRouter } from "vitepress"
-    
-const router = useRouter();
+import { onMounted } from "vue";
+import { useRouter } from "vitepress";
 
-onMounted(() => router.go("/"));
+const router = useRouter();
+onMounted(() => router.go("/blog"));
 </script>

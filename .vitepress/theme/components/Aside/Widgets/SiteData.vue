@@ -3,36 +3,36 @@
   <div class="site-data s-card">
     <div class="title">
       <i class="iconfont icon-chart"></i>
-      <span class="title-name">站点数据</span>
+      <span class="title-name">{{ t("aside.siteData") }}</span>
     </div>
     <div class="all-data">
       <div class="data-item">
         <span class="name">
           <i class="iconfont icon-article"></i>
-          文章总数
+          {{ t("aside.totalPosts") }}
         </span>
-        <span class="num">{{ theme.postData?.length || 0 }} 篇</span>
+        <span class="num">{{ theme.postData?.length || 0 }} {{ t("aside.postsUnit") }}</span>
       </div>
       <div class="data-item">
         <span class="name">
           <i class="iconfont icon-date"></i>
-          建站天数
+          {{ t("aside.runningDays") }}
         </span>
-        <span class="num">{{ daysFromNow(theme.since) }} 天</span>
+        <span class="num">{{ daysFromNow(theme.since) }} {{ t("aside.daysUnit") }}</span>
       </div>
       <div class="data-item">
         <span class="name">
           <i class="iconfont icon-visibility"></i>
-          总访问量
+          {{ t("aside.totalViews") }}
         </span>
-        <span class="num" id="busuanzi_value_site_pv">0</span>
+        <span class="num"><span id="busuanzi_value_site_pv">0</span> {{ t("aside.viewsUnit") }}</span>
       </div>
       <div class="data-item">
         <span class="name">
           <i class="iconfont icon-account"></i>
-          总访客数
+          {{ t("aside.totalVisitors") }}
         </span>
-        <span class="num" id="busuanzi_value_site_uv">0</span>
+        <span class="num"><span id="busuanzi_value_site_uv">0</span> {{ t("aside.visitorsUnit") }}</span>
       </div>
     </div>
   </div>
@@ -41,8 +41,10 @@
 <script setup>
 import { loadScript } from "@/utils/commonTools";
 import { daysFromNow } from "@/utils/helper";
+import { useI18n } from "@/i18n";
 
 const { theme } = useData();
+const { t } = useI18n();
 
 onMounted(() => {
   loadScript("https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js", {
@@ -74,16 +76,6 @@ onMounted(() => {
       .num {
         opacity: 0.8;
         font-size: 15px;
-      }
-      #busuanzi_value_site_pv {
-        &::after {
-          content: " 次";
-        }
-      }
-      #busuanzi_value_site_uv {
-        &::after {
-          content: " 人";
-        }
       }
       &:last-child {
         padding-bottom: 0;

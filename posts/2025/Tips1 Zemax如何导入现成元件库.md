@@ -7,7 +7,7 @@ description:
 articleGPT: 本章主要介绍如何在Zemax中导入现货光学元件库以及如何使用现货光学元件库
 references:
   - title: 爱特蒙特Zemax现货光学元件目录
-  - url: https://www.edmundoptics.cn/products/services/zemax-catalog
+    url: https://www.edmundoptics.cn/products/services/zemax-catalog
    
 ---
 
