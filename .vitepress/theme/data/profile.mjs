@@ -33,21 +33,21 @@ export const profile = {
     },
   },
   researchInterests: [
-    { zh: "光学系统设计", en: "Optical System Design" },
-    { zh: "全景环带成像（PAL）", en: "Panoramic Annular Imaging (PAL)" },
-    { zh: "大视场光学架构", en: "Wide-FoV Optical Architectures" },
+    { zh: "强化学习辅助光学设计", en: "RL-Assisted Optical Design" },
+    { zh: "全景环带系统自动化设计", en: "Automated PAL Design" },
+    { zh: "智能像差感知", en: "Intelligent Aberration Sensing" },
     { zh: "几何像差理论与优化", en: "Aberration Theory & Optimization" },
   ],
   bio: {
     zh: [
-      "你好！我是<strong>张笑通</strong>，目前为浙江大学光电信息工程专业在读硕士研究生（2025–2028 预计），本科毕业于电子科技大学（UESTC）光电信息科学与工程专业，曾于现代光电测控与仪器实验室（MOMILE LAB）开展科研实践。",
-      "我的主要研究兴趣集中在<strong>大视场光学系统架构</strong>与<strong>全景环带凝视成像系统（Panoramic Annular Lens, PAL）</strong>的设计、像差校正与智能优化方法，日常使用 Ansys Zemax OpticStudio、MATLAB 和 Python 进行光学建模与算法分析。",
-      "除了展示个人学术成果外，本站也设有<a href=\"/reading-notes\">论文阅读笔记</a>与<a href=\"/blog\">技术博客</a>板块，长期记录光学像差理论、Zemax 实战及全景环带成像领域的前沿文献研读笔记，欢迎交流与指正。",
+      "你好，我是<strong>张笑通</strong>，现为浙江大学光电信息工程专业硕士研究生，2025 年入学，预计 2028 年毕业。我本科毕业于电子科技大学（UESTC）光电信息科学与工程专业，曾在现代光电测控与仪器实验室（MOMILE LAB）开展科研实践。",
+      "目前，我在<strong>白剑教授</strong>的指导下开展研究，主要方向包括<strong>强化学习辅助光学设计、全景环带光学系统的自动化设计和智能像差感知</strong>。我日常使用 Ansys Zemax OpticStudio、MATLAB 和 Python 进行光学建模、仿真与算法分析。",
+      "我在本站分享个人学术成果，并记录光学像差理论、Zemax 建模实践和全景环带成像领域的学习与研究心得。欢迎阅读本站的<a href=\"/reading-notes\"><strong>论文阅读笔记</strong></a>和<a href=\"/blog\"><strong>技术博客</strong></a>，也欢迎交流与指正。",
     ],
     en: [
-      "Hi! I am <strong>Xiaotong Zhang</strong>, an M.Eng. student in Optical & Electronic Information Engineering at <strong>Zhejiang University (ZJU)</strong> (expected 2028). Prior to ZJU, I received my B.Eng. in Optoelectronic Information Science and Engineering from the <strong>University of Electronic Science and Technology of China (UESTC)</strong>, where I conducted undergraduate research at the Modern Optoelectronic Measurement and Instrument Lab (MOMILE LAB).",
-      "My research focuses on <strong>wide field-of-view optical system architectures</strong> and <strong>panoramic annular lens (PAL)</strong> design, aberration analysis, and optimization algorithms, using Ansys Zemax OpticStudio, MATLAB, and Python.",
-      "Alongside my publications, I maintain dedicated sections for <a href=\"/en/reading-notes\">paper reading notes</a> and a <a href=\"/en/blog\">technical blog</a> on geometrical aberrations and Zemax workflows. Feel free to reach out via email or GitHub.",
+      "Hi, I am <strong>Xiaotong Zhang</strong>, an M.Eng. student in Optical & Electronic Information Engineering at <strong>Zhejiang University (ZJU)</strong> (enrolled in 2025, expected graduation in 2028). I received my B.Eng. in Optoelectronic Information Science and Engineering from the <strong>University of Electronic Science and Technology of China (UESTC)</strong>, where I conducted undergraduate research at the Modern Optoelectronic Measurement and Instrument Lab (MOMILE LAB).",
+      "Currently, I conduct research under the supervision of <strong>Prof. Jian Bai</strong>, focusing on <strong>reinforcement-learning-assisted optical design, automated design of panoramic annular lens (PAL) systems, and intelligent aberration sensing</strong>. In my daily work, I use Ansys Zemax OpticStudio, MATLAB, and Python for optical modeling, simulation, and algorithmic analysis.",
+      "On this site, I share my academic publications and document study notes on optical aberration theory, Zemax modeling practice, and panoramic annular imaging. Welcome to explore my <a href=\"/en/reading-notes\"><strong>Paper Reading Notes</strong></a> and <a href=\"/en/blog\"><strong>Technical Blog</strong></a>, and feel free to reach out for discussion or collaboration.",
     ],
   },
   skills: [

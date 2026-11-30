@@ -6,8 +6,8 @@
         <span class="news-date">{{ item.date }}</span>
         <span class="news-body">
           <span v-if="item.icon" class="news-icon">{{ item.icon }}</span>
-          <a v-if="item.link" :href="item.link" class="news-link">{{ tr(item.content) }}</a>
-          <span v-else>{{ tr(item.content) }}</span>
+          <a v-if="item.link" :href="resolveLink(item.link)" class="news-link" v-html="tr(item.content)" />
+          <span v-else v-html="tr(item.content)" />
         </span>
       </li>
     </ul>
@@ -25,7 +25,15 @@
 <script setup>
 import { useI18n } from "@/i18n";
 
-const { t, tr } = useI18n();
+const { t, tr, isEn } = useI18n();
+
+const resolveLink = (link) => {
+  if (!isEn.value || !link) return link;
+  if (["/publications", "/reading-notes", "/blog"].includes(link)) {
+    return `/en${link}`;
+  }
+  return link;
+};
 
 const props = defineProps({
   items: {

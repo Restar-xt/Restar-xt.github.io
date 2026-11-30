@@ -18,7 +18,7 @@ export default {
     news: "News",
     showMoreNews: "Show more",
     showLessNews: "Show less",
-    selectedPubs: "Selected Publications & Patents",
+    selectedPubs: "Publications",
     allPubs: "All Publications",
     readingNotes: "Paper Reading Notes",
     allReadingNotes: "All Notes",

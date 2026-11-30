@@ -377,10 +377,6 @@ const statusClass = computed(() => {
     .author-name.is-me {
       font-weight: 700;
       color: var(--main-font-color);
-      text-decoration: underline;
-      text-decoration-color: var(--main-color);
-      text-underline-offset: 3px;
-      text-decoration-thickness: 2px;
     }
     sup {
       font-size: 0.72em;

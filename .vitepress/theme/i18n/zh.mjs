@@ -18,7 +18,7 @@ export default {
     news: "最新动态",
     showMoreNews: "展开更多动态",
     showLessNews: "收起动态",
-    selectedPubs: "代表性论文与专利",
+    selectedPubs: "发表论文",
     allPubs: "全部成果",
     readingNotes: "论文阅读笔记",
     allReadingNotes: "全部笔记",
