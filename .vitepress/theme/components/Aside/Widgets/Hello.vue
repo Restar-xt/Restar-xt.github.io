@@ -10,7 +10,7 @@
     </div>
     <div class="info">
       <div class="name">
-        <span class="author">{{ theme.siteMeta.author.name }}</span>
+        <span class="author">{{ isEn ? theme.siteMeta.author.enName || theme.siteMeta.author.name : theme.siteMeta.author.name }}</span>
         <span class="desc">{{ site.description }}</span>
       </div>
       <div class="link">

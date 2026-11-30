@@ -39,8 +39,8 @@ export const news = [
     date: "2025.07",
     icon: "✨",
     content: {
-      zh: "基于 VitePress 搭建 StarBling 个人技术站，系统记录几何光学像差与 Zemax OpticStudio 学习笔记。",
-      en: "Launched StarBling technical site to document geometrical aberration theory and Zemax OpticStudio workflows.",
+      zh: "基于 VitePress 搭建个人学术与技术站点，系统记录几何光学像差与 Zemax OpticStudio 学习笔记。",
+      en: "Launched my personal technical site to document geometrical aberration theory and Zemax OpticStudio workflows.",
     },
   },
   {

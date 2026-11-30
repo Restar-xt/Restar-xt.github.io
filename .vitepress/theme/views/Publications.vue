@@ -29,10 +29,10 @@
       :counts="typeCounts"
     />
 
-    <p class="legend-bar">
-      <span>{{ t("home.coFirstLegend") }}</span>
-      <span class="dot">·</span>
-      <span>{{ t("home.correspondingLegend") }}</span>
+    <p v-if="hasEqualAuthor || hasCorrespondingAuthor" class="legend-bar">
+      <span v-if="hasEqualAuthor">{{ t("home.coFirstLegend") }}</span>
+      <span v-if="hasEqualAuthor && hasCorrespondingAuthor" class="dot">·</span>
+      <span v-if="hasCorrespondingAuthor">{{ t("home.correspondingLegend") }}</span>
     </p>
 
     <div v-if="groupedByYear.length" class="year-groups">
@@ -156,6 +156,13 @@ const groupedByYear = computed(() => {
     .sort((a, b) => Number(b[0]) - Number(a[0]))
     .map(([year, items]) => ({ year, items }));
 });
+
+const hasEqualAuthor = computed(() =>
+  filteredPubs.value.some((p) => (p.authors || []).some((a) => a.equal)),
+);
+const hasCorrespondingAuthor = computed(() =>
+  filteredPubs.value.some((p) => (p.authors || []).some((a) => a.corresponding)),
+);
 
 const allBibtex = computed(() =>
   filteredPubs.value

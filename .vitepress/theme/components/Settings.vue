@@ -173,8 +173,20 @@ const switchSiteLang = (target) => {
     return;
   }
 
-  const mapToEn = { "/": "/en/", "/publications": "/en/publications", "/blog": "/en/blog", "/pages/about": "/en/about" };
-  const mapToZh = { "/en": "/", "/en/publications": "/publications", "/en/blog": "/blog", "/en/about": "/pages/about" };
+  const mapToEn = {
+    "/": "/en/",
+    "/publications": "/en/publications",
+    "/reading-notes": "/en/reading-notes",
+    "/blog": "/en/blog",
+    "/pages/about": "/en/about",
+  };
+  const mapToZh = {
+    "/en": "/",
+    "/en/publications": "/publications",
+    "/en/reading-notes": "/reading-notes",
+    "/en/blog": "/blog",
+    "/en/about": "/pages/about",
+  };
 
   if (target === "en") {
     router.go(mapToEn[current] || "/en/");

@@ -13,6 +13,8 @@
     <AcademicHome v-else-if="frontmatter.layout === 'academic'" />
     <!-- 全部论文页 -->
     <Publications v-else-if="frontmatter.layout === 'publications'" />
+    <!-- 论文阅读笔记页 -->
+    <ReadingNotes v-else-if="frontmatter.layout === 'reading-notes'" />
     <!-- 博客首页 -->
     <Home v-else-if="frontmatter.layout === 'home'" showHeader />
     <!-- 其他页面 -->
@@ -57,9 +59,13 @@ const isPostPage = computed(() => {
   return routePath.includes("/posts/");
 });
 
-// 判断是否为学术页面（学术首页、论文页）
+// 判断是否为学术页面（学术首页、论文页、论文阅读笔记页）
 const isAcademicPage = computed(() => {
-  return frontmatter.value.layout === "academic" || frontmatter.value.layout === "publications";
+  return (
+    frontmatter.value.layout === "academic" ||
+    frontmatter.value.layout === "publications" ||
+    frontmatter.value.layout === "reading-notes"
+  );
 });
 
 // 复制时触发

@@ -30,7 +30,7 @@
         <NewsList :items="news" :limit="5" />
       </section>
 
-      <!-- 代表性论文 -->
+      <!-- 代表性论文（仅个人发表成果） -->
       <section v-if="selectedPubs.length" class="academic-section s-card">
         <SectionTitle
           id="publications"
@@ -47,11 +47,25 @@
             @open-bibtex="openBibtex"
           />
         </div>
-        <p class="author-legend">
-          <span>{{ t("home.coFirstLegend") }}</span>
-          <span class="dot">·</span>
-          <span>{{ t("home.correspondingLegend") }}</span>
+        <p v-if="hasEqualAuthor || hasCorrespondingAuthor" class="author-legend">
+          <span v-if="hasEqualAuthor">{{ t("home.coFirstLegend") }}</span>
+          <span v-if="hasEqualAuthor && hasCorrespondingAuthor" class="dot">·</span>
+          <span v-if="hasCorrespondingAuthor">{{ t("home.correspondingLegend") }}</span>
         </p>
+      </section>
+
+      <!-- 论文阅读笔记（独立板块） -->
+      <section v-if="featuredNotes.length" class="academic-section s-card">
+        <SectionTitle
+          id="reading-notes"
+          icon="📚"
+          :title="t('home.readingNotes')"
+          :moreText="t('home.allReadingNotes')"
+          :moreLink="isEn ? '/en/reading-notes' : '/reading-notes'"
+        />
+        <div class="pubs-list">
+          <ReadingNoteCard v-for="note in featuredNotes" :key="note.id" :note="note" />
+        </div>
       </section>
 
       <!-- 最新博客文章（复用 PostList compact 模式） -->
@@ -109,6 +123,7 @@
 <script setup>
 import profile from "@/data/profile.mjs";
 import publications from "@/data/publications.mjs";
+import readingNotes from "@/data/readingNotes.mjs";
 import news from "@/data/news.mjs";
 import { education, experience } from "@/data/timeline.mjs";
 import honors from "@/data/honors.mjs";
@@ -124,6 +139,15 @@ const selectedPubs = computed(() => {
   const picks = publications.filter((p) => p.selected);
   return picks.length ? picks : publications.slice(0, 4);
 });
+
+const hasEqualAuthor = computed(() =>
+  selectedPubs.value.some((p) => (p.authors || []).some((a) => a.equal)),
+);
+const hasCorrespondingAuthor = computed(() =>
+  selectedPubs.value.some((p) => (p.authors || []).some((a) => a.corresponding)),
+);
+
+const featuredNotes = computed(() => readingNotes.slice(0, 3));
 
 const latestPosts = computed(() => {
   const all = theme.value.postData || [];

@@ -9,7 +9,7 @@
     <div class="post-meta">
       <div class="meta-item">
         <span class="tip">{{ t("post.author") }}</span>
-        <span class="name">{{ theme.siteMeta.author.name }}</span>
+        <span class="name">{{ isEn ? theme.siteMeta.author.enName || theme.siteMeta.author.name : theme.siteMeta.author.name }}</span>
       </div>
       <div class="meta-item">
         <span class="tip">{{ t("post.publishedAt") }}</span>

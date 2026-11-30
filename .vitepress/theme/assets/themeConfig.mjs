@@ -2,6 +2,7 @@
 export const navZh = [
   { text: "首页", link: "/" },
   { text: "论文", link: "/publications" },
+  { text: "阅读笔记", link: "/reading-notes" },
   {
     text: "博客",
     items: [
@@ -17,6 +18,7 @@ export const navZh = [
 export const navEn = [
   { text: "Home", link: "/en/" },
   { text: "Publications", link: "/en/publications" },
+  { text: "Notes", link: "/en/reading-notes" },
   {
     text: "Blog",
     items: [
@@ -34,7 +36,8 @@ export const sitemapZh = [
     text: "学术",
     items: [
       { text: "学术主页", link: "/" },
-      { text: "全部论文", link: "/publications" },
+      { text: "发表论文", link: "/publications" },
+      { text: "论文阅读笔记", link: "/reading-notes" },
       { text: "关于与简历", link: "/pages/about" },
     ],
   },
@@ -62,6 +65,7 @@ export const sitemapEn = [
     items: [
       { text: "Home", link: "/en/" },
       { text: "Publications", link: "/en/publications" },
+      { text: "Reading Notes", link: "/en/reading-notes" },
       { text: "About & CV", link: "/en/about" },
     ],
   },
@@ -87,7 +91,7 @@ export const themeConfig = {
   // 站点信息
   siteMeta: {
     // 站点标题
-    title: "StarBling",
+    title: "张笑通",
     // 站点描述
     description: "光学设计 · 全景环带成像 · 学习记录",
     // 站点logo
@@ -98,7 +102,7 @@ export const themeConfig = {
     lang: "zh-CN",
     // 作者
     author: {
-      name: "StarBling",
+      name: "张笑通",
       enName: "Xiaotong Zhang",
       cover: "/images/logo/logo.webp",
       email: "xiaotongzhang.zxt@gmail.com",

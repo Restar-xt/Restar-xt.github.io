@@ -10,8 +10,8 @@
         <p v-if="!isEn && profile.name.en && profile.name.en !== profile.name.zh" class="sub-name">
           {{ profile.name.en }}
         </p>
-        <p v-else-if="isEn && profile.handle && profile.handle !== profile.name.en" class="sub-name">
-          {{ profile.handle }}
+        <p v-else-if="isEn && profile.name.zh && profile.name.zh !== profile.name.en" class="sub-name">
+          {{ profile.name.zh }}
         </p>
         <p class="role">{{ tr(profile.role) }}</p>
         <p class="affiliation">{{ tr(profile.affiliation) }}</p>
@@ -102,6 +102,7 @@
       <a href="#about" class="anchor-item">{{ t("home.aboutMe") }}</a>
       <a href="#news" class="anchor-item">{{ t("home.news") }}</a>
       <a href="#publications" class="anchor-item">{{ t("home.selectedPubs") }}</a>
+      <a href="#reading-notes" class="anchor-item">{{ t("home.readingNotes") }}</a>
       <a href="#posts" class="anchor-item">{{ t("home.latestPosts") }}</a>
       <a href="#education" class="anchor-item">{{ t("home.education") }}</a>
       <a href="#honors" class="anchor-item">{{ t("home.honors") }}</a>

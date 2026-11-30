@@ -31,6 +31,12 @@ const pairedRoutes = [
     zhPath: "/publications",
     enPath: "/en/publications",
   },
+  {
+    zhFile: "reading-notes.md",
+    enFile: "en/reading-notes.md",
+    zhPath: "/reading-notes",
+    enPath: "/en/reading-notes",
+  },
   { zhFile: "blog/index.md", enFile: "en/blog/index.md", zhPath: "/blog", enPath: "/en/blog" },
   {
     zhFile: "pages/about.md",
@@ -70,7 +76,7 @@ export default withPwa(
       root: {
         label: "简体中文",
         lang: "zh-CN",
-        title: `${profile.name.zh} | StarBling`,
+        title: profile.name.zh,
         description: "光学设计 · 全景环带成像 · 学习记录",
         themeConfig: {
           nav: navZh,
@@ -84,7 +90,7 @@ export default withPwa(
         label: "English",
         lang: "en-US",
         link: "/en/",
-        title: `${profile.name.en} | StarBling`,
+        title: profile.name.en,
         description: "Optical Design · Panoramic Annular Imaging",
         themeConfig: {
           nav: navEn,
