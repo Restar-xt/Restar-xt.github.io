@@ -2,21 +2,9 @@
   <footer id="main-footer" class="main-footer">
     <div class="footer-content">
       <div class="copyright">
-        <span class="time">@ 2019 - {{ thisYear }} By </span>
+        <span class="time">© {{ startYear }}–{{ thisYear }} </span>
         <a :href="theme.siteMeta.author.link" class="author link" target="_blank">
           {{ theme.siteMeta.author.name }}
-        </a>
-        <a class="icp link" href="https://beian.miit.gov.cn/" target="_blank">
-          <i class="iconfont icon-safe" />
-          {{ theme.icp }}
-        </a>
-        <a
-          class="upyun link"
-          href="https://www.upyun.com/?utm_source=lianmeng&utm_medium=referral"
-          target="_blank"
-        >
-          <i class="iconfont icon-upyun" />
-          又拍云
         </a>
       </div>
       <div class="meta">
@@ -24,16 +12,17 @@
           <span class="by">Powered by</span>
           <span class="name">VitePress</span>
         </a>
-        <a class="theme link" href="https://github.com/imsyy/vitepress-theme-curve" target="_blank">
+        <a class="theme link power" href="https://github.com/imsyy/vitepress-theme-curve" target="_blank">
           <span class="name">主题</span>
         </a>
-        <a class="rss link" href="https://blog.imsyy.top/rss.xml" target="_blank">
+        <a class="rss link" href="/rss.xml" target="_blank">
           <i class="iconfont icon-rss" />
           <span class="name">订阅</span>
         </a>
         <a
           class="cc link"
-          href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans"
+          href="/pages/cc"
+          aria-label="版权协议"
           target="_blank"
         >
           <i class="iconfont icon-line" />
@@ -58,6 +47,7 @@ const { footerIsShow } = storeToRefs(store);
 const observer = ref(null);
 
 // 实时年份
+const startYear = new Date(theme.value.since).getFullYear();
 const thisYear = computed(() => new Date().getFullYear());
 
 // 监听页脚视窗
@@ -108,20 +98,6 @@ onBeforeUnmount(() => {
     color: var(--main-font-color);
     line-height: 1;
     min-height: 32px;
-    .copyright {
-      .icp {
-        .iconfont {
-          font-size: 20px;
-          opacity: 0.6;
-        }
-      }
-      .upyun {
-        .iconfont {
-          font-size: 20px;
-          font-weight: normal;
-        }
-      }
-    }
     .meta {
       display: flex;
       flex-direction: row;
@@ -181,15 +157,6 @@ onBeforeUnmount(() => {
       font-size: 14px;
       .meta {
         display: none;
-      }
-    }
-    @media (max-width: 420px) {
-      .copyright {
-        .icp {
-          .iconfont {
-            display: none;
-          }
-        }
       }
     }
   }

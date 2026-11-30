@@ -8,8 +8,6 @@ export const mainStore = defineStore("main", {
       themeValue: "light",
       // banner
       bannerType: "half",
-      // 加载状态
-      loadingStatus: true,
       // 滚动高度
       scrollData: {
         // 滚动高度
@@ -23,22 +21,10 @@ export const mainStore = defineStore("main", {
       footerIsShow: false,
       // 中控台显示
       controlShow: false,
-      // 搜索框显示
-      searchShow: false,
       // 个性化配置显示
       showSeetings: false,
-      // 播放器数据
-      playState: false,
-      playerShow: true,
-      playerVolume: 0.7,
-      playerData: {
-        name: "未知曲目",
-        artist: "未知艺术家",
-      },
       // 移动端菜单显示
       mobileMenuShow: false,
-      // 使用自定义右键菜单
-      useRightMenu: true,
       // 背景模糊
       backgroundBlur: false,
       // 全站字体
@@ -116,9 +102,6 @@ export const mainStore = defineStore("main", {
       paths: [
         "themeType",
         "bannerType",
-        "useRightMenu",
-        "playerShow",
-        "playerVolume",
         "backgroundBlur",
         "backgroundType",
         "fontFamily",

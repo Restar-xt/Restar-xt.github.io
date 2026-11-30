@@ -38,16 +38,6 @@
           <i class="iconfont icon-time" />
           {{ formatTimestamp(page?.lastUpdated || postMetaData.lastModified) }}
         </span>
-        <!-- 热度 -->
-        <span class="hot meta">
-          <i class="iconfont icon-fire" />
-          <span id="twikoo_visitors" class="artalk-pv-count">0</span>
-        </span>
-        <!-- 评论数 -->
-        <span class="chat meta hover" @click="commentRef?.scrollToComments">
-          <i class="iconfont icon-chat" />
-          <span id="twikoo_comments" class="artalk-comment-count">0</span>
-        </span>
       </div>
     </div>
     <div class="post-content">
@@ -56,8 +46,10 @@
         <div class="expired s-card" v-if="postMetaData?.expired >= 180">
           本文发表于 <strong>{{ postMetaData?.expired }}</strong> 天前，其中的信息可能已经事过境迁
         </div>
-        <!-- AI 摘要 -->
-        <ArticleGPT />
+        <section v-if="frontmatter.articleGPT && frontmatter.articleGPT !== '暂无'" class="post-summary">
+          <h2>文章摘要</h2>
+          <p>{{ frontmatter.articleGPT }}</p>
+        </section>
         <!-- 文章内容 -->
         <Content id="page-content" class="markdown-main-style" />
         <!-- 参考资料 -->
@@ -77,22 +69,11 @@
               <span class="name">{{ item }}</span>
             </a>
           </div>
-          <a
-            href="https://eqnxweimkr5.feishu.cn/share/base/form/shrcnCXCPmxCKKJYI3RKUfefJre"
-            class="report"
-            target="_blank"
-          >
-            <i class="iconfont icon-report" />
-            反馈与投诉
-          </a>
         </div>
-        <RewardBtn />
         <!-- 下一篇 -->
         <NextPost />
         <!-- 相关文章 -->
         <RelatedPost />
-        <!-- 评论 -->
-        <Comments ref="commentRef" />
       </article>
       <Aside showToc />
     </div>
@@ -105,9 +86,6 @@ import { generateId } from "@/utils/commonTools";
 import initFancybox from "@/utils/initFancybox";
 
 const { page, theme, frontmatter } = useData();
-
-// 评论元素
-const commentRef = ref(null);
 
 // 获取对应文章数据
 const postMetaData = computed(() => {
@@ -212,24 +190,6 @@ onMounted(() => {
         &.date {
           padding-left: 0;
         }
-        &.hot {
-          .iconfont {
-            font-size: 18px;
-          }
-        }
-        &.hover {
-          transition:
-            color 0.3s,
-            background-color 0.3s;
-          cursor: pointer;
-          &:hover {
-            color: var(--main-color);
-            background-color: var(--main-color-bg);
-            .iconfont {
-              color: var(--main-color);
-            }
-          }
-        }
       }
     }
   }
@@ -245,6 +205,20 @@ onMounted(() => {
       cursor: auto;
       &:hover {
         border-color: var(--main-card-border);
+      }
+      .post-summary {
+        margin: 1.2rem 0;
+        padding: 1rem 1.2rem;
+        border-radius: 12px;
+        background-color: var(--main-card-second-background);
+        h2 {
+          font-size: 1rem;
+          margin: 0 0 0.5rem;
+        }
+        p {
+          margin: 0;
+          line-height: 1.6;
+        }
       }
       .expired {
         margin: 1.2rem 0 2rem 0;
@@ -288,26 +262,6 @@ onMounted(() => {
               .iconfont {
                 color: var(--main-color);
               }
-            }
-          }
-        }
-        .report {
-          display: flex;
-          flex-direction: row;
-          align-items: center;
-          padding: 6px 12px;
-          font-size: 14px;
-          font-weight: bold;
-          border-radius: 8px;
-          background-color: var(--main-card-border);
-          .iconfont {
-            margin-right: 6px;
-          }
-          &:hover {
-            color: #efefef;
-            background-color: var(--main-error-color);
-            .iconfont {
-              color: #efefef;
             }
           }
         }
@@ -359,9 +313,6 @@ onMounted(() => {
             .tag-item {
               margin-top: 12px;
             }
-          }
-          .report {
-            margin-top: 20px;
           }
         }
       }

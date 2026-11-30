@@ -17,20 +17,6 @@
               <i :class="`iconfont icon-${store.themeType}`"></i>
             </div>
             <div
-              :class="['menu-item', { open: store.useRightMenu }]"
-              title="右键菜单开关"
-              @click.stop="rightMenuSwitch"
-            >
-              <i class="iconfont icon-list"></i>
-            </div>
-            <div
-              :class="['menu-item', { open: store.playerShow }]"
-              title="播放器开关"
-              @click.stop="store.playerShow = !store.playerShow"
-            >
-              <i class="iconfont icon-music"></i>
-            </div>
-            <div
               :class="['menu-item', { open: store.backgroundBlur }]"
               title="背景模糊开关"
               @click.stop="store.changeShowStatus('backgroundBlur')"
@@ -64,11 +50,6 @@ const changeCloseStyle = () => {
   });
 };
 
-// 右键菜单开关
-const rightMenuSwitch = () => {
-  store.useRightMenu = !store.useRightMenu;
-  $message.info(`${store.useRightMenu ? "已开启" : "已关闭"}自定义右键菜单`);
-};
 </script>
 
 <style lang="scss" scoped>
