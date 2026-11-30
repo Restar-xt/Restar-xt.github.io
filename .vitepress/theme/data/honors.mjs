@@ -1,11 +1,10 @@
-// 荣誉与奖项
-// TODO: 请按年份倒序补充你的真实奖学金、竞赛获奖或荣誉称号
+// 荣誉与奖项（按年份倒序排列）
 export const honors = [
   {
-    year: "2025",
+    year: "2026",
     title: {
-      zh: "推免 / 录取攻读浙江大学光电信息工程硕士学位",
-      en: "Admitted to M.Eng. Program in Optical & Electronic Information Engineering, Zhejiang University",
+      zh: "浙江大学优秀研究生",
+      en: "Outstanding Graduate Student, Zhejiang University",
     },
     org: {
       zh: "浙江大学",
@@ -13,13 +12,30 @@ export const honors = [
     },
     highlight: true,
   },
-  // 示例格式（取消注释并修改即可添加）：
-  // {
-  //   year: "2024",
-  //   title: { zh: "全国大学生光电设计竞赛一等奖", en: "First Prize, National Optoelectronic Design Competition" },
-  //   org: { zh: "中国光学学会", en: "Chinese Optical Society" },
-  //   highlight: true,
-  // },
+  {
+    year: "2026",
+    title: {
+      zh: "全国大学生光电设计竞赛“宇瞳杯”光学设计赛道全国三等奖",
+      en: 'National Third Prize, "Yutong Cup" Optical Design Track, National Undergraduate Optoelectronic Design Competition',
+    },
+    org: {
+      zh: "中国光学学会",
+      en: "Chinese Optical Society",
+    },
+    highlight: true,
+  },
+  {
+    year: "2024",
+    title: {
+      zh: "电子科技大学韫慧奖励专项一等奖（全校仅 5 项）",
+      en: "First Prize, UESTC Yunhui Special Award (5 recipients university-wide)",
+    },
+    org: {
+      zh: "电子科技大学",
+      en: "UESTC",
+    },
+    highlight: true,
+  },
 ];
 
 export default honors;
