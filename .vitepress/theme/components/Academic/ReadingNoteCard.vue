@@ -203,6 +203,7 @@ const doiUrl = computed(() => {
   }
 
   .note-date {
+    margin-left: auto;
     font-family: var(--font-mono);
     font-size: 0.78rem;
     color: var(--main-font-second-color);
