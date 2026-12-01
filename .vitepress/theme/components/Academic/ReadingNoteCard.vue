@@ -18,7 +18,7 @@
       </div>
 
       <div v-if="note.tags?.length" class="note-badges aside-tags">
-        <span v-for="tag in note.tags" :key="tag" class="tag-pill">#{{ tag }}</span>
+        <span v-for="(tag, idx) in note.tags" :key="idx" class="tag-pill">#{{ tr(tag) }}</span>
       </div>
     </div>
 
@@ -29,7 +29,7 @@
           <span v-if="note.badge || note.venue" class="venue-badge">
             {{ note.badge || note.venue }}
           </span>
-          <span v-for="tag in note.tags" :key="tag" class="tag-pill">#{{ tag }}</span>
+          <span v-for="(tag, idx) in note.tags" :key="idx" class="tag-pill">#{{ tr(tag) }}</span>
         </div>
       </div>
 

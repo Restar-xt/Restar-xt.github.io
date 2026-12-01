@@ -13,10 +13,11 @@ export const publications = [
     badge: "Photonics Asia 2026",
     venue: {
       en: "SPIE/COS Photonics Asia, 2026",
-      zh: "SPIE/COS Photonics Asia, 2026",
+      zh: "SPIE/COS Photonics Asia 亚洲光电子会议, 2026",
     },
     title: {
       en: "Broadband panoramic annular lens design assisted by Q-adaptive particle swarm optimization",
+      zh: "基于 Q 自适应粒子群优化的宽波段全景环带镜头设计",
     },
     authors: [
       { name: "Xiaotong Zhang" },
@@ -28,7 +29,7 @@ export const publications = [
     journalLogo: "/images/journals/photonics-asia-2026.png",
     summary: {
       en: "To address time-consuming manual initial-structure selection in panoramic annular lens (PAL) design, we introduce Q-learning into particle swarm optimization (Q-adaptive PSO) to dynamically tune search parameters from optical states, automatically generating a visible-band initial relay with a 7.23 µm mean RMS spot radius. Further broadband and aluminum-barrel athermal optimization yields an F/2.5 VIS (486–656 nm) / NIR (750–950 nm) PAL over a 360°×(30°–100°) FoV with an 8.8 µm VIS–NIR focal shift at 20 °C, maintaining minimum MTF ≈ 0.59 at 150 lp/mm (VIS) and 0.54 at 130 lp/mm (NIR) across −40, 20, and 80 °C.",
-      zh: "针对传统全景环带镜头（PAL）中继初始结构高度依赖人工经验且选型耗时的问题，本文将强化学习 Q-learning 引入粒子群优化（Q-adaptive PSO），依据光学搜索状态自适应调节优化参数，在可见光波段自动寻优得到平均 RMS 弥散斑半径 7.23 µm 的中继初始结构。进一步结合宽波段与铝制镜筒无热化优化，设计出 F/2.5、视场 360°×(30°–100°)、覆盖可见光（486–656 nm）与近红外（750–950 nm）双波段的 PAL 系统，20 °C 下双波段焦移仅 8.8 µm；在 −40、20 与 80 °C 温度范围内，全视场最低 MTF 在可见光（150 lp/mm）与近红外（130 lp/mm）波段分别稳定保持约 0.59 与 0.54。",
+      zh: "针对传统全景环带镜头（PAL）中继初始结构高度依赖人工经验且选型耗时的问题，本文将强化学习 Q-learning 引入粒子群优化（Q-adaptive PSO），依据光学搜索状态自适应调节优化参数，在可见光波段自动寻优得到平均 RMS 弥散斑半径 7.23 µm 的中继初始结构。进一步结合宽波段与铝制镜筒无热化优化，设计出 F/2.5、视场 360°×(30°–100°)、覆盖可见光（486–656 nm）与近红外（750–950 nm）双波段的 PAL 系统，20 °C 下双波段焦移仅 8.8 µm；在 −40、20 与 80 °C 温度范围内，采样视场最低 MTF 在可见光（150 lp/mm）与近红外（130 lp/mm）波段分别稳定保持约 0.59 与 0.54。",
     },
     award: null,
     links: {

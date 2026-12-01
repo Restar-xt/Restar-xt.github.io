@@ -54,7 +54,7 @@ const filteredNotes = computed(() => {
       n.badge,
       n.summary?.en,
       n.summary?.zh,
-      ...(n.tags || []),
+      ...(n.tags || []).flatMap((tag) => (typeof tag === "string" ? [tag] : [tag.en, tag.zh])),
     ]
       .filter(Boolean)
       .join(" ")
