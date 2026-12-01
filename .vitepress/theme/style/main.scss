@@ -361,17 +361,32 @@ html.spectrum-accent {
       #ef4444 100%
     ) !important;
   }
-  .left-nav .site-name:hover {
+  .left-nav .site-name::after {
+    color: #ffffff !important;
     background: linear-gradient(
-      90deg,
-      #6366f1,
-      #0ea5e9,
-      #10b981,
-      #f59e0b,
-      #ef4444
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
+      115deg,
+      #6b21a8 0%,
+      #3b82f6 22%,
+      #06b6d4 44%,
+      #22c55e 64%,
+      #eab308 82%,
+      #ef4444 100%
+    ) !important;
+    background-size: 200% 100% !important;
+    background-position: 0% 50% !important;
+    box-shadow: 0 4px 14px -4px rgba(59, 130, 246, 0.5);
+  }
+  .left-nav .site-name:hover::after {
+    animation: prism-glint 1.8s ease infinite alternate;
+  }
+}
+
+@keyframes prism-glint {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
   }
 }
 
