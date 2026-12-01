@@ -211,6 +211,11 @@ export default {
     tip: "页面未找到",
     backHome: "回到主页",
     redirecting: "正在跳转到新地址…",
+    gameTitle: "激光反射小游戏",
+    gameHint: "点击反射镜旋转 45°，将 532 nm 激光引向探测器",
+    gameSolved: "你找到了光，但没找到这个页面",
+    gameReset: "重置镜面",
+    gamePrismNote: "玻璃棱镜：全内反射 θc = arcsin(1/n)",
   },
   msg: {
     copied: "复制成功，在转载时请标注本文地址",
@@ -283,11 +288,33 @@ export default {
     scPrevPost: "上一篇文章",
     scNextPost: "下一篇文章",
     scHelp: "显示快捷键说明",
+    decorHintBubble: "试试把鼠标变成一块透镜 →",
+    sceneLabel: "场景预设",
+    sceneLab: "实验室",
+    sceneLabDesc: "双光源干涉 + 波前",
+    sceneNight: "夜空",
+    sceneNightDesc: "鼠标透镜 + 艾里斑",
+    scenePrism: "棱镜",
+    scenePrismDesc: "牛顿环 + 光谱 + 光栅",
+    sceneOff: "关闭",
+    sceneOffDesc: "回归纯净学术视图",
+    decorIntensity: "强度",
+    decorWavelength: "波长 λ",
+    decorCustomList: "单项开关与原理",
+    lensConvex: "凸透镜",
+    lensConcave: "凹透镜",
+    lensFocal: "焦距 f",
+    lensAchromatic: "消色差双胶合",
+    theoryToggle: "光学原理",
+    demo5s: "✨ 演示 5 秒",
+    demoRunning: "演示中 ({s}s)…",
+    openOpticsCalc: "打开光学计算器 →",
+    readZemaxNotes: "延伸阅读：Zemax 笔记 →",
   },
   features: {
     readingProgress: {
       name: "阅读进度条",
-      desc: "导航栏下方 2px 光谱进度细条，指示文章阅读进度",
+      desc: "导航栏下方真实 380–700 nm 光谱进度条，实时显示当前波长",
     },
     quickSearch: {
       name: "快捷搜索",
@@ -319,27 +346,49 @@ export default {
     },
     reduceMotion: {
       name: "减少动效",
-      desc: "强制关闭全站过渡与动态装饰（覆盖系统设置）",
+      desc: "强制关闭全站过渡，动态装饰自动退化为静态单帧",
     },
-    wavefrontClick: {
-      name: "惠更斯波前点击",
-      desc: "每次点击发射 3 圈同心子波扩散并淡出",
+    interferenceField: {
+      name: "双光源干涉场",
+      desc: "鼠标化身相干点源 S₂，点击钉入多光源，按住 Shift 体验白光短相干干涉",
+      theory:
+        "杨氏双点源干涉形成以 S₁、S₂ 为焦点的双曲线条纹，远场条纹间距 Δx = λD/d；相干度包络 γ(Δ) = exp(−|Δ|/Lc) 使条纹在远离零级处自然淡出。钉入多个光源后呈现多光束锐化条纹。",
     },
-    spectrumAccent: {
-      name: "可见光谱色散线",
-      desc: "导航栏底边 380–700 nm 彩虹细线与站点名棱镜高光",
-    },
-    cursorBeam: {
-      name: "暗色光束光标",
-      desc: "深色模式下鼠标周围呈现柔和聚光灯（触屏禁用）",
-    },
-    photonField: {
-      name: "光子星场背景",
-      desc: "轻量 Canvas 漂浮光点，暗色呈星场、亮色呈光尘",
+    lensRays: {
+      name: "光线与鼠标透镜",
+      desc: "鼠标化作薄透镜折射平行光线并呈现轴向色差，Alt + 滚轮可调焦距",
+      theory:
+        "傍轴薄透镜使平行光按 Δθ = −h/f 偏折并会聚成焦散。由柯西色散公式，蓝光折射率高于红光，焦距更短，形成轴向色差；开启「消色差双胶合」可将 C、F 线焦点重合。",
     },
     fringeBackground: {
-      name: "牛顿环干涉条纹",
-      desc: "静态离屏绘制的极淡同心干涉条纹背景，零性能消耗",
+      name: "白光牛顿环",
+      desc: "基于 CIE 1931 色匹配函数积分的真实牛顿色序，鼠标靠近轻压扩环",
+      theory:
+        "平凸透镜与平面玻璃间的空气薄膜产生等厚干涉，反射光因半波损失中心为暗斑。对 380–700 nm 白光积分叠加，得到肥皂泡与油膜般的自然牛顿色序。",
+    },
+    airyCursor: {
+      name: "艾里斑光标",
+      desc: "圆孔夫琅禾费衍射图样，移速越快等效 F# 越大，悬停链接自动对焦",
+      theory:
+        "圆孔衍射形成中心亮斑与同心暗/亮环，第一暗环半径 r = 1.22 λ F/#（瑞利衍射极限）。为清晰显示仅占中心 1.75% 亮度的第一亮环，贴图应用了 γ = 0.4 显示压缩。",
+    },
+    wavefrontClick: {
+      name: "惠更斯波前 2.0",
+      desc: "点击发射真实波长子波并互相叠加，长按拖动呈现多普勒蓝移/红移",
+      theory:
+        "二维柱面波振幅按 1/√r 衰减。按住鼠标拖动时，波源运动使前方波长压缩蓝移、后方拉伸红移，直观展现多普勒效应 λ' = λ(1 − v cos φ / c)。",
+    },
+    spectrumAccent: {
+      name: "真实光谱色散线",
+      desc: "导航栏底边 380–700 nm 物理光谱、站点名棱镜高光与快速滚动色散",
+      theory:
+        "按可见光谱人眼灵敏度生成的物理色标：两端暗、蓝绿过渡宽、580 nm 附近呈窄亮黄带。快速滚动时增大色散角展开光谱。",
+    },
+    gratingCards: {
+      name: "衍射光栅卡片",
+      desc: "悬停文章与论文卡片边框，随观察角度呈现 CD 光盘般的结构色光泽",
+      theory:
+        "仿照 CD 轨道间距 d ≈ 1.6 μm 的衍射光栅方程 d sin θ = mλ，根据鼠标相对卡片中心的观察角 θ 实时计算一级衍射主波长。",
     },
   },
 };

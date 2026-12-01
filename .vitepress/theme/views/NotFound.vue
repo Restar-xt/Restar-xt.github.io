@@ -7,6 +7,7 @@
       <template v-else>
         <h1 class="title">404</h1>
         <span class="title-tip">{{ t("notFound.tip") }}</span>
+        <LaserGame404 />
         <button class="to-home" @click="router.go(isEn ? '/' : '/zh/')">
           {{ t("notFound.backHome") }}
         </button>
@@ -17,6 +18,7 @@
 
 <script setup>
 import { useI18n } from "@/i18n";
+import LaserGame404 from "@/components/LaserGame404.vue";
 
 const router = useRouter();
 const { t, isEn } = useI18n();

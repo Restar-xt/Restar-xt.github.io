@@ -59,13 +59,13 @@
         <div class="right-nav">
           <!-- 语言切换 -->
           <LangSwitch class="nav-lang" />
-          <!-- 明暗主题二态快速切换（跟随系统模式位于工具箱外观页，修复 B2） -->
+          <!-- 明暗主题二态快速切换（光阑 View Transition 动画 §4.8） -->
           <button
             type="button"
             class="menu-btn nav-btn theme-toggle-btn"
             :title="themeToggleLabel"
             :aria-label="themeToggleLabel"
-            @click="store.toggleThemeLightDark()"
+            @click="handleThemeToggle($event)"
           >
             <svg
               v-if="store.themeValue === 'dark'"
@@ -94,18 +94,30 @@
             </svg>
           </button>
           <!-- 工具箱（移动端同样可用，修复 B3） -->
-          <button
-            id="open-control"
-            type="button"
-            :class="['menu-btn', 'nav-btn', 'toolbox-trigger', { active: store.toolboxShow }]"
-            :title="t('toolbox.title')"
-            :aria-label="t('toolbox.title')"
-            :aria-expanded="store.toolboxShow"
-            aria-haspopup="dialog"
-            @click="store.toggleToolbox()"
-          >
-            <i class="iconfont icon-dashboard" aria-hidden="true" />
-          </button>
+          <div class="toolbox-btn-wrap">
+            <Transition name="hint-pop">
+              <button
+                v-if="showDecorHint"
+                type="button"
+                class="decor-hint-bubble"
+                @click="openDecorFromHint"
+              >
+                {{ t("toolbox.decorHintBubble") }}
+              </button>
+            </Transition>
+            <button
+              id="open-control"
+              type="button"
+              :class="['menu-btn', 'nav-btn', 'toolbox-trigger', { active: store.toolboxShow }]"
+              :title="t('toolbox.title')"
+              :aria-label="t('toolbox.title')"
+              :aria-expanded="store.toolboxShow"
+              aria-haspopup="dialog"
+              @click="handleOpenToolbox"
+            >
+              <i class="iconfont icon-dashboard" aria-hidden="true" />
+            </button>
+          </div>
           <!-- 返回顶部 -->
           <button
             type="button"
@@ -147,22 +159,86 @@
 </template>
 
 <script setup>
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
+import { usePreferredReducedMotion } from "@vueuse/core";
 import { mainStore } from "@/store";
 import { smoothScrolling } from "@/utils/helper";
+import { runIrisThemeTransition } from "@/utils/optics";
 import { useI18n } from "@/i18n";
 import { useSiteArea } from "@/composables/useSiteArea";
 
 const router = useRouter();
 const store = mainStore();
 const { scrollData } = storeToRefs(store);
-const { site, theme, page } = useData();
+const { site, theme, page, frontmatter } = useData();
 const { t, isEn } = useI18n();
 const { normalizedPath } = useSiteArea();
+const reduced = usePreferredReducedMotion();
+
+const isMotionBlocked = computed(
+  () => reduced.value === "reduce" || Boolean(store.features?.reduceMotion),
+);
 
 const themeToggleLabel = computed(() =>
   store.themeValue === "dark" ? t("nav.switchToLight") : t("nav.switchToDark"),
 );
+
+const handleThemeToggle = (event) => {
+  const nextIsDark = store.themeValue !== "dark";
+  runIrisThemeTransition(
+    event,
+    nextIsDark,
+    () => store.toggleThemeLightDark(),
+    isMotionBlocked.value,
+  );
+};
+
+// 首次访问博客首页时，在工具箱旁弹出一次 3-4 秒气泡提示 (§3.3)
+const showDecorHint = ref(false);
+let hintShowTimer = null;
+let hintHideTimer = null;
+
+const triggerDecorHintIfNeeded = () => {
+  if (typeof window === "undefined") return;
+  if (store.decorHintShown || store.hasAnyDecor) return;
+  if (frontmatter.value?.layout !== "home") return;
+  clearTimeout(hintShowTimer);
+  clearTimeout(hintHideTimer);
+  hintShowTimer = setTimeout(() => {
+    if (store.decorHintShown || store.hasAnyDecor || store.toolboxShow) return;
+    showDecorHint.value = true;
+    store.decorHintShown = true;
+    hintHideTimer = setTimeout(() => {
+      showDecorHint.value = false;
+    }, 3600);
+  }, 1100);
+};
+
+const openDecorFromHint = () => {
+  showDecorHint.value = false;
+  store.decorHintShown = true;
+  store.toggleToolbox(true, "decor");
+};
+
+const handleOpenToolbox = () => {
+  showDecorHint.value = false;
+  store.toggleToolbox();
+};
+
+watch(
+  () => frontmatter.value?.layout,
+  () => triggerDecorHintIfNeeded(),
+);
+
+onMounted(() => {
+  triggerDecorHintIfNeeded();
+});
+
+onBeforeUnmount(() => {
+  clearTimeout(hintShowTimer);
+  clearTimeout(hintHideTimer);
+});
 
 const isNavActive = (item) => {
   const p = normalizedPath.value;
@@ -520,6 +596,51 @@ const isNavActive = (item) => {
         &:hover {
           color: var(--badge-text);
         }
+      }
+      .toolbox-btn-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .decor-hint-bubble {
+        position: absolute;
+        right: calc(100% + 6px);
+        top: 50%;
+        transform: translateY(-50%);
+        white-space: nowrap;
+        border: 1px solid var(--main-color);
+        background-color: var(--main-card-background);
+        color: var(--main-color);
+        font-size: 0.76rem;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 999px;
+        box-shadow: 0 6px 18px -4px var(--main-border-shadow);
+        cursor: pointer;
+        z-index: 20;
+        transition:
+          background-color 0.2s,
+          color 0.2s;
+
+        &:hover {
+          background-color: var(--main-color);
+          color: var(--badge-text);
+        }
+
+        @media (max-width: 768px) {
+          display: none;
+        }
+      }
+      .hint-pop-enter-active,
+      .hint-pop-leave-active {
+        transition:
+          opacity 0.25s ease,
+          transform 0.25s ease;
+      }
+      .hint-pop-enter-from,
+      .hint-pop-leave-to {
+        opacity: 0;
+        transform: translate(8px, -50%);
       }
       .toolbox-trigger.active {
         background-color: var(--main-color);

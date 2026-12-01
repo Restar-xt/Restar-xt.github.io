@@ -213,6 +213,11 @@ export default {
     tip: "Page not found",
     backHome: "Back to Home",
     redirecting: "Redirecting to the new URL…",
+    gameTitle: "Laser Reflection Mini-Game",
+    gameHint: "Click mirrors to rotate 45° and guide the 532 nm beam to the detector",
+    gameSolved: "You found the light, just not this page",
+    gameReset: "Reset Mirrors",
+    gamePrismNote: "Glass prism: total internal reflection θc = arcsin(1/n)",
   },
   msg: {
     copied: "Copied to clipboard",
@@ -285,11 +290,33 @@ export default {
     scPrevPost: "Previous post",
     scNextPost: "Next post",
     scHelp: "Show keyboard shortcuts",
+    decorHintBubble: "Try turning your cursor into a lens →",
+    sceneLabel: "Scene Presets",
+    sceneLab: "Lab",
+    sceneLabDesc: "Interference + Wavefront",
+    sceneNight: "Night",
+    sceneNightDesc: "Mouse Lens + Airy Disk",
+    scenePrism: "Prism",
+    scenePrismDesc: "Newton Rings + Spectrum",
+    sceneOff: "Off",
+    sceneOffDesc: "Clean academic view",
+    decorIntensity: "Intensity",
+    decorWavelength: "Wavelength λ",
+    decorCustomList: "Effects & Optics Theory",
+    lensConvex: "Convex",
+    lensConcave: "Concave",
+    lensFocal: "Focal f",
+    lensAchromatic: "Achromatic doublet",
+    theoryToggle: "Optics theory",
+    demo5s: "✨ Demo 5s",
+    demoRunning: "Demo ({s}s)…",
+    openOpticsCalc: "Open Optics Calculator →",
+    readZemaxNotes: "Further reading: Zemax notes →",
   },
   features: {
     readingProgress: {
-      name: "Reading progress bar",
-      desc: "Thin 2px spectrum bar under the nav showing scroll progress",
+      name: "Spectrum reading bar",
+      desc: "True 380–700 nm visible spectrum bar showing live scroll wavelength",
     },
     quickSearch: {
       name: "Quick search",
@@ -321,27 +348,49 @@ export default {
     },
     reduceMotion: {
       name: "Reduce motion",
-      desc: "Force animations and animated decorations off regardless of OS setting",
+      desc: "Disable transitions and render animated decorations as a single static frame",
     },
-    wavefrontClick: {
-      name: "Huygens wavefront click",
-      desc: "Emit 3 concentric expanding wavelets on each click",
+    interferenceField: {
+      name: "Dual-source interference",
+      desc: "Cursor acts as coherent source S₂; click to pin sources, hold Shift for white-light fringes",
+      theory:
+        "Two coherent point sources form hyperbolic fringes with far-field spacing Δx = λD/d. Partial coherence γ(Δ) = exp(−|Δ|/Lc) naturally fades high orders; pinning extra sources sharpens fringes via multi-beam interference.",
     },
-    spectrumAccent: {
-      name: "Dispersion accent",
-      desc: "380–700 nm spectrum edge under nav and prism glint on site title",
-    },
-    cursorBeam: {
-      name: "Light-beam cursor",
-      desc: "Soft radial spotlight following the cursor in dark mode",
-    },
-    photonField: {
-      name: "Photon starfield",
-      desc: "Lightweight canvas drifting particles (stars in dark, dust in light)",
+    lensRays: {
+      name: "Rays & mouse lens",
+      desc: "Cursor becomes a thin lens focusing parallel rays with axial chromatic aberration (Alt + wheel adjusts f)",
+      theory:
+        "A paraxial thin lens deflects rays by Δθ = −h/f into a bright focal caustic. By Cauchy dispersion, blue focuses closer than red; enable Achromatic Doublet to merge the C and F foci.",
     },
     fringeBackground: {
-      name: "Newton's rings fringes",
-      desc: "Faint static interference fringes rendered once offscreen",
+      name: "White-light Newton's rings",
+      desc: "CIE 1931 spectral integration producing authentic Newton color sequence; rings expand near cursor",
+      theory:
+        "Thin-film equal-thickness interference between a curved lens and flat glass produces a dark center (π phase shift) surrounded by soap-bubble-like Newton's colors across 380–700 nm.",
+    },
+    airyCursor: {
+      name: "Airy disk cursor",
+      desc: "Circular-aperture Fraunhofer diffraction; scales with speed (F/#) and focuses on links",
+      theory:
+        "Diffraction through a circular aperture yields a central disk and concentric rings, with first dark ring at r = 1.22 λ F/#. Display γ = 0.4 compression makes the 1.75% first bright ring visible.",
+    },
+    wavefrontClick: {
+      name: "Huygens wavefront 2.0",
+      desc: "Click emits wavelength-colored wavelets that superpose; hold & drag for Doppler blue/red shift",
+      theory:
+        "2D cylindrical wave amplitude decays as 1/√r. Dragging while holding compresses waves ahead (blue-shift) and stretches waves behind (red-shift): λ' = λ(1 − v cos φ / c).",
+    },
+    spectrumAccent: {
+      name: "True spectrum dispersion",
+      desc: "Physically mapped 380–700 nm nav edge, prism title glint, and fast-scroll dispersion",
+      theory:
+        "Generated from visible-spectrum sensitivity: dim ends, broad cyan-green transition, and a narrow bright yellow band around 580 nm. Rapid scrolling briefly widens the angular dispersion.",
+    },
+    gratingCards: {
+      name: "Diffraction grating cards",
+      desc: "CD-like structural color iridescence along card borders driven by viewing angle",
+      theory:
+        "Models a reflection grating (d ≈ 1.6 μm) via d sin θ = mλ, mapping cursor angle relative to the card center into first-order diffracted wavelengths.",
     },
   },
 };

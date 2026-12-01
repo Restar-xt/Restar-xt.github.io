@@ -59,7 +59,7 @@
                     :key="mode"
                     type="button"
                     :class="['seg-btn', { active: themeType === mode }]"
-                    @click="store.setThemeType(mode)"
+                    @click="handleSelectTheme(mode, $event)"
                   >
                     {{ t(`toolbox.theme_${mode}`) }}
                   </button>
@@ -253,31 +253,192 @@
               <p v-if="motionBlocked" class="motion-notice">
                 {{ t("toolbox.motionReducedHint") }}
               </p>
+
+              <!-- 场景预设（2×2 卡片 + 悬停动态预览缩略图 §3.3 / §5） -->
+              <div class="decor-block">
+                <div class="block-head">{{ t("toolbox.sceneLabel") }}</div>
+                <div class="scene-grid">
+                  <button
+                    v-for="scene in DECOR_SCENES"
+                    :key="scene.id"
+                    type="button"
+                    :class="['scene-card', { active: store.decorScene === scene.id }]"
+                    @click="store.applyDecorScene(scene.id)"
+                    @pointerenter="hoveredScene = scene.id"
+                    @pointerleave="hoveredScene = null"
+                  >
+                    <ScenePreviewCanvas
+                      :scene="scene.id"
+                      :playing="hoveredScene === scene.id && !motionBlocked"
+                      :wavelength="wavelength"
+                      :is-dark="store.themeValue === 'dark'"
+                    />
+                    <div class="scene-meta">
+                      <span class="scene-title">{{ scene.icon }} {{ t(scene.labelKey) }}</span>
+                      <span class="scene-desc">{{ t(scene.descKey) }}</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 全局强度与波长 λ 滑杆 -->
+              <div class="decor-sliders">
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span class="slider-label">{{ t("toolbox.decorIntensity") }}</span>
+                    <span class="slider-val">{{ Math.round(decorIntensity * 100) }}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    class="decor-range"
+                    min="0.2"
+                    max="1"
+                    step="0.05"
+                    :value="decorIntensity"
+                    :aria-label="t('toolbox.decorIntensity')"
+                    @input="store.setDecorIntensity(Number($event.target.value))"
+                  />
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span class="slider-label">{{ t("toolbox.decorWavelength") }}</span>
+                    <span class="slider-val wavelength-val">
+                      <span>{{ wavelength }} nm</span>
+                      <span
+                        class="lam-swatch"
+                        :style="{ backgroundColor: wavelengthColor }"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    class="decor-range spectrum-range"
+                    min="400"
+                    max="700"
+                    step="2"
+                    :value="wavelength"
+                    :style="{ background: spectrumTrack }"
+                    :aria-label="t('toolbox.decorWavelength')"
+                    @input="store.setDecorParam('wavelength', Number($event.target.value))"
+                  />
+                </div>
+              </div>
+
+              <!-- 单项装饰开关 + 参数控制 + ⓘ 原理卡片 -->
+              <div class="section-divider">{{ t("toolbox.decorCustomList") }}</div>
               <div class="feature-list">
                 <div
                   v-for="item in decorFeatures"
                   :key="item.id"
-                  :class="['feature-row', { dimmed: item.motion && motionBlocked }]"
+                  :class="['feature-card', { active: Boolean(store.features[item.id]) }]"
                 >
-                  <div class="feature-info">
-                    <div class="feature-title-line">
-                      <span class="feature-name">{{ t(`${item.i18n}.name`) }}</span>
-                      <span v-if="item.motion" class="scope-tag">{{ t("toolbox.motionTag") }}</span>
+                  <div class="feature-row-top">
+                    <div class="feature-info">
+                      <div class="feature-title-line">
+                        <span class="feature-name">{{ t(`${item.i18n}.name`) }}</span>
+                        <span v-if="item.motion" class="scope-tag">{{ t("toolbox.motionTag") }}</span>
+                      </div>
+                      <p class="feature-desc">{{ t(`${item.i18n}.desc`) }}</p>
                     </div>
-                    <p class="feature-desc">{{ t(`${item.i18n}.desc`) }}</p>
+                    <div class="feature-controls">
+                      <button
+                        v-if="item.theory"
+                        type="button"
+                        :class="['theory-btn', { open: expandedTheory[item.id] }]"
+                        :title="t('toolbox.theoryToggle')"
+                        :aria-label="t('toolbox.theoryToggle')"
+                        :aria-expanded="Boolean(expandedTheory[item.id])"
+                        @click="toggleTheory(item.id)"
+                      >
+                        ⓘ
+                      </button>
+                      <button
+                        type="button"
+                        role="switch"
+                        :aria-checked="Boolean(store.features[item.id])"
+                        :aria-label="t(`${item.i18n}.name`)"
+                        :class="['switch-btn', { on: Boolean(store.features[item.id]) }]"
+                        @click="store.toggleFeature(item.id)"
+                      >
+                        <span class="switch-thumb" />
+                      </button>
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    :aria-checked="Boolean(store.features[item.id])"
-                    :aria-label="t(`${item.i18n}.name`)"
-                    :class="['switch-btn', { on: Boolean(store.features[item.id]) }]"
-                    @click="store.toggleFeature(item.id)"
-                  >
-                    <span class="switch-thumb" />
-                  </button>
+
+                  <!-- 鼠标透镜专属参数：凸/凹、焦距、消色差双胶合 -->
+                  <div v-if="item.id === 'lensRays' && store.features.lensRays" class="inline-params">
+                    <div class="param-line">
+                      <div class="seg-group compact">
+                        <button
+                          type="button"
+                          :class="['seg-btn', { active: lensType === 'convex' }]"
+                          @click="store.setDecorParam('lensType', 'convex')"
+                        >
+                          {{ t("toolbox.lensConvex") }}
+                        </button>
+                        <button
+                          type="button"
+                          :class="['seg-btn', { active: lensType === 'concave' }]"
+                          @click="store.setDecorParam('lensType', 'concave')"
+                        >
+                          {{ t("toolbox.lensConcave") }}
+                        </button>
+                      </div>
+                      <label class="achromat-check">
+                        <input
+                          type="checkbox"
+                          :checked="achromatic"
+                          @change="store.setDecorParam('achromatic', $event.target.checked)"
+                        />
+                        <span>{{ t("toolbox.lensAchromatic") }}</span>
+                      </label>
+                    </div>
+                    <div class="param-line">
+                      <span class="param-label">{{ t("toolbox.lensFocal") }} = {{ focal }}px</span>
+                      <input
+                        type="range"
+                        class="decor-range mini"
+                        min="80"
+                        max="400"
+                        step="10"
+                        :value="focal"
+                        :aria-label="t('toolbox.lensFocal')"
+                        @input="store.setDecorParam('focal', Number($event.target.value))"
+                      />
+                    </div>
+                  </div>
+
+                  <!-- ⓘ 原理展开卡片 -->
+                  <div v-if="item.theory && expandedTheory[item.id]" class="theory-card">
+                    <div v-if="item.formula" class="theory-formula">{{ item.formula }}</div>
+                    <p class="theory-text">{{ t(item.theory) }}</p>
+                    <button
+                      v-if="item.theoryLink"
+                      type="button"
+                      class="theory-link"
+                      @click="handleTheoryLink(item.theoryLink)"
+                    >
+                      {{ t(item.theoryLink.labelKey) }}
+                    </button>
+                  </div>
                 </div>
               </div>
+
+              <!-- 演示 5 秒按钮 -->
+              <button
+                type="button"
+                :class="['demo-btn', { running: demoCountdown > 0 }]"
+                :disabled="demoCountdown > 0"
+                @click="startDemo5s"
+              >
+                {{
+                  demoCountdown > 0
+                    ? t("toolbox.demoRunning").replace("{s}", String(demoCountdown))
+                    : t("toolbox.demo5s")
+                }}
+              </button>
             </div>
           </div>
 
@@ -305,15 +466,18 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { storeToRefs } from "pinia";
 import { usePreferredReducedMotion } from "@vueuse/core";
 import { mainStore } from "@/store";
 import { useI18n } from "@/i18n";
 import { useSiteArea } from "@/composables/useSiteArea";
 import { useOverlay } from "@/composables/useOverlay";
-import { FEATURES, WALLPAPER_PRESETS } from "@/features";
+import { FEATURES, DECOR_SCENES, WALLPAPER_PRESETS } from "@/features";
+import { spectrumGradient, wavelengthToCSS, runIrisThemeTransition } from "@/utils/optics";
+import ScenePreviewCanvas from "@/components/ScenePreviewCanvas.vue";
 
+const router = useRouter();
 const store = mainStore();
 const { t } = useI18n();
 const { isBlogArea, inScope } = useSiteArea();
@@ -328,10 +492,22 @@ const {
   backgroundUrl,
   bannerType,
   toolboxShow,
+  decorIntensity,
 } = storeToRefs(store);
 
 const panelRef = ref(null);
-const activeTab = ref("appearance");
+const activeTab = computed({
+  get: () => store.toolboxTab || "appearance",
+  set: (val) => {
+    store.toolboxTab = val;
+  },
+});
+
+const hoveredScene = ref(null);
+const expandedTheory = reactive({});
+const demoCountdown = ref(0);
+let demoTimer = null;
+let demoPrevIntensity = null;
 
 const tabs = [
   { id: "appearance", labelKey: "toolbox.tabAppearance" },
@@ -344,6 +520,72 @@ const decorFeatures = computed(() => FEATURES.filter((f) => f.group === "decor")
 const motionBlocked = computed(
   () => reduced.value === "reduce" || Boolean(store.features?.reduceMotion),
 );
+
+const wavelength = computed(() => Number(store.decorParams?.wavelength ?? 532));
+const lensType = computed(() => store.decorParams?.lensType || "convex");
+const focal = computed(() => Number(store.decorParams?.focal ?? 160));
+const achromatic = computed(() => Boolean(store.decorParams?.achromatic));
+const wavelengthColor = computed(() => wavelengthToCSS(wavelength.value, 1));
+const spectrumTrack = spectrumGradient(90, 14);
+
+const toggleTheory = (id) => {
+  expandedTheory[id] = !expandedTheory[id];
+};
+
+const handleTheoryLink = (link) => {
+  if (!link) return;
+  closeToolbox();
+  if (link.type === "action" && link.action === "opticsCalc") {
+    store.changeShowStatus("opticsCalcShow");
+  } else if (link.type === "route" && link.to) {
+    router.go(link.to);
+  }
+};
+
+const handleSelectTheme = (mode, event) => {
+  const prevDark = store.themeValue === "dark";
+  const nextDark =
+    mode === "dark"
+      ? true
+      : mode === "light"
+        ? false
+        : typeof window !== "undefined" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+  if (prevDark !== nextDark) {
+    runIrisThemeTransition(
+      event,
+      nextDark,
+      () => store.setThemeType(mode),
+      motionBlocked.value,
+    );
+  } else {
+    store.setThemeType(mode);
+  }
+};
+
+const startDemo5s = () => {
+  if (demoCountdown.value > 0) return;
+  if (!store.hasAnyDecor) {
+    store.applyDecorScene("lab");
+  }
+  demoPrevIntensity = store.decorIntensity;
+  store.setDecorIntensity(1.0);
+  demoCountdown.value = 5;
+
+  clearInterval(demoTimer);
+  demoTimer = setInterval(() => {
+    demoCountdown.value -= 1;
+    if (demoCountdown.value <= 0) {
+      clearInterval(demoTimer);
+      demoTimer = null;
+      if (demoPrevIntensity !== null) {
+        store.setDecorIntensity(demoPrevIntensity);
+        demoPrevIntensity = null;
+      }
+    }
+  }, 1000);
+};
 
 const closeToolbox = () => {
   store.toggleToolbox(false);
@@ -369,6 +611,10 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   document.removeEventListener("pointerdown", onDocumentClick);
+  if (demoTimer) {
+    clearInterval(demoTimer);
+    demoTimer = null;
+  }
 });
 
 const handleDisableDecorations = () => {
@@ -801,6 +1047,355 @@ const handleResetAll = () => {
   font-size: 0.75rem;
   color: var(--main-warning-color);
   background-color: var(--accent-color-bg);
+}
+
+.decor-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.block-head {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--main-font-second-color);
+  letter-spacing: 0.03em;
+}
+
+.scene-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+.scene-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--main-card-border);
+  background-color: var(--main-card-second-background);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s;
+
+  &:hover {
+    border-color: var(--main-color);
+  }
+
+  &.active {
+    border-color: var(--main-color);
+    box-shadow: 0 0 0 2px var(--main-color-bg);
+  }
+
+  .scene-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 0 2px;
+  }
+
+  .scene-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--main-font-color);
+  }
+
+  .scene-desc {
+    font-size: 0.67rem;
+    color: var(--main-font-second-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.decor-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background-color: var(--main-card-second-background);
+}
+
+.slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+}
+
+.slider-label {
+  font-weight: 600;
+  color: var(--main-font-color);
+}
+
+.slider-val {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--main-font-second-color);
+}
+
+.wavelength-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lam-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+}
+
+.decor-range {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--main-card-border);
+  outline: none;
+  cursor: pointer;
+
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--main-card-background);
+    border: 2px solid var(--main-color);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+  }
+
+  &::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--main-card-background);
+    border: 2px solid var(--main-color);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+  }
+
+  &.mini {
+    flex: 1;
+    height: 5px;
+  }
+}
+
+.feature-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background-color: var(--main-card-second-background);
+  border: 1px solid transparent;
+  transition: border-color 0.2s;
+
+  &.active {
+    border-color: var(--main-color-bg);
+  }
+}
+
+.feature-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  .feature-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .feature-title-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .feature-name {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--main-font-color);
+  }
+
+  .scope-tag {
+    font-size: 0.65rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background-color: var(--main-color-bg);
+    color: var(--main-color);
+  }
+
+  .feature-desc {
+    margin: 2px 0 0;
+    font-size: 0.72rem;
+    line-height: 1.35;
+    color: var(--main-font-second-color);
+  }
+}
+
+.feature-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.theory-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--main-card-border);
+  background: var(--main-card-background);
+  color: var(--main-font-second-color);
+  font-size: 0.76rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+
+  &:hover,
+  &.open {
+    color: var(--main-color);
+    border-color: var(--main-color);
+    background-color: var(--main-color-bg);
+  }
+}
+
+.inline-params {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--main-card-border);
+}
+
+.param-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.param-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--main-font-second-color);
+  white-space: nowrap;
+}
+
+.seg-group.compact .seg-btn {
+  padding: 3px 7px;
+  font-size: 0.72rem;
+}
+
+.achromat-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  color: var(--main-font-color);
+  cursor: pointer;
+  white-space: nowrap;
+
+  input {
+    accent-color: var(--main-color);
+    cursor: pointer;
+  }
+}
+
+.theory-card {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background-color: var(--main-card-background);
+  border: 1px solid var(--main-card-border);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.theory-formula {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.8rem;
+  color: var(--main-color);
+  background-color: var(--main-color-bg);
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-align: center;
+  overflow-x: auto;
+}
+
+.theory-text {
+  margin: 0;
+  font-size: 0.73rem;
+  line-height: 1.5;
+  color: var(--main-font-second-color);
+}
+
+.theory-link {
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--main-color);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.demo-btn {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--main-color);
+  background-color: var(--main-color-bg);
+  color: var(--main-color);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    opacity 0.2s;
+
+  &:hover:not(:disabled) {
+    background-color: var(--main-color);
+    color: var(--badge-text);
+  }
+
+  &:disabled,
+  &.running {
+    opacity: 0.78;
+    cursor: default;
+  }
 }
 
 .toolbox-footer {

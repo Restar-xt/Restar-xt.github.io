@@ -22,6 +22,50 @@ export const WALLPAPER_PRESETS = [
 export const DEFAULT_WALLPAPER_URL = WALLPAPER_PRESETS[0].url;
 
 /**
+ * Default optical parameters shared across decoration components.
+ */
+export const DEFAULT_DECOR_PARAMS = {
+  wavelength: 532, // nm (400-700)
+  lensType: "convex", // "convex" | "concave"
+  focal: 160, // px (80-400)
+  achromatic: false, // doublet chromatic aberration correction
+};
+
+/**
+ * Curated scene presets (mutually exclusive background + matching interactive effects).
+ */
+export const DECOR_SCENES = [
+  {
+    id: "lab",
+    icon: "🔬",
+    labelKey: "toolbox.sceneLab",
+    descKey: "toolbox.sceneLabDesc",
+    features: ["interferenceField", "wavefrontClick"],
+  },
+  {
+    id: "night",
+    icon: "🌌",
+    labelKey: "toolbox.sceneNight",
+    descKey: "toolbox.sceneNightDesc",
+    features: ["lensRays", "airyCursor"],
+  },
+  {
+    id: "prism",
+    icon: "🌈",
+    labelKey: "toolbox.scenePrism",
+    descKey: "toolbox.scenePrismDesc",
+    features: ["fringeBackground", "spectrumAccent", "gratingCards"],
+  },
+  {
+    id: "off",
+    icon: "⛔",
+    labelKey: "toolbox.sceneOff",
+    descKey: "toolbox.sceneOffDesc",
+    features: [],
+  },
+];
+
+/**
  * Central feature registry.
  * UI switches, Pinia defaults, and FeatureHost lazy-mounting all read from this list.
  */
@@ -113,10 +157,76 @@ export const FEATURES = [
 
   // ===================== DECORATIONS (all off by default) =====================
   {
+    id: "interferenceField",
+    group: "decor",
+    layer: "background",
+    scenes: ["lab"],
+    icon: "waves",
+    i18n: "features.interferenceField",
+    formula: "I = I₁ + I₂ + 2√(I₁I₂) γ(Δ) cos(2πΔ / λ)",
+    theory: "features.interferenceField.theory",
+    default: false,
+    scope: "all",
+    motion: true,
+    component: () => import("./InterferenceField.vue"),
+  },
+  {
+    id: "lensRays",
+    group: "decor",
+    layer: "background",
+    scenes: ["night"],
+    icon: "lens",
+    i18n: "features.lensRays",
+    formula: "Δθ = −h / f(λ),   n(λ) = A + B / λ²",
+    theory: "features.lensRays.theory",
+    theoryLink: { type: "route", to: "/pages/tags/Zemax", labelKey: "toolbox.readZemaxNotes" },
+    params: {
+      lensType: ["convex", "concave"],
+      focal: [80, 400],
+      achromatic: true,
+    },
+    default: false,
+    scope: "all",
+    motion: true,
+    component: () => import("./LensRays.vue"),
+  },
+  {
+    id: "fringeBackground",
+    group: "decor",
+    layer: "background",
+    scenes: ["prism"],
+    icon: "rings",
+    i18n: "features.fringeBackground",
+    formula: "I(r, λ) = sin²(π r² / λR),   rₘ = √(mλR)",
+    theory: "features.fringeBackground.theory",
+    default: false,
+    scope: "all",
+    component: () => import("./FringeBackground.vue"),
+  },
+  {
+    id: "airyCursor",
+    group: "decor",
+    layer: "cursor",
+    scenes: ["night"],
+    icon: "beam",
+    i18n: "features.airyCursor",
+    formula: "I(θ) = I₀ [2J₁(x) / x]²,   r = 1.22 λ F/#",
+    theory: "features.airyCursor.theory",
+    theoryLink: { type: "action", action: "opticsCalc", labelKey: "toolbox.openOpticsCalc" },
+    default: false,
+    scope: "all",
+    motion: true,
+    component: () => import("./AiryCursor.vue"),
+  },
+  {
     id: "wavefrontClick",
     group: "decor",
+    layer: "overlay",
+    scenes: ["lab"],
     icon: "ripple",
     i18n: "features.wavefrontClick",
+    formula: "λ' = λ (1 − v cos φ / c),   A(r) ∝ 1 / √r",
+    theory: "features.wavefrontClick.theory",
     default: false,
     scope: "all",
     motion: true,
@@ -125,42 +235,37 @@ export const FEATURES = [
   {
     id: "spectrumAccent",
     group: "decor",
+    layer: "style",
+    scenes: ["prism"],
     icon: "prism",
     i18n: "features.spectrumAccent",
+    formula: "λ ∈ [380, 700] nm,   n(λ) = A + B / λ²",
+    theory: "features.spectrumAccent.theory",
     default: false,
     scope: "all",
     cssClass: "spectrum-accent",
+    component: () => import("./SpectrumAccent.vue"),
   },
   {
-    id: "cursorBeam",
+    id: "gratingCards",
     group: "decor",
-    icon: "beam",
-    i18n: "features.cursorBeam",
+    layer: "style",
+    scenes: ["prism"],
+    icon: "grating",
+    i18n: "features.gratingCards",
+    formula: "d sin θₘ = mλ   (d ≈ 1.6 μm)",
+    theory: "features.gratingCards.theory",
     default: false,
     scope: "all",
-    motion: true,
-    component: () => import("./CursorBeam.vue"),
-  },
-  {
-    id: "photonField",
-    group: "decor",
-    icon: "stars",
-    i18n: "features.photonField",
-    default: false,
-    scope: "all",
-    motion: true,
-    component: () => import("./PhotonField.vue"),
-  },
-  {
-    id: "fringeBackground",
-    group: "decor",
-    icon: "rings",
-    i18n: "features.fringeBackground",
-    default: false,
-    scope: "all",
-    component: () => import("./FringeBackground.vue"),
+    cssClass: "grating-cards",
+    component: () => import("./GratingCards.vue"),
   },
 ];
 
 export const getDefaultFeatures = () =>
   Object.fromEntries(FEATURES.map((f) => [f.id, f.default]));
+
+export const getDecorFeatures = () => FEATURES.filter((f) => f.group === "decor");
+
+export const getBackgroundDecorIds = () =>
+  FEATURES.filter((f) => f.group === "decor" && f.layer === "background").map((f) => f.id);
