@@ -361,6 +361,22 @@ html.spectrum-accent {
       #ef4444 100%
     ) !important;
   }
+  .left-nav .site-name {
+    background: linear-gradient(
+      115deg,
+      #7c3aed 0%,
+      #2563eb 25%,
+      #06b6d4 48%,
+      #10b981 68%,
+      #f59e0b 85%,
+      #ef4444 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    animation: prism-glint 4s ease infinite alternate;
+  }
   .left-nav .site-name::after {
     color: #ffffff !important;
     background: linear-gradient(
@@ -374,6 +390,8 @@ html.spectrum-accent {
     ) !important;
     background-size: 200% 100% !important;
     background-position: 0% 50% !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
     box-shadow: 0 4px 14px -4px rgba(59, 130, 246, 0.5);
   }
   .left-nav .site-name:hover::after {
