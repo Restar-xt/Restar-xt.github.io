@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 150" width="1120" height="150">
+  <defs>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2A7B88" />
+    </marker>
+    <style>
+      .bg { fill: #FFFFFF; }
+      .step { fill: #F6F8FB; stroke: #1B365D; stroke-width: 1.6; rx: 7; ry: 7; }
+      .step-end { fill: #FDEEEB; stroke: #C84B31; stroke-width: 1.8; rx: 7; ry: 7; }
+      .title { font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif; font-size: 13.5px; font-weight: 700; fill: #102340; text-anchor: middle; }
+      .sub { font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif; font-size: 12px; fill: #334155; text-anchor: middle; }
+      .arr { fill: none; stroke: #2A7B88; stroke-width: 1.8; marker-end: url(#arrow-teal); }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1120" height="150" rx="10" />
+
+  <rect class="step" x="18" y="25" width="156" height="100" />
+  <text class="title" x="96" y="54">1. Ray Extraction</text>
+  <text class="sub" x="96" y="78">Finite Marginal Ray</text>
+  <text class="sub" x="96" y="98">Surface Coordinates</text>
+
+  <rect class="step" x="204" y="25" width="156" height="100" />
+  <text class="title" x="282" y="54">2. TTL Scaling</text>
+  <text class="sub" x="282" y="78">Normalize Axial</text>
+  <text class="sub" x="282" y="98">Path by System TTL</text>
+
+  <rect class="step" x="390" y="25" width="156" height="100" />
+  <text class="title" x="468" y="54">3. Interpolation</text>
+  <text class="sub" x="468" y="78">100 Uniform Points</text>
+  <text class="sub" x="468" y="98">Stop to Image Plane</text>
+
+  <rect class="step" x="576" y="25" width="156" height="100" />
+  <text class="title" x="654" y="54">4. Slope Profile</text>
+  <text class="sub" x="654" y="78">Compute Local</text>
+  <text class="sub" x="654" y="98">Directional Slopes</text>
+
+  <rect class="step" x="762" y="25" width="156" height="100" />
+  <text class="title" x="840" y="54">5. Smoothing</text>
+  <text class="sub" x="840" y="78">1D Gaussian Filter</text>
+  <text class="sub" x="840" y="98">Kernel Width σ = 3</text>
+
+  <rect class="step-end" x="948" y="25" width="154" height="100" />
+  <text class="title" x="1025" y="54">6. Similarity</text>
+  <text class="sub" x="1025" y="78">Pairwise Cosine</text>
+  <text class="sub" x="1025" y="98">Similarity Matrix</text>
+
+  <path class="arr" d="M 174 75 L 204 75" />
+  <path class="arr" d="M 360 75 L 390 75" />
+  <path class="arr" d="M 546 75 L 576 75" />
+  <path class="arr" d="M 732 75 L 762 75" />
+  <path class="arr" d="M 918 75 L 948 75" />
+</svg>

@@ -1,6 +1,27 @@
 // 论文阅读笔记（独立于个人 Publications 板块；期刊名不带年份，IEEE Trans 使用简写）
 export const readingNotes = [
   {
+    id: "note-oe2026-drl-lens-design",
+    year: 2026,
+    venue: "Optics Express",
+    badge: "Optics Express",
+    title: {
+      en: "Deep reinforcement learning-based lens design",
+      zh: "基于深度强化学习的折射式光学镜头自主设计",
+    },
+    authors:
+      "Ai Ping Yow, Yueqian Zhang, Thomas Nobis, Damon Wong, Christoph Menke, Ralf Wolleschensky, Peter Török",
+    image: "/images/reading-notes/drl-lens-design/paper_fig03.png",
+    tags: ["Optical Design", "Deep RL", "Hybrid-SAC"],
+    summary: {
+      zh: "系统解析基于 Hybrid-SAC 混合动作空间与末面符号求解器的无先验数据自由拓扑折射镜头生成框架，梳理 SAC 数学推导、奖励塑形特性、经典光学规律自主涌现与跨规格零样本泛化机理。",
+      en: "In-depth analysis of a data-free, topology-free refractive lens design framework using Hybrid-SAC and a symbolic final-surface NA solver, covering SAC derivations, reward shaping, emergent optical principles, and OOD generalization.",
+    },
+    doi: "10.1364/OE.599246",
+    post: "/posts/2026/OE26-Deep reinforcement learning-based lens design",
+    noteDate: "2026.10",
+  },
+  {
     id: "note-oe2022-compact-pal",
     year: 2022,
     venue: "Optics Express",
