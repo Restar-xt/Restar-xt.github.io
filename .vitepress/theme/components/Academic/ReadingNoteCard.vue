@@ -1,19 +1,37 @@
-<!-- 论文阅读笔记卡片（左图右文布局，与 PaperCard 保持一致，支持无图降级） -->
+<!-- 论文阅读笔记卡片（左图+操作区、右文布局，支持无图降级） -->
 <template>
   <article :class="['reading-note-card', 's-card', { 'note-text-only': !note.image }]">
-    <!-- 左侧论文示意图 -->
-    <div v-if="note.image" class="note-media">
-      <a
-        :href="note.image"
-        data-fancybox="reading-notes"
-        :data-caption="tr(note.title)"
-        class="media-link paper-link"
-      >
-        <img :src="note.image" :alt="tr(note.title)" loading="lazy" class="note-img" />
-      </a>
-      <span v-if="note.badge || note.venue" class="venue-badge overlay">
-        {{ note.badge || note.venue }}
-      </span>
+    <!-- 左侧：论文示意图 + 快捷操作按钮 -->
+    <div v-if="note.image" class="note-aside">
+      <div class="note-media">
+        <a
+          :href="note.image"
+          data-fancybox="reading-notes"
+          :data-caption="tr(note.title)"
+          class="media-link paper-link"
+        >
+          <img :src="note.image" :alt="tr(note.title)" loading="lazy" class="note-img" />
+        </a>
+        <span v-if="note.badge || note.venue" class="venue-badge overlay">
+          {{ note.badge || note.venue }}
+        </span>
+      </div>
+
+      <div v-if="note.post || doiUrl" class="note-actions aside-actions">
+        <a v-if="note.post" :href="note.post" class="pill-btn primary">
+          <span aria-hidden="true">📖</span>
+          <span>{{ t("reading.readNote") }}</span>
+        </a>
+        <a
+          v-if="doiUrl"
+          :href="doiUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pill-btn paper-link"
+        >
+          {{ t("reading.originalPaper") }} ↗
+        </a>
+      </div>
     </div>
 
     <!-- 右侧内容 -->
@@ -37,7 +55,8 @@
       <p v-if="note.venue" class="note-venue">{{ note.venue }}</p>
       <p v-if="note.summary" class="note-summary">{{ tr(note.summary) }}</p>
 
-      <div class="note-actions">
+      <!-- 无图卡片保留在右侧底部的操作区 -->
+      <div v-if="!note.image && (note.post || doiUrl)" class="note-actions">
         <a v-if="note.post" :href="note.post" class="pill-btn primary">
           <span aria-hidden="true">📖</span>
           <span>{{ t("reading.readNote") }}</span>
@@ -93,6 +112,13 @@ const doiUrl = computed(() => {
   &.note-text-only {
     grid-template-columns: 1fr;
     gap: 0.45rem;
+  }
+
+  .note-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    width: 100%;
   }
 
   .note-media {
@@ -227,6 +253,16 @@ const doiUrl = computed(() => {
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-top: 0.35rem;
+
+    &.aside-actions {
+      margin-top: 0;
+      .pill-btn {
+        flex: 1 1 0;
+        justify-content: center;
+        padding: 0.3rem 0.55rem;
+        white-space: nowrap;
+      }
+    }
 
     .pill-btn {
       display: inline-flex;
