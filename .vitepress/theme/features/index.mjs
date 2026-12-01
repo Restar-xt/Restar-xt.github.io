@@ -44,7 +44,7 @@ export const DECOR_SCENES = [
   },
   {
     id: "night",
-    icon: "🌌",
+    icon: "🔭",
     labelKey: "toolbox.sceneNight",
     descKey: "toolbox.sceneNightDesc",
     features: ["lensRays", "airyCursor"],

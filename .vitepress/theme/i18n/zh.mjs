@@ -292,7 +292,7 @@ export default {
     sceneLabel: "场景预设",
     sceneLab: "实验室",
     sceneLabDesc: "双光源干涉 + 波前",
-    sceneNight: "夜空",
+    sceneNight: "光路",
     sceneNightDesc: "鼠标透镜 + 艾里斑",
     scenePrism: "棱镜",
     scenePrismDesc: "牛顿环 + 光谱 + 光栅",

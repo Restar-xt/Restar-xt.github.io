@@ -294,7 +294,7 @@ export default {
     sceneLabel: "Scene Presets",
     sceneLab: "Lab",
     sceneLabDesc: "Interference + Wavefront",
-    sceneNight: "Night",
+    sceneNight: "Lens",
     sceneNightDesc: "Mouse Lens + Airy Disk",
     scenePrism: "Prism",
     scenePrismDesc: "Newton Rings + Spectrum",

@@ -1,4 +1,4 @@
-<!-- 光线与鼠标薄透镜（傍轴成像 + 轴向色差 + 消色差双胶合 + 暗色星场远景 §4.2） -->
+<!-- 光线与鼠标薄透镜（傍轴成像 + 轴向色差 + 消色差双胶合 §4.2） -->
 <template>
   <Teleport to="body">
     <canvas ref="canvasRef" class="decor-canvas lens-rays-canvas" aria-hidden="true" />
@@ -37,7 +37,6 @@ let height = 0;
 let lastFrame = 0;
 let lastActivity = 0;
 let rays = [];
-let stars = [];
 let isTouch = false;
 let lensActive = false;
 let lensX = 0;
@@ -76,15 +75,6 @@ const initEntities = () => {
   const lowEnd = isLowEndDevice();
   const baseCount = Math.round((80 + 80 * intensity) * (lowEnd ? 0.65 : 1));
   rays = Array.from({ length: baseCount }, () => spawnRay(true));
-
-  // Far-layer subtle starfield (20 stars, 2-3 px) for dark mode depth
-  stars = Array.from({ length: 20 }, () => ({
-    x: Math.random() * width,
-    y: Math.random() * height,
-    r: 1.4 + Math.random() * 1.3,
-    phase: Math.random() * Math.PI * 2,
-    alpha: 0.25 + Math.random() * 0.45,
-  }));
 };
 
 const stepRays = () => {
@@ -128,23 +118,6 @@ const drawScene = (now) => {
   const lensType = store.decorParams?.lensType === "concave" ? "concave" : "convex";
 
   ctx.clearRect(0, 0, width, height);
-
-  // Far-layer starfield in dark mode
-  if (dark) {
-    ctx.globalCompositeOperation = "source-over";
-    for (let i = 0; i < stars.length; i++) {
-      const s = stars[i];
-      const twinkle = 0.65 + 0.35 * Math.sin(now * 0.0012 + s.phase);
-      const a = s.alpha * twinkle * intensity * 0.65;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle =
-        i % 4 === 0
-          ? `rgba(240, 185, 74, ${a.toFixed(3)})`
-          : `rgba(170, 208, 255, ${a.toFixed(3)})`;
-      ctx.fill();
-    }
-  }
 
   // Subtle thin-lens silhouette at cursor
   if (lensActive) {
@@ -348,7 +321,6 @@ onBeforeUnmount(() => {
   document.removeEventListener("visibilitychange", onVisibilityChange);
   if (rafId !== null) cancelAnimationFrame(rafId);
   rays = [];
-  stars = [];
 });
 </script>
 
