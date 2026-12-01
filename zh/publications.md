@@ -1,4 +1,4 @@
 ---
 layout: publications
-title: 发表论文
+title: 论文与专利
 ---

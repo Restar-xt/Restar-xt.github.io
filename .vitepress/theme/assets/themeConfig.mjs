@@ -17,7 +17,7 @@ export const navEn = [
 
 export const navZh = [
   { text: "首页", link: "/zh/" },
-  { text: "论文", link: "/zh/publications" },
+  { text: "出版物", link: "/zh/publications" },
   { text: "阅读笔记", link: "/zh/reading-notes" },
   {
     text: "博客",
@@ -64,7 +64,7 @@ export const sitemapZh = [
     text: "学术",
     items: [
       { text: "学术主页", link: "/zh/" },
-      { text: "发表论文", link: "/zh/publications" },
+      { text: "出版物", link: "/zh/publications" },
       { text: "论文阅读笔记", link: "/zh/reading-notes" },
       { text: "关于与简历", link: "/zh/about" },
     ],

@@ -1,7 +1,7 @@
 export default {
   nav: {
     home: "首页",
-    publications: "论文",
+    publications: "出版物",
     blog: "博客",
     about: "关于",
     randomPost: "随机前往一篇文章",
@@ -18,7 +18,7 @@ export default {
     news: "最新动态",
     showMoreNews: "展开更多动态",
     showLessNews: "收起动态",
-    selectedPubs: "发表论文",
+    selectedPubs: "出版物",
     allPubs: "全部成果",
     readingNotes: "论文阅读笔记",
     allReadingNotes: "全部笔记",
@@ -36,7 +36,7 @@ export default {
     github: "GitHub",
   },
   pub: {
-    pageTitle: "发表论文与专利",
+    pageTitle: "论文与专利",
     pageSubtitle: "本人发表的学术论文、会议报告与专利成果",
     totalCount: "共 {n} 项成果",
     exportAllBib: "导出全部 BibTeX",
@@ -80,6 +80,7 @@ export default {
   },
   blog: {
     welcome: "你好，欢迎来到",
+    welcomeSuffix: "的博客",
     allPosts: "全部文章",
     more: "更多",
     pinned: "置顶",
