@@ -12,7 +12,7 @@
         >
           <img :src="note.image" :alt="tr(note.title)" loading="lazy" class="note-img" />
         </a>
-        <span v-if="!note.journalLogo && (note.badge || note.venue)" class="venue-badge overlay">
+        <span v-if="note.badge || note.venue" class="venue-badge overlay">
           {{ note.badge || note.venue }}
         </span>
       </div>
@@ -117,13 +117,16 @@ const doiUrl = computed(() => {
     width: 100%;
     border-radius: 8px;
     overflow: hidden;
+    background-color: #ffffff;
     border: 1px solid var(--main-card-border);
-    box-shadow: 0 3px 8px -3px rgba(0, 0, 0, 0.16);
+    box-shadow: 0 3px 8px -3px rgba(0, 0, 0, 0.14);
 
     .journal-banner-img {
       display: block;
       width: 100%;
       height: auto;
+      max-height: 76px;
+      object-fit: contain;
     }
   }
 
