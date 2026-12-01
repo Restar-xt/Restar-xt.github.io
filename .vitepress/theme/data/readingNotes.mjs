@@ -12,8 +12,7 @@ export const readingNotes = [
     authors:
       "Ai Ping Yow, Yueqian Zhang, Thomas Nobis, Damon Wong, Christoph Menke, Ralf Wolleschensky, Peter Török",
     image: "/images/reading-notes/drl-lens-design/paper_fig03.png",
-    journalLogo: "/images/journals/optics-express.png",
-    tags: ["Optical Design", "Deep RL", "Hybrid-SAC"],
+    tags: ["Optical Design", "Deep RL", "Hybrid-SAC", "Data-Free", "Free Topology", "Ray Tracing"],
     summary: {
       zh: "系统解析基于 Hybrid-SAC 混合动作空间与末面符号求解器的无先验数据自由拓扑折射镜头生成框架，梳理 SAC 数学推导、奖励塑形特性、经典光学规律自主涌现与跨规格零样本泛化机理。",
       en: "In-depth analysis of a data-free, topology-free refractive lens design framework using Hybrid-SAC and a symbolic final-surface NA solver, covering SAC derivations, reward shaping, emergent optical principles, and OOD generalization.",
@@ -33,8 +32,7 @@ export const readingNotes = [
     },
     authors: "Shaohua Gao, Lei Sun, Qi Jiang, Hao Shi, Jia Wang, Kaiwei Wang, Jian Bai",
     image: "/images/pubs/oe2022-compact-pal.png",
-    journalLogo: "/images/journals/optics-express.png",
-    tags: ["PAL", "Optical Design"],
+    tags: ["PAL", "Optical Design", "Petzval Sum", "Compact Lens", "PAL-Restormer", "Computer Vision"],
     summary: {
       zh: "梳理基于匹兹凡和校正的光焦度分配理论、光学指标（360°×(25°–100°) 视场、总长 29.2 mm、重 20 g）与 PAL-Restormer 图像增强思路。",
       en: "Structured notes on Petzval-sum focal power distribution theory, optical specs (360° × (25°–100°) FoV, 29.2 mm length, 20 g weight), and PAL-Restormer.",
@@ -54,8 +52,7 @@ export const readingNotes = [
     },
     authors: "Shaohua Gao, Kailun Yang, Hao Shi, Kaiwei Wang, Jian Bai",
     image: "/images/pubs/tim2022-pal-review.png",
-    journalLogo: "/images/journals/ieee-tim.png",
-    tags: ["PAL", "Review"],
+    tags: ["PAL", "Review", "Panoramic Imaging", "Design Parameters", "Scene Understanding", "Optical System"],
     summary: {
       zh: "总结全景环带光学系统的核心设计参数（FoV、F/#、焦距、畸变、盲区比等）与系统设计面临的关键挑战。",
       en: "Summary of key panoramic annular optical design parameters, system trade-offs, and open challenges in panoramic imaging.",

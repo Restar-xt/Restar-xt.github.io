@@ -1,7 +1,7 @@
-<!-- 论文阅读笔记卡片（左图+期刊横幅、右文布局，支持无图降级） -->
+<!-- 论文阅读笔记卡片（左图+关键词、右文布局，支持无图降级） -->
 <template>
   <article :class="['reading-note-card', 's-card', { 'note-text-only': !note.image }]">
-    <!-- 左侧：论文示意图 + 期刊标识横幅 -->
+    <!-- 左侧：论文示意图 + 关键词标签 -->
     <div v-if="note.image" class="note-aside">
       <div class="note-media">
         <a
@@ -17,21 +17,16 @@
         </span>
       </div>
 
-      <div v-if="note.journalLogo" class="note-journal-banner">
-        <img
-          :src="note.journalLogo"
-          :alt="note.venue || note.badge || 'Journal'"
-          loading="lazy"
-          class="journal-banner-img"
-        />
+      <div v-if="note.tags?.length" class="note-badges aside-tags">
+        <span v-for="tag in note.tags" :key="tag" class="tag-pill">#{{ tag }}</span>
       </div>
     </div>
 
     <!-- 右侧内容 -->
     <div class="note-content">
-      <div class="note-top">
-        <div class="note-badges">
-          <span v-if="!note.image && (note.badge || note.venue)" class="venue-badge">
+      <div v-if="!note.image || note.noteDate" class="note-top">
+        <div v-if="!note.image" class="note-badges">
+          <span v-if="note.badge || note.venue" class="venue-badge">
             {{ note.badge || note.venue }}
           </span>
           <span v-for="tag in note.tags" :key="tag" class="tag-pill">#{{ tag }}</span>
@@ -109,24 +104,15 @@ const doiUrl = computed(() => {
   .note-aside {
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: 0.6rem;
     width: 100%;
-  }
 
-  .note-journal-banner {
-    width: 100%;
-    border-radius: 8px;
-    overflow: hidden;
-    background-color: #ffffff;
-    border: 1px solid var(--main-card-border);
-    box-shadow: 0 3px 8px -3px rgba(0, 0, 0, 0.14);
-
-    .journal-banner-img {
-      display: block;
-      width: 100%;
-      height: auto;
-      max-height: 76px;
-      object-fit: contain;
+    .aside-tags {
+      gap: 0.38rem;
+      .tag-pill {
+        font-size: 0.74rem;
+        padding: 0.1rem 0.48rem;
+      }
     }
   }
 
