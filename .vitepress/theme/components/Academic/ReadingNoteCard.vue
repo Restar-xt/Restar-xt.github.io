@@ -24,14 +24,13 @@
 
     <!-- 右侧内容 -->
     <div class="note-content">
-      <div v-if="!note.image || note.noteDate" class="note-top">
-        <div v-if="!note.image" class="note-badges">
+      <div v-if="!note.image" class="note-top">
+        <div class="note-badges">
           <span v-if="note.badge || note.venue" class="venue-badge">
             {{ note.badge || note.venue }}
           </span>
           <span v-for="tag in note.tags" :key="tag" class="tag-pill">#{{ tag }}</span>
         </div>
-        <span v-if="note.noteDate" class="note-date">{{ t("reading.notedAt") }} {{ note.noteDate }}</span>
       </div>
 
       <h3 class="note-title">
@@ -57,6 +56,7 @@
         >
           {{ t("reading.originalPaper") }} ↗
         </a>
+        <span v-if="note.noteDate" class="note-date">{{ t("reading.notedAt") }} {{ note.noteDate }}</span>
       </div>
     </div>
   </article>
@@ -247,6 +247,7 @@ const doiUrl = computed(() => {
   .note-actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.5rem;
     margin-top: 0.35rem;
 
