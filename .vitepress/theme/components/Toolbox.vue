@@ -367,6 +367,71 @@
                     </div>
                   </div>
 
+                  <!-- 牛顿环专属参数：白光/单色、疏密(1/R)、空气隙(e0)、尺寸 -->
+                  <div
+                    v-if="item.id === 'fringeBackground' && store.features.fringeBackground"
+                    class="inline-params"
+                  >
+                    <div class="param-line">
+                      <span class="param-label">{{ t("toolbox.newtonSource") }}</span>
+                      <div class="seg-group compact">
+                        <button
+                          type="button"
+                          :class="['seg-btn', { active: newtonMode === 'white' }]"
+                          @click="store.setDecorParam('newtonMode', 'white')"
+                        >
+                          {{ t("toolbox.newtonWhite") }}
+                        </button>
+                        <button
+                          type="button"
+                          :class="['seg-btn', { active: newtonMode === 'mono' }]"
+                          @click="store.setDecorParam('newtonMode', 'mono')"
+                        >
+                          {{ t("toolbox.newtonMono") }}
+                        </button>
+                      </div>
+                    </div>
+                    <div class="param-line">
+                      <span class="param-label">{{ t("toolbox.newtonDensity") }} {{ newtonDensity.toFixed(1) }}</span>
+                      <input
+                        type="range"
+                        class="decor-range mini"
+                        min="1.6"
+                        max="5.6"
+                        step="0.2"
+                        :value="newtonDensity"
+                        :aria-label="t('toolbox.newtonDensity')"
+                        @input="store.setDecorParam('newtonDensity', Number($event.target.value))"
+                      />
+                    </div>
+                    <div class="param-line">
+                      <span class="param-label">{{ t("toolbox.newtonGap") }} {{ newtonGap }} nm</span>
+                      <input
+                        type="range"
+                        class="decor-range mini"
+                        min="0"
+                        max="350"
+                        step="10"
+                        :value="newtonGap"
+                        :aria-label="t('toolbox.newtonGap')"
+                        @input="store.setDecorParam('newtonGap', Number($event.target.value))"
+                      />
+                    </div>
+                    <div class="param-line">
+                      <span class="param-label">{{ t("toolbox.newtonSize") }} {{ newtonSize }}vh</span>
+                      <input
+                        type="range"
+                        class="decor-range mini"
+                        min="45"
+                        max="95"
+                        step="5"
+                        :value="newtonSize"
+                        :aria-label="t('toolbox.newtonSize')"
+                        @input="store.setDecorParam('newtonSize', Number($event.target.value))"
+                      />
+                    </div>
+                  </div>
+
                   <!-- ⓘ 原理展开卡片 -->
                   <div v-if="item.theory && expandedTheory[item.id]" class="theory-card">
                     <div v-if="item.formula" class="theory-formula">{{ item.formula }}</div>
@@ -479,6 +544,10 @@ const motionBlocked = computed(
 );
 
 const wavelength = computed(() => Number(store.decorParams?.wavelength ?? 532));
+const newtonMode = computed(() => store.decorParams?.newtonMode || "white");
+const newtonDensity = computed(() => Number(store.decorParams?.newtonDensity ?? 3.4));
+const newtonGap = computed(() => Number(store.decorParams?.newtonGap ?? 0));
+const newtonSize = computed(() => Number(store.decorParams?.newtonSize ?? 76));
 const wavelengthColor = computed(() => wavelengthToCSS(wavelength.value, 1));
 const spectrumTrack = spectrumGradient(90, 14);
 

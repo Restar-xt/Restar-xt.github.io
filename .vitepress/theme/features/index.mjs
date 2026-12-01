@@ -26,6 +26,10 @@ export const DEFAULT_WALLPAPER_URL = WALLPAPER_PRESETS[0].url;
  */
 export const DEFAULT_DECOR_PARAMS = {
   wavelength: 532, // nm (400-700)
+  newtonMode: "white", // "white" | "mono"
+  newtonDensity: 3.4, // optical path scale (1.6 - 5.6, smaller = wider rings, larger = denser rings)
+  newtonGap: 0, // center air gap offset in nm (0 - 350)
+  newtonSize: 76, // ring patch diameter in vh (45 - 95)
 };
 
 /**
@@ -44,7 +48,7 @@ export const DECOR_SCENES = [
     icon: "🌈",
     labelKey: "toolbox.scenePrism",
     descKey: "toolbox.scenePrismDesc",
-    features: ["fringeBackground", "spectrumAccent", "gratingCards"],
+    features: ["fringeBackground", "gratingCards"],
   },
   {
     id: "off",
@@ -201,20 +205,6 @@ export const FEATURES = [
     scope: "all",
     motion: true,
     component: () => import("./WavefrontClick.vue"),
-  },
-  {
-    id: "spectrumAccent",
-    group: "decor",
-    layer: "style",
-    scenes: ["prism"],
-    icon: "prism",
-    i18n: "features.spectrumAccent",
-    formula: "λ ∈ [380, 700] nm,   n(λ) = A + B / λ²",
-    theory: "features.spectrumAccent.theory",
-    default: false,
-    scope: "all",
-    cssClass: "spectrum-accent",
-    component: () => import("./SpectrumAccent.vue"),
   },
   {
     id: "gratingCards",

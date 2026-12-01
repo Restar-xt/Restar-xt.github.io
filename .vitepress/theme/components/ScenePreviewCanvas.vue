@@ -58,29 +58,21 @@ const drawPrism = (ctx, w, h, t) => {
   ctx.fillStyle = props.isDark ? "#131822" : "#f7f8fa";
   ctx.fillRect(0, 0, w, h);
 
-  // Rainbow Newton's ring arc in corner
-  const cx = w - 16;
-  const cy = 14;
+  // Rainbow Newton's ring arc in both corners
   const ringLams = [420, 470, 520, 580, 630, 460, 540, 610];
   for (let i = 0; i < ringLams.length; i++) {
     const [r, g, b] = wavelengthToRGB(ringLams[i]);
-    const rad = 6 + i * 4.8 + Math.sin(t * 2.5) * 1.6;
-    ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.52)`;
-    ctx.lineWidth = 2.2;
+    const rad = 5 + i * 4.5 + Math.sin(t * 2.5) * 1.5;
+    ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.55)`;
+    ctx.lineWidth = 2.1;
     ctx.beginPath();
-    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.arc(w - 14, 12, rad, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(14, h - 10, rad * 0.85, 0, Math.PI * 2);
     ctx.stroke();
   }
-
-  // True spectrum bar along bottom
-  const grad = ctx.createLinearGradient(0, 0, w, 0);
-  for (let i = 0; i <= 8; i++) {
-    const lam = 380 + (320 * i) / 8;
-    const [r, g, b] = wavelengthToRGB(lam);
-    grad.addColorStop(i / 8, `rgb(${r}, ${g}, ${b})`);
-  }
-  ctx.fillStyle = grad;
-  ctx.fillRect(6, h - 8, w - 12, 3);
 };
 
 const drawOff = (ctx, w, h) => {

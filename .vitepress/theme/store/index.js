@@ -207,6 +207,7 @@ export const mainStore = defineStore("main", {
       delete prev.photonField;
       delete prev.cursorBeam;
       delete prev.lensRays;
+      delete prev.spectrumAccent;
 
       this.features = { ...defaults, ...prev };
 

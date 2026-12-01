@@ -295,12 +295,18 @@ export default {
     sceneLab: "Lab",
     sceneLabDesc: "Interference + Wavefront + Airy",
     scenePrism: "Prism",
-    scenePrismDesc: "Newton Rings + Spectrum",
+    scenePrismDesc: "Newton Rings + Grating",
     sceneOff: "Off",
     sceneOffDesc: "Clean academic view",
     decorIntensity: "Intensity",
     decorWavelength: "Wavelength λ",
     decorCustomList: "Effects & Optics Theory",
+    newtonSource: "Source",
+    newtonWhite: "White",
+    newtonMono: "Mono λ",
+    newtonDensity: "Ring density",
+    newtonGap: "Air gap e₀",
+    newtonSize: "Ring size",
     theoryToggle: "Optics theory",
     demo5s: "✨ Demo 5s",
     demoRunning: "Demo ({s}s)…",
@@ -366,12 +372,6 @@ export default {
       desc: "Click emits wavelength-colored wavelets that superpose; hold & drag for Doppler blue/red shift",
       theory:
         "2D cylindrical wave amplitude decays as 1/√r. Dragging while holding compresses waves ahead (blue-shift) and stretches waves behind (red-shift): λ' = λ(1 − v cos φ / c).",
-    },
-    spectrumAccent: {
-      name: "True spectrum dispersion",
-      desc: "Physically mapped 380–700 nm nav edge, prism title glint, and fast-scroll dispersion",
-      theory:
-        "Generated from visible-spectrum sensitivity: dim ends, broad cyan-green transition, and a narrow bright yellow band around 580 nm. Rapid scrolling briefly widens the angular dispersion.",
     },
     gratingCards: {
       name: "Diffraction grating cards",

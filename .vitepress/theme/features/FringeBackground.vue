@@ -1,4 +1,4 @@
-<!-- 白光牛顿环背景（CIE 1931 色匹配函数积分生成真实牛顿色序，置于右上角与左下角，鼠标靠近轻压扩环 §4.5） -->
+<!-- 牛顿环背景（支持白光 CIE 1931 色序 / 单色激光模式、曲率疏密、中心空气隙微调与尺寸调节 §4.5） -->
 <template>
   <Teleport to="body">
     <div
@@ -10,6 +10,8 @@
       <div
         class="ring-patch top-right"
         :style="{
+          width: patchSizeCss,
+          height: patchSizeCss,
           backgroundImage: `url(${dataUrl})`,
           transform: `scale(${trScale.toFixed(3)})`,
         }"
@@ -17,6 +19,8 @@
       <div
         class="ring-patch bottom-left"
         :style="{
+          width: patchSizeCss,
+          height: patchSizeCss,
           backgroundImage: `url(${dataUrl})`,
           transform: `scale(${blScale.toFixed(3)})`,
         }"
@@ -26,10 +30,10 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { usePreferredReducedMotion } from "@vueuse/core";
 import { mainStore } from "@/store";
-import { cieXYZ, xyzToSRGB } from "@/utils/optics";
+import { cieXYZ, xyzToSRGB, wavelengthToRGB } from "@/utils/optics";
 
 const store = mainStore();
 const reduced = usePreferredReducedMotion();
@@ -43,79 +47,130 @@ const isMotionBlocked = computed(
 );
 const bgOpacity = computed(() => {
   const intensity = Number(store.decorIntensity ?? 0.6);
-  // White-light Newton's rings at 0.35 * intensity (slightly stronger in dark mode)
-  return Math.min(0.65, (isDark.value ? 0.42 : 0.35) * intensity);
+  return Math.min(0.68, (isDark.value ? 0.44 : 0.36) * intensity);
 });
 
-/**
- * Offscreen white-light Newton's rings via CIE 1931 multi-Gaussian spectral integration:
- * I(r, λ) = sin²(π r² / λR) (reflection with π phase shift -> dark center spot)
- */
-const generateWhiteLightNewtonRings = () => {
-  if (typeof document === "undefined") return;
-  const size = 256;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+const newtonSize = computed(() => Number(store.decorParams?.newtonSize ?? 76));
+const patchSizeCss = computed(() => `min(${newtonSize.value}vh, ${Math.min(92, newtonSize.value)}vw)`);
 
-  // Precompute 17 wavelengths from 380 to 700 nm (step 20 nm)
-  const wavelengths = [];
+// Precompute 17 CIE 1931 spectral weights once (380-700 nm, step 20 nm)
+const SPECTRAL_WEIGHTS = (() => {
+  const list = [];
   let normY = 0;
   for (let lam = 380; lam <= 700; lam += 20) {
     const [x, y, z] = cieXYZ(lam);
-    wavelengths.push({ lam, x, y, z });
+    list.push({ lam, x, y, z });
     normY += y;
   }
+  return { list, normY };
+})();
 
+let offscreenCanvas = null;
+let offscreenCtx = null;
+let pendingRaf = null;
+
+/**
+ * Offscreen Newton's rings:
+ * OPD(r) = 2 * e0 + r^2 * maxOPD, reflection with π phase shift -> I(r, λ) = sin²(π * OPD / λ)
+ */
+const generateNewtonRings = () => {
+  if (typeof document === "undefined") return;
+  const size = 256;
+  if (!offscreenCanvas) {
+    offscreenCanvas = document.createElement("canvas");
+    offscreenCanvas.width = size;
+    offscreenCanvas.height = size;
+    offscreenCtx = offscreenCanvas.getContext("2d");
+  }
+  const ctx = offscreenCtx;
+  if (!ctx) return;
+
+  const mode = store.decorParams?.newtonMode === "mono" ? "mono" : "white";
+  const density = Number(store.decorParams?.newtonDensity ?? 3.4);
+  const gapNm = Number(store.decorParams?.newtonGap ?? 0);
+  const lam = Number(store.decorParams?.wavelength ?? 532);
+  const dark = isDark.value;
+
+  const maxOPD = density * 1000; // nm
+  const gapOPD = gapNm * 2; // round-trip air gap OPD (2 * e0)
   const img = ctx.createImageData(size, size);
   const data = img.data;
   const half = size / 2;
-  // Optical path difference at r = 1 equals ~3400 nm (~6 orders -> natural fade to white at edge)
-  const maxOPD = 3400;
 
-  for (let py = 0; py < size; py++) {
-    for (let px = 0; px < size; px++) {
-      const dx = (px - half) / half;
-      const dy = (py - half) / half;
-      const r2 = dx * dx + dy * dy;
-      if (r2 >= 1) continue;
+  if (mode === "mono") {
+    const [mr, mg, mb] = wavelengthToRGB(lam, dark ? 0.78 : 0.95);
+    const cr = dark ? mr : Math.round(mr * 0.7);
+    const cg = dark ? mg : Math.round(mg * 0.65);
+    const cb = dark ? mb : Math.round(mb * 0.76);
 
-      const opd = r2 * maxOPD;
-      let X = 0;
-      let Y = 0;
-      let Z = 0;
+    for (let py = 0; py < size; py++) {
+      for (let px = 0; px < size; px++) {
+        const dx = (px - half) / half;
+        const dy = (py - half) / half;
+        const r2 = dx * dx + dy * dy;
+        if (r2 >= 1) continue;
 
-      for (let i = 0; i < wavelengths.length; i++) {
-        const w = wavelengths[i];
-        const s = Math.sin((Math.PI * opd) / w.lam);
+        const opd = gapOPD + r2 * maxOPD;
+        const s = Math.sin((Math.PI * opd) / lam);
         const refl = s * s;
-        X += w.x * refl;
-        Y += w.y * refl;
-        Z += w.z * refl;
+
+        const rDist = Math.sqrt(r2);
+        const rimFade = rDist > 0.72 ? Math.max(0, 1 - (rDist - 0.72) / 0.28) : 1;
+        const idx = (py * size + px) * 4;
+        data[idx] = cr;
+        data[idx + 1] = cg;
+        data[idx + 2] = cb;
+        data[idx + 3] = Math.round((dark ? refl : 1 - refl) * rimFade * 245);
       }
+    }
+  } else {
+    const { list, normY } = SPECTRAL_WEIGHTS;
+    const gain = 1.25 / normY;
 
-      // Normalize by D65-like equal-energy white luminance
-      const gain = 1.25 / normY;
-      const [r, g, b] = xyzToSRGB(X * gain, Y * gain, Z * gain);
+    for (let py = 0; py < size; py++) {
+      for (let px = 0; px < size; px++) {
+        const dx = (px - half) / half;
+        const dy = (py - half) / half;
+        const r2 = dx * dx + dy * dy;
+        if (r2 >= 1) continue;
 
-      // Soft radial vignette at outer rim so the patch blends seamlessly
-      const rDist = Math.sqrt(r2);
-      const rimFade = rDist > 0.72 ? Math.max(0, 1 - (rDist - 0.72) / 0.28) : 1;
-      // Keep dark center spot slightly translucent so it reads naturally on both themes
-      const alpha = Math.round(rimFade * 255);
+        const opd = gapOPD + r2 * maxOPD;
+        let X = 0;
+        let Y = 0;
+        let Z = 0;
 
-      const idx = (py * size + px) * 4;
-      data[idx] = r;
-      data[idx + 1] = g;
-      data[idx + 2] = b;
-      data[idx + 3] = alpha;
+        for (let i = 0; i < list.length; i++) {
+          const w = list[i];
+          const s = Math.sin((Math.PI * opd) / w.lam);
+          const refl = s * s;
+          X += w.x * refl;
+          Y += w.y * refl;
+          Z += w.z * refl;
+        }
+
+        const [r, g, b] = xyzToSRGB(X * gain, Y * gain, Z * gain);
+        const rDist = Math.sqrt(r2);
+        const rimFade = rDist > 0.72 ? Math.max(0, 1 - (rDist - 0.72) / 0.28) : 1;
+
+        const idx = (py * size + px) * 4;
+        data[idx] = r;
+        data[idx + 1] = g;
+        data[idx + 2] = b;
+        data[idx + 3] = Math.round(rimFade * 255);
+      }
     }
   }
 
   ctx.putImageData(img, 0, 0);
-  dataUrl.value = canvas.toDataURL("image/png");
+  dataUrl.value = offscreenCanvas.toDataURL("image/png");
+};
+
+const scheduleRegenerate = () => {
+  if (pendingRaf !== null) return;
+  pendingRaf = requestAnimationFrame(() => {
+    pendingRaf = null;
+    generateNewtonRings();
+  });
 };
 
 const onPointerMove = (e) => {
@@ -123,24 +178,34 @@ const onPointerMove = (e) => {
   const w = window.innerWidth || 1;
   const h = window.innerHeight || 1;
 
-  // Distance to top-right corner
   const dTR = Math.hypot(e.clientX - w * 0.9, e.clientY - h * 0.12);
   const proxTR = Math.max(0, 1 - dTR / Math.min(w, h) / 0.65);
   trScale.value = 1 + proxTR * 0.14;
 
-  // Distance to bottom-left corner
   const dBL = Math.hypot(e.clientX - w * 0.1, e.clientY - h * 0.88);
   const proxBL = Math.max(0, 1 - dBL / Math.min(w, h) / 0.65);
   blScale.value = 1 + proxBL * 0.14;
 };
 
+watch(
+  () => [
+    store.themeValue,
+    store.decorParams?.newtonMode,
+    store.decorParams?.newtonDensity,
+    store.decorParams?.newtonGap,
+    store.decorParams?.wavelength,
+  ],
+  () => scheduleRegenerate(),
+);
+
 onMounted(() => {
-  generateWhiteLightNewtonRings();
+  generateNewtonRings();
   window.addEventListener("pointermove", onPointerMove, { passive: true });
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener("pointermove", onPointerMove);
+  if (pendingRaf !== null) cancelAnimationFrame(pendingRaf);
 });
 </script>
 
@@ -155,12 +220,13 @@ onBeforeUnmount(() => {
 
   .ring-patch {
     position: absolute;
-    width: min(76vh, 72vw);
-    height: min(76vh, 72vw);
     background-repeat: no-repeat;
     background-position: center;
     background-size: contain;
-    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.25s ease,
+      height 0.25s ease;
     will-change: transform;
 
     &.top-right {

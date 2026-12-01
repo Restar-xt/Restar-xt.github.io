@@ -293,12 +293,18 @@ export default {
     sceneLab: "实验室",
     sceneLabDesc: "干涉 + 波前 + 艾里斑",
     scenePrism: "棱镜",
-    scenePrismDesc: "牛顿环 + 光谱 + 光栅",
+    scenePrismDesc: "牛顿环 + 光栅卡片",
     sceneOff: "关闭",
     sceneOffDesc: "纯净学术视图",
     decorIntensity: "强度",
     decorWavelength: "波长 λ",
     decorCustomList: "单项开关与原理",
+    newtonSource: "光源",
+    newtonWhite: "白光",
+    newtonMono: "单色 λ",
+    newtonDensity: "条纹疏密",
+    newtonGap: "中心空气隙 e₀",
+    newtonSize: "环域尺寸",
     theoryToggle: "光学原理",
     demo5s: "✨ 演示 5 秒",
     demoRunning: "演示中 ({s}s)…",
@@ -364,12 +370,6 @@ export default {
       desc: "点击发射真实波长子波并互相叠加，长按拖动呈现多普勒蓝移/红移",
       theory:
         "二维柱面波振幅按 1/√r 衰减。按住鼠标拖动时，波源运动使前方波长压缩蓝移、后方拉伸红移，直观展现多普勒效应 λ' = λ(1 − v cos φ / c)。",
-    },
-    spectrumAccent: {
-      name: "真实光谱色散线",
-      desc: "导航栏底边 380–700 nm 物理光谱、站点名棱镜高光与快速滚动色散",
-      theory:
-        "按可见光谱人眼灵敏度生成的物理色标：两端暗、蓝绿过渡宽、580 nm 附近呈窄亮黄带。快速滚动时增大色散角展开光谱。",
     },
     gratingCards: {
       name: "衍射光栅卡片",
