@@ -1,11 +1,17 @@
 <template>
   <div v-if="type === 'text'" :class="['banner', bannerType]" id="main-banner">
-    <h1 class="title">{{ t("blog.welcome") }}{{ site.title }}{{ t("blog.welcomeSuffix") }}</h1>
+    <h1 class="title">{{ t("blog.welcome") }}{{ ownerName }}{{ t("blog.welcomeSuffix") }}</h1>
     <div class="subtitle">
       <Transition name="fade" mode="out-in">
-        <span :key="hitokotoData?.hitokoto" class="text">
-          {{ hitokotoData?.hitokoto ? hitokotoData?.hitokoto : site.description }}
-        </span>
+        <button
+          :key="conceptKey"
+          type="button"
+          class="text concept-btn"
+          :title="isEn ? 'Click for another optics concept' : '点击切换一条光学概念'"
+          @click="pickNextConcept"
+        >
+          {{ currentConcept }}
+        </button>
       </Transition>
     </div>
     <Transition name="fade" mode="out-in">
@@ -42,62 +48,112 @@
 
 <script setup>
 import { mainStore } from "@/store";
-import { getHitokoto } from "@/api";
 import { useI18n } from "@/i18n";
+import { profile } from "@/data/profile.mjs";
 
 const store = mainStore();
 const { site } = useData();
-const { t, isEn } = useI18n();
+const { t, tr, isEn } = useI18n();
+
 const props = defineProps({
-  // 类型
   type: {
     type: String,
     default: "text",
   },
-  // 高度
   height: {
     type: String,
     default: "half",
   },
-  // 标题
   title: {
     type: String,
     default: "这里是标题",
   },
-  // 简介
   desc: {
     type: String,
     default: "这里是简介",
   },
-  // 注释
   footer: {
     type: String,
     default: "",
   },
-  // 背景
   image: {
     type: String,
     default: "",
   },
 });
 
-const hitokotoData = ref(null);
-const hitokotoTimeOut = ref(null);
+const OPTICS_CONCEPTS = [
+  {
+    zh: "费马原理：光线在两点之间传播的实际路径，总是使光程取平稳值。",
+    en: "Fermat's Principle: Light travels between two points along a path of stationary optical path length.",
+  },
+  {
+    zh: "瑞利判据：当一个艾里斑中心恰好落在另一个艾里斑的第一暗环上时，两物点刚好可分辨（1.22λF/#）。",
+    en: "Rayleigh Criterion: Two point sources are just resolved when the central maximum of one coincides with the first minimum of the other (1.22λF/#).",
+  },
+  {
+    zh: "光学扩展量（Étendue）：无损耗光学系统中，光束截面积与立体角的乘积沿传播方向守恒。",
+    en: "Étendue Conservation: In a lossless optical system, the product of beam area and solid angle is conserved.",
+  },
+  {
+    zh: "匹兹凡和（Petzval Sum）：Σ(φ/n) 决定了光学系统的自然场曲，正负光焦度与高低折射率搭配可有效校正。",
+    en: "Petzval Sum: Σ(φ/n) governs field curvature and can be flattened by balancing positive/negative powers and refractive indices.",
+  },
+  {
+    zh: "阿贝数 Vd = (nd − 1)/(nF − nC)：数值越大色散越小，冕牌与火石玻璃组合是消色差双胶合的基础。",
+    en: "Abbe Number Vd = (nd − 1)/(nF − nC): Higher Vd means lower dispersion—the basis of achromatic doublets.",
+  },
+  {
+    zh: "全景环带成像（PAL）：利用单块折反射环带块实现 360° 水平周视与紧凑化大视场成像。",
+    en: "Panoramic Annular Lens (PAL): A compact catadioptric block capturing a full 360° panoramic field of view.",
+  },
+  {
+    zh: "光学传递函数（MTF）：衡量不同空间频率下像面对比度衰减，是评价成像清晰度的核心指标。",
+    en: "Modulation Transfer Function (MTF): Quantifies contrast transfer across spatial frequencies—the gold standard of imaging quality.",
+  },
+  {
+    zh: "惠更斯–菲涅耳原理：波前上的每一点都可视为发射球面子波的次级波源，相干叠加形成新波前。",
+    en: "Huygens–Fresnel Principle: Every point on a wavefront acts as a source of secondary spherical wavelets whose interference forms the next wavefront.",
+  },
+  {
+    zh: "赛德尔初级像差：球差、彗差、像散、场曲与畸变构成轴上与轴外单色像差的五种基本形态。",
+    en: "Seidel Aberrations: Spherical aberration, coma, astigmatism, field curvature, and distortion are the five primary monochromatic aberrations.",
+  },
+  {
+    zh: "斯涅耳定律：n₁ sin θ₁ = n₂ sin θ₂，界面折射由两侧介质折射率之比严格决定。",
+    en: "Snell's Law: n₁ sin θ₁ = n₂ sin θ₂ governs refraction across any interface between optical media.",
+  },
+  {
+    zh: "拉格朗日不变量：近轴光学系统中，折射率、物高与孔径角之积 H = n u y 在各共轭面间保持不变。",
+    en: "Lagrange Invariant: In paraxial optics, H = n u y remains invariant across every conjugate plane.",
+  },
+  {
+    zh: "非球面与自由曲面：打破球面曲率限制，在更少镜片数下同时校正球差与大视场像散。",
+    en: "Aspheric & Freeform Surfaces: Break spherical symmetry to correct spherical aberration and wide-FoV astigmatism with fewer elements.",
+  },
+];
 
-// banner
+const ownerName = computed(() => tr(profile.name));
+const conceptIndex = ref(-1);
 const bannerType = ref(null);
 
-// 获取一言数据（仅中文模式）
-const getHitokotoData = async () => {
-  if (isEn.value) return;
-  try {
-    const result = await getHitokoto();
-    const { hitokoto, from, from_who } = result;
-    hitokotoData.value = { hitokoto, from, from_who };
-  } catch (error) {
-    if (typeof $message !== "undefined") $message.error(t("msg.hitokotoFailed"));
-    console.error("Hitokoto fetch error:", error);
+const currentConcept = computed(() => {
+  if (conceptIndex.value < 0 || conceptIndex.value >= OPTICS_CONCEPTS.length) {
+    return site.value.description;
   }
+  const item = OPTICS_CONCEPTS[conceptIndex.value];
+  return isEn.value ? item.en : item.zh;
+});
+
+const conceptKey = computed(() => `${isEn.value ? "en" : "zh"}-${conceptIndex.value}`);
+
+const pickNextConcept = () => {
+  if (OPTICS_CONCEPTS.length <= 1) return;
+  let next = Math.floor(Math.random() * OPTICS_CONCEPTS.length);
+  if (next === conceptIndex.value) {
+    next = (next + 1) % OPTICS_CONCEPTS.length;
+  }
+  conceptIndex.value = next;
 };
 
 // 滚动至首页
@@ -119,16 +175,9 @@ watch(
 
 onMounted(() => {
   if (props.type === "text") {
-    hitokotoTimeOut.value = setTimeout(() => {
-      getHitokotoData();
-    }, 2000);
+    conceptIndex.value = Math.floor(Math.random() * OPTICS_CONCEPTS.length);
   }
-  // 更改 banner 类型
   bannerType.value = store.bannerType;
-});
-
-onBeforeUnmount(() => {
-  clearTimeout(hitokotoTimeOut.value);
 });
 </script>
 
@@ -158,9 +207,27 @@ onBeforeUnmount(() => {
   }
   .subtitle {
     width: 80%;
-    font-size: 1.25rem;
-    opacity: 0.8;
+    font-size: 1.15rem;
+    opacity: 0.82;
     animation: fade-up-opacity 0.6s 0.1s backwards;
+    display: flex;
+    justify-content: center;
+    .concept-btn {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition:
+        color 0.2s,
+        background-color 0.2s;
+      &:hover {
+        color: var(--main-color);
+        background-color: var(--main-color-bg);
+      }
+    }
     .text {
       text-align: center;
       overflow: hidden;
@@ -186,9 +253,10 @@ onBeforeUnmount(() => {
       font-size: 2.25rem;
     }
     .subtitle {
-      height: 50px;
-      font-size: 1.125rem;
-      margin-left: 8px;
+      width: 100%;
+      min-height: 50px;
+      font-size: 1rem;
+      justify-content: flex-start;
       .text {
         text-align: left;
       }

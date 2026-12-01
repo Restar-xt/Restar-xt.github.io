@@ -224,7 +224,6 @@ export default {
     themeDark: "Switched to Dark mode",
     themeAuto: "Theme set to follow system",
     bgLoadError: "Failed to load background image",
-    hitokotoFailed: "Failed to fetch quote",
     langHintEn: "English version is available — click EN in the top bar anytime.",
     langHintZh: "本站提供简体中文版，可随时点击顶部切换。",
   },

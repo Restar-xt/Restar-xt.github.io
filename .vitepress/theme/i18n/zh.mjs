@@ -222,7 +222,6 @@ export default {
     themeDark: "当前主题为深色模式",
     themeAuto: "当前主题为跟随系统",
     bgLoadError: "背景图片加载失败，请重新设置",
-    hitokotoFailed: "一言获取失败",
     langHintEn: "English version is available — click EN in the top bar anytime.",
     langHintZh: "本站提供简体中文版，可随时点击顶部切换。",
   },

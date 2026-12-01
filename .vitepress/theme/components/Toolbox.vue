@@ -217,34 +217,6 @@
 
             <!-- Tab 2: 实用工具 -->
             <div v-show="activeTab === 'tools'" class="tab-panel" role="tabpanel">
-              <!-- 快捷动作网格 -->
-              <div class="quick-actions">
-                <button type="button" class="qa-btn" @click="openQuickSearch">
-                  <span class="qa-icon">⌕</span>
-                  <span class="qa-text">{{ t("toolbox.actionSearch") }}</span>
-                </button>
-                <button type="button" class="qa-btn" @click="openOpticsCalc">
-                  <span class="qa-icon">◎</span>
-                  <span class="qa-text">{{ t("toolbox.actionOpticsCalc") }}</span>
-                </button>
-                <button type="button" class="qa-btn" @click="openCitePage">
-                  <span class="qa-icon">❝</span>
-                  <span class="qa-text">{{ t("toolbox.actionCite") }}</span>
-                </button>
-                <button type="button" class="qa-btn" @click="goRandomPost">
-                  <span class="qa-icon">⤮</span>
-                  <span class="qa-text">{{ t("toolbox.actionRandomPost") }}</span>
-                </button>
-                <button type="button" class="qa-btn" @click="printCurrentPage">
-                  <span class="qa-icon">⎙</span>
-                  <span class="qa-text">{{ t("toolbox.actionPrint") }}</span>
-                </button>
-                <button type="button" class="qa-btn" @click="openShortcuts">
-                  <span class="qa-icon">⌨</span>
-                  <span class="qa-text">{{ t("toolbox.actionShortcuts") }}</span>
-                </button>
-              </div>
-
               <!-- 可开关工具列表 -->
               <div class="feature-list">
                 <div
@@ -341,11 +313,8 @@ import { useI18n } from "@/i18n";
 import { useSiteArea } from "@/composables/useSiteArea";
 import { useOverlay } from "@/composables/useOverlay";
 import { FEATURES, WALLPAPER_PRESETS } from "@/features";
-import { shufflePost } from "@/utils/helper";
 
 const store = mainStore();
-const router = useRouter();
-const { theme } = useData();
 const { t } = useI18n();
 const { isBlogArea, inScope } = useSiteArea();
 const reduced = usePreferredReducedMotion();
@@ -401,39 +370,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener("pointerdown", onDocumentClick);
 });
-
-// Quick actions
-const openQuickSearch = () => {
-  closeToolbox();
-  if (!store.features.quickSearch) store.toggleFeature("quickSearch", true);
-  store.quickSearchShow = true;
-};
-
-const openOpticsCalc = () => {
-  closeToolbox();
-  store.opticsCalcShow = true;
-};
-
-const openCitePage = () => {
-  closeToolbox();
-  store.citeModalShow = true;
-};
-
-const goRandomPost = () => {
-  closeToolbox();
-  router.go(shufflePost(theme.value.postData));
-};
-
-const printCurrentPage = () => {
-  closeToolbox();
-  setTimeout(() => window.print(), 120);
-};
-
-const openShortcuts = () => {
-  closeToolbox();
-  if (!store.features.shortcuts) store.toggleFeature("shortcuts", true);
-  store.shortcutsShow = true;
-};
 
 const handleDisableDecorations = () => {
   store.disableDecorations();
@@ -759,51 +695,6 @@ const handleResetAll = () => {
 
     &:focus {
       border-color: var(--main-color);
-    }
-  }
-}
-
-.quick-actions {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin-bottom: 4px;
-
-  .qa-btn {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    padding: 8px 6px;
-    border-radius: 10px;
-    border: 1px solid var(--main-card-border);
-    background-color: var(--main-card-second-background);
-    color: var(--main-font-color);
-    cursor: pointer;
-    transition:
-      border-color 0.2s,
-      color 0.2s,
-      background-color 0.2s;
-
-    .qa-icon {
-      font-size: 1rem;
-      line-height: 1.1;
-    }
-
-    .qa-text {
-      font-size: 0.72rem;
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    &:hover {
-      border-color: var(--main-color);
-      color: var(--main-color);
-      background-color: var(--main-color-bg);
     }
   }
 }

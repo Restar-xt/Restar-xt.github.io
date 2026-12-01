@@ -1,8 +1,6 @@
 <template>
   <ClientOnly>
     <component :is="f.async" v-for="f in activeComponents" :key="f.id" />
-    <OpticsCalc v-if="store.opticsCalcShow" />
-    <CitePageModal v-if="store.citeModalShow" />
   </ClientOnly>
 </template>
 
@@ -16,9 +14,6 @@ import { useSiteArea } from "@/composables/useSiteArea";
 const store = mainStore();
 const reduced = usePreferredReducedMotion();
 const { inScope } = useSiteArea();
-
-const OpticsCalc = defineAsyncComponent(() => import("./OpticsCalc.vue"));
-const CitePageModal = defineAsyncComponent(() => import("./CitePageModal.vue"));
 
 const withAsync = FEATURES.filter((f) => typeof f.component === "function").map((f) => ({
   ...f,
