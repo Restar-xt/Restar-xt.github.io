@@ -1,6 +1,6 @@
 <template>
   <div v-if="type === 'text'" :class="['banner', bannerType]" id="main-banner">
-    <h1 class="title">{{ t("blog.welcome") }}{{ site.title }}</h1>
+    <h1 class="title">{{ t("blog.welcome") }}{{ site.title }}{{ t("blog.welcomeSuffix") }}</h1>
     <div class="subtitle">
       <Transition name="fade" mode="out-in">
         <span :key="hitokotoData?.hitokoto" class="text">

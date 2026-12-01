@@ -169,14 +169,15 @@ export const shuffleArray = (array) => {
   return array;
 };
 
-// 特殊纪念日置灰
+// 特殊纪念日置灰（支持中英双语，修复 D6）
 export const specialDayGray = () => {
+  const dict = getActiveDict();
   const specialDays = [
-    { date: "4-4", name: "清明节" },
-    { date: "5-12", name: "汶川大地震纪念日" },
-    { date: "7-7", name: "中国人民抗日战争纪念日" },
-    { date: "9-18", name: "九·一八事变纪念日" },
-    { date: "12-13", name: "南京大屠杀死难者国家公祭日" },
+    { date: "4-4", key: "qingming" },
+    { date: "5-12", key: "wenchuan" },
+    { date: "7-7", key: "lugouqiao" },
+    { date: "9-18", key: "sep18" },
+    { date: "12-13", key: "nanjing" },
   ];
   const today = new Date();
   const currentDate = `${today.getMonth() + 1}-${today.getDate()}`;
@@ -184,7 +185,9 @@ export const specialDayGray = () => {
   if (specialDay) {
     document.documentElement.classList.add("gray");
     if (typeof $message !== "undefined") {
-      $message.info(`今天是${specialDay.name}，特此默哀`, {
+      const name = dict.memorial?.[specialDay.key] || "";
+      const text = (dict.memorial?.notice || "{name}").replace("{name}", name);
+      $message.info(text, {
         duration: 8000,
         close: true,
       });

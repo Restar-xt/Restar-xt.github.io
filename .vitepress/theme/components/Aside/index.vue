@@ -1,17 +1,17 @@
 <template>
   <aside class="main-aside">
-    <Hello v-if="theme.aside.hello.enable" class="weidgets" />
+    <Hello v-if="theme.aside.hello.enable" class="widgets" />
     <div class="sticky">
-      <Toc v-if="theme.aside.toc.enable && showToc" class="weidgets" />
-      <Tags v-if="theme.aside.tags.enable" class="weidgets" />
-      <SiteData v-if="theme.aside.siteData.enable" class="weidgets" />
+      <Toc v-if="theme.aside.toc.enable && showToc" class="widgets" />
+      <Tags v-if="theme.aside.tags.enable" class="widgets" />
+      <SiteData v-if="theme.aside.siteData.enable" class="widgets" />
     </div>
   </aside>
 </template>
 
 <script setup>
 const { theme } = useData();
-const props = defineProps({
+defineProps({
   // 显示目录
   showToc: {
     type: Boolean,
@@ -26,7 +26,7 @@ const props = defineProps({
   display: flex;
   flex-direction: column;
   animation: fade-up 0.6s 0.3s backwards;
-  .weidgets {
+  .widgets {
     padding: 18px;
     margin-bottom: 1rem;
     :deep(.title) {
@@ -47,7 +47,7 @@ const props = defineProps({
   .sticky {
     position: sticky;
     top: calc(60px + 1rem);
-    .weidgets {
+    .widgets {
       animation: fade-up 0.6s 0.4s backwards;
       &:last-child {
         margin-bottom: 0;

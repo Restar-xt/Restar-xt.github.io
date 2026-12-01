@@ -117,7 +117,25 @@ const markdownConfig = (md, themeConfig) => {
     </div>`;
     }
     return fence(...args);
-  };  
+  };
+
+  // 为 MathJax 渲染出的公式附加 data-tex 源码，供「点击公式复制 LaTeX」工具使用
+  const wrapMathRule = (ruleName) => {
+    const orig = md.renderer.rules[ruleName];
+    if (!orig) return;
+    md.renderer.rules[ruleName] = (tokens, idx, options, env, self) => {
+      const rendered = orig(tokens, idx, options, env, self);
+      const tex = (tokens[idx]?.content || "").trim();
+      if (!tex) return rendered;
+      const escaped = md.utils.escapeHtml(tex);
+      if (rendered.includes("<mjx-container")) {
+        return rendered.replace("<mjx-container", `<mjx-container data-tex="${escaped}"`);
+      }
+      return `<span data-tex="${escaped}">${rendered}</span>`;
+    };
+  };
+  wrapMathRule("math_inline");
+  wrapMathRule("math_block");
 };
 
 export default markdownConfig;

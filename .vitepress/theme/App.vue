@@ -1,8 +1,10 @@
 <template>
   <!-- 背景图片（学术页面默认关闭，仅博客及文章页启用） -->
   <Background v-if="!isAcademicPage" />
-  <!-- 中控台 -->
-  <Control />
+  <!-- 顶部右侧工具箱 -->
+  <Toolbox />
+  <!-- 功能与装饰宿主（按需异步挂载） -->
+  <FeatureHost />
   <!-- 导航栏 -->
   <Nav />
   <!-- 主内容 -->
@@ -28,14 +30,6 @@
   <!-- 页脚 -->
   <FooterLink :showBar="isPostPage && !page.isNotFound" />
   <Footer />
-  <!-- 悬浮菜单 -->
-  <Teleport to="body">
-    <!-- 左侧菜单 -->
-    <div :class="['left-menu', { hidden: footerIsShow }]">
-      <!-- 全局设置 -->
-      <Settings />
-    </div>
-  </Teleport>
   <!-- 全局消息 -->
   <Message />
 </template>
@@ -45,40 +39,43 @@ import { storeToRefs } from "pinia";
 import { mainStore } from "@/store";
 import { calculateScroll, specialDayGray } from "@/utils/helper";
 import { useI18n } from "@/i18n";
+import { useSiteArea } from "@/composables/useSiteArea";
 import { recordPageView } from "@/utils/siteTraffic";
+import FeatureHost from "@/features/FeatureHost.vue";
 
 const route = useRoute();
 const store = mainStore();
 const { frontmatter, page, theme } = useData();
 const { t, isEn } = useI18n();
-const { footerIsShow, themeValue, themeType, backgroundType, fontFamily, fontSize } =
-  storeToRefs(store);
+const { isPostPage, isAcademicPage } = useSiteArea();
+const { themeValue, themeType, backgroundType, fontFamily, fontSize } = storeToRefs(store);
 
-// 判断是否为文章页面
-const isPostPage = computed(() => {
-  const routePath = decodeURIComponent(route.path);
-  return routePath.includes("/posts/");
-});
-
-// 判断是否为学术页面（学术首页、论文页、论文阅读笔记页）
-const isAcademicPage = computed(() => {
-  return (
-    frontmatter.value.layout === "academic" ||
-    frontmatter.value.layout === "publications" ||
-    frontmatter.value.layout === "reading-notes"
-  );
-});
-
-// 复制时触发
+// 复制时触发（受 features.copyToast 控制，且忽略输入框内复制，修复 D7）
 const copyTip = () => {
-  const copiedText = window.getSelection().toString();
+  if (!store.features?.copyToast) return;
+  const activeTag = document.activeElement?.tagName;
+  if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+  const copiedText = window.getSelection()?.toString() || "";
   if (copiedText.trim().length > 0 && typeof $message !== "undefined") {
     $message.success(t("msg.copied"));
   }
 };
 
+// 同步主题到同源嵌入式图表 iframe（如 PAL-EFFL.html / PAL-Num.html，修复 D8）
+const syncIframesTheme = (mode) => {
+  if (typeof document === "undefined") return;
+  document.querySelectorAll("iframe").forEach((iframe) => {
+    try {
+      iframe.contentWindow?.postMessage({ type: "theme", theme: mode }, "*");
+    } catch {
+      // ignore cross-origin iframes
+    }
+  });
+};
+
 // 更改正确主题类别
 const changeSiteThemeType = () => {
+  if (typeof document === "undefined") return;
   const themeClasses = {
     dark: "dark",
     light: "light",
@@ -102,6 +99,7 @@ const changeSiteThemeType = () => {
   } else {
     htmlElement.classList.remove("image");
   }
+  syncIframesTheme(themeValue.value);
 };
 
 // 切换系统字体样式
@@ -147,12 +145,16 @@ watch(
   () => changeSiteFont(),
 );
 
+let darkMediaQuery = null;
+
 onMounted(() => {
+  // 迁移旧版持久化配置
+  store.migrateSettings();
+
   const { enable, aliasOrigins = [] } = theme.value.aside.siteData;
   if (import.meta.env.PROD && enable) {
     const site = new URL(theme.value.siteMeta.site);
     if (location.origin === site.origin || aliasOrigins.includes(location.origin)) {
-      // 串行上报，让连续翻页时的请求能够复用访客标识。
       let trafficRequest = Promise.resolve();
       watch(
         [() => route.path, () => page.value.isNotFound],
@@ -178,12 +180,16 @@ onMounted(() => {
   showFirstVisitLangHint();
   window.addEventListener("scroll", calculateScroll);
   window.addEventListener("copy", copyTip);
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", changeSiteThemeType);
+  darkMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  darkMediaQuery.addEventListener("change", changeSiteThemeType);
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener("scroll", calculateScroll);
   window.removeEventListener("copy", copyTip);
+  if (darkMediaQuery) {
+    darkMediaQuery.removeEventListener("change", changeSiteThemeType);
+  }
 });
 </script>
 
@@ -201,19 +207,6 @@ onBeforeUnmount(() => {
     &.is-post {
       padding: 0;
     }
-  }
-}
-.left-menu {
-  position: fixed;
-  left: 20px;
-  bottom: 20px;
-  z-index: 1002;
-  transition:
-    opacity 0.3s,
-    transform 0.3s;
-  &.hidden {
-    opacity: 0;
-    transform: translateY(100px);
   }
 }
 </style>

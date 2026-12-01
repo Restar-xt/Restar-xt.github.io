@@ -4,9 +4,13 @@
       <div class="nav-all">
         <!-- 导航栏左侧 -->
         <div class="left-nav">
-          <div class="site-name" @click="router.go(isEn ? '/' : '/zh/')">
+          <a
+            :href="isEn ? '/' : '/zh/'"
+            class="site-name"
+            @click.prevent="router.go(isEn ? '/' : '/zh/')"
+          >
             Chasing Light
-          </div>
+          </a>
         </div>
         <!-- 导航栏菜单 -->
         <div class="nav-center">
@@ -16,44 +20,52 @@
               :key="index"
               :class="['menu-item', { active: isNavActive(item) }]"
             >
-              <span
+              <a
+                v-if="item.link"
+                :href="item.link"
                 class="link-btn"
-                @click="item.link ? router.go(item.link) : null"
+                @click.prevent="router.go(item.link)"
               >
                 {{ item.text }}
-              </span>
+              </a>
+              <button v-else type="button" class="link-btn">
+                {{ item.text }}
+              </button>
               <div v-if="item.items" class="link-child">
-                <span
+                <a
                   v-for="(child, childIndex) in item.items"
                   :key="childIndex"
+                  :href="child.link"
                   class="link-child-btn"
-                  @click="router.go(child.link)"
+                  @click.prevent="router.go(child.link)"
                 >
-                  <i v-if="child.icon" :class="`iconfont icon-${child.icon}`" />
+                  <i v-if="child.icon" :class="`iconfont icon-${child.icon}`" aria-hidden="true" />
                   {{ child.text }}
-                </span>
+                </a>
               </div>
             </div>
           </div>
-          <span
+          <button
+            type="button"
             class="site-title"
             :data-top-tip="t('nav.backToTop')"
+            :title="t('nav.backToTop')"
             @click="smoothScrolling"
           >
             {{ page.title || site.description }}
-          </span>
+          </button>
         </div>
         <!-- 导航栏右侧 -->
         <div class="right-nav">
           <!-- 语言切换 -->
           <LangSwitch class="nav-lang" />
-          <!-- 明暗主题快速切换 -->
+          <!-- 明暗主题二态快速切换（跟随系统模式位于工具箱外观页，修复 B2） -->
           <button
             type="button"
             class="menu-btn nav-btn theme-toggle-btn"
-            :title="t('nav.toggleTheme')"
-            :aria-label="t('nav.toggleTheme')"
-            @click="store.changeThemeType"
+            :title="themeToggleLabel"
+            :aria-label="themeToggleLabel"
+            @click="store.toggleThemeLightDark()"
           >
             <svg
               v-if="store.themeValue === 'dark'"
@@ -62,6 +74,7 @@
               fill="none"
               stroke="currentColor"
               stroke-width="2"
+              aria-hidden="true"
             >
               <circle cx="12" cy="12" r="4" />
               <path
@@ -75,36 +88,34 @@
               fill="none"
               stroke="currentColor"
               stroke-width="2"
+              aria-hidden="true"
             >
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
           </button>
-          <!-- 随机文章（仅博客区域显示） -->
-          <div
-            v-if="isBlogArea"
-            class="menu-btn nav-btn pc"
-            :title="t('nav.randomPost')"
-            @click="router.go(shufflePost(theme.postData))"
-          >
-            <i class="iconfont icon-shuffle"></i>
-          </div>
-          <!-- 中控台 -->
-          <div
+          <!-- 工具箱（移动端同样可用，修复 B3） -->
+          <button
             id="open-control"
-            class="menu-btn nav-btn pc"
-            :title="t('nav.controlPanel')"
-            @click="store.changeShowStatus('controlShow')"
+            type="button"
+            :class="['menu-btn', 'nav-btn', 'toolbox-trigger', { active: store.toolboxShow }]"
+            :title="t('toolbox.title')"
+            :aria-label="t('toolbox.title')"
+            :aria-expanded="store.toolboxShow"
+            aria-haspopup="dialog"
+            @click="store.toggleToolbox()"
           >
-            <i class="iconfont icon-dashboard" />
-          </div>
+            <i class="iconfont icon-dashboard" aria-hidden="true" />
+          </button>
           <!-- 返回顶部 -->
-          <div
+          <button
+            type="button"
             :class="[
               'to-top',
               'menu-btn',
               { hidden: scrollData.height === 0, long: scrollData.percentage > 90 },
             ]"
             :title="t('nav.backToTop')"
+            :aria-label="t('nav.backToTop')"
             @click="smoothScrolling"
           >
             <div class="to-top-btn">
@@ -113,17 +124,20 @@
                   {{ scrollData.percentage <= 90 ? scrollData.percentage : t("nav.backToTop") }}
                 </span>
               </Transition>
-              <i class="iconfont icon-up"></i>
+              <i class="iconfont icon-up" aria-hidden="true"></i>
             </div>
-          </div>
+          </button>
           <!-- 移动端菜单 -->
-          <div
+          <button
+            type="button"
             class="menu-btn nav-btn mobile"
             :title="t('nav.openMenu')"
+            :aria-label="t('nav.openMenu')"
+            :aria-expanded="store.mobileMenuShow"
             @click="store.changeShowStatus('mobileMenuShow')"
           >
-            <i class="iconfont icon-toc" />
-          </div>
+            <i class="iconfont icon-toc" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </nav>
@@ -135,46 +149,33 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { mainStore } from "@/store";
-import { smoothScrolling, shufflePost } from "@/utils/helper";
+import { smoothScrolling } from "@/utils/helper";
 import { useI18n } from "@/i18n";
+import { useSiteArea } from "@/composables/useSiteArea";
 
-const route = useRoute();
 const router = useRouter();
 const store = mainStore();
 const { scrollData } = storeToRefs(store);
 const { site, theme, page } = useData();
 const { t, isEn } = useI18n();
+const { normalizedPath } = useSiteArea();
 
-const normalizedPath = computed(() => {
-  const p = decodeURIComponent(route.path || "/").replace(/\.html$/, "");
-  return p.length > 1 && p.endsWith("/") ? p.slice(0, -1) : p;
-});
-
-// 是否处于博客区域（随机文章按钮仅在博客区域展示）
-const isBlogArea = computed(() => {
-  const p = normalizedPath.value;
-  return (
-    p === "/blog" ||
-    p.startsWith("/blog/") ||
-    p === "/zh/blog" ||
-    p.startsWith("/zh/blog/") ||
-    p.includes("/posts/") ||
-    p.startsWith("/pages/archives") ||
-    p.startsWith("/pages/categories") ||
-    p.startsWith("/pages/tags")
-  );
-});
+const themeToggleLabel = computed(() =>
+  store.themeValue === "dark" ? t("nav.switchToLight") : t("nav.switchToDark"),
+);
 
 const isNavActive = (item) => {
   const p = normalizedPath.value;
   if (item.link) {
-    const target = item.link.length > 1 && item.link.endsWith("/")
-      ? item.link.slice(0, -1)
-      : item.link;
+    const target =
+      item.link.length > 1 && item.link.endsWith("/") ? item.link.slice(0, -1) : item.link;
     return p === target;
   }
   if (item.items) {
-    return item.items.some((child) => p === child.link || p.startsWith(child.link + "/")) || p.includes("/posts/");
+    return (
+      item.items.some((child) => p === child.link || p.startsWith(child.link + "/")) ||
+      p.includes("/posts/")
+    );
   }
   return false;
 };
@@ -258,13 +259,14 @@ const isNavActive = (item) => {
         align-items: center;
         justify-content: center;
         font-family: var(--font-serif);
-        font-size: 18px;
+        font-size: 1.125rem;
         font-weight: 700;
         height: 34px;
         padding: 0 6px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        color: var(--main-font-color);
         transition: transform 0.3s;
         cursor: pointer;
         &::after {
@@ -280,7 +282,7 @@ const isNavActive = (item) => {
           height: 100%;
           color: var(--badge-text);
           background-color: var(--main-color);
-          font-size: 20px;
+          font-size: 1.25rem;
           border-radius: 25px;
           opacity: 0;
           transition: opacity 0.3s;
@@ -332,6 +334,9 @@ const isNavActive = (item) => {
             display: flex;
             align-items: center;
             justify-content: center;
+            border: none;
+            background: transparent;
+            color: var(--main-font-color);
             letter-spacing: 0.04em;
             padding: 0 0.9rem;
             font-weight: 600;
@@ -340,6 +345,7 @@ const isNavActive = (item) => {
             line-height: 35px;
             border-radius: 50px;
             white-space: nowrap;
+            cursor: pointer;
             transition:
               color 0.25s,
               background-color 0.25s;
@@ -403,7 +409,8 @@ const isNavActive = (item) => {
               }
             }
           }
-          &:hover {
+          &:hover,
+          &:focus-within {
             .link-btn {
               color: var(--badge-text);
               background-color: var(--main-color);
@@ -419,12 +426,15 @@ const isNavActive = (item) => {
       .site-title {
         position: relative;
         display: inline-block;
+        border: none;
+        background: transparent;
+        color: var(--main-font-color);
         width: 100%;
         min-width: 240px;
         max-width: 440px;
         height: 35px;
         font-weight: 700;
-        font-size: 16px;
+        font-size: 1rem;
         padding: 5px 8px;
         text-align: center;
         text-overflow: ellipsis;
@@ -444,7 +454,7 @@ const isNavActive = (item) => {
           justify-content: center;
           width: 100%;
           height: 35px;
-          font-size: 15px;
+          font-size: 0.94rem;
           border-radius: 50px;
           color: var(--badge-text);
           background-color: var(--main-color);
@@ -491,14 +501,18 @@ const isNavActive = (item) => {
         }
       }
       .theme-toggle-btn {
-        border: none;
-        background: transparent;
-        color: var(--main-font-color);
         .nav-svg {
-          width: 19px;
-          height: 19px;
+          width: 1.1875rem;
+          height: 1.1875rem;
         }
         &:hover {
+          color: var(--badge-text);
+        }
+      }
+      .toolbox-trigger.active {
+        background-color: var(--main-color);
+        color: var(--badge-text);
+        .iconfont {
           color: var(--badge-text);
         }
       }
@@ -507,6 +521,9 @@ const isNavActive = (item) => {
         display: flex;
         align-items: center;
         justify-content: center;
+        border: none;
+        background: transparent;
+        padding: 0;
         width: 35px;
         height: 35px;
         transition: all 0.3s;
@@ -544,6 +561,7 @@ const isNavActive = (item) => {
           opacity: 0;
           transform: scale(0);
           margin: 0;
+          pointer-events: none;
         }
         &.long {
           width: 84px;
@@ -608,6 +626,9 @@ const isNavActive = (item) => {
     display: flex;
     align-items: center;
     justify-content: center;
+    border: none;
+    background: transparent;
+    color: var(--main-font-color);
     width: 34px;
     height: 34px;
     padding: 0;
@@ -617,7 +638,7 @@ const isNavActive = (item) => {
     border-radius: 50%;
     cursor: pointer;
     .iconfont {
-      font-size: 19px;
+      font-size: 1.1875rem;
       line-height: 1;
       transition:
         color 0.25s,
@@ -625,6 +646,7 @@ const isNavActive = (item) => {
     }
     &:hover {
       background-color: var(--main-color);
+      color: var(--badge-text);
       .iconfont {
         color: var(--badge-text);
       }

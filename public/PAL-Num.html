@@ -80,6 +80,17 @@
       padding-top:7px;
       border-top:1px dashed rgba(0,0,0,0.12);
     }
+    body.dark{ background:#0e1116; color:#e6edf3; }
+    body.dark #titleBar{ background:#161b22; color:#e6edf3; border-bottom-color:#2a313c; }
+    body.dark .hint{ background:#161b22; border-bottom-color:#2a313c; color:#9198a1; }
+    body.dark #hoverCard{
+      background:rgba(22,27,34,0.88);
+      border-color:#2a313c;
+      color:#e6edf3;
+    }
+    body.dark #hoverCard .sub{ color:#9198a1; }
+    body.dark #hoverCard .label{ color:#6ea8e8; }
+    body.dark #hoverCard .sec{ border-top-color:rgba(255,255,255,0.12); }
   </style>
 </head>
 
@@ -668,6 +679,36 @@
     if(card.style.display==="block"){
       const r = card.getBoundingClientRect();
       positionCard(r.left, r.top);
+    }
+  });
+
+  function applyChartTheme(mode){
+    const isDark = mode === "dark";
+    document.body.classList.toggle("dark", isDark);
+    Plotly.relayout("chart", {
+      paper_bgcolor: isDark ? "#0e1116" : "#ffffff",
+      plot_bgcolor: isDark ? "#161b22" : "#ffffff",
+      "font.color": isDark ? "#e6edf3" : "#111111",
+      "xaxis.gridcolor": isDark ? "#2a313c" : "#e6e6e6",
+      "yaxis.gridcolor": isDark ? "#2a313c" : "#e6e6e6"
+    });
+  }
+
+  function detectInitialTheme(){
+    const q = new URLSearchParams(window.location.search).get("theme");
+    if (q === "dark" || q === "light") return q;
+    try {
+      if (window.parent && window.parent !== window) {
+        return window.parent.document.documentElement.classList.contains("dark") ? "dark" : "light";
+      }
+    } catch {}
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+
+  applyChartTheme(detectInitialTheme());
+  window.addEventListener("message", (e)=>{
+    if (e.data && e.data.type === "theme" && (e.data.theme === "dark" || e.data.theme === "light")) {
+      applyChartTheme(e.data.theme);
     }
   });
   </script>

@@ -4,40 +4,54 @@
     <Transition name="fade" mode="out-in">
       <div v-show="store.mobileMenuShow" class="mobile-menu">
         <!-- 背景遮罩 -->
-        <div class="menu-mask" @click="store.changeShowStatus('mobileMenuShow')" />
+        <div class="menu-mask" @click="closeMenu" />
         <Transition name="toLeft" mode="out-in">
-          <div v-show="store.mobileMenuShow" class="menu-content s-card">
+          <div
+            v-show="store.mobileMenuShow"
+            ref="drawerRef"
+            class="menu-content s-card"
+            role="dialog"
+            :aria-label="t('nav.openMenu')"
+            tabindex="-1"
+          >
             <div class="drawer-top">
               <LangSwitch />
               <!-- 关闭按钮 -->
-              <div class="close-control" @click="store.changeShowStatus('mobileMenuShow')">
-                <i class="iconfont icon-close"></i>
-              </div>
+              <button
+                type="button"
+                class="close-control"
+                :aria-label="t('toolbox.close')"
+                @click="closeMenu"
+              >
+                <i class="iconfont icon-close" aria-hidden="true"></i>
+              </button>
             </div>
             <!-- 菜单 -->
             <div class="menu-list">
               <div v-for="(item, index) in theme.nav" :key="index" class="menu-item">
                 <!-- 直接链接项 -->
-                <div
+                <a
                   v-if="item.link && !item.items"
+                  :href="item.link"
                   class="link-single-btn"
-                  @click="pageJump(item.link)"
+                  @click.prevent="pageJump(item.link)"
                 >
                   <span class="name">{{ item.text }}</span>
-                </div>
+                </a>
                 <!-- 带子菜单的分组 -->
                 <template v-else>
                   <span class="link-title">{{ item.text }}</span>
                   <div v-if="item.items" class="link-child">
-                    <div
+                    <a
                       v-for="(child, childIndex) in item.items"
                       :key="childIndex"
+                      :href="child.link"
                       class="link-child-btn"
-                      @click="pageJump(child.link)"
+                      @click.prevent="pageJump(child.link)"
                     >
-                      <i v-if="child.icon" :class="`iconfont icon-${child.icon}`" />
+                      <i v-if="child.icon" :class="`iconfont icon-${child.icon}`" aria-hidden="true" />
                       <span class="name">{{ child.text }}</span>
-                    </div>
+                    </a>
                   </div>
                 </template>
               </div>
@@ -47,15 +61,16 @@
             <div class="tags-list menu-item">
               <span class="link-title">{{ t("nav.tags") }}</span>
               <div class="link-child">
-                <div
+                <a
                   v-for="(item, tag, index) in theme.tagsData"
                   :key="index"
+                  :href="`/pages/tags/${tag}`"
                   class="link-child-btn"
-                  @click="pageJump(`/pages/tags/${tag}`)"
+                  @click.prevent="pageJump(`/pages/tags/${tag}`)"
                 >
                   <span class="name">{{ tag }}</span>
                   <sup class="num">{{ item.count }}</sup>
-                </div>
+                </a>
               </div>
             </div>
           </div>
@@ -66,17 +81,29 @@
 </template>
 
 <script setup>
+import { ref } from "vue";
+import { storeToRefs } from "pinia";
 import { mainStore } from "@/store";
 import { useI18n } from "@/i18n";
+import { useOverlay } from "@/composables/useOverlay";
 
 const store = mainStore();
+const { mobileMenuShow } = storeToRefs(store);
 const router = useRouter();
 const { theme } = useData();
 const { t } = useI18n();
 
+const drawerRef = ref(null);
+
+const closeMenu = () => {
+  if (store.mobileMenuShow) store.changeShowStatus("mobileMenuShow");
+};
+
+useOverlay(mobileMenuShow, drawerRef, closeMenu, { trapFocus: true, restoreFocus: true });
+
 const pageJump = (url) => {
   if (!url) return false;
-  store.changeShowStatus("mobileMenuShow");
+  closeMenu();
   router.go(url);
 };
 </script>
@@ -108,6 +135,9 @@ const pageJump = (url) => {
     border-radius: 12px 0 0 12px;
     padding: 20px;
     overflow: auto;
+    &:focus {
+      outline: none;
+    }
     .drawer-top {
       display: flex;
       align-items: center;
@@ -118,6 +148,8 @@ const pageJump = (url) => {
       display: flex;
       align-items: center;
       justify-content: center;
+      border: none;
+      background: transparent;
       width: 35px;
       height: 35px;
       padding: 0;

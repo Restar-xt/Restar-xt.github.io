@@ -105,13 +105,18 @@ html {
   }
 }
 
-// 壁纸背景
+// 壁纸背景（同时支持浅色与深色主题，修复 D3）
 html {
   &.image {
-    --main-card-border: #3d3d3f63;
-    --main-font-second-color: #c6c6c6;
-    --main-card-background: #1b1c20de;
-    --main-card-second-background: #21232ab5;
+    --main-card-border: rgba(227, 231, 236, 0.72);
+    --main-card-background: rgba(255, 255, 255, 0.86);
+    --main-card-second-background: rgba(240, 243, 246, 0.82);
+    &.dark {
+      --main-card-border: #3d3d3f63;
+      --main-font-second-color: #c6c6c6;
+      --main-card-background: #1b1c20de;
+      --main-card-second-background: #21232ab5;
+    }
     .main-nav {
       backdrop-filter: blur(20px);
       &.top {
@@ -120,7 +125,7 @@ html {
       @media (max-width: 768px) {
         &.down {
           .nav-center {
-            background-color: #1b1c20 !important;
+            background-color: var(--main-card-background) !important;
           }
         }
       }
@@ -290,5 +295,145 @@ a {
   // 标题颜色保持原样
   .custom-block-title {
     color: inherit;
+  }
+}
+
+// ==================== 工具箱功能样式 ====================
+
+// 专注阅读模式 (html.reading)
+html.reading {
+  .main-header,
+  .main-aside,
+  .main-footer,
+  .footer-link,
+  .reading-progress-track {
+    display: none !important;
+  }
+  .main-layout {
+    max-width: 820px !important;
+    padding-top: 2.5rem !important;
+  }
+  .post {
+    .post-content {
+      display: block !important;
+      .post-article {
+        width: 100% !important;
+        max-width: 760px;
+        margin: 0 auto;
+        font-family: var(--font-serif);
+        line-height: 1.95;
+      }
+    }
+  }
+}
+
+// 代码自动换行 (html.code-wrap)
+html.code-wrap {
+  .post-content pre,
+  .post-content pre code {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+  }
+}
+
+// 强制减少动效 (html.reduce-motion)
+html.reduce-motion,
+html.reduce-motion * {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+// 可见光谱色散线装饰 (html.spectrum-accent)
+html.spectrum-accent {
+  .main-nav::after {
+    height: 2px !important;
+    opacity: 0.85 !important;
+    background: linear-gradient(
+      90deg,
+      #6b21a8 0%,
+      #3b82f6 20%,
+      #06b6d4 40%,
+      #22c55e 58%,
+      #eab308 76%,
+      #ef4444 100%
+    ) !important;
+  }
+  .left-nav .site-name:hover {
+    background: linear-gradient(
+      90deg,
+      #6366f1,
+      #0ea5e9,
+      #10b981,
+      #f59e0b,
+      #ef4444
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+// 点击公式复制 LaTeX 悬停提示
+html.copy-latex-enabled {
+  mjx-container[data-tex],
+  [data-tex] {
+    cursor: pointer;
+    border-radius: 4px;
+    transition:
+      outline-color 0.15s,
+      background-color 0.15s;
+    outline: 1.5px solid transparent;
+    outline-offset: 2px;
+    &:hover {
+      outline-color: var(--main-color);
+      background-color: var(--main-color-bg);
+    }
+  }
+}
+
+// 打印 / 导出 PDF 干净样式
+@media print {
+  .main-header,
+  .main-aside,
+  .main-footer,
+  .footer-link,
+  .toolbox-layer,
+  .reading-progress-track,
+  .reading-exit-pill,
+  .wavefront-layer,
+  .cursor-beam,
+  .photon-field-canvas,
+  .fringe-bg,
+  .background {
+    display: none !important;
+  }
+
+  body,
+  .s-card {
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  .main-layout {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  .post .post-content {
+    display: block !important;
+    .post-article {
+      width: 100% !important;
+      padding: 0 !important;
+    }
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: #444;
   }
 }

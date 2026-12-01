@@ -102,9 +102,11 @@ import { formatTimestamp } from "@/utils/helper";
 import { generateId } from "@/utils/commonTools";
 import initFancybox from "@/utils/initFancybox";
 import { useI18n } from "@/i18n";
+import { mainStore } from "@/store";
 
 const { page, theme, frontmatter } = useData();
 const { t, trPostTitle, trCat, isEn } = useI18n();
+const store = mainStore();
 
 // 获取对应文章数据（兼容博客文章与论文阅读笔记）
 const postMetaData = computed(() => {
@@ -113,8 +115,25 @@ const postMetaData = computed(() => {
   return pool.find((item) => item.id === postId);
 });
 
+const syncFancybox = () => {
+  if (store.features?.imageZoom) {
+    initFancybox(theme.value);
+  } else if (typeof window !== "undefined" && window.Fancybox) {
+    try {
+      window.Fancybox.unbind("[data-fancybox]");
+    } catch {
+      // ignore
+    }
+  }
+};
+
+watch(
+  () => store.features?.imageZoom,
+  () => syncFancybox(),
+);
+
 onMounted(() => {
-  initFancybox(theme.value);
+  syncFancybox();
 });
 </script>
 

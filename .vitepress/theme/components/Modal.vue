@@ -5,20 +5,33 @@
       <div v-if="show" class="modal">
         <div class="modal-mask" @click.stop="maskClick" />
         <div
+          ref="modalMainRef"
           :style="{
             maxWidth: typeof maxWidth === 'string' ? maxWidth : `${maxWidth}px`,
           }"
           class="modal-main s-card"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="title || 'Dialog'"
+          tabindex="-1"
           @click.stop
         >
           <!-- 标题 -->
           <div v-if="title" class="title">
             <div class="title-left">
-              <i v-if="titleIcon" :class="`iconfont icon-${titleIcon}`"></i>
+              <i v-if="titleIcon" :class="`iconfont icon-${titleIcon}`" aria-hidden="true"></i>
               <span class="title-text">{{ title }}</span>
             </div>
             <!-- 关闭按钮 -->
-            <i v-if="showClose" class="iconfont icon-close close" @click="modalClose" />
+            <button
+              v-if="showClose"
+              type="button"
+              class="close-btn"
+              aria-label="Close"
+              @click="modalClose"
+            >
+              <i class="iconfont icon-close" aria-hidden="true" />
+            </button>
           </div>
           <!-- 弹窗内容 -->
           <div class="modal-content" :style="{ '--height': maxHeight + 'vh' }">
@@ -31,53 +44,60 @@
 </template>
 
 <script setup>
+import { ref, toRef, watch, onBeforeUnmount } from "vue";
+import { useOverlay } from "@/composables/useOverlay";
+
 const props = defineProps({
-  // 是否显示
   show: {
     type: Boolean,
     default: false,
   },
-  // 标题
   title: {
     type: String,
     default: "",
   },
-  // 标题图标
   titleIcon: {
     type: String,
     default: "",
   },
-  // 是否显示关闭按钮
   showClose: {
     type: Boolean,
     default: true,
   },
-  // 最大宽度
   maxWidth: {
     type: [Number, String],
     default: 800,
   },
-  // 最大高度
   maxHeight: {
     type: Number,
     default: 80,
   },
 });
 
-// 发射事件
 const emit = defineEmits(["mask-click", "modal-close"]);
 
-// 遮罩层事件
+const modalMainRef = ref(null);
+const showRef = toRef(props, "show");
+
 const maskClick = () => emit("mask-click");
 const modalClose = () => emit("modal-close");
 
-// 监听开启
+useOverlay(showRef, modalMainRef, modalClose, { trapFocus: true, restoreFocus: true });
+
 watch(
   () => props.show,
   (val) => {
-    document.body.style.overflowY = val ? "hidden" : "";
+    if (typeof document !== "undefined") {
+      document.body.style.overflowY = val ? "hidden" : "";
+    }
   },
 );
+
+onBeforeUnmount(() => {
+  if (props.show && typeof document !== "undefined") {
+    document.body.style.overflowY = "";
+  }
+});
 </script>
 
 <style lang="scss" scoped>
@@ -103,35 +123,47 @@ watch(
   .modal-main {
     position: absolute;
     padding: 0;
-    animation: fade-up 0.5s forwards;
+    animation: fade-up 0.35s forwards;
     width: calc(100% - 40px);
     overflow: hidden;
+    cursor: default;
+    &:focus {
+      outline: none;
+    }
     .title {
       display: flex;
       flex-direction: row;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       font-size: 1.125rem;
-      padding: 20px;
-      height: 64px;
+      padding: 16px 20px;
+      height: 60px;
       background-color: var(--main-card-background);
       border-bottom: 1px solid var(--main-card-border);
       .title-left {
-        width: 100%;
+        display: flex;
+        align-items: center;
+        min-width: 0;
         .iconfont {
           font-size: 1.25rem;
           margin-right: 8px;
         }
+        .title-text {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
       }
-      .close {
-        position: absolute;
-        right: 20px;
-        margin-right: 0;
+      .close-btn {
+        border: none;
+        background: transparent;
+        color: var(--main-font-color);
         font-size: 1rem;
         border-radius: 8px;
-        padding: 8px;
-        transition: background-color 0.3s;
+        padding: 6px 8px;
+        transition: background-color 0.2s;
         cursor: pointer;
+        flex-shrink: 0;
         &:hover {
           background-color: var(--main-card-border);
         }
