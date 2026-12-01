@@ -148,9 +148,10 @@ watch(
 );
 
 onMounted(() => {
-  if (import.meta.env.PROD && theme.value.aside.siteData.enable) {
+  const { enable, aliasOrigins = [] } = theme.value.aside.siteData;
+  if (import.meta.env.PROD && enable) {
     const site = new URL(theme.value.siteMeta.site);
-    if (location.origin === site.origin) {
+    if (location.origin === site.origin || aliasOrigins.includes(location.origin)) {
       // 串行上报，让连续翻页时的请求能够复用访客标识。
       let trafficRequest = Promise.resolve();
       watch(

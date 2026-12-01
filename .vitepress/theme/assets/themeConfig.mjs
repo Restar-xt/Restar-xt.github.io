@@ -244,6 +244,8 @@ export const themeConfig = {
     // 站点数据
     siteData: {
       enable: true,
+      // 这些域名的访问也归入 siteMeta.site 对应的统计。
+      aliasOrigins: ["https://restar-xt.github.io"],
     },
   },
   // 图片灯箱
