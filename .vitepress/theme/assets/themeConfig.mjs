@@ -96,8 +96,8 @@ export const themeConfig = {
     description: "Optical Design · Panoramic Annular Imaging",
     // 站点logo
     logo: "/images/logo/logo.webp",
-    // 站点地址（若绑定自定义域名如 https://starbling.blog 请同步修改此处）
-    site: "https://restar-xt.github.io",
+    // GitHub Pages 绑定的自定义域名
+    site: "https://starbling.blog",
     // 语言
     lang: "en-US",
     // 作者
