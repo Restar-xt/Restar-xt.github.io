@@ -1,7 +1,7 @@
-<!-- 论文阅读笔记卡片（左图+操作区、右文布局，支持无图降级） -->
+<!-- 论文阅读笔记卡片（左图+期刊横幅、右文布局，支持无图降级） -->
 <template>
   <article :class="['reading-note-card', 's-card', { 'note-text-only': !note.image }]">
-    <!-- 左侧：论文示意图 + 快捷操作按钮 -->
+    <!-- 左侧：论文示意图 + 期刊标识横幅 -->
     <div v-if="note.image" class="note-aside">
       <div class="note-media">
         <a
@@ -12,25 +12,18 @@
         >
           <img :src="note.image" :alt="tr(note.title)" loading="lazy" class="note-img" />
         </a>
-        <span v-if="note.badge || note.venue" class="venue-badge overlay">
+        <span v-if="!note.journalLogo && (note.badge || note.venue)" class="venue-badge overlay">
           {{ note.badge || note.venue }}
         </span>
       </div>
 
-      <div v-if="note.post || doiUrl" class="note-actions aside-actions">
-        <a v-if="note.post" :href="note.post" class="pill-btn primary">
-          <span aria-hidden="true">📖</span>
-          <span>{{ t("reading.readNote") }}</span>
-        </a>
-        <a
-          v-if="doiUrl"
-          :href="doiUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="pill-btn paper-link"
-        >
-          {{ t("reading.originalPaper") }} ↗
-        </a>
+      <div v-if="note.journalLogo" class="note-journal-banner">
+        <img
+          :src="note.journalLogo"
+          :alt="note.venue || note.badge || 'Journal'"
+          loading="lazy"
+          class="journal-banner-img"
+        />
       </div>
     </div>
 
@@ -55,8 +48,7 @@
       <p v-if="note.venue" class="note-venue">{{ note.venue }}</p>
       <p v-if="note.summary" class="note-summary">{{ tr(note.summary) }}</p>
 
-      <!-- 无图卡片保留在右侧底部的操作区 -->
-      <div v-if="!note.image && (note.post || doiUrl)" class="note-actions">
+      <div class="note-actions">
         <a v-if="note.post" :href="note.post" class="pill-btn primary">
           <span aria-hidden="true">📖</span>
           <span>{{ t("reading.readNote") }}</span>
@@ -117,8 +109,22 @@ const doiUrl = computed(() => {
   .note-aside {
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: 0.55rem;
     width: 100%;
+  }
+
+  .note-journal-banner {
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--main-card-border);
+    box-shadow: 0 3px 8px -3px rgba(0, 0, 0, 0.16);
+
+    .journal-banner-img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
   }
 
   .note-media {
@@ -253,16 +259,6 @@ const doiUrl = computed(() => {
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-top: 0.35rem;
-
-    &.aside-actions {
-      margin-top: 0;
-      .pill-btn {
-        flex: 1 1 0;
-        justify-content: center;
-        padding: 0.3rem 0.55rem;
-        white-space: nowrap;
-      }
-    }
 
     .pill-btn {
       display: inline-flex;
