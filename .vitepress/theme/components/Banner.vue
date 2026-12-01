@@ -53,7 +53,7 @@ import { profile } from "@/data/profile.mjs";
 
 const store = mainStore();
 const { site } = useData();
-const { t, tr, isEn } = useI18n();
+const { t, isEn } = useI18n();
 
 const props = defineProps({
   type: {
@@ -133,7 +133,7 @@ const OPTICS_CONCEPTS = [
   },
 ];
 
-const ownerName = computed(() => tr(profile.name));
+const ownerName = computed(() => profile.name.en);
 const conceptIndex = ref(-1);
 const bannerType = ref(null);
 
