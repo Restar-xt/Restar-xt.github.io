@@ -2,8 +2,14 @@
 <template>
   <div class="hello s-card" @mouseleave="resetHello">
     <div class="greeting">
-      <Clock />
-      <button type="button" class="tip" @click="changeHello">{{ helloText }}</button>
+      <Clock :now="now" />
+      <div class="time-info">
+        <div class="digital" aria-hidden="true">
+          <span class="hm">{{ hm }}</span><span class="sec">{{ sec }}</span>
+        </div>
+        <div class="date">{{ dateText }}</div>
+        <button type="button" class="tip" @click="changeHello">{{ helloText }}</button>
+      </div>
     </div>
     <p class="site-desc" v-html="t('aside.helloText')" />
     <div class="info">
@@ -32,8 +38,61 @@
 import { getGreetings } from "@/utils/helper";
 import { useI18n } from "@/i18n";
 
-const { theme, site } = useData();
+const { theme, site, lang } = useData();
 const { t, isEn } = useI18n();
+
+// 时钟与日期数据
+const now = ref(null);
+let syncTimeout = null;
+let tickInterval = null;
+
+const hm = computed(() =>
+  now.value
+    ? new Intl.DateTimeFormat(lang.value, {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).format(now.value)
+    : "--:--",
+);
+const sec = computed(() => (now.value ? String(now.value.getSeconds()).padStart(2, "0") : "--"));
+const dateText = computed(() =>
+  now.value
+    ? new Intl.DateTimeFormat(lang.value, {
+        month: "short",
+        day: "numeric",
+        weekday: isEn.value ? "short" : "long",
+      }).format(now.value)
+    : "\u00a0",
+);
+
+const stopClock = () => {
+  clearTimeout(syncTimeout);
+  clearInterval(tickInterval);
+  syncTimeout = null;
+  tickInterval = null;
+};
+
+const startClock = () => {
+  stopClock();
+  const tick = () => {
+    now.value = new Date();
+  };
+  tick();
+  // 对齐到整秒再开始计时，让数字跳动和秒针过 12 点同步
+  syncTimeout = setTimeout(() => {
+    tick();
+    tickInterval = setInterval(tick, 1000);
+  }, 1000 - (Date.now() % 1000));
+};
+
+const onVisibilityChange = () => {
+  if (document.visibilityState === "visible") {
+    startClock();
+  } else {
+    stopClock();
+  }
+};
 
 // 问候数据
 const helloClick = ref(0);
@@ -70,8 +129,15 @@ const changeHello = () => {
   }, 3000);
 };
 
+onMounted(() => {
+  startClock();
+  document.addEventListener("visibilitychange", onVisibilityChange);
+});
+
 onBeforeUnmount(() => {
   clearTimeout(helloTimeOut.value);
+  stopClock();
+  document.removeEventListener("visibilitychange", onVisibilityChange);
 });
 </script>
 
@@ -83,22 +149,52 @@ onBeforeUnmount(() => {
   .greeting {
     display: flex;
     align-items: center;
-    gap: 0.875rem;
+    gap: 1rem;
   }
-  .tip {
+  .time-info {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
-    padding: 0.25rem 0;
-    border: 0;
-    background: transparent;
-    color: var(--main-font-color);
-    font-size: 0.9375rem;
-    font-weight: 650;
-    line-height: 1.4;
-    text-align: start;
-    cursor: pointer;
-    &:hover,
-    &:focus-visible {
-      color: var(--main-color);
+    gap: 0.125rem;
+    .digital {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      color: var(--main-font-color);
+      line-height: 1.1;
+      .hm {
+        font-size: 1.75rem;
+        font-weight: 700;
+      }
+      .sec {
+        margin-left: 0.25rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--accent-color);
+      }
+    }
+    .date {
+      font-size: 0.8125rem;
+      color: var(--main-font-second-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tip {
+      margin-top: 0.25rem;
+      min-width: 0;
+      padding: 0.125rem 0;
+      border: 0;
+      background: transparent;
+      color: var(--main-font-color);
+      font-size: 0.875rem;
+      font-weight: 650;
+      line-height: 1.4;
+      text-align: start;
+      cursor: pointer;
+      &:hover,
+      &:focus-visible {
+        color: var(--main-color);
+      }
     }
   }
   .site-desc {
