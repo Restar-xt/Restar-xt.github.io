@@ -45,10 +45,11 @@ import { storeToRefs } from "pinia";
 import { mainStore } from "@/store";
 import { calculateScroll, specialDayGray } from "@/utils/helper";
 import { useI18n } from "@/i18n";
+import { recordPageView } from "@/utils/siteTraffic";
 
 const route = useRoute();
 const store = mainStore();
-const { frontmatter, page } = useData();
+const { frontmatter, page, theme } = useData();
 const { t, isEn } = useI18n();
 const { footerIsShow, themeValue, themeType, backgroundType, fontFamily, fontSize } =
   storeToRefs(store);
@@ -147,6 +148,29 @@ watch(
 );
 
 onMounted(() => {
+  if (import.meta.env.PROD && theme.value.aside.siteData.enable) {
+    const site = new URL(theme.value.siteMeta.site);
+    if (location.origin === site.origin) {
+      // 串行上报，让连续翻页时的请求能够复用访客标识。
+      let trafficRequest = Promise.resolve();
+      watch(
+        [() => route.path, () => page.value.isNotFound],
+        ([path, isNotFound]) => {
+          if (isNotFound) return;
+          const url = new URL(site.origin);
+          url.pathname = path;
+          trafficRequest = trafficRequest.then(async () => {
+            try {
+              store.siteTraffic = await recordPageView(url.href);
+            } catch {
+              store.siteTraffic = null;
+            }
+          });
+        },
+        { immediate: true },
+      );
+    }
+  }
   specialDayGray();
   changeSiteThemeType();
   changeSiteFont();

@@ -25,33 +25,30 @@
           <i class="iconfont icon-visibility"></i>
           {{ t("aside.totalViews") }}
         </span>
-        <span class="num"><span id="busuanzi_value_site_pv">0</span> {{ t("aside.viewsUnit") }}</span>
+        <span v-if="siteTraffic" class="num">{{ siteTraffic.views }} {{ t("aside.viewsUnit") }}</span>
+        <span v-else class="num">—</span>
       </div>
       <div class="data-item">
         <span class="name">
           <i class="iconfont icon-account"></i>
           {{ t("aside.totalVisitors") }}
         </span>
-        <span class="num"><span id="busuanzi_value_site_uv">0</span> {{ t("aside.visitorsUnit") }}</span>
+        <span v-if="siteTraffic" class="num">{{ siteTraffic.visitors }} {{ t("aside.visitorsUnit") }}</span>
+        <span v-else class="num">—</span>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { loadScript } from "@/utils/commonTools";
+import { storeToRefs } from "pinia";
 import { daysFromNow } from "@/utils/helper";
 import { useI18n } from "@/i18n";
+import { mainStore } from "@/store";
 
 const { theme } = useData();
 const { t } = useI18n();
-
-onMounted(() => {
-  loadScript("https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js", {
-    async: true,
-    reload: true,
-  });
-});
+const { siteTraffic } = storeToRefs(mainStore());
 </script>
 
 <style lang="scss" scoped>

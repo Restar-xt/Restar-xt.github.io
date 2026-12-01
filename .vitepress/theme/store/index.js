@@ -20,6 +20,7 @@ export const mainStore = defineStore("main", {
       },
       // 页脚可见性
       footerIsShow: false,
+      siteTraffic: null,
       // 中控台显示
       controlShow: false,
       // 个性化配置显示

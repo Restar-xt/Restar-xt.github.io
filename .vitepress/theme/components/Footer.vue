@@ -7,6 +7,16 @@
           {{ isEn ? theme.siteMeta.author.enName || theme.siteMeta.author.name : theme.siteMeta.author.name }}
         </a>
       </div>
+      <div v-if="theme.aside.siteData.enable" class="traffic">
+        <span>
+          {{ t("aside.totalViews") }}
+          {{ siteTraffic ? `${siteTraffic.views} ${t("aside.viewsUnit")}`.trim() : "—" }}
+        </span>
+        <span>
+          {{ t("aside.totalVisitors") }}
+          {{ siteTraffic ? `${siteTraffic.visitors} ${t("aside.visitorsUnit")}`.trim() : "—" }}
+        </span>
+      </div>
       <div class="meta">
         <a class="power link" href="https://vitepress.dev/" target="_blank">
           <span class="by">{{ t("footer.poweredBy") }}</span>
@@ -42,7 +52,7 @@ import { useI18n } from "@/i18n";
 
 const store = mainStore();
 const { theme } = useData();
-const { footerIsShow } = storeToRefs(store);
+const { footerIsShow, siteTraffic } = storeToRefs(store);
 const { t, isEn } = useI18n();
 
 const observer = ref(null);
@@ -86,14 +96,21 @@ onBeforeUnmount(() => {
   .footer-content {
     display: flex;
     flex-wrap: wrap;
+    gap: 0.75rem 1rem;
     align-items: center;
     justify-content: space-between;
     width: 100%;
     max-width: 1400px;
     margin: 0 auto;
-    padding: 0 1rem;
+    padding: 0.55rem 1rem;
     color: var(--main-font-color);
     line-height: 1;
+    .traffic {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.875rem;
+      font-size: 0.875rem;
+    }
     min-height: 32px;
     .meta {
       display: flex;
