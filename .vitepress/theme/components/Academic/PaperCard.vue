@@ -1,22 +1,33 @@
 <!-- 论文卡片（支持图文模式与无图降级 paper-box-text-only 模式） -->
 <template>
   <article :class="['paper-card', 's-card', { 'paper-box-text-only': !paper.image }]">
-    <!-- 左侧框图区域 -->
-    <div v-if="paper.image" class="paper-media">
-      <a
-        :href="paper.image"
-        data-fancybox="pubs"
-        :data-caption="displayTitle"
-        class="media-link paper-link"
-      >
-        <img :src="paper.image" :alt="displayTitle" loading="lazy" class="paper-img" />
-      </a>
-      <span v-if="paper.badge" :class="['paper-badge', badgeClass]">
-        {{ paper.badge }}
-      </span>
-      <span v-if="statusLabel" :class="['status-badge', statusClass]">
-        {{ statusLabel }}
-      </span>
+    <!-- 左侧框图区域（含可选期刊/会议官方横幅） -->
+    <div v-if="paper.image" class="paper-aside">
+      <div class="paper-media">
+        <a
+          :href="paper.image"
+          data-fancybox="pubs"
+          :data-caption="displayTitle"
+          class="media-link paper-link"
+        >
+          <img :src="paper.image" :alt="displayTitle" loading="lazy" class="paper-img" />
+        </a>
+        <span v-if="paper.badge" :class="['paper-badge', badgeClass]">
+          {{ paper.badge }}
+        </span>
+        <span v-if="statusLabel" :class="['status-badge', statusClass]">
+          {{ statusLabel }}
+        </span>
+      </div>
+
+      <div v-if="paper.journalLogo" class="paper-journal-banner">
+        <img
+          :src="paper.journalLogo"
+          :alt="paper.badge || tr(paper.venue) || 'Venue'"
+          loading="lazy"
+          class="journal-banner-img"
+        />
+      </div>
     </div>
 
     <!-- 右侧内容区域 -->
@@ -58,6 +69,11 @@
       <!-- 期刊 / 会议信息 -->
       <p v-if="paper.venue" class="paper-venue">
         {{ tr(paper.venue) }}
+      </p>
+
+      <!-- 精简摘要 -->
+      <p v-if="paper.summary" class="paper-summary">
+        {{ tr(paper.summary) }}
       </p>
 
       <!-- 奖项 -->
@@ -241,6 +257,30 @@ const statusClass = computed(() => {
     gap: 0.5rem;
   }
 
+  .paper-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    width: 100%;
+  }
+
+  .paper-journal-banner {
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #ffffff;
+    border: 1px solid var(--main-card-border);
+    box-shadow: 0 3px 8px -3px rgba(0, 0, 0, 0.14);
+
+    .journal-banner-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 76px;
+      object-fit: cover;
+    }
+  }
+
   .paper-media {
     position: relative;
     width: 100%;
@@ -389,6 +429,14 @@ const statusClass = computed(() => {
     font-size: 0.86rem;
     font-style: italic;
     color: var(--main-font-second-color);
+  }
+
+  .paper-summary {
+    margin: 0.15rem 0 0;
+    font-size: 0.87rem;
+    line-height: 1.62;
+    color: var(--main-font-color);
+    opacity: 0.92;
   }
 
   .paper-award {

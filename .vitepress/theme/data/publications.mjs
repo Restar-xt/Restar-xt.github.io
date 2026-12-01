@@ -25,6 +25,11 @@ export const publications = [
     ],
     // 左侧展示图
     image: "/images/pubs/photonics-asia-2026-pal.png",
+    journalLogo: "/images/journals/photonics-asia-2026.png",
+    summary: {
+      en: "Introduces a Q-learning-guided Q-adaptive PSO algorithm to automate PAL initial relay search (7.23 µm mean RMS spot radius), yielding an athermal F/2.5 VIS/NIR broadband PAL (360°×(30°–100°) FoV, 8.8 µm focal shift, MTF ≈ 0.59@150 lp/mm for VIS and 0.54@130 lp/mm for NIR across −40 to 80 °C).",
+      zh: "提出基于 Q-learning 的 Q-adaptive PSO 算法实现全景环带镜头（PAL）中继初始结构自动搜索（平均 RMS 弥散斑半径 7.23 µm），优化得到 F/2.5、360°×(30°–100°) 视场的可见/近红外宽波段无热化 PAL（20 °C 焦移 8.8 µm，−40 至 80 °C 最低 MTF 分别保持约 0.59@150 lp/mm 与 0.54@130 lp/mm）。",
+    },
     award: null,
     links: {
       pdf: "",
@@ -42,8 +47,8 @@ export const publications = [
   year      = {2026}
 }`,
     abstract: {
-      en: "",
-      zh: "",
+      en: "Conventional panoramic annular lens (PAL) design relies on existing relay lens configurations and designer experience, making initial-structure selection time-consuming. We introduce Q-learning, a reinforcement learning method, to adjust particle swarm optimization (PSO) control parameters according to the optical search state. The resulting Q-adaptive PSO algorithm searches at visible wavelengths and yields an initial relay structure with a mean root-mean-square (RMS) spot radius of 7.23 µm. Subsequent broadband optimization produces an F/2.5 PAL covering the visible (VIS, 486–656 nm) and near-infrared (NIR, 750–950 nm) bands over a 360°×(30°–100°) field of view. The VIS-to-NIR focal shift is 8.8 µm at 20 °C. Athermal designs are achieved for both spectral configurations using an aluminum lens barrel. At −40, 20, and 80 °C, the minimum modulation transfer function (MTF) across sampled fields remains approximately 0.59 at 150 lp/mm for VIS and 0.54 at 130 lp/mm for NIR.",
+      zh: "传统全景环带镜头（PAL）设计依赖既有中继透镜构型与设计经验，初始结构选型耗时较长。本文引入强化学习方法 Q-learning，根据光学搜索状态自适应调节粒子群优化（PSO）控制参数。所提出的 Q-adaptive PSO 算法在可见光波段自动搜索得到平均均方根（RMS）弥散斑半径为 7.23 µm 的初始中继结构；经宽波段优化后，获得 F/2.5、视场 360°×(30°–100°)、覆盖可见光（486–656 nm）与近红外（750–950 nm）双波段的 PAL 系统，20 °C 下双波段焦移仅 8.8 µm。采用铝制镜筒实现了双波段无热化设计，在 −40、20 与 80 °C 下，采样视场最低 MTF 在可见光波段（150 lp/mm）保持约 0.59，在近红外波段（130 lp/mm）保持约 0.54。",
     },
   },
   {
