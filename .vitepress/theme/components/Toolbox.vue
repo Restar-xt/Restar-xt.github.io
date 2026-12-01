@@ -367,49 +367,6 @@
                     </div>
                   </div>
 
-                  <!-- 鼠标透镜专属参数：凸/凹、焦距、消色差双胶合 -->
-                  <div v-if="item.id === 'lensRays' && store.features.lensRays" class="inline-params">
-                    <div class="param-line">
-                      <div class="seg-group compact">
-                        <button
-                          type="button"
-                          :class="['seg-btn', { active: lensType === 'convex' }]"
-                          @click="store.setDecorParam('lensType', 'convex')"
-                        >
-                          {{ t("toolbox.lensConvex") }}
-                        </button>
-                        <button
-                          type="button"
-                          :class="['seg-btn', { active: lensType === 'concave' }]"
-                          @click="store.setDecorParam('lensType', 'concave')"
-                        >
-                          {{ t("toolbox.lensConcave") }}
-                        </button>
-                      </div>
-                      <label class="achromat-check">
-                        <input
-                          type="checkbox"
-                          :checked="achromatic"
-                          @change="store.setDecorParam('achromatic', $event.target.checked)"
-                        />
-                        <span>{{ t("toolbox.lensAchromatic") }}</span>
-                      </label>
-                    </div>
-                    <div class="param-line">
-                      <span class="param-label">{{ t("toolbox.lensFocal") }} = {{ focal }}px</span>
-                      <input
-                        type="range"
-                        class="decor-range mini"
-                        min="80"
-                        max="400"
-                        step="10"
-                        :value="focal"
-                        :aria-label="t('toolbox.lensFocal')"
-                        @input="store.setDecorParam('focal', Number($event.target.value))"
-                      />
-                    </div>
-                  </div>
-
                   <!-- ⓘ 原理展开卡片 -->
                   <div v-if="item.theory && expandedTheory[item.id]" class="theory-card">
                     <div v-if="item.formula" class="theory-formula">{{ item.formula }}</div>
@@ -522,9 +479,6 @@ const motionBlocked = computed(
 );
 
 const wavelength = computed(() => Number(store.decorParams?.wavelength ?? 532));
-const lensType = computed(() => store.decorParams?.lensType || "convex");
-const focal = computed(() => Number(store.decorParams?.focal ?? 160));
-const achromatic = computed(() => Boolean(store.decorParams?.achromatic));
 const wavelengthColor = computed(() => wavelengthToCSS(wavelength.value, 1));
 const spectrumTrack = spectrumGradient(90, 14);
 
@@ -1064,7 +1018,7 @@ const handleResetAll = () => {
 
 .scene-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 7px;
 }
 

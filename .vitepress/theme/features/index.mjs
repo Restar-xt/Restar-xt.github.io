@@ -26,9 +26,6 @@ export const DEFAULT_WALLPAPER_URL = WALLPAPER_PRESETS[0].url;
  */
 export const DEFAULT_DECOR_PARAMS = {
   wavelength: 532, // nm (400-700)
-  lensType: "convex", // "convex" | "concave"
-  focal: 160, // px (80-400)
-  achromatic: false, // doublet chromatic aberration correction
 };
 
 /**
@@ -40,14 +37,7 @@ export const DECOR_SCENES = [
     icon: "🔬",
     labelKey: "toolbox.sceneLab",
     descKey: "toolbox.sceneLabDesc",
-    features: ["interferenceField", "wavefrontClick"],
-  },
-  {
-    id: "night",
-    icon: "🔭",
-    labelKey: "toolbox.sceneNight",
-    descKey: "toolbox.sceneNightDesc",
-    features: ["lensRays", "airyCursor"],
+    features: ["interferenceField", "wavefrontClick", "airyCursor"],
   },
   {
     id: "prism",
@@ -171,26 +161,6 @@ export const FEATURES = [
     component: () => import("./InterferenceField.vue"),
   },
   {
-    id: "lensRays",
-    group: "decor",
-    layer: "background",
-    scenes: ["night"],
-    icon: "lens",
-    i18n: "features.lensRays",
-    formula: "Δθ = −h / f(λ),   n(λ) = A + B / λ²",
-    theory: "features.lensRays.theory",
-    theoryLink: { type: "route", to: "/pages/tags/Zemax", labelKey: "toolbox.readZemaxNotes" },
-    params: {
-      lensType: ["convex", "concave"],
-      focal: [80, 400],
-      achromatic: true,
-    },
-    default: false,
-    scope: "all",
-    motion: true,
-    component: () => import("./LensRays.vue"),
-  },
-  {
     id: "fringeBackground",
     group: "decor",
     layer: "background",
@@ -207,7 +177,7 @@ export const FEATURES = [
     id: "airyCursor",
     group: "decor",
     layer: "cursor",
-    scenes: ["night"],
+    scenes: ["lab"],
     icon: "beam",
     i18n: "features.airyCursor",
     formula: "I(θ) = I₀ [2J₁(x) / x]²,   r = 1.22 λ F/#",

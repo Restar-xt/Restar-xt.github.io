@@ -290,12 +290,10 @@ export default {
     scPrevPost: "Previous post",
     scNextPost: "Next post",
     scHelp: "Show keyboard shortcuts",
-    decorHintBubble: "Try turning your cursor into a lens →",
+    decorHintBubble: "Try interactive optics decor →",
     sceneLabel: "Scene Presets",
     sceneLab: "Lab",
-    sceneLabDesc: "Interference + Wavefront",
-    sceneNight: "Lens",
-    sceneNightDesc: "Mouse Lens + Airy Disk",
+    sceneLabDesc: "Interference + Wavefront + Airy",
     scenePrism: "Prism",
     scenePrismDesc: "Newton Rings + Spectrum",
     sceneOff: "Off",
@@ -303,15 +301,10 @@ export default {
     decorIntensity: "Intensity",
     decorWavelength: "Wavelength λ",
     decorCustomList: "Effects & Optics Theory",
-    lensConvex: "Convex",
-    lensConcave: "Concave",
-    lensFocal: "Focal f",
-    lensAchromatic: "Achromatic doublet",
     theoryToggle: "Optics theory",
     demo5s: "✨ Demo 5s",
     demoRunning: "Demo ({s}s)…",
     openOpticsCalc: "Open Optics Calculator →",
-    readZemaxNotes: "Further reading: Zemax notes →",
   },
   features: {
     readingProgress: {
@@ -355,12 +348,6 @@ export default {
       desc: "Cursor acts as coherent source S₂; click to pin sources, hold Shift for white-light fringes",
       theory:
         "Two coherent point sources form hyperbolic fringes with far-field spacing Δx = λD/d. Partial coherence γ(Δ) = exp(−|Δ|/Lc) naturally fades high orders; pinning extra sources sharpens fringes via multi-beam interference.",
-    },
-    lensRays: {
-      name: "Rays & mouse lens",
-      desc: "Cursor becomes a thin lens focusing parallel rays with axial chromatic aberration (Alt + wheel adjusts f)",
-      theory:
-        "A paraxial thin lens deflects rays by Δθ = −h/f into a bright focal caustic. By Cauchy dispersion, blue focuses closer than red; enable Achromatic Doublet to merge the C and F foci.",
     },
     fringeBackground: {
       name: "White-light Newton's rings",

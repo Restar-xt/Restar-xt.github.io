@@ -195,12 +195,8 @@ export const mainStore = defineStore("main", {
       const defaults = getDefaultFeatures();
       const prev = { ...(this.features || {}) };
 
-      // 迁移旧版装饰键 (§7): photonField -> lensRays, cursorBeam -> airyCursor
+      // 迁移旧版装饰键: cursorBeam -> airyCursor，移除已下线的 photonField / lensRays
       let migratedLegacyDecor = false;
-      if (prev.photonField) {
-        prev.lensRays = true;
-        migratedLegacyDecor = true;
-      }
       if (prev.cursorBeam) {
         prev.airyCursor = true;
         migratedLegacyDecor = true;
@@ -210,6 +206,7 @@ export const mainStore = defineStore("main", {
       }
       delete prev.photonField;
       delete prev.cursorBeam;
+      delete prev.lensRays;
 
       this.features = { ...defaults, ...prev };
 
@@ -227,9 +224,11 @@ export const mainStore = defineStore("main", {
       if (typeof this.decorIntensity !== "number" || Number.isNaN(this.decorIntensity)) {
         this.decorIntensity = 0.6;
       }
-      if (migratedLegacyDecor && (!this.decorScene || this.decorScene === "off")) {
-        this.decorScene = detectMatchingScene(this.features);
-      } else if (!this.decorScene) {
+      if (
+        this.decorScene === "night" ||
+        (migratedLegacyDecor && (!this.decorScene || this.decorScene === "off")) ||
+        !this.decorScene
+      ) {
         this.decorScene = detectMatchingScene(this.features);
       }
 

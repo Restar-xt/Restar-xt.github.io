@@ -54,52 +54,6 @@ const drawLab = (ctx, w, h, t) => {
   ctx.fill();
 };
 
-const drawNight = (ctx, w, h, t) => {
-  ctx.fillStyle = "#0b101a";
-  ctx.fillRect(0, 0, w, h);
-
-  const lx = 44;
-  const ly = 28 + Math.sin(t * 2.2) * 5;
-  const fx = 78;
-
-  const cols = [
-    { lam: 450, fShift: -5 },
-    { lam: 550, fShift: 0 },
-    { lam: 650, fShift: 5 },
-  ];
-
-  ctx.lineWidth = 1.1;
-  for (let i = -3; i <= 3; i++) {
-    const y0 = ly + i * 5.2;
-    const c = cols[Math.abs(i) % 3];
-    const [r, g, b] = wavelengthToRGB(c.lam);
-    ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.72)`;
-    ctx.beginPath();
-    ctx.moveTo(4, y0);
-    ctx.lineTo(lx, y0);
-    ctx.lineTo(fx + c.fShift, ly);
-    ctx.lineTo(w - 2, ly - (y0 - ly) * 0.45);
-    ctx.stroke();
-  }
-
-  // Thin lens silhouette
-  ctx.strokeStyle = "rgba(150, 200, 255, 0.55)";
-  ctx.beginPath();
-  ctx.moveTo(lx, ly - 18);
-  ctx.quadraticCurveTo(lx + 4, ly, lx, ly + 18);
-  ctx.quadraticCurveTo(lx - 4, ly, lx, ly - 18);
-  ctx.stroke();
-
-  // Focal glow
-  const grad = ctx.createRadialGradient(fx, ly, 0, fx, ly, 9);
-  grad.addColorStop(0, "rgba(255, 240, 200, 0.9)");
-  grad.addColorStop(1, "rgba(255, 240, 200, 0)");
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.arc(fx, ly, 9, 0, Math.PI * 2);
-  ctx.fill();
-};
-
 const drawPrism = (ctx, w, h, t) => {
   ctx.fillStyle = props.isDark ? "#131822" : "#f7f8fa";
   ctx.fillRect(0, 0, w, h);
@@ -150,7 +104,6 @@ const render = (t = 0) => {
   const h = canvas.height;
 
   if (props.scene === "lab") drawLab(ctx, w, h, t);
-  else if (props.scene === "night") drawNight(ctx, w, h, t);
   else if (props.scene === "prism") drawPrism(ctx, w, h, t);
   else drawOff(ctx, w, h);
 };
