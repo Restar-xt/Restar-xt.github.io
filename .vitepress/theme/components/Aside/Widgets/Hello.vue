@@ -1,24 +1,27 @@
 <!-- 侧边栏 - 欢迎 -->
 <template>
   <div class="hello s-card" @mouseleave="resetHello">
-    <span class="tip" @click="changeHello">{{ helloText }}</span>
-    <div class="content">
-      <div class="site-logo">
-        <Clock />
-      </div>
-      <span class="site-desc" v-html="t('aside.helloText')" />
+    <div class="greeting">
+      <Clock />
+      <button type="button" class="tip" @click="changeHello">{{ helloText }}</button>
     </div>
+    <p class="site-desc" v-html="t('aside.helloText')" />
     <div class="info">
       <div class="name">
         <span class="author">{{ isEn ? theme.siteMeta.author.enName || theme.siteMeta.author.name : theme.siteMeta.author.name }}</span>
         <span class="desc">{{ site.description }}</span>
       </div>
       <div class="link">
-        <a href="https://github.com/Restar-xt/" target="_blank" class="social-link">
-          <i class="iconfont icon-github"></i>
+        <a href="https://github.com/Restar-xt/" target="_blank" class="social-link" aria-label="GitHub">
+          <i class="iconfont icon-github" aria-hidden="true"></i>
         </a>
-        <a href="mailto:xiaotongzhang.zxt@gmail.com" target="_blank" class="social-link">
-          <i class="iconfont icon-email"></i>
+        <a
+          href="mailto:xiaotongzhang.zxt@gmail.com"
+          target="_blank"
+          class="social-link"
+          :aria-label="isEn ? 'Email' : '邮箱'"
+        >
+          <i class="iconfont icon-email" aria-hidden="true"></i>
         </a>
       </div>
     </div>
@@ -76,116 +79,76 @@ onBeforeUnmount(() => {
 .hello {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  background-color: var(--main-color);
-  color: var(--main-card-background);
-  border: none;
-  .tip {
-    display: inline-block;
-    min-width: 140px;
-    text-align: center;
-    padding: 6px 12px;
-    border-radius: 25px;
-    font-size: 14px;
-    font-weight: bold;
-    background-color: var(--main-color-opacity);
-    margin-bottom: 12px;
-    transition:
-      color 0.3s,
-      transform 0.3s,
-      background-color 0.3s;
-    &:hover {
-      transform: scale(1.1);
-      color: var(--main-font-color);
-      background-color: var(--main-card-background);
-    }
-    &:active {
-      transform: scale(1);
-    }
-  }
-  .content {
-    position: relative;
+  gap: 0.875rem;
+  .greeting {
     display: flex;
     align-items: center;
-    justify-content: center;
-    min-height: 180px;
-    .site-logo {
-      position: absolute;
-      width: 160px;
-      height: 160px;
-      transition:
-        transform cubic-bezier(0.69, 0.39, 0, 1.21) 0.3s,
-        opacity cubic-bezier(0.69, 0.39, 0, 1.21) 0.3s;
-      transform-origin: bottom;
+    gap: 0.875rem;
+  }
+  .tip {
+    min-width: 0;
+    padding: 0.25rem 0;
+    border: 0;
+    background: transparent;
+    color: var(--main-font-color);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.4;
+    text-align: start;
+    cursor: pointer;
+    &:hover,
+    &:focus-visible {
+      color: var(--main-color);
     }
-    .site-desc {
-      display: block;
-      height: 100%;
-      margin-top: 20px;
-      font-size: 1.1rem;
-      line-height: 1.5;
-      opacity: 0;
-      transition: opacity 0.3s;
+  }
+  .site-desc {
+    margin: 0;
+    color: var(--main-font-second-color);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    :deep(strong) {
+      color: var(--main-font-color);
     }
   }
   .info {
     display: flex;
-    flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    width: 100%;
-    margin-top: 20px;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--main-card-border);
     .name {
       display: flex;
+      flex: 1 1 8rem;
       flex-direction: column;
       .author {
-        font-weight: bold;
-        font-size: 20px;
+        font-size: 0.875rem;
+        font-weight: 650;
       }
       .desc {
-        font-size: 12px;
-        opacity: 0.6;
+        color: var(--main-font-second-color);
+        font-size: 0.75rem;
       }
     }
     .link {
       display: flex;
-      flex-direction: row;
-      align-items: center;
-      margin-left: 20px;
+      gap: 0.25rem;
       .social-link {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 40px;
-        height: 40px;
-        margin-left: 12px;
-        background-color: var(--main-color-opacity);
-        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.375rem;
+        color: var(--main-font-second-color);
         .iconfont {
-          font-size: 22px;
-          color: var(--main-card-background);
+          font-size: 1.1rem;
         }
-        &:first-child {
-          margin-left: 0;
+        &:hover,
+        &:focus-visible {
+          background: var(--main-color-bg);
+          color: var(--main-color);
         }
-        &:hover {
-          transform: scale(1.1);
-          background-color: var(--main-card-background);
-          .iconfont {
-            color: var(--main-font-color);
-          }
-        }
-      }
-    }
-  }
-  &:hover {
-    .content {
-      .site-logo {
-        opacity: 0;
-        transform: scale(0);
-      }
-      .site-desc {
-        opacity: 1;
       }
     }
   }

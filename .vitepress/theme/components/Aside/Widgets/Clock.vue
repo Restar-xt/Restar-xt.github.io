@@ -1,114 +1,116 @@
 <template>
-  <div class="clock">
-    <div class="clock-content">
-      <div :style="{ transform: ` rotate(${hourRotate}deg)` }" class="pointer hour" />
-      <div :style="{ transform: ` rotate(${minuteRotate}deg)` }" class="pointer minute" />
-      <div :style="{ transform: ` rotate(${secondRotate}deg)` }" class="pointer second" />
+  <div class="clock" :role="now ? 'img' : undefined" :aria-label="timeLabel" :aria-hidden="!now">
+    <div class="ticks" aria-hidden="true">
+      <span v-for="tick in 12" :key="tick" :style="{ rotate: `${(tick - 1) * 30}deg` }" />
+    </div>
+    <div v-if="hands" class="hands" aria-hidden="true">
+      <span class="hour" :style="{ rotate: `${hands.hour}deg` }" />
+      <span class="minute" :style="{ rotate: `${hands.minute}deg` }" />
+      <span class="second" :style="{ rotate: `${hands.second}deg` }" />
     </div>
   </div>
 </template>
 
 <script setup>
-// 指针数据
-const hourRotate = ref(315);
-const minuteRotate = ref(45);
-const secondRotate = ref(180);
-const pointerInterval = ref(null);
+const { lang } = useData();
+const now = ref(null);
+let timer;
 
-// 计算指针旋转角度
-const updatePointer = () => {
-  // 计算角度
-  const calculateRotation = (time, total) => {
-    return (time / total) * 360;
-  };
-  // 更改样式
-  const changeStyle = () => {
-    const now = new Date();
-    const hour = now.getHours() % 12;
-    const minute = now.getMinutes();
-    const second = now.getSeconds();
-    hourRotate.value = calculateRotation(hour, 12);
-    minuteRotate.value = calculateRotation(minute, 60);
-    secondRotate.value = calculateRotation(second, 60);
-  };
-  // 每秒更新
-  changeStyle();
-  pointerInterval.value = setInterval(changeStyle, 1000);
-};
+const timeFormatter = computed(
+  () => new Intl.DateTimeFormat(lang.value, { hour: "numeric", minute: "2-digit" }),
+);
+const timeLabel = computed(() => (now.value ? timeFormatter.value.format(now.value) : undefined));
+const hands = computed(() => {
+  if (!now.value) return null;
+  const seconds = now.value.getSeconds();
+  const minutes = now.value.getMinutes() + seconds / 60;
+  const hours = (now.value.getHours() % 12) + minutes / 60;
+  return { hour: hours * 30, minute: minutes * 6, second: seconds * 6 };
+});
 
 onMounted(() => {
-  updatePointer();
+  const updateTime = () => {
+    now.value = new Date();
+  };
+  updateTime();
+  timer = setInterval(updateTime, 1000);
 });
 
-onBeforeUnmount(() => {
-  clearInterval(pointerInterval.value);
-});
+onBeforeUnmount(() => clearInterval(timer));
 </script>
 
 <style lang="scss" scoped>
 .clock {
-  width: 160px;
-  height: 160px;
+  position: relative;
+  flex: 0 0 auto;
+  width: 4.5rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--main-card-border);
   border-radius: 50%;
-  border: 6px solid var(--main-card-background);
-  box-shadow: 0 8px 16px -4px var(--main-border-shadow);
-  background-image: linear-gradient(to bottom, #505152, #2e2f30);
-  overflow: hidden;
-  .clock-content {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  color: var(--main-font-color);
+}
+.ticks,
+.hands {
+  position: absolute;
+  inset: 0;
+  span {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    translate: -50%;
+    transform-origin: center bottom;
+  }
+}
+.ticks span {
+  width: 1px;
+  height: 50%;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0.3rem;
+    left: 0;
     width: 100%;
-    height: 100%;
+    height: 0.15rem;
+    border-radius: 1px;
+    background: var(--main-font-second-color);
+    opacity: 0.6;
+  }
+  &:nth-child(3n + 1) {
+    width: 2px;
+    &::before {
+      height: 0.28rem;
+      opacity: 1;
+    }
+  }
+}
+.hands {
+  span {
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .hour {
+    width: 2.5px;
+    height: 25%;
+  }
+  .minute {
+    width: 2px;
+    height: 34%;
+  }
+  .second {
+    width: 1px;
+    height: 37%;
+    background: var(--accent-color);
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: 0.25rem;
+    aspect-ratio: 1;
     border-radius: 50%;
-    box-shadow: inset 0 0 16px -6px #191a1b;
-    .pointer {
-      position: absolute;
-      bottom: calc(50% - 5px);
-      box-shadow: 0 0 10px 0 #191a1b;
-      border-radius: 25px;
-      //   transition: transform 0.3s;
-      &.hour {
-        width: 10px;
-        height: 40px;
-        background-color: #e4e4e4;
-        z-index: 2;
-        transform-origin: 5px 35px;
-      }
-      &.minute {
-        width: 8px;
-        height: 55px;
-        background-color: #d2d2d2;
-        transform-origin: 4px 50px;
-        z-index: 1;
-      }
-      &.second {
-        width: 4px;
-        height: 60px;
-        background-color: #a51b1d;
-        transform-origin: 2px 55px;
-        z-index: 3;
-        &::after {
-          content: "";
-          position: absolute;
-          bottom: -6px;
-          width: 4px;
-          height: 10px;
-          background-color: #a51b1d;
-          border-radius: 25px;
-        }
-      }
-    }
-    &::after {
-      content: "";
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      background-color: #a51b1d;
-      border-radius: 50%;
-      z-index: 4;
-    }
+    background: var(--accent-color);
   }
 }
 </style>
