@@ -9,7 +9,7 @@
             class="site-name"
             @click.prevent="router.go(isEn ? '/' : '/zh/')"
           >
-            Chasing Light
+            <span class="site-name-text">Chasing Light</span>
           </a>
         </div>
         <!-- 导航栏菜单 -->
@@ -269,6 +269,13 @@ const isNavActive = (item) => {
         color: var(--main-font-color);
         transition: transform 0.3s;
         cursor: pointer;
+        .site-name-text {
+          display: inline-block;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          transition: opacity 0.25s;
+        }
         &::after {
           content: "\e032";
           font-family: "iconfont";
@@ -285,10 +292,15 @@ const isNavActive = (item) => {
           font-size: 1.25rem;
           border-radius: 25px;
           opacity: 0;
+          pointer-events: none;
+          z-index: 1;
           transition: opacity 0.3s;
         }
         @media (min-width: 768px) {
           &:hover {
+            .site-name-text {
+              opacity: 0;
+            }
             &::after {
               opacity: 1;
             }
