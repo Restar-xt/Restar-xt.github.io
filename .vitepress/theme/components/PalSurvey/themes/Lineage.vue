@@ -1,0 +1,101 @@
+<!-- C4 技术继承有向脉络图 (Technology Lineage DAG) -->
+<template>
+  <ChartFrame interaction="drawer"
+    code="C4"
+    :title="isEn ? 'Technology Lineage DAG' : '技术继承有向脉络图'"
+    :subtitle="isEn ? 'Directed paper-to-paper extends / solves relations along publication years' : '按发表年份排列的文献间 extends / solves 继承关系有向图'"
+    :sample-count="graphData.nodes.length"
+    :method-note="
+      isEn
+        ? 'Displays explicit extends/solves lineage links among filtered papers. Click any node to open its deep knowledge drawer.'
+        : '基于论文间显式继承关系（extends / solves）绘制有向脉络图；悬停连线查看演进说明，点击节点打开右侧精读抽屉。'
+    "
+    @export-svg="(fn) => chartRef?.exportSvg(fn)"
+    @export-png="(fn) => chartRef?.exportPng(fn)"
+  >
+    <EChartBox v-if="option" ref="chartRef" :option="option" height="400px" @chart-click="onClick" />
+    <EmptyState v-else />
+  </ChartFrame>
+</template>
+
+<script setup>
+import { storeToRefs } from "pinia";
+import { useI18n } from "@/i18n";
+import { usePalSurveyStore } from "@/store/palSurvey.mjs";
+
+const { isEn } = useI18n();
+const store = usePalSurveyStore();
+const { filteredCorePapers, vocab } = storeToRefs(store);
+const chartRef = ref(null);
+
+const graphData = computed(() => {
+  const byId = new Map(filteredCorePapers.value.map((p) => [p.id, p]));
+  const links = [];
+  const activeIds = new Set();
+  for (const p of filteredCorePapers.value) {
+    for (const rel of p.relations || []) {
+      if (byId.has(rel.targetId)) {
+        links.push({ source: rel.targetId, target: p.id, type: rel.type, note: rel.note });
+        activeIds.add(rel.targetId);
+        activeIds.add(p.id);
+      }
+    }
+  }
+  const nodes = [...activeIds].map((id) => byId.get(id)).filter(Boolean);
+  return { nodes, links };
+});
+
+const archColor = (aid) => vocab.value?.architectures?.find((a) => a.id === aid)?.color || "#1f5f9e";
+
+const option = computed(() => {
+  const { nodes, links } = graphData.value;
+  if (!nodes.length || !links.length) return null;
+  const minY = Math.min(...nodes.map((n) => n.year));
+  const maxY = Math.max(...nodes.map((n) => n.year), minY + 1);
+
+  return {
+    tooltip: {
+      formatter: (p) =>
+        p.dataType === "edge"
+          ? `<b>${p.data.relType}</b><br/>${p.data.note || ""}`
+          : `<b>${p.data.year}</b><br/>${p.data.title}`,
+    },
+    series: [
+      {
+        type: "graph",
+        layout: "none",
+        roam: true,
+        edgeSymbol: ["none", "arrow"],
+        edgeSymbolSize: [3, 7],
+        label: { show: true, position: "top", fontSize: 10 },
+        data: nodes.map((p, idx) => ({
+          id: p.id,
+          name: `${p.authors?.[0]?.name || ""} (${p.year})`,
+          x: ((p.year - minY) / (maxY - minY)) * 740 + 30,
+          y: (idx % 6) * 58 + 30,
+          symbolSize: p.isOwnWork ? 18 : 12,
+          itemStyle: { color: p.isOwnWork ? "#eab308" : archColor(p.architecture) },
+          paperId: p.id,
+          title: p.title,
+          year: p.year,
+        })),
+        links: links.map((l) => ({
+          source: l.source,
+          target: l.target,
+          relType: l.type,
+          note: l.note,
+          lineStyle: {
+            color: l.type === "solves" ? "#1b9e77" : "#94a3b8",
+            width: l.type === "solves" ? 2 : 1.3,
+            curveness: 0.14,
+          },
+        })),
+      },
+    ],
+  };
+});
+
+function onClick(params) {
+  if (params?.data?.paperId) store.openDrawer(params.data.paperId);
+}
+</script>

@@ -1,0 +1,246 @@
+<!-- 通用科学图表外框（标题、n、数据截至日期、方法说明弹层 G7、数据表视图、SVG/3x PNG 导出 G5） -->
+<template>
+  <section class="chart-frame s-card" :class="{ 'academic-mode': academicWhite }">
+    <header class="frame-header">
+      <div class="frame-title-group">
+        
+        <h3 class="frame-title">{{ title }}</h3>
+        <small v-if="interaction !== 'none' && !showTable">{{ hints[interaction][isEn ? 1 : 0] }}</small>
+        <span v-if="subtitle" class="frame-subtitle">{{ subtitle }}</span>
+      </div>
+      <div class="frame-actions">
+        <slot name="controls" />
+        <button
+          v-if="tableData?.rows?.length"
+          type="button"
+          class="frame-btn"
+          :class="{ active: showTable }"
+          @click="showTable = !showTable"
+        >
+          {{ showTable ? t("pal.chartView") : t("pal.tableView") }}
+        </button>
+        <button
+          v-if="methodNote"
+          type="button"
+          class="frame-btn"
+          :class="{ active: showMethod }"
+          @click="showMethod = !showMethod"
+        >
+          ⓘ {{ t("pal.methodInfo") }}
+        </button>
+        <details v-if="canExport && !showTable"><summary>{{ isEn ? "Export chart" : "导出图" }}</summary>
+        <button type="button" class="frame-btn" @click="onExportSvg">
+          SVG
+        </button>
+        <button v-if="canExport && !showTable" type="button" class="frame-btn" @click="onExportPng">
+          3× PNG
+        </button></details>
+      </div>
+    </header>
+
+    <div v-if="showMethod && methodNote" class="method-box">
+      <p>{{ methodNote }}</p>
+    </div>
+
+    <div class="frame-body">
+      <div v-if="showTable && tableData?.rows?.length" class="data-table-wrap">
+        <table class="pal-data-table">
+          <thead>
+            <tr>
+              <th v-for="(h, i) in tableData.headers" :key="i">{{ h }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(row, ri) in tableData.rows.slice(0, 60)" :key="ri">
+              <td v-for="(cell, ci) in row" :key="ci">{{ cell ?? "—" }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <slot v-else />
+    </div>
+
+    <footer class="frame-footer">
+      <span class="footer-meta">
+        <strong>n = {{ sampleCount }}</strong>
+        <template v-if="updatedAt"> · {{ t("pal.updatedAt") }} {{ updatedAt }}</template>
+      </span>
+      <slot name="footer-extra" />
+    </footer>
+  </section>
+</template>
+
+<script setup>
+import { storeToRefs } from "pinia";
+import { useI18n } from "@/i18n";
+import { usePalSurveyStore } from "@/store/palSurvey.mjs";
+
+const props = defineProps({
+  interaction: { type: String, default: "none" },
+  code: { type: String, default: "" },
+  title: { type: String, required: true },
+  subtitle: { type: String, default: "" },
+  sampleCount: { type: Number, default: 0 },
+  methodNote: { type: String, default: "" },
+  tableData: { type: Object, default: null },
+  canExport: { type: Boolean, default: true },
+});
+
+const emit = defineEmits(["export-svg", "export-png"]);
+
+const hints = { filter: ["点击分类筛选", "Select a category to filter"], drawer: ["点击论文查看", "Select a paper for details"], mixed: ["点击阶段筛选，点击论文查看", "Select an era to filter or a paper for details"], brush: ["拖动轴筛选", "Brush an axis to filter"] };
+const { t, isEn } = useI18n();
+const palStore = usePalSurveyStore();
+const { academicWhite, meta } = storeToRefs(palStore);
+
+const showTable = ref(false);
+const showMethod = ref(false);
+const updatedAt = computed(() => meta.value?.updatedAt || "");
+
+const dateStamp = computed(() => (updatedAt.value || new Date().toISOString().slice(0, 10)).replace(/[^0-9-]/g, ""));
+const slug = computed(() => (props.code || "chart").toLowerCase().replace(/[^a-z0-9]+/g, "-"));
+
+function onExportSvg() {
+  emit("export-svg", `pal-${slug.value}-${dateStamp.value}.svg`);
+}
+function onExportPng() {
+  emit("export-png", `pal-${slug.value}-${dateStamp.value}.png`);
+}
+</script>
+
+<style lang="scss" scoped>
+.chart-frame {
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  cursor: default;
+  user-select: text;
+
+  &.academic-mode {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+
+  .frame-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+
+  .frame-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .chart-code {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.12rem 0.48rem;
+    border-radius: 6px;
+    background: var(--main-color-bg);
+    color: var(--main-color);
+  }
+
+  .frame-title {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: inherit;
+  }
+
+  .frame-subtitle {
+    font-size: 0.8rem;
+    color: var(--main-font-second-color);
+  }
+
+  .frame-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .frame-btn {
+    padding: 0.2rem 0.56rem;
+    border-radius: 7px;
+    border: 1px solid var(--main-card-border);
+    background: var(--main-card-second-background);
+    color: var(--main-font-color);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+
+    &:hover,
+    &.active {
+      border-color: var(--main-color);
+      color: var(--main-color);
+      background: var(--main-color-bg);
+    }
+  }
+
+  .method-box {
+    padding: 0.65rem 0.85rem;
+    border-radius: 8px;
+    background: var(--main-card-second-background);
+    border-left: 3px solid var(--main-color);
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--main-font-second-color);
+    p {
+      margin: 0;
+    }
+  }
+
+  .frame-body {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .data-table-wrap {
+    max-height: 360px;
+    overflow: auto;
+    border: 1px solid var(--main-card-border);
+    border-radius: 8px;
+  }
+
+  .pal-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+    th,
+    td {
+      padding: 0.45rem 0.65rem;
+      border-bottom: 1px solid var(--main-card-border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--main-card-second-background);
+      font-weight: 700;
+    }
+  }
+
+  .frame-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.76rem;
+    color: var(--main-font-second-color);
+    border-top: 1px dashed var(--main-card-border);
+    padding-top: 0.45rem;
+  }
+}
+</style>

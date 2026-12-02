@@ -1,0 +1,277 @@
+/**
+ * Pinia Store for PAL Survey (G2 / G3 / G4 / E9 / D1 / D3)
+ * Single source of truth for filters, lazy-loaded data, compare list, and drawer.
+ */
+import { defineStore } from "pinia";
+import { withBase } from "vitepress";
+import {
+  createDefaultFilterState,
+  filterPapers,
+  hasActiveFilters,
+} from "@/tools-core/literature/filters.mjs";
+
+// URL aliases retain compatibility with previously shared survey links.
+export const filterFields = {
+  eraId: ["era", "阶段", "Era"],
+  architectures: ["arch", "流派", "Architecture"],
+  spectrum: ["spec", "波段", "Band"],
+  threads: ["threads", "脉络", "Thread"],
+  applications: ["app", "应用", "Application"],
+  venueTypes: ["type", "类型", "Type"],
+  painPoints: ["pain", "痛点", "Pain point"],
+  keyword: ["q", "搜索", "Search"],
+  keywordNorm: ["kw", "关键词", "Keyword"],
+  onlyOwnWork: ["own", "本人工作", "Own work"],
+  includeBenchmark: ["benchmark", "含对标", "Include benchmarks"],
+  includeLowConfidence: ["low", "含低置信度", "Include low confidence"],
+  parallelBrushIds: ["brush", "框选", "Brush"],
+  yearRange: ["range", "年份", "Years"],
+  timeReplayYear: ["until", "截至", "Through"],
+};
+
+export const usePalSurveyStore = defineStore("palSurvey", {
+  state: () => ({
+    loading: false,
+    loaded: false,
+    error: null,
+    vocab: null,
+    meta: null,
+    papers: [],
+    details: null,
+    detailsLoading: false,
+    citations: null,
+    citationsLoading: false,
+
+    // Unified filter state (G2)
+    filters: createDefaultFilterState(),
+
+    // Global UI state
+    lastFilterChange: null,
+    notice: "",
+    academicWhite: false, // G4
+    activeWorkbenchTab: "evolution", // "bibliometrics" | "optics" | "themes"
+    activeEvolutionTab: "scroll", // "scroll" | "snapshot" | "adoption" | "phylogeny" | "painpoints" | "records" | "shifts" | "mainpath"
+    sortBy: "year-desc", // "year-desc" | "year-asc" | "fov-desc" | "fno-asc"
+    compareIds: [], // D1 (2-6 papers)
+    compareOpen: false,
+    drawerPaperId: null, // D3
+  }),
+
+  getters: {
+    eras: (state) => state.meta?.eras || [],
+    hasFilters: (state) => hasActiveFilters(state.filters),
+
+    // Core + optional benchmark papers matching current filters
+    filteredPapers(state) {
+      return filterPapers(state.papers, state.filters, state.meta?.eras || []);
+    },
+
+    // Always excludes benchmark papers (for bibliometrics & evolution)
+    filteredCorePapers(state) {
+      return filterPapers(state.papers, state.filters, state.meta?.eras || [], {
+        allowBenchmark: false,
+      });
+    },
+
+    // Includes benchmark papers when comparing optical boundaries (B1/D1)
+    filteredBenchmarkablePapers(state) {
+      return filterPapers(state.papers, state.filters, state.meta?.eras || [], {
+        allowBenchmark: true,
+      });
+    },
+
+    yearBounds(state) {
+      if (!state.papers.length) return [1985, 2026];
+      const ys = state.papers.map((p) => p.year);
+      return [Math.min(...ys), Math.max(...ys)];
+    },
+
+    comparePapers(state) {
+      const map = new Map(state.papers.map((p) => [p.id, p]));
+      return state.compareIds.map((id) => map.get(id)).filter(Boolean);
+    },
+
+    drawerPaper(state) {
+      if (!state.drawerPaperId) return null;
+      return state.papers.find((p) => p.id === state.drawerPaperId) || null;
+    },
+
+    drawerDetail(state) {
+      if (!state.drawerPaperId || !state.details) return null;
+      return state.details[state.drawerPaperId] || null;
+    },
+  },
+
+  actions: {
+    async init() {
+      if (this.loaded || this.loading) return;
+      this.loading = true;
+      this.error = null;
+      try {
+        const [vocabRes, idxRes] = await Promise.all([
+          fetch(withBase("/data/pal-vocab.json")),
+          fetch(withBase("/data/pal-index.json")),
+        ]);
+        if (!vocabRes.ok || !idxRes.ok) throw new Error("Failed to load PAL survey datasets");
+        this.vocab = await vocabRes.json();
+        const idx = await idxRes.json();
+        this.meta = idx.meta;
+        this.papers = idx.papers || [];
+        this.loaded = true;
+        this.restoreFromUrl();
+      } catch (err) {
+        this.error = err?.message || String(err);
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    async ensureDetails() {
+      if (this.details || this.detailsLoading) return;
+      this.detailsLoading = true;
+      try {
+        const res = await fetch(withBase("/data/pal-details.json"));
+        if (res.ok) this.details = await res.json();
+      } finally {
+        this.detailsLoading = false;
+      }
+    },
+
+    async ensureCitations() {
+      if (this.citations || this.citationsLoading) return;
+      this.citationsLoading = true;
+      try {
+        const res = await fetch(withBase("/data/pal-citations.json"));
+        if (res.ok) this.citations = await res.json();
+      } finally {
+        this.citationsLoading = false;
+      }
+    },
+
+    changeFilters(patch) {
+      const previous = this.filters;
+      const next = { ...previous, ...patch };
+      if (JSON.stringify(previous) === JSON.stringify(next)) return;
+      this.notice = "";
+      this.filters = next;
+      this.lastFilterChange = { previous, fields: Object.keys(patch) };
+      this.syncToUrl();
+    },
+    undoFilter() {
+      if (!this.lastFilterChange) return;
+      this.filters = this.lastFilterChange.previous;
+      this.lastFilterChange = null;
+      this.syncToUrl();
+    },
+    resetFilters() {
+      this.changeFilters(createDefaultFilterState());
+    },
+    clearFilter(field) {
+      this.changeFilters({ [field]: createDefaultFilterState()[field] });
+    },
+    toggleArrayFilter(field, value) {
+      this.changeFilters({ [field]: this.filters[field].includes(value) ? [] : [value] });
+    },
+    setSingleThread(id) {
+      this.toggleArrayFilter("threads", id);
+    },
+    setEra(id) {
+      this.changeFilters({ eraId: this.filters.eraId === id ? null : id });
+    },
+    setTimeReplayYear(year) {
+      this.changeFilters({ timeReplayYear: year });
+    },
+    toggleKeyword(word) {
+      this.changeFilters({ keywordNorm: this.filters.keywordNorm === word ? null : word });
+    },
+
+    toggleCompare(paperId) {
+      const idx = this.compareIds.indexOf(paperId);
+      if (idx >= 0) {
+        this.compareIds.splice(idx, 1);
+      } else if (this.compareIds.length < 6) {
+        this.compareIds.push(paperId);
+      }
+      this.syncToUrl();
+    },
+
+    setCompareIds(ids) {
+      this.compareIds = [...new Set(ids)].slice(0, 6);
+      this.syncToUrl();
+    },
+
+    async openDrawer(paperId) {
+      this.drawerPaperId = paperId;
+      await this.ensureDetails();
+    },
+
+    closeDrawer() {
+      this.drawerPaperId = null;
+    },
+
+    // G3: URL state synchronization
+    syncToUrl() {
+      if (typeof window === "undefined") return;
+      const url = new URL(window.location.href);
+      const params = url.searchParams;
+      for (const [field, [key]] of Object.entries(filterFields)) {
+        const value = this.filters[field];
+        if (field === "parallelBrushIds" && value?.length === 0) params.set(key, "[]");
+        else if (value == null || value === false || value === "" || value.length === 0)
+          params.delete(key);
+        else params.set(key, Array.isArray(value) ? value.join(",") : String(value));
+      }
+      params.set("tab", this.activeWorkbenchTab);
+      params.set("evo", this.activeEvolutionTab);
+      params.set("sort", this.sortBy);
+      if (this.compareIds.length) params.set("cmp", this.compareIds.join(","));
+      else params.delete("cmp");
+      window.history.replaceState(window.history.state, "", url);
+    },
+
+    restoreFromUrl() {
+      if (typeof window === "undefined") return;
+      const params = new URLSearchParams(window.location.search);
+      const next = createDefaultFilterState();
+      for (const [field, [key]] of Object.entries(filterFields)) {
+        const raw = params.get(key);
+        if (!raw) continue;
+        if (Array.isArray(next[field])) next[field] = [raw.split(",")[0]];
+        else if (typeof next[field] === "boolean") next[field] = raw === "true";
+        else if (field === "parallelBrushIds")
+          next[field] = raw === "[]" ? [] : raw.split(",").filter(Boolean);
+        else if (field === "yearRange") {
+          const years = raw.split(",").map(Number);
+          if (years.length === 2 && years.every(Number.isInteger)) next[field] = years;
+        } else if (field === "timeReplayYear") {
+          if (Number.isInteger(Number(raw))) next[field] = Number(raw);
+        } else next[field] = raw;
+      }
+      this.filters = next;
+      const restoreChoice = (key, field, choices) => {
+        if (choices.includes(params.get(key))) this[field] = params.get(key);
+      };
+      restoreChoice("tab", "activeWorkbenchTab", [
+        "evolution",
+        "optics",
+        "themes",
+        "bibliometrics",
+        "papers",
+      ]);
+      restoreChoice("evo", "activeEvolutionTab", [
+        "scroll",
+        "snapshot",
+        "mainpath",
+        "adoption",
+        "phylogeny",
+        "painpoints",
+        "records",
+        "shifts",
+      ]);
+      restoreChoice("sort", "sortBy", ["year-desc", "year-asc", "fov-desc", "fno-asc"]);
+      this.compareIds = [...new Set((params.get("cmp") || "").split(","))]
+        .filter((id) => this.papers.some((p) => p.id === id))
+        .slice(0, 6);
+    },
+  },
+});

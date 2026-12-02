@@ -17,6 +17,8 @@
     <Publications v-else-if="frontmatter.layout === 'publications'" />
     <!-- 论文阅读笔记页 -->
     <ReadingNotes v-else-if="frontmatter.layout === 'reading-notes'" />
+    <!-- 全景环带发展与文献分析页 -->
+    <PalSurvey v-else-if="frontmatter.layout === 'pal-survey'" />
     <!-- 博客首页 -->
     <Home v-else-if="frontmatter.layout === 'home'" showHeader />
     <!-- 其他页面 -->

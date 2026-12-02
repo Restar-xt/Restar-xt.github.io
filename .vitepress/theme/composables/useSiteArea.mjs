@@ -17,7 +17,12 @@ export function useSiteArea() {
 
   const isAcademicPage = computed(() => {
     const layout = frontmatter.value?.layout;
-    return layout === "academic" || layout === "publications" || layout === "reading-notes";
+    return (
+      layout === "academic" ||
+      layout === "publications" ||
+      layout === "reading-notes" ||
+      layout === "pal-survey"
+    );
   });
 
   const isToolsPage = computed(() => {

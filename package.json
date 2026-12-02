@@ -21,6 +21,9 @@
     "dev": "vitepress dev --host",
     "build": "vitepress build",
     "preview": "vitepress preview",
+    "pal:validate": "node scripts/pal-validate.mjs",
+    "pal:data": "node scripts/pal-build-data.mjs",
+    "test:literature": "node --test .vitepress/theme/tools-core/__tests__/literature-*.test.mjs",
     "deploy:vercel": "vercel deploy"
   },
   "devDependencies": {
@@ -50,6 +53,7 @@
     "@vite-pwa/vitepress": "^0.4.0",
     "@vueuse/core": "^11.3.0",
     "dayjs": "^1.11.13",
+    "echarts": "^5.6.0",
     "lodash-es": "^4.17.21",
     "pinia": "^2.3.0",
     "pinia-plugin-persistedstate": "^3.2.3",

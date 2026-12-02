@@ -39,6 +39,12 @@ const pairedRoutes = [
     enPath: "/reading-notes",
     zhPath: "/zh/reading-notes",
   },
+  {
+    enFile: "pal-survey.md",
+    zhFile: "zh/pal-survey.md",
+    enPath: "/pal-survey",
+    zhPath: "/zh/pal-survey",
+  },
   { enFile: "blog/index.md", zhFile: "zh/blog/index.md", enPath: "/blog", zhPath: "/zh/blog" },
   { enFile: "tools/index.md", zhFile: "zh/tools/index.md", enPath: "/tools", zhPath: "/zh/tools" },
   {
