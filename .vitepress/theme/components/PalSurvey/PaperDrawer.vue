@@ -73,7 +73,7 @@
                 <tr v-for="r in specRows" :key="r.key">
                   <td>{{ r.label }}</td>
                   <td><strong>{{ r.value }}</strong></td>
-                  <td class="src-cell">{{ r.src }}</td>
+                  <td class="src-cell">{{ r.src }}<div v-if="r.note">{{ r.note }}</div></td>
                 </tr>
               </tbody>
             </table>
@@ -120,20 +120,30 @@ const specRows = computed(() => {
     if (value == null || value === "") return;
     const m = meta[metaKey];
     const src = m ? `${m.src} (${m.method}, ${m.confidence})` : "derived";
-    rows.push({ key, label, value, src });
+    rows.push({ key, label, value: m?.operator ? m.operator + " " + value : value, src, note: (key === "theta" ? m : meta[key])?.note });
   };
   add("theta", "θmin – θmax", sp.thetaMin != null && sp.thetaMax != null ? `${sp.thetaMin}° – ${sp.thetaMax}°` : null, "thetaMax");
-  add("fullFov", "Full FOV", sp.fullFov != null ? `${sp.fullFov}°` : null, "thetaMax");
+  add("azimuthFov", isEn.value ? "Azimuth span" : "水平视场跨度", sp.azimuthFov != null ? `${sp.azimuthFov}°` : null);
+  add("verticalFov", isEn.value ? "Vertical span" : "垂直视场跨度", sp.verticalFov != null ? `${sp.verticalFov}°` : null, meta.verticalFov ? "verticalFov" : "thetaMax");
+  add("frontChannel", isEn.value ? "Forward channel" : "前视通道", sp.frontChannel ? `0° – ${sp.frontChannel.thetaMax}°` : null);
+  add("fullFov", "Full FOV", sp.fullFov != null ? `${sp.fullFov}°` : null, meta.fullFov ? "fullFov" : "thetaMax");
   add("blindZone", isEn.value ? "Blind Zone" : "中心盲区", sp.blindZone != null ? `${sp.blindZone}°` : null, "thetaMin");
   add("fno", "F/#", sp.fno != null ? `F/${sp.fno}` : null);
   add("efl", "EFL", sp.efl != null ? `${sp.efl} mm` : null);
+  add("eflRange", isEn.value ? "EFL range" : "变焦焦距范围", sp.eflRange ? sp.eflRange.join(" – ") + " mm" : null);
+  add("fnoRange", isEn.value ? "F-number range" : "变焦光圈范围", sp.fnoRange ? sp.fnoRange.join(" – ") : null);
+  add("zoomRatios", isEn.value ? "Zoom designs" : "各设计变焦比", sp.zoomRatios?.map(v => v + "×").join(" / "));
+  add("meanSpotRadius", isEn.value ? "Mean geometric spot radius" : "平均几何弥散斑半径", sp.meanSpotRadius != null ? `${sp.meanSpotRadius} µm` : null);
+  add("palDiameter", isEn.value ? "PAL diameter" : "PAL 直径", sp.palDiameter != null ? `${sp.palDiameter} mm` : null);
+  add("imageHeight", isEn.value ? "Image height" : "像高", sp.imageHeight != null ? `${sp.imageHeight} mm` : null);
+  add("relIllumination", isEn.value ? "Relative illumination" : "相对照度", sp.relIllumination != null ? `${sp.relIllumination}%` : null);
   add("ttl", "TTL", sp.ttl != null ? `${sp.ttl} mm` : null);
   add("compactness", isEn.value ? "Compactness" : "紧凑度", sp.compactness != null ? `${sp.compactness} (${sp.compactnessFormula || ""})` : null, "ttl");
   add("elementCount", isEn.value ? "Elements" : "镜片数", sp.elementCount);
   add("distortion", isEn.value ? "Distortion" : "最大畸变", sp.distortion != null ? `${sp.distortion}% (${sp.distortionModel || ""})` : null);
   add("tempRange", isEn.value ? "Temp Range" : "工作温宽", sp.tempRange != null ? `${sp.tempMin}~${sp.tempMax} °C (ΔT=${sp.tempRange} °C)` : null, "tempMin");
   add("coldShieldEff", isEn.value ? "Cold Shield" : "冷光阑效率", sp.coldShieldEff != null ? `${sp.coldShieldEff}%` : null);
-  if (sp.mtf?.value) {
+  if (sp.mtf?.value != null) {
     add("mtf", "MTF", `${sp.mtf.value} @ ${sp.mtf.freq} lp/mm ${sp.mtf.condition || ""}`);
   }
   if (sp.materials?.length) {
