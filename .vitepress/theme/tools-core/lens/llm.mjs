@@ -155,14 +155,37 @@ export function parseLenientJson(rawText) {
     const c = cleanedRaw[i];
     if (c === '"') {
       let j = i + 1;
-      let esc = false;
+      let body = "";
       while (j < cleanedRaw.length) {
-        if (esc) esc = false;
-        else if (cleanedRaw[j] === "\\") esc = true;
-        else if (cleanedRaw[j] === '"') break;
+        const ch = cleanedRaw[j];
+        if (ch === "\\") {
+          const next = cleanedRaw[j + 1];
+          if (next == null) {
+            body += "\\\\";
+            j += 1;
+            break;
+          }
+          if (/^["\\/bfnrt]$/.test(next) || (next === "u" && /^[0-9a-fA-F]{4}$/.test(cleanedRaw.slice(j + 2, j + 6)))) {
+            body += `\\${next}`;
+            j += 2;
+          } else if (/^[*_\[\]()^~#|]$/.test(next)) {
+            // Markdown 序列化引入的标点转义（如公式中的 \*）
+            body += next;
+            j += 2;
+          } else {
+            // 其他非标准 JSON 转义（如 LaTeX 的 \sqrt、\cdot）保留反斜杠
+            body += `\\\\${next}`;
+            j += 2;
+          }
+          continue;
+        }
+        if (ch === '"') break;
+        if (ch === "\n") body += "\\n";
+        else if (ch === "\r") body += "\\r";
+        else body += ch;
         j += 1;
       }
-      out += cleanedRaw.slice(i, j + 1);
+      out += `"${body}"`;
       i = j + 1;
       continue;
     }
@@ -301,6 +324,7 @@ export function parseLlmOrLensJson(raw) {
   const candidates = extractJsonCandidates(raw);
   let data = null;
   let lastErr = null;
+  let outerObjErr = null;
 
   for (const cand of candidates) {
     try {
@@ -311,11 +335,21 @@ export function parseLlmOrLensJson(raw) {
       }
     } catch (err) {
       lastErr = err;
+      if (!outerObjErr && cand.startsWith("{") && cand.includes("surfaces")) {
+        outerObjErr = err;
+      }
     }
   }
 
   if (!data) {
     throw new Error(`JSON 解析失败: ${lastErr?.message || "格式无效"}`);
+  }
+
+  if (Array.isArray(data) && outerObjErr) {
+    warnings.push({
+      level: "warn",
+      msg: `外层 JSON 对象解析失败（${outerObjErr.message}），仅回退解析了 surfaces 数组，aspheric / spec 可能缺失。`,
+    });
   }
 
   // 若本身就是 LensSystem JSON

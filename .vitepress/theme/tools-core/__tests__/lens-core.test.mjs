@@ -217,6 +217,27 @@ describe("LLM JSON & Schema", () => {
     assert.equal(r3.system.surfaces[0].type, "EVENASPH");
     assert.equal(r3.system.surfaces[0].coeffs["4"], 5.422e-5);
     assert.equal(r3.system.patentSpec.efl, 8.5);
+
+    const markdownEscapedFormula = String.raw`{\
+&#x20; "surfaces": [\
+&#x20;   { "id": "1", "radius": "Infinity", "thickness": -0.571, "nd": null, "vd": null, "glass": null, "aspheric": false, "stop": true },\
+&#x20;   { "id": "2", "radius": 2.214, "thickness": 1.071, "nd": 1.5444, "vd": 55.82, "glass": null, "aspheric": true, "stop": false }\
+&#x20; ],\
+&#x20; "aspheric": {\
+&#x20;   "2": { "K": -3.6260e-1, "A4": 1.8708e-3, "A6": 3.2365e-3 }\
+&#x20; },\
+&#x20; "asphereFormula": "y=(x^2/R)/[1+\sqrt(1-(K+1)\*(x^2/R^2))]+A4\*x^4+A6\*x^6",\
+&#x20; "spec": { "efl": 5.375, "fno": 1.75, "halfFov": 36.285, "imageHeight": 4.000 },\
+&#x20; "zoom": null\
+}`;
+    const r4 = parseLlmOrLensJson(markdownEscapedFormula);
+    assert.equal(r4.warnings.length, 0);
+    assert.equal(r4.system.surfaces[1].type, "EVENASPH");
+    assert.equal(r4.system.surfaces[1].conic, -0.3626);
+    assert.equal(r4.system.surfaces[1].coeffs["4"], 1.8708e-3);
+    assert.equal(r4.system.patentSpec.efl, 5.375);
+    assert.ok(r4.system.meta.notes.includes("*(x^2/R^2)"));
+    assert.ok(r4.system.meta.notes.includes("\\sqrt"));
   });
 
   it("parses separate multi-page transposed aspheric table with Surf. / 面序号 / * headers", () => {
