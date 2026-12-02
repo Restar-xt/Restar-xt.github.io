@@ -2,14 +2,24 @@
 <template>
   <div class="surface-editor">
     <!-- 解析与审查提示 -->
-    <div v-if="allWarnings.length" class="warnings-box s-card">
+    <div v-if="allWarnings.length" :class="['warnings-box', 's-card', `has-${highestWarningLevel}`]">
       <div class="warnings-head">
-        <strong>{{ isEn ? `Diagnostics & Notices (${allWarnings.length})` : `解析与合理性提示（${allWarnings.length} 条）` }}</strong>
+        <strong>
+          {{ isEn ? `Diagnostics & Notices (${allWarnings.length})` : `解析与合理性提示（${allWarnings.length} 条）` }}
+        </strong>
+        <button
+          v-if="allWarnings.length > 4"
+          type="button"
+          class="tool-btn"
+          @click="warningsExpanded = !warningsExpanded"
+        >
+          {{ warningsExpanded ? (isEn ? "Collapse" : "收起") : (isEn ? "Show All" : "展开全部") }}
+        </button>
       </div>
-      <ul class="warnings-list">
-        <li v-for="(w, idx) in allWarnings" :key="idx" :class="['w-item', `w-${w.level}`]">
+      <ul :class="['warnings-list', { expanded: warningsExpanded }]">
+        <li v-for="(w, idx) in visibleWarnings" :key="idx" :class="['w-item', `w-${w.level}`]">
           <span class="w-badge">{{ w.level.toUpperCase() }}</span>
-          <span>{{ w.msg }}</span>
+          <span class="w-msg">{{ w.msg }}</span>
         </li>
       </ul>
     </div>
@@ -407,6 +417,7 @@ const { isEn } = useI18n();
 
 const selectedRow = ref(0);
 const showSourcePanel = ref(false);
+const warningsExpanded = ref(false);
 const expandedAsph = reactive({});
 const targetScaleEfl = ref(null);
 const activeZoomIdx = ref(0);
@@ -423,6 +434,14 @@ const mutateSystem = (fn) => {
 
 const auditResult = computed(() => auditLensSystem(props.system));
 const allWarnings = computed(() => [...props.parseWarnings, ...auditResult.value.warnings]);
+const visibleWarnings = computed(() =>
+  warningsExpanded.value ? allWarnings.value : allWarnings.value.slice(0, 6),
+);
+const highestWarningLevel = computed(() => {
+  if (allWarnings.value.some((w) => w.level === "error")) return "error";
+  if (allWarnings.value.some((w) => w.level === "warn")) return "warn";
+  return "info";
+});
 
 const activeSourceLine = computed(() => props.surfaceLines[selectedRow.value] ?? -1);
 
@@ -710,11 +729,23 @@ const applyGlassMatch = (candidate) => {
 }
 
 .warnings-box {
-  padding: 0.9rem 1.15rem;
+  padding: 1rem 1.25rem;
   cursor: default;
+  border-left: 4px solid var(--main-info-color);
+  &.has-warn {
+    border-left-color: var(--main-warning-color);
+  }
+  &.has-error {
+    border-left-color: var(--main-error-color);
+  }
   .warnings-head {
-    margin-bottom: 0.45rem;
-    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.94rem;
+    color: var(--main-font-color);
   }
   .warnings-list {
     margin: 0;
@@ -722,21 +753,33 @@ const applyGlassMatch = (candidate) => {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
-    max-height: 150px;
-    overflow: auto;
+    gap: 0.45rem;
+    max-height: 260px;
+    overflow-y: auto;
+    &.expanded {
+      max-height: 520px;
+    }
   }
   .w-item {
     display: flex;
-    align-items: baseline;
-    gap: 0.45rem;
-    font-size: 0.82rem;
+    align-items: flex-start;
+    gap: 0.55rem;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    padding: 0.35rem 0.55rem;
+    border-radius: 8px;
+    background: var(--main-card-second-background);
     .w-badge {
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 0.08rem 0.35rem;
+      padding: 0.1rem 0.42rem;
       border-radius: 5px;
       flex-shrink: 0;
+      margin-top: 0.12rem;
+    }
+    .w-msg {
+      color: var(--main-font-color);
+      word-break: break-word;
     }
     &.w-info .w-badge {
       background: var(--main-color-bg);

@@ -60,17 +60,175 @@ Rules:
 3. Set stop=true for the aperture stop; set aspheric=true for aspheric surfaces.
 4. Write null for any illegible digit—do not guess.`;
 
-/** 从自由文本中提取 JSON 块（剥离 ```json ... ``` 围栏） */
-export function extractJsonString(raw) {
-  const s = String(raw || "").trim();
-  const fenced = s.match(/```(?:json|jsonc)?\s*([\s\S]*?)```/i);
-  if (fenced) return fenced[1].trim();
-  const firstBrace = s.indexOf("{");
-  const lastBrace = s.lastIndexOf("}");
-  if (firstBrace >= 0 && lastBrace > firstBrace) {
-    return s.slice(firstBrace, lastBrace + 1);
+/** 收集文本中候选 JSON 片段（代码块优先，其次配对花/方括号块） */
+export function extractJsonCandidates(raw) {
+  const s = String(raw || "").trim().replace(/^\uFEFF/, "");
+  const candidates = [];
+
+  for (const m of s.matchAll(/```(?:json|jsonc|js|javascript)?\s*([\s\S]*?)```/gi)) {
+    if (m[1]?.trim()) candidates.push(m[1].trim());
   }
-  return s;
+
+  // 扫描所有顶层平衡的 { ... } 或 [ ... ] 块（避免被前面正文里的 {实施例1} 误导）
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch !== "{" && ch !== "[") continue;
+    const closeCh = ch === "{" ? "}" : "]";
+    let depth = 0;
+    let inStr = null;
+    let esc = false;
+    for (let j = i; j < s.length; j++) {
+      const c = s[j];
+      if (inStr) {
+        if (esc) esc = false;
+        else if (c === "\\") esc = true;
+        else if (c === inStr) inStr = null;
+        continue;
+      }
+      if (c === '"' || c === "'") {
+        inStr = c;
+      } else if (c === ch) {
+        depth += 1;
+      } else if (c === closeCh) {
+        depth -= 1;
+        if (depth === 0) {
+          const slice = s.slice(i, j + 1);
+          if (slice.length > 2) candidates.push(slice);
+          break;
+        }
+      }
+    }
+  }
+
+  // 优先尝试包含 surfaces 或 version 的候选块
+  candidates.sort((a, b) => {
+    const score = (x) => (x.includes("surfaces") ? 2 : x.includes("radius") ? 1 : 0);
+    return score(b) - score(a) || b.length - a.length;
+  });
+
+  if (!candidates.length) candidates.push(s);
+  return [...new Set(candidates)];
+}
+
+export function extractJsonString(raw) {
+  return extractJsonCandidates(raw)[0];
+}
+
+/** 容错清洗并解析 JSON（支持弯引号、单引号、无引号键名、注释、尾随逗号、无引号 Infinity、Python True/False/None） */
+export function parseLenientJson(rawText) {
+  const cleanedRaw = String(rawText || "")
+    .trim()
+    .replace(/^\uFEFF/, "")
+    .replace(/[“”]/g, '"')
+    .replace(/[‘’]/g, "'")
+    .replace(/\u00A0/g, " ");
+
+  try {
+    return JSON.parse(cleanedRaw);
+  } catch {
+    // 继续走词法容错清洗
+  }
+
+  // 1. 剥离注释（仅字符串外部）并将单引号字符串转为双引号
+  let out = "";
+  let i = 0;
+  while (i < cleanedRaw.length) {
+    const c = cleanedRaw[i];
+    if (c === '"') {
+      let j = i + 1;
+      let esc = false;
+      while (j < cleanedRaw.length) {
+        if (esc) esc = false;
+        else if (cleanedRaw[j] === "\\") esc = true;
+        else if (cleanedRaw[j] === '"') break;
+        j += 1;
+      }
+      out += cleanedRaw.slice(i, j + 1);
+      i = j + 1;
+      continue;
+    }
+    if (c === "'") {
+      let j = i + 1;
+      let body = "";
+      let esc = false;
+      while (j < cleanedRaw.length) {
+        const ch = cleanedRaw[j];
+        if (esc) {
+          body += ch === "'" ? "'" : `\\${ch}`;
+          esc = false;
+        } else if (ch === "\\") {
+          esc = true;
+        } else if (ch === "'") {
+          break;
+        } else if (ch === '"') {
+          body += '\\"';
+        } else {
+          body += ch;
+        }
+        j += 1;
+      }
+      out += `"${body}"`;
+      i = j + 1;
+      continue;
+    }
+    if (c === "/" && cleanedRaw[i + 1] === "/") {
+      while (i < cleanedRaw.length && cleanedRaw[i] !== "\n") i += 1;
+      continue;
+    }
+    if (c === "/" && cleanedRaw[i + 1] === "*") {
+      i += 2;
+      while (i < cleanedRaw.length && !(cleanedRaw[i] === "*" && cleanedRaw[i + 1] === "/")) i += 1;
+      i += 2;
+      continue;
+    }
+    out += c;
+    i += 1;
+  }
+
+  // 2. 在字符串外部替换无引号键名、Python 关键字、Infinity 与尾随逗号
+  let normalized = "";
+  let inDouble = false;
+  let escaped = false;
+  let buf = "";
+
+  const flushPlain = (txt) => {
+    let t = txt;
+    // 无引号属性名：{ surfaces: ... , stop: true } -> { "surfaces": ... , "stop": true }
+    t = t.replace(/([{,]\s*)([A-Za-z_$][A-Za-z0-9_$-]*)\s*:/g, '$1"$2":');
+    // 无引号 Infinity / -Infinity / NaN
+    t = t.replace(/([:\[,]\s*)(-?Infinity)\b/g, '$1"$2"');
+    t = t.replace(/([:\[,]\s*)NaN\b/g, "$1null");
+    // Python 布尔/空值
+    t = t.replace(/([:\[,]\s*)True\b/g, "$1true");
+    t = t.replace(/([:\[,]\s*)False\b/g, "$1false");
+    t = t.replace(/([:\[,]\s*)None\b/g, "$1null");
+    return t;
+  };
+
+  for (let k = 0; k < out.length; k++) {
+    const ch = out[k];
+    if (inDouble) {
+      normalized += ch;
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inDouble = false;
+    } else if (ch === '"') {
+      if (buf) {
+        normalized += flushPlain(buf);
+        buf = "";
+      }
+      inDouble = true;
+      normalized += ch;
+    } else {
+      buf += ch;
+    }
+  }
+  if (buf) normalized += flushPlain(buf);
+
+  // 3. 去掉对象/数组尾随逗号（仅在引号外几乎等价于正则清除）
+  normalized = normalized.replace(/,\s*([}\]])/g, "$1");
+
+  return JSON.parse(normalized);
 }
 
 /** 识别非球面公式文本是否使用日本 K 约定 (1 - K*c^2*r^2) */
@@ -97,16 +255,32 @@ function parseRadiusVal(v) {
  */
 export function parseLlmOrLensJson(raw) {
   const warnings = [];
-  const jsonStr = extractJsonString(raw);
-  let data;
-  try {
-    data = JSON.parse(jsonStr);
-  } catch (err) {
-    throw new Error(`JSON 解析失败: ${err.message}`);
+  const candidates = extractJsonCandidates(raw);
+  let data = null;
+  let lastErr = null;
+
+  for (const cand of candidates) {
+    try {
+      const parsed = parseLenientJson(cand);
+      if (parsed && typeof parsed === "object") {
+        data = parsed;
+        break;
+      }
+    } catch (err) {
+      lastErr = err;
+    }
   }
 
-  if (!data || typeof data !== "object") {
-    throw new Error("JSON 顶层必须是对象。");
+  if (!data) {
+    throw new Error(`JSON 解析失败: ${lastErr?.message || "格式无效"}`);
+  }
+
+  if (Array.isArray(data)) {
+    data = { surfaces: data };
+  }
+
+  if (typeof data !== "object") {
+    throw new Error("JSON 顶层必须是对象或面数组。");
   }
 
   // 若本身就是 LensSystem JSON

@@ -74,40 +74,52 @@
     </div>
 
     <!-- Tab B: 文字型 PDF 提取 -->
-    <div v-show="activeTab === 'pdf'" class="tab-body">
-      <div class="upload-bar">
-        <label class="file-btn">
-          <span>📄 {{ isEn ? "Select Patent PDF" : "选择专利 PDF 文件" }}</span>
-          <input type="file" accept="application/pdf,.pdf" hidden @change="onPdfSelected" />
-        </label>
-        <span v-if="pdfState.fileName" class="file-meta">
-          {{ pdfState.fileName }} ({{ pdfState.pageNum }} / {{ pdfState.numPages }})
-        </span>
-        <div v-if="pdfState.numPages > 0" class="page-nav">
-          <button type="button" class="chip-btn" :disabled="pdfState.pageNum <= 1" @click="changePdfPage(-1)">
-            ◀
-          </button>
-          <input
-            v-model.number="pdfState.pageNum"
-            type="number"
-            min="1"
-            :max="pdfState.numPages"
-            class="page-input"
-            @change="renderCurrentPdfPage"
-          />
-          <button
-            type="button"
-            class="chip-btn"
-            :disabled="pdfState.pageNum >= pdfState.numPages"
-            @click="changePdfPage(1)"
-          >
-            ▶
-          </button>
+    <div
+      v-show="activeTab === 'pdf'"
+      class="tab-body"
+      @dragenter.prevent="pdfDragOver = true"
+      @dragover.prevent="pdfDragOver = true"
+      @dragleave.prevent="onDragLeave($event, 'pdf')"
+      @drop.prevent="onPdfDrop"
+    >
+      <div :class="['drop-bar', { 'drag-over': pdfDragOver }]">
+        <div class="upload-bar">
+          <label class="file-btn">
+            <span>📄 {{ isEn ? "Select Patent PDF" : "选择专利 PDF 文件" }}</span>
+            <input type="file" accept="application/pdf,.pdf" hidden @change="onPdfSelected" />
+          </label>
+          <span v-if="pdfState.fileName" class="file-meta">
+            {{ pdfState.fileName }} ({{ pdfState.pageNum }} / {{ pdfState.numPages }})
+          </span>
+          <span v-else class="hint-muted">
+            {{ isEn ? "Or drag & drop a .pdf file here" : "或直接将 .pdf 文件拖拽到此处" }}
+          </span>
+          <div v-if="pdfState.numPages > 0" class="page-nav">
+            <button type="button" class="chip-btn" :disabled="pdfState.pageNum <= 1" @click="changePdfPage(-1)">
+              ◀
+            </button>
+            <input
+              v-model.number="pdfState.pageNum"
+              type="number"
+              min="1"
+              :max="pdfState.numPages"
+              class="page-input"
+              @change="renderCurrentPdfPage"
+            />
+            <button
+              type="button"
+              class="chip-btn"
+              :disabled="pdfState.pageNum >= pdfState.numPages"
+              @click="changePdfPage(1)"
+            >
+              ▶
+            </button>
+          </div>
+          <label v-if="pdfState.numPages > 0" class="toggle-inline">
+            <input v-model="pdfState.twoColumn" type="checkbox" />
+            <span>{{ isEn ? "Two-column split" : "双栏自动分栏" }}</span>
+          </label>
         </div>
-        <label v-if="pdfState.numPages > 0" class="toggle-inline">
-          <input v-model="pdfState.twoColumn" type="checkbox" />
-          <span>{{ isEn ? "Two-column split" : "双栏自动分栏" }}</span>
-        </label>
       </div>
 
       <p v-if="pdfState.error" class="inline-alert error">{{ pdfState.error }}</p>
@@ -118,16 +130,22 @@
       <div v-if="pdfState.numPages > 0" class="canvas-stage">
         <p class="stage-hint">
           {{ isEn ? "Tip: Drag on the page to select only the lens table region (avoids headers/footnotes)." : "提示：在页面上拖拽框选表格区域，可避开页眉页脚与正文干扰。" }}
+          <span v-if="pdfBox" class="box-badge">
+            {{ isEn ? `Selected: ${Math.round(pdfBox.width)}×${Math.round(pdfBox.height)} px` : `已框选区域：${Math.round(pdfBox.width)}×${Math.round(pdfBox.height)} px` }}
+          </span>
         </p>
-        <div class="canvas-wrap">
-          <canvas
-            ref="pdfCanvasRef"
-            class="page-canvas"
-            @pointerdown="startBox($event, 'pdf')"
-            @pointermove="moveBox($event, 'pdf')"
-            @pointerup="endBox('pdf')"
-          />
-          <div v-if="pdfBoxStyle" class="crop-overlay" :style="pdfBoxStyle" />
+        <div class="canvas-scroll">
+          <div class="canvas-wrap">
+            <canvas
+              ref="pdfCanvasRef"
+              class="page-canvas"
+              @pointerdown="startBox($event, 'pdf')"
+              @pointermove="moveBox($event, 'pdf')"
+              @pointerup="endBox('pdf')"
+              @pointercancel="endBox('pdf')"
+            />
+            <div v-if="pdfBoxStyle" class="crop-overlay" :style="pdfBoxStyle" />
+          </div>
         </div>
         <div class="action-row">
           <button type="button" class="primary-btn" :disabled="pdfState.extracting" @click="extractFromPdf">
@@ -153,15 +171,24 @@
     </div>
 
     <!-- Tab C: 图片 / 扫描件 OCR -->
-    <div v-show="activeTab === 'ocr'" class="tab-body">
-      <div class="upload-bar">
-        <label class="file-btn">
-          <span>🖼️ {{ isEn ? "Upload Image / Screenshot" : "上传表格图片 / 截图" }}</span>
-          <input type="file" accept="image/*" hidden @change="onImageSelected" />
-        </label>
-        <span class="hint-muted">
-          {{ isEn ? "Or press Ctrl+V anywhere here to paste screenshot" : "或直接按 Ctrl+V 粘贴剪贴板截图" }}
-        </span>
+    <div
+      v-show="activeTab === 'ocr'"
+      class="tab-body"
+      @dragenter.prevent="ocrDragOver = true"
+      @dragover.prevent="ocrDragOver = true"
+      @dragleave.prevent="onDragLeave($event, 'ocr')"
+      @drop.prevent="onImageDrop"
+    >
+      <div :class="['drop-bar', { 'drag-over': ocrDragOver }]">
+        <div class="upload-bar">
+          <label class="file-btn">
+            <span>🖼️ {{ isEn ? "Upload Image / Screenshot" : "上传表格图片 / 截图" }}</span>
+            <input type="file" accept="image/*" hidden @change="onImageSelected" />
+          </label>
+          <span class="hint-muted">
+            {{ isEn ? "Drag image here or press Ctrl+V to paste screenshot" : "拖拽图片到此处，或直接按 Ctrl+V 粘贴剪贴板截图" }}
+          </span>
+        </div>
       </div>
 
       <div class="ocr-options">
@@ -186,16 +213,22 @@
       <div v-show="ocrState.hasImage" class="canvas-stage">
         <p class="stage-hint">
           {{ isEn ? "Drag to box-select the lens data table for higher accuracy." : "拖拽框选纯数据表格区域可显著提升识别率并加快速度。" }}
+          <span v-if="ocrBox" class="box-badge">
+            {{ isEn ? `Selected: ${Math.round(ocrBox.width)}×${Math.round(ocrBox.height)} px` : `已框选区域：${Math.round(ocrBox.width)}×${Math.round(ocrBox.height)} px` }}
+          </span>
         </p>
-        <div class="canvas-wrap">
-          <canvas
-            ref="ocrCanvasRef"
-            class="page-canvas"
-            @pointerdown="startBox($event, 'ocr')"
-            @pointermove="moveBox($event, 'ocr')"
-            @pointerup="endBox('ocr')"
-          />
-          <div v-if="ocrBoxStyle" class="crop-overlay" :style="ocrBoxStyle" />
+        <div class="canvas-scroll">
+          <div class="canvas-wrap">
+            <canvas
+              ref="ocrCanvasRef"
+              class="page-canvas"
+              @pointerdown="startBox($event, 'ocr')"
+              @pointermove="moveBox($event, 'ocr')"
+              @pointerup="endBox('ocr')"
+              @pointercancel="endBox('ocr')"
+            />
+            <div v-if="ocrBoxStyle" class="crop-overlay" :style="ocrBoxStyle" />
+          </div>
         </div>
         <div class="action-row">
           <button type="button" class="primary-btn" :disabled="ocrState.running" @click="runOcr">
@@ -226,7 +259,12 @@
       </div>
 
       <div class="llm-box">
-        <strong>{{ isEn ? "Step 2: Paste the returned JSON (or exported LensSystem JSON) below" : "第二步：把大模型返回的 JSON（或此前导出的 LensSystem JSON）粘贴到下方" }}</strong>
+        <div class="llm-head">
+          <strong>{{ isEn ? "Step 2: Paste the returned JSON (or exported LensSystem JSON) below" : "第二步：把大模型返回的 JSON（或此前导出的 LensSystem JSON）粘贴到下方" }}</strong>
+          <button type="button" class="chip-btn" @click="fillSampleJson">
+            {{ isEn ? "Load Sample JSON" : "填入示例 JSON" }}
+          </button>
+        </div>
         <textarea
           v-model="llmJsonInput"
           class="raw-textarea"
@@ -291,6 +329,8 @@ const pdfPageRef = shallowRef(null);
 const pdfViewportRef = shallowRef(null);
 const pdfCanvasRef = ref(null);
 const pdfBox = ref(null);
+const pdfDragOver = ref(false);
+const ocrDragOver = ref(false);
 
 const pdfState = reactive({
   fileName: "",
@@ -303,9 +343,12 @@ const pdfState = reactive({
   error: "",
 });
 
-const onPdfSelected = async (e) => {
-  const file = e.target.files?.[0];
+const loadPdfFile = async (file) => {
   if (!file) return;
+  if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") {
+    pdfState.error = isEn.value ? "Please drop a valid .pdf file." : "请拖入或选择有效的 .pdf 文件。";
+    return;
+  }
   pdfState.error = "";
   pdfState.scannedWarning = false;
   pdfState.loading = true;
@@ -321,6 +364,32 @@ const onPdfSelected = async (e) => {
     pdfState.error = `PDF 加载失败: ${err.message}`;
   } finally {
     pdfState.loading = false;
+  }
+};
+
+const onPdfSelected = async (e) => {
+  const file = e.target.files?.[0];
+  if (file) await loadPdfFile(file);
+};
+
+const onDragLeave = (e, target) => {
+  if (!e.currentTarget.contains(e.relatedTarget)) {
+    if (target === "pdf") pdfDragOver.value = false;
+    else ocrDragOver.value = false;
+  }
+};
+
+const onPdfDrop = async (e) => {
+  pdfDragOver.value = false;
+  const file = e.dataTransfer?.files?.[0];
+  if (file) await loadPdfFile(file);
+};
+
+const onImageDrop = (e) => {
+  ocrDragOver.value = false;
+  const file = e.dataTransfer?.files?.[0];
+  if (file && file.type.startsWith("image/")) {
+    loadBlobIntoOcrCanvas(file);
   }
 };
 
@@ -515,6 +584,8 @@ const getCanvasCoords = (e, canvas) => {
 const startBox = (e, target) => {
   const canvas = target === "pdf" ? pdfCanvasRef.value : ocrCanvasRef.value;
   if (!canvas) return;
+  e.preventDefault();
+  canvas.setPointerCapture?.(e.pointerId);
   const pt = getCanvasCoords(e, canvas);
   dragState.active = true;
   dragState.target = target;
@@ -587,6 +658,25 @@ const importLlmJson = () => {
   } catch (err) {
     llmError.value = err.message;
   }
+};
+
+const fillSampleJson = () => {
+  llmError.value = "";
+  llmJsonInput.value = JSON.stringify(
+    {
+      surfaces: [
+        { id: "1", radius: 61.47, thickness: 6.0, nd: 1.5168, vd: 64.17, glass: "N-BK7", aspheric: false, stop: true },
+        { id: "2", radius: -44.64, thickness: 2.5, nd: 1.67271, vd: 32.25, glass: "N-SF5", aspheric: false, stop: false },
+        { id: "3", radius: -129.85, thickness: 95.92, nd: null, vd: null, glass: null, aspheric: false, stop: false },
+      ],
+      aspheric: {},
+      asphereFormula: "Standard",
+      spec: { efl: 100.0, fno: 5.0, halfFov: 3.0 },
+      zoom: null,
+    },
+    null,
+    2,
+  );
 };
 
 onMounted(() => {
@@ -874,23 +964,50 @@ onBeforeUnmount(() => {
   color: var(--main-font-second-color);
 }
 
-.canvas-wrap {
-  position: relative;
+.drop-bar {
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  border: 1.5px dashed var(--main-card-border);
+  background: var(--main-site-background);
+  transition: border-color 0.2s, background-color 0.2s;
+  &.drag-over {
+    border-color: var(--main-color);
+    background: var(--main-color-bg);
+  }
+}
+
+.box-badge {
   display: inline-block;
-  max-width: 100%;
-  max-height: 540px;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 6px;
+  background: var(--main-color-bg);
+  color: var(--main-color);
+  font-weight: 600;
+}
+
+.canvas-scroll {
+  width: 100%;
+  max-height: 560px;
   overflow: auto;
   border: 1px solid var(--main-card-border);
   border-radius: 10px;
   background: #fff;
+}
+
+.canvas-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
   cursor: crosshair;
   user-select: none;
 }
 
 .page-canvas {
   display: block;
-  max-width: 100%;
+  width: 100%;
   height: auto;
+  touch-action: none;
 }
 
 .crop-overlay {

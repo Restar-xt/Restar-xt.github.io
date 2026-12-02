@@ -2,15 +2,18 @@
 <template>
   <div :class="[frontmatter.layout || 'page', { 'has-aside': frontmatter.aside }]">
     <div class="page-content">
-      <!-- 页面内容 -->
-      <Content id="page-content" :class="['markdown-main-style', { 's-card': frontmatter.card }]" />
+      <!-- 页面内容（工具页跳过博客正文排版样式以免干扰组件 UI） -->
+      <Content id="page-content" :class="[{ 'markdown-main-style': !isToolsPage, 's-card': frontmatter.card }]" />
     </div>
     <Aside v-if="frontmatter.aside" />
   </div>
 </template>
 
 <script setup>
+import { useSiteArea } from "@/composables/useSiteArea";
+
 const { frontmatter } = useData();
+const { isToolsPage } = useSiteArea();
 </script>
 
 <style lang="scss" scoped>

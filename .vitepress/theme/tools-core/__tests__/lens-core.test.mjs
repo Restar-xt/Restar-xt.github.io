@@ -166,6 +166,24 @@ describe("LLM JSON & Schema", () => {
     assert.equal(detectAsphereConvention("1 + sqrt(1 - (1 + K) * c^2 * r^2)"), "STANDARD");
     assert.equal(detectAsphereConvention("1 + sqrt(1 - K * c^2 * r^2)"), "K_IS_KAPPA");
   });
+
+  it("parses lenient JSON with comments, single/smart quotes, unquoted keys, Infinity, trailing commas, and leading {prose}", () => {
+    const messy = `提取 {实施例 1} 结果：
+{
+  // comment line
+  surfaces: [
+    {id: '1', radius: Infinity, thickness: 2.0, nd: None, vd: None, stop: True,},
+    {“id”: “2”, “radius”: 25.0, “thickness”: 5.0, “nd”: 1.5, “vd”: 60, “stop”: False},
+  ],
+  spec: {efl: 50.0,},
+}`;
+    const { system } = parseLlmOrLensJson(messy);
+    assert.equal(system.surfaces.length, 2);
+    assert.equal(system.surfaces[0].radius, Infinity);
+    assert.equal(system.surfaces[0].isStop, true);
+    assert.equal(system.surfaces[1].material.nd, 1.5);
+    assert.equal(system.patentSpec.efl, 50.0);
+  });
 });
 
 describe("glass catalog & matching", () => {
