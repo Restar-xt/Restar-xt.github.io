@@ -25,25 +25,17 @@
     <template v-else-if="loaded">
       <!-- [1b] 核心 KPI -->
       <KpiCards />
-      <button
-        v-if="store.filters.timeReplayYear"
-        class="subtab-btn"
-        @click="store.setTimeReplayYear(null)"
-      >
-        ⏱ {{ isEn ? "Through" : "截至" }} {{ store.filters.timeReplayYear }} ×
-      </button>
       <aside v-if="intro" class="survey-note s-card">
         {{
           isEn
             ? "Choose a thread or era → Explore a chart → Open a paper or compare papers"
-            : "① 选择脉络或阶段 → ② 在图表中探索 → ③ 查看论文详情或加入对比"
+            : "① 选择脉络或阶段 → ② 在图表中探索 → ③ 查看论文详情或点 ☆ 选择文献"
         }}
         <button @click="dismissIntro">{{ isEn ? "Got it" : "知道了" }}</button>
       </aside>
 
       <!-- [2] 全局控制条 + 技术脉络导航条 -->
-      <ControlBar />
-      <ThreadNav />
+      <ControlBar @show-papers="showPapers" />
 
       <GuideBanner />
       <nav class="workbench-tabs">
@@ -93,11 +85,14 @@
         class="section-block"
       >
         <!-- 板块 B: 光学性能边界 -->
-        <div v-if="activeWorkbenchTab === 'optics'" class="charts-grid">
-          <Pareto />
-          <PolarFov />
-          <ArchBoxplot />
-          <CorrParallel />
+        <div v-if="activeWorkbenchTab === 'optics'" class="section-block">
+          <label><input type="checkbox" :checked="store.filters.includeBenchmark"
+            @change="store.changeFilters({ includeBenchmark: $event.target.checked })" />
+            {{ isEn ? "Include fisheye / catadioptric benchmarks" : "含对标（鱼眼 / 折反射）" }}</label>
+          <h2 class="section-title">{{ isEn ? "Overall distribution" : "总体分布" }} ({{ filteredPapers.length }})</h2>
+          <div class="charts-grid"><ArchBoxplot /><CorrParallel /></div>
+          <h2 class="section-title">{{ isEn ? "Selected papers" : "已选文献对比" }} ({{ store.selectedOpticsPapers.length }})</h2>
+          <div class="charts-grid"><SelectedScatter /><PolarFov /></div>
         </div>
 
         <!-- 板块 C: 主题演进与研究空白 -->
@@ -119,17 +114,6 @@
 
       <!-- [5] 脉络 / 阶段演进导读横幅 -->
 
-      <section v-if="activeWorkbenchTab !== 'papers'" class="survey-note s-card">
-        <h3>{{ isEn ? "Related papers" : "当前筛选下的代表文献" }}</h3>
-        <ol>
-          <li v-for="paper in sortedPapers.slice(0, 5)" :key="paper.id">
-            <button @click="store.openDrawer(paper.id)">
-              {{ paper.year }} · {{ paper.title }}
-            </button>
-          </li>
-        </ol>
-        <button @click="showPapers">{{ isEn ? "View all" : "查看全部" }} →</button>
-      </section>
       <div v-if="store.lastFilterChange || store.notice" role="status" class="survey-toast s-card">
         <template v-if="store.notice">{{ store.notice }}</template>
         <template v-else>
@@ -187,19 +171,23 @@
       </section>
 
       <!-- Floating Compare Bar (D1) -->
-      <div v-if="compareIds.length" class="floating-compare s-card">
-        <span
-          >⚖ {{ t("pal.compareBar") }}: <strong>{{ compareIds.length }}/6</strong></span
-        >
+      <div v-if="selectedIds.length" class="floating-compare s-card">
+        <strong>{{ isEn ? "Selected" : "已选文献" }} {{ selectedIds.length }}/12</strong>
+        <div class="selection-chips">
+          <button v-for="p in store.selectedPapers" :key="p.id" :title="p.title" class="cmp-btn" @click="store.toggleSelected(p.id)">
+            {{ paperLabel(p) }} ×
+          </button>
+        </div>
+        <button class="cmp-btn" @click="viewOptics">{{ isEn ? "View optics" : "在光学图中查看" }}</button>
         <button
           type="button"
           class="cmp-btn primary"
-          :disabled="compareIds.length < 2"
+          :disabled="selectedIds.length < 2"
           @click="compareOpen = true"
         >
           {{ t("pal.compareOpen") }}
         </button>
-        <button type="button" class="cmp-btn" @click="store.setCompareIds([])">
+        <button type="button" class="cmp-btn" @click="store.clearSelected()">
           {{ t("pal.compareClear") }}
         </button>
       </div>
@@ -214,7 +202,7 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { filterFields, usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { filterFields, paperLabel, usePalSurveyStore } from "@/store/palSurvey.mjs";
 
 const { t, isEn } = useI18n();
 const store = usePalSurveyStore();
@@ -227,7 +215,8 @@ const {
   activeWorkbenchTab,
   activeEvolutionTab,
   sortBy,
-  compareIds,
+  selectedIds,
+  sortedPapers,
   compareOpen,
 } = storeToRefs(store);
 
@@ -307,25 +296,17 @@ onBeforeUnmount(() => {
   store.lastFilterChange = null;
 });
 watch([activeEvolutionTab, sortBy], () => store.syncToUrl());
+async function viewOptics() {
+  setWbTab("optics");
+  await nextTick();
+  document.querySelector(".workbench-tabs")?.scrollIntoView({ block: "center" });
+}
 function setWbTab(tab) {
   activeWorkbenchTab.value = tab;
   store.syncToUrl();
 }
 
-const sortedPapers = computed(() => {
-  const arr = [...filteredPapers.value];
-  switch (sortBy.value) {
-    case "year-asc":
-      return arr.sort((a, b) => a.year - b.year || a.id.localeCompare(b.id));
-    case "fov-desc":
-      return arr.sort((a, b) => (b.specs?.fullFov ?? -1) - (a.specs?.fullFov ?? -1));
-    case "fno-asc":
-      return arr.sort((a, b) => (a.specs?.fno ?? 99) - (b.specs?.fno ?? 99));
-    case "year-desc":
-    default:
-      return arr.sort((a, b) => b.year - a.year || a.id.localeCompare(b.id));
-  }
-});
+
 
 const visiblePapers = computed(() => sortedPapers.value.slice(0, visibleCount.value));
 
@@ -542,7 +523,13 @@ onMounted(() => {
   }
 }
 
+.selection-chips { display: flex; gap: .3rem; overflow-x: auto; }
 .floating-compare {
+  border: 1px solid #bb963d;
+  max-width: 96vw;
+  width: max-content;
+  white-space: nowrap;
+  @media (max-width: 680px) { flex-wrap: wrap; .selection-chips { order: 1; width: 100%; } }
   position: fixed;
   bottom: 1.25rem;
   left: 50%;
