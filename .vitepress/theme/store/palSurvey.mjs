@@ -134,8 +134,8 @@ export const usePalSurveyStore = defineStore("palSurvey", {
       this.error = null;
       try {
         const [vocabRes, idxRes] = await Promise.all([
-          fetch(withBase("/data/pal-vocab.json")),
-          fetch(withBase("/data/pal-index.json")),
+          fetch(withBase("/data/pal-vocab.json"), { cache: "no-cache" }),
+          fetch(withBase("/data/pal-index.json"), { cache: "no-cache" }),
         ]);
         if (!vocabRes.ok || !idxRes.ok) throw new Error("Failed to load PAL survey datasets");
         this.vocab = await vocabRes.json();
@@ -155,7 +155,7 @@ export const usePalSurveyStore = defineStore("palSurvey", {
       if (this.details || this.detailsLoading) return;
       this.detailsLoading = true;
       try {
-        const res = await fetch(withBase("/data/pal-details.json"));
+        const res = await fetch(withBase("/data/pal-details.json"), { cache: "no-cache" });
         if (res.ok) this.details = await res.json();
       } finally {
         this.detailsLoading = false;
@@ -166,7 +166,7 @@ export const usePalSurveyStore = defineStore("palSurvey", {
       if (this.citations || this.citationsLoading) return;
       this.citationsLoading = true;
       try {
-        const res = await fetch(withBase("/data/pal-citations.json"));
+        const res = await fetch(withBase("/data/pal-citations.json"), { cache: "no-cache" });
         if (res.ok) this.citations = await res.json();
       } finally {
         this.citationsLoading = false;

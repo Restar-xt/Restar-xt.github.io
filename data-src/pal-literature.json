@@ -488,9 +488,18 @@
         "distortion": 1.9,
         "distortionModel": "f-theta",
         "materials": [
-          "CaF2",
-          "Si",
-          "Ge"
+          {
+            "name": "CaF2",
+            "class": "crystal"
+          },
+          {
+            "name": "Si",
+            "class": "crystal"
+          },
+          {
+            "name": "Ge",
+            "class": "crystal"
+          }
         ]
       },
       "specsMeta": {
@@ -1119,11 +1128,26 @@
           "condition": "GMTF, all fields 50°-100°"
         },
         "materials": [
-          "LAK9",
-          "SF3",
-          "BK7",
-          "FK5",
-          "SF6"
+          {
+            "name": "LAK9",
+            "class": "glass"
+          },
+          {
+            "name": "SF3",
+            "class": "glass"
+          },
+          {
+            "name": "BK7",
+            "class": "glass"
+          },
+          {
+            "name": "FK5",
+            "class": "glass"
+          },
+          {
+            "name": "SF6",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -1362,8 +1386,14 @@
           "condition": "all fields 50°-100°"
         },
         "materials": [
-          "LAK9",
-          "SF3"
+          {
+            "name": "LAK9",
+            "class": "glass"
+          },
+          {
+            "name": "SF3",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -1572,9 +1602,18 @@
         "fno": 1.0,
         "efl": 2.49,
         "materials": [
-          "Ge",
-          "AMTIR-1",
-          "ZnS"
+          {
+            "name": "Ge",
+            "class": "crystal"
+          },
+          {
+            "name": "AMTIR-1",
+            "class": "crystal"
+          },
+          {
+            "name": "ZnS",
+            "class": "crystal"
+          }
         ]
       },
       "specsMeta": {
@@ -1739,9 +1778,18 @@
           "condition": "polychromatic mean across 50°-100° (also >0.2 at 200 lp/mm)"
         },
         "materials": [
-          "K9",
-          "LAK2",
-          "F2"
+          {
+            "name": "K9",
+            "class": "glass"
+          },
+          {
+            "name": "LAK2",
+            "class": "glass"
+          },
+          {
+            "name": "F2",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -1941,8 +1989,14 @@
           "condition": "GMTF, all fields 50°-100°"
         },
         "materials": [
-          "LAK4",
-          "ZF5"
+          {
+            "name": "LAK4",
+            "class": "glass"
+          },
+          {
+            "name": "ZF5",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -2668,7 +2722,10 @@
         "distortion": 5.0,
         "distortionModel": "f-theta",
         "materials": [
-          "PMMA"
+          {
+            "name": "PMMA",
+            "class": "plastic"
+          }
         ]
       },
       "specsMeta": {
@@ -2993,8 +3050,14 @@
           "condition": "combined system, 60°-105°"
         },
         "materials": [
-          "ZK9",
-          "ZF10"
+          {
+            "name": "ZK9",
+            "class": "glass"
+          },
+          {
+            "name": "ZF10",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -3184,8 +3247,14 @@
           "condition": ">0.68 at 70 lp/mm across 60°–105° stereo fields"
         },
         "materials": [
-          "ZK9",
-          "ZF10"
+          {
+            "name": "ZK9",
+            "class": "glass"
+          },
+          {
+            "name": "ZF10",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -3369,9 +3438,18 @@
           "condition": ">0.30 across all fields (>0.50 on-axis) at 66 lp/mm"
         },
         "materials": [
-          "ZBAF2",
-          "H-ZK11",
-          "ZF10"
+          {
+            "name": "ZBAF2",
+            "class": "glass"
+          },
+          {
+            "name": "H-ZK11",
+            "class": "glass"
+          },
+          {
+            "name": "ZF10",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -3572,7 +3650,10 @@
           "condition": ">0.5 at 70 lp/mm"
         },
         "materials": [
-          "LAK3"
+          {
+            "name": "LAK3",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -3899,9 +3980,18 @@
           "condition": ">0.7 at 100 lp/mm"
         },
         "materials": [
-          "BAK9",
-          "ZF52",
-          "QF10"
+          {
+            "name": "BAK9",
+            "class": "glass"
+          },
+          {
+            "name": "ZF52",
+            "class": "glass"
+          },
+          {
+            "name": "QF10",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -4087,8 +4177,14 @@
         "tempMax": 60,
         "athermalMethod": "doe-hybrid",
         "materials": [
-          "Ge",
-          "GASIR1-M"
+          {
+            "name": "Ge",
+            "class": "crystal"
+          },
+          {
+            "name": "GASIR1-M",
+            "class": "crystal"
+          }
         ]
       },
       "specsMeta": {
@@ -4434,15 +4530,42 @@
           "condition": ">0.7 at 70 lp/mm across 60°–105° stereo fields"
         },
         "materials": [
-          "ZK9",
-          "ZF10",
-          "LAF4",
-          "LAK11",
-          "LAF10",
-          "ZF7",
-          "QK3",
-          "F1",
-          "LAK3"
+          {
+            "name": "ZK9",
+            "class": "glass"
+          },
+          {
+            "name": "ZF10",
+            "class": "glass"
+          },
+          {
+            "name": "LAF4",
+            "class": "glass"
+          },
+          {
+            "name": "LAK11",
+            "class": "glass"
+          },
+          {
+            "name": "LAF10",
+            "class": "glass"
+          },
+          {
+            "name": "ZF7",
+            "class": "glass"
+          },
+          {
+            "name": "QK3",
+            "class": "glass"
+          },
+          {
+            "name": "F1",
+            "class": "glass"
+          },
+          {
+            "name": "LAK3",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -5129,7 +5252,10 @@
         },
         "relIllumination": 78,
         "materials": [
-          "PMMA"
+          {
+            "name": "PMMA",
+            "class": "plastic"
+          }
         ]
       },
       "specsMeta": {
@@ -5723,7 +5849,10 @@
         },
         "relIllumination": 78,
         "materials": [
-          "PMMA"
+          {
+            "name": "PMMA",
+            "class": "plastic"
+          }
         ]
       },
       "specsMeta": {
@@ -5920,7 +6049,10 @@
           "condition": ">0.8 at 70 lp/mm for PAL subsystem (>0.6 for high-resolution subsystem)"
         },
         "materials": [
-          "PMMA"
+          {
+            "name": "PMMA",
+            "class": "plastic"
+          }
         ]
       },
       "specsMeta": {
@@ -6126,10 +6258,22 @@
           "condition": "PAL UV channel (350–360 nm) reaches 0.65 at 100 lp/mm; front VIS channel (500–800 nm) >0.40 at 100 lp/mm"
         },
         "materials": [
-          "H-BaK8",
-          "H-QK3L",
-          "BaF4",
-          "H-K9L"
+          {
+            "name": "H-BaK8",
+            "class": "glass"
+          },
+          {
+            "name": "H-QK3L",
+            "class": "glass"
+          },
+          {
+            "name": "BaF4",
+            "class": "glass"
+          },
+          {
+            "name": "H-K9L",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -6339,11 +6483,26 @@
         },
         "imageHeight": 5.63,
         "materials": [
-          "F5",
-          "H-LAK10",
-          "H-LAK52",
-          "D-LAF53",
-          "H-K9L"
+          {
+            "name": "F5",
+            "class": "glass"
+          },
+          {
+            "name": "H-LAK10",
+            "class": "glass"
+          },
+          {
+            "name": "H-LAK52",
+            "class": "glass"
+          },
+          {
+            "name": "D-LAF53",
+            "class": "glass"
+          },
+          {
+            "name": "H-K9L",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -6526,7 +6685,10 @@
           "condition": ">0.4 across all fields (-30° to +30°)×360° (Sec. 3 & Fig. 4d Chinese caption); English abstract lists >0.5 at 70 lp/mm for scaled variant"
         },
         "materials": [
-          "PMMA"
+          {
+            "name": "PMMA",
+            "class": "plastic"
+          }
         ]
       },
       "specsMeta": {
@@ -6720,7 +6882,10 @@
         "palDiameter": 63.0,
         "elementCount": 3,
         "materials": [
-          "PMMA"
+          {
+            "name": "PMMA",
+            "class": "plastic"
+          }
         ]
       },
       "specsMeta": {
@@ -7103,8 +7268,14 @@
         "tempMax": 60,
         "athermalMethod": "doe-hybrid",
         "materials": [
-          "Ge",
-          "GASIR1_M"
+          {
+            "name": "Ge",
+            "class": "crystal"
+          },
+          {
+            "name": "GASIR1_M",
+            "class": "crystal"
+          }
         ]
       },
       "specsMeta": {
@@ -7337,12 +7508,30 @@
         },
         "relIllumination": 63,
         "materials": [
-          "H-LAK52",
-          "H-ZBAF5",
-          "H-ZF11",
-          "H-K3",
-          "H-QF3",
-          "H-LAK1"
+          {
+            "name": "H-LAK52",
+            "class": "glass"
+          },
+          {
+            "name": "H-ZBAF5",
+            "class": "glass"
+          },
+          {
+            "name": "H-ZF11",
+            "class": "glass"
+          },
+          {
+            "name": "H-K3",
+            "class": "glass"
+          },
+          {
+            "name": "H-QF3",
+            "class": "glass"
+          },
+          {
+            "name": "H-LAK1",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -7743,8 +7932,14 @@
         },
         "relIllumination": 70,
         "materials": [
-          "H-K9L",
-          "H-ZF3"
+          {
+            "name": "H-K9L",
+            "class": "glass"
+          },
+          {
+            "name": "H-ZF3",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -8103,10 +8298,22 @@
         "ttl": 144.14,
         "elementCount": 5,
         "materials": [
-          "N-LAK8",
-          "N-SF5",
-          "N-FK51A",
-          "N-SF57"
+          {
+            "name": "N-LAK8",
+            "class": "glass"
+          },
+          {
+            "name": "N-SF5",
+            "class": "glass"
+          },
+          {
+            "name": "N-FK51A",
+            "class": "glass"
+          },
+          {
+            "name": "N-SF57",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -8440,8 +8647,14 @@
         "palDiameter": 4.68,
         "imageHeight": 1.6,
         "materials": [
-          "PMMA",
-          "OKP4HT"
+          {
+            "name": "PMMA",
+            "class": "plastic"
+          },
+          {
+            "name": "OKP4HT",
+            "class": "plastic"
+          }
         ]
       },
       "specsMeta": {
@@ -8633,14 +8846,38 @@
         },
         "relIllumination": 90,
         "materials": [
-          "H-LAK52",
-          "ZLAF2",
-          "K2",
-          "ZBAF2",
-          "H-BAF3",
-          "ZF7",
-          "ZK20",
-          "ZF11"
+          {
+            "name": "H-LAK52",
+            "class": "glass"
+          },
+          {
+            "name": "ZLAF2",
+            "class": "glass"
+          },
+          {
+            "name": "K2",
+            "class": "glass"
+          },
+          {
+            "name": "ZBAF2",
+            "class": "glass"
+          },
+          {
+            "name": "H-BAF3",
+            "class": "glass"
+          },
+          {
+            "name": "ZF7",
+            "class": "glass"
+          },
+          {
+            "name": "ZK20",
+            "class": "glass"
+          },
+          {
+            "name": "ZF11",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -8994,7 +9231,10 @@
           "condition": ">0.58 at 60 lp/mm (>0.68 at 45.5 lp/mm Nyquist) for annular channel; forward channel >0.48 at 60 lp/mm"
         },
         "materials": [
-          "N-LAK8"
+          {
+            "name": "N-LAK8",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -13052,12 +13292,30 @@
         "tempMax": 60,
         "athermalMethod": "optical-passive",
         "materials": [
-          "H-LAF6LA",
-          "H-ZF6",
-          "H-ZF71",
-          "H-ZK4",
-          "H-ZK5",
-          "H-ZPK5"
+          {
+            "name": "H-LAF6LA",
+            "class": "glass"
+          },
+          {
+            "name": "H-ZF6",
+            "class": "glass"
+          },
+          {
+            "name": "H-ZF71",
+            "class": "glass"
+          },
+          {
+            "name": "H-ZK4",
+            "class": "glass"
+          },
+          {
+            "name": "H-ZK5",
+            "class": "glass"
+          },
+          {
+            "name": "H-ZPK5",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -14424,13 +14682,34 @@
         "tempMax": 120,
         "athermalMethod": "mech-passive",
         "materials": [
-          "Fused silica",
-          "N-PK51",
-          "N-SF6",
-          "BK7G18",
-          "S-TIH57",
-          "N-LAK12",
-          "N-LAK33B"
+          {
+            "name": "Fused silica",
+            "class": "crystal"
+          },
+          {
+            "name": "N-PK51",
+            "class": "glass"
+          },
+          {
+            "name": "N-SF6",
+            "class": "glass"
+          },
+          {
+            "name": "BK7G18",
+            "class": "glass"
+          },
+          {
+            "name": "S-TIH57",
+            "class": "glass"
+          },
+          {
+            "name": "N-LAK12",
+            "class": "glass"
+          },
+          {
+            "name": "N-LAK33B",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
@@ -15632,8 +15911,14 @@
         },
         "relIllumination": 90,
         "materials": [
-          "H-ZK9A",
-          "H-ZF10"
+          {
+            "name": "H-ZK9A",
+            "class": "glass"
+          },
+          {
+            "name": "H-ZF10",
+            "class": "glass"
+          }
         ]
       },
       "specsMeta": {
