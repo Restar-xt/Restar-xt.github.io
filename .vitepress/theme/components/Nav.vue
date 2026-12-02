@@ -245,7 +245,8 @@ const isNavActive = (item) => {
   if (item.link) {
     const target =
       item.link.length > 1 && item.link.endsWith("/") ? item.link.slice(0, -1) : item.link;
-    return p === target;
+    if (target === "/" || target === "/zh") return p === target;
+    return p === target || p.startsWith(target + "/");
   }
   if (item.items) {
     return (

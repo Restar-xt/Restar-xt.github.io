@@ -1,6 +1,6 @@
 <template>
-  <!-- 背景图片（学术页面默认关闭，仅博客及文章页启用） -->
-  <Background v-if="!isAcademicPage" />
+  <!-- 背景图片（学术页面和工具页面默认关闭，仅博客及文章页启用） -->
+  <Background v-if="!isAcademicPage && !isToolsPage" />
   <!-- 顶部右侧工具箱 -->
   <Toolbox />
   <!-- 功能与装饰宿主（按需异步挂载） -->
@@ -47,7 +47,7 @@ const route = useRoute();
 const store = mainStore();
 const { frontmatter, page, theme } = useData();
 const { t, isEn } = useI18n();
-const { isPostPage, isAcademicPage } = useSiteArea();
+const { isPostPage, isAcademicPage, isToolsPage } = useSiteArea();
 const { themeValue, themeType, backgroundType, fontFamily, fontSize } = storeToRefs(store);
 
 // 复制时触发（受 features.copyToast 控制，且忽略输入框内复制，修复 D7）

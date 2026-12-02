@@ -40,6 +40,13 @@ const pairedRoutes = [
     zhPath: "/zh/reading-notes",
   },
   { enFile: "blog/index.md", zhFile: "zh/blog/index.md", enPath: "/blog", zhPath: "/zh/blog" },
+  { enFile: "tools/index.md", zhFile: "zh/tools/index.md", enPath: "/tools", zhPath: "/zh/tools" },
+  {
+    enFile: "tools/patent-to-zmx.md",
+    zhFile: "zh/tools/patent-to-zmx.md",
+    enPath: "/tools/patent-to-zmx",
+    zhPath: "/zh/tools/patent-to-zmx",
+  },
   {
     enFile: "pages/about.md",
     zhFile: "zh/about.md",

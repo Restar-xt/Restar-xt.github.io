@@ -20,6 +20,11 @@ export function useSiteArea() {
     return layout === "academic" || layout === "publications" || layout === "reading-notes";
   });
 
+  const isToolsPage = computed(() => {
+    const p = normalizedPath.value;
+    return p === "/tools" || p.startsWith("/tools/") || p === "/zh/tools" || p.startsWith("/zh/tools/");
+  });
+
   const isBlogArea = computed(() => {
     const p = normalizedPath.value;
     return (
@@ -52,6 +57,7 @@ export function useSiteArea() {
     normalizedPath,
     isPostPage,
     isAcademicPage,
+    isToolsPage,
     isBlogArea,
     inScope,
   };

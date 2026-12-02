@@ -1,0 +1,9 @@
+---
+title: 专利镜头数据 → ZMX
+description: 纯浏览器将光学专利实施例数据表解析、校对、近轴光追校验，并导出为 OpticStudio .zmx 或 CODE V .seq 文件。
+aside: false
+---
+
+<ClientOnly>
+  <PatentToZmx />
+</ClientOnly>
