@@ -6,8 +6,8 @@
     },
     "updatedAt": "2026-12-02",
     "corpusQuery": {
-      "zh": "数据源自本地 Zotero「06 全景与广角成像系统」文献库（共 11 个子集合，涵盖综述、PAL 架构设计、多通道立体、变焦、红外无热化、小型化、非球面/自由曲面、杂散光鬼像、全景展开以及鱼眼/其他折反射对标文献）。",
-      "en": "Curated from local Zotero collection '06 Panoramic & Wide-Angle Imaging Systems' (11 subcollections covering reviews, PAL architectures, dual-channel/stereo, zoom, IR/athermal, miniaturization, freeform/Q-type, stray light, unwrapping, plus fisheye/catadioptric benchmarks)."
+      "zh": "数据源自本地 Zotero 全景环带（PAL）核心文献库（涵盖经典单块 FCP、非球面/自由曲面、双通道无盲区、多块胶合、折衍/超表面、红外无热化、变焦、小型化与杂散光等纯 PAL 研究，已剔除鱼眼及常规镜头对标文献）。",
+      "en": "Curated from local Zotero Panoramic Annular Lens (PAL) core collection (covering classic FCP, aspheric/freeform, dual-channel blind-zone-free, multi-block, DOE/meta-hybrid, IR athermal, zoom, miniaturization, and stray-light studies; non-PAL lenses excluded)."
     },
     "eras": [
       {
@@ -604,159 +604,6 @@
       }
     },
     {
-      "id": "gyeong-il2006-design-of-a",
-      "zoteroKey": "EBDZ6ICR",
-      "doi": "10.3807/josk.2006.10.2.067",
-      "url": "https://doi.org/10.3807/JOSK.2006.10.2.067",
-      "patentNo": null,
-      "title": "Design of a mega-pixel grade catadioptric panoramic lens with the rectilinear projection scheme",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Kweon, Gyeong-Il"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "International Optical Inst.",
-          "normId": "intl-other",
-          "country": "US"
-        }
-      ],
-      "year": 2006,
-      "venue": "Journal of the Optical Society of Korea",
-      "venueNorm": "Journal of the Optical Society of Korea",
-      "venueType": "journal",
-      "language": "en",
-      "scope": "benchmark",
-      "abstract": null,
-      "digest": {
-        "zh": "围绕《Design of a mega-pixel grade catadioptric panoramic lens with the rectilinear projection scheme》开展超大视场与大孔径研究，采用分离式折反射全景方案。",
-        "en": "Investigates Ultra-Wide FOV & Large Aperture with Split Catadioptric Panoramic architecture."
-      },
-      "keywords": [
-        "Panoramic annular lens",
-        "Ultra-Wide FOV & Large Aperture"
-      ],
-      "keywordsNorm": [
-        "ultra-wide-fov-large-aperture",
-        "ultra-wide-fov"
-      ],
-      "architecture": "pal-catadioptric-split",
-      "threads": [
-        "wide-fov-fast"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "other"
-      ],
-      "paperType": "design",
-      "paradigm": "pure-optical",
-      "painPoints": [
-        "resolution"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "unknown"
-      ],
-      "specs": {
-        "azimuthFov": 360,
-        "thetaMin": 70,
-        "thetaMax": 130,
-        "fno": 5.53,
-        "elementCount": 11,
-        "mtf": {
-          "value": 0.2,
-          "freq": 150,
-          "field": "most",
-          "condition": "> lower bound over most active image"
-        },
-        "distortion": 0.5,
-        "distortionModel": "rectilinear"
-      },
-      "specsMeta": {
-        "azimuthFov": {
-          "src": "Title / catadioptric panoramic",
-          "method": "reported",
-          "confidence": "high"
-        },
-        "thetaMin": {
-          "src": "PDF p.7 (printed p.73), Fig. 15",
-          "method": "derived",
-          "confidence": "high",
-          "note": "Altitude -40° to +20° gives zenith angles 70°–130°."
-        },
-        "thetaMax": {
-          "src": "PDF p.7 (printed p.73), Fig. 15",
-          "method": "derived",
-          "confidence": "high",
-          "note": "Altitude -40° to +20° gives zenith angles 70°–130°."
-        },
-        "fno": {
-          "src": "PDF p.7 (printed p.73), Fig. 15",
-          "method": "reported",
-          "confidence": "high"
-        },
-        "elementCount": {
-          "src": "PDF p.7 (printed p.73), Fig. 15",
-          "method": "derived",
-          "confidence": "high",
-          "note": "1 aspheric + 10 spherical refractive elements (mirror excluded)."
-        },
-        "mtf": {
-          "src": "PDF p.7 (printed p.73), Fig. 15",
-          "method": "reported",
-          "confidence": "high"
-        },
-        "distortion": {
-          "src": "PDF pp.1, 8, Fig. 18",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Rectilinear projection; max absolute distortion <0.5%."
-        },
-        "distortionModel": {
-          "src": "PDF pp.1, 8, Fig. 18",
-          "method": "reported",
-          "confidence": "high"
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的分辨率 / 空间带宽积问题。",
-          "en": "Addresses Resolution & MTF in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于分离式折反射全景与超大视场与大孔径策略。",
-          "en": "Applies Split Catadioptric Panoramic with Ultra-Wide FOV & Large Aperture."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "02 全景架构与系统设计",
-        "10 其他折反射与全向架构"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
       "id": "paper2006-5ypvw232",
       "zoteroKey": "5YPVW232",
       "doi": null,
@@ -911,124 +758,6 @@
       "zmxLensId": null,
       "zoteroCollections": [
         "02 全景架构与系统设计"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
-      "id": "mang2007-design-of-wide",
-      "zoteroKey": "H7GBW95D",
-      "doi": "10.1117/1.2795627",
-      "url": "http://opticalengineering.spiedigitallibrary.org/article.aspx?doi=10.1117/1.2795627",
-      "patentNo": null,
-      "title": "Design of wide-angle lenses for wireless capsule endoscopes",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Ou-Yang Mang"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "International Optical Inst.",
-          "normId": "intl-other",
-          "country": "US"
-        }
-      ],
-      "year": 2007,
-      "venue": "Optical Engineering",
-      "venueNorm": "Optical Engineering",
-      "venueType": "journal",
-      "language": "en",
-      "scope": "benchmark",
-      "abstract": null,
-      "digest": {
-        "zh": "围绕《Design of wide-angle lenses for wireless capsule endoscopes》开展经典结构与像差理论研究，采用其他广角 / 鱼眼对标方案。",
-        "en": "Investigates Classic Architecture & Aberration Theory with Other / Fisheye Benchmark architecture."
-      },
-      "keywords": [
-        "Panoramic annular lens",
-        "Classic Architecture & Aberration Theory"
-      ],
-      "keywordsNorm": [
-        "aberration-theory"
-      ],
-      "architecture": "other",
-      "threads": [
-        "classic-theory"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "endoscope"
-      ],
-      "paperType": "design",
-      "paradigm": "pure-optical",
-      "painPoints": [
-        "distortion"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "unknown"
-      ],
-      "specs": {
-        "fullFov": 86,
-        "elementCount": 2,
-        "mtf": {
-          "value": 0.533,
-          "freq": 100,
-          "field": "0°",
-          "condition": "on axis"
-        }
-      },
-      "specsMeta": {
-        "fullFov": {
-          "src": "Author abstract, DOI 10.1117/1.2795627",
-          "method": "reported",
-          "confidence": "high"
-        },
-        "elementCount": {
-          "src": "Author abstract, DOI 10.1117/1.2795627",
-          "method": "reported",
-          "confidence": "high"
-        },
-        "mtf": {
-          "src": "Author abstract, DOI 10.1117/1.2795627",
-          "method": "reported",
-          "confidence": "high",
-          "note": "On-axis MTF 0.782 @ 50 lp/mm, 0.533 @ 100 lp/mm."
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的畸变与像质下降问题。",
-          "en": "Addresses Distortion & Aberration in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于其他广角 / 鱼眼对标与经典结构与像差理论策略。",
-          "en": "Applies Other / Fisheye Benchmark with Classic Architecture & Aberration Theory."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "11 鱼眼与超广角镜头"
       ],
       "review": {
         "status": "ai-draft",
@@ -1498,189 +1227,6 @@
       "zoteroCollections": [
         "02 全景架构与系统设计",
         "06 小型化与轻量化"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
-      "id": "spencer2007-optical-design-of",
-      "zoteroKey": "KCYUDAIG",
-      "doi": "10.1117/12.692310",
-      "url": "http://proceedings.spiedigitallibrary.org/proceeding.aspx?doi=10.1117/12.692310",
-      "patentNo": null,
-      "title": "Optical design of a panoramic, wide spectral band, infrared fisheye lens",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Harvey M. Spencer"
-        },
-        {
-          "name": "G. Groot Gregory"
-        },
-        {
-          "name": "Joseph M. Howard"
-        },
-        {
-          "name": "J. Michael Rodgers"
-        },
-        {
-          "name": "Jeffrey M. Hoffman"
-        },
-        {
-          "name": "R. John Koshel"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "International Optical Inst.",
-          "normId": "intl-other",
-          "country": "US"
-        }
-      ],
-      "year": 2007,
-      "venue": "Conference / Proceedings",
-      "venueNorm": "Proceedings of SPIE",
-      "venueType": "conference",
-      "language": "en",
-      "scope": "benchmark",
-      "abstract": "Refractive infrared optical designs have traditionally covered modest FOVs in one spectral band. The design of a fast, extreme fisheye lens imaging 360o azimuth by 120o elevation over the full 3-12 micron band is described. The various relevant tradeoffs that were explored are detailed and the advantages and disadvantages of each approach are discussed. In particular, the applicability of reflective and diffractive solutions is described.",
-      "digest": {
-        "zh": "聚焦无热化设计、红外与多光谱，采用其他广角 / 鱼眼对标架构，主要光学指标：F/1.0。",
-        "en": "Refractive infrared optical designs have traditionally covered modest FOVs in one spectral band. The design of a fast, extreme fisheye lens imaging 360o azimuth by 120o elevation over the full 3-12 micron band is described."
-      },
-      "keywords": [
-        "fisheye lens",
-        "panoramic",
-        "optical design",
-        "infrared",
-        "MWIR",
-        "LWIR"
-      ],
-      "keywordsNorm": [
-        "fisheye",
-        "panoramic",
-        "infrared",
-        "mwir",
-        "lwir",
-        "athermalization",
-        "doe"
-      ],
-      "architecture": "other",
-      "threads": [
-        "athermal",
-        "infrared-multispectral",
-        "meta-doe"
-      ],
-      "spectrum": [
-        "lwir",
-        "mwir",
-        "vis",
-        "multi"
-      ],
-      "applications": [
-        "vehicle",
-        "space",
-        "security"
-      ],
-      "paperType": "design",
-      "paradigm": "pure-optical",
-      "painPoints": [
-        "aperture"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "unknown"
-      ],
-      "specs": {
-        "azimuthFov": 360,
-        "thetaMin": 30,
-        "thetaMax": 110,
-        "fno": 1.0,
-        "efl": 2.49,
-        "materials": [
-          {
-            "name": "Ge",
-            "class": "crystal"
-          },
-          {
-            "name": "AMTIR-1",
-            "class": "crystal"
-          },
-          {
-            "name": "ZnS",
-            "class": "crystal"
-          }
-        ]
-      },
-      "specsMeta": {
-        "azimuthFov": {
-          "src": "PDF p.1, Abstract & Sec. 1; p.3, Table 1",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Full 360° azimuth panoramic IR fisheye."
-        },
-        "thetaMin": {
-          "src": "PDF p.1, Sec. 1; p.3, Table 1; p.10, Fig. 9",
-          "method": "derived",
-          "confidence": "high",
-          "note": "30° below zenith (+60° above horizon) = 30° from optical axis."
-        },
-        "thetaMax": {
-          "src": "PDF p.1, Sec. 1; p.3, Table 1; p.10, Fig. 9",
-          "method": "derived",
-          "confidence": "high",
-          "note": "20° below horizon (-20° from horizon) = 110° from optical axis."
-        },
-        "fno": {
-          "src": "PDF p.2, Sec. 1; p.3, Table 1",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Dual-band MWIR (4–5 µm) and LWIR (8–12 µm) f/1.0."
-        },
-        "efl": {
-          "src": "PDF p.3, Table 1",
-          "method": "derived",
-          "confidence": "high",
-          "note": "Converted from 0.098 in (0.098 × 25.4 = 2.489 mm)."
-        },
-        "materials": {
-          "src": "PDF p.8, Sec. 3.3.2; p.10, Fig. 10",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Final wideband refractive design uses Ge, AMTIR-1, and ZnS (ZnSe also discussed in Sec. 3.3.2)."
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的通光孔径受限问题。",
-          "en": "Addresses Small Aperture / Low Light in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于其他广角 / 鱼眼对标与无热化设计、红外与多光谱策略，主要光学指标：F/1.0。",
-          "en": "Applies Other / Fisheye Benchmark with Athermalization, Infrared & Multispectral; key specs: F/1.0."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "02 全景架构与系统设计",
-        "05 红外_多光谱与无热化全景",
-        "11 鱼眼与超广角镜头"
       ],
       "review": {
         "status": "ai-draft",
@@ -2223,422 +1769,6 @@
       }
     },
     {
-      "id": "parent2010-spatial-dependence-of",
-      "zoteroKey": "E95DGIGS",
-      "doi": "10.1364/ao.49.002686",
-      "url": "https://opg.optica.org/abstract.cfm?URI=ao-49-14-2686",
-      "patentNo": null,
-      "title": "Spatial dependence of surface error slopes on tolerancing panoramic lenses",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Jocelyn Parent"
-        },
-        {
-          "name": "Simon Thibault"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "International Optical Inst.",
-          "normId": "intl-other",
-          "country": "US"
-        }
-      ],
-      "year": 2010,
-      "venue": "Applied Optics",
-      "venueNorm": "Applied Optics",
-      "venueType": "journal",
-      "language": "en",
-      "scope": "core",
-      "abstract": null,
-      "digest": {
-        "zh": "围绕《Spatial dependence of surface error slopes on tolerancing panoramic lenses》开展公差与杂散光研究，采用经典单块 PAL / FCP方案，主要光学指标：视场 360°×(0.0°–90.0°)。",
-        "en": "Investigates Tolerance & Stray Light with Classic Monolithic PAL / FCP architecture; key specs: FOV 360°×(0.0°–90.0°)."
-      },
-      "keywords": [
-        "Panoramic annular lens",
-        "Tolerance & Stray Light"
-      ],
-      "keywordsNorm": [
-        "stray-light"
-      ],
-      "architecture": "fcp-classic",
-      "threads": [
-        "tolerance-stray"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "endoscope",
-        "robot",
-        "vehicle"
-      ],
-      "paperType": "test",
-      "paradigm": "optical-mech",
-      "painPoints": [
-        "manufacturability"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "unknown"
-      ],
-      "specs": {
-        "azimuthFov": 360,
-        "thetaMin": 0,
-        "thetaMax": 90,
-        "fno": 2.8,
-        "elementCount": 12
-      },
-      "specsMeta": {
-        "azimuthFov": {
-          "src": "PDF p.1, Sec. 1",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Hemispheric panoramic lenses (180° × 360°)."
-        },
-        "thetaMin": {
-          "src": "PDF p.1, Sec. 1; p.2, Sec. 2.A",
-          "method": "derived",
-          "confidence": "high",
-          "note": "Derived from 180° hemispherical full FOV (0° to 90° half-FOV)."
-        },
-        "thetaMax": {
-          "src": "PDF p.1, Sec. 1; p.2, Sec. 2.A",
-          "method": "derived",
-          "confidence": "high",
-          "note": "Derived from 180° hemispherical full FOV (0° to 90° half-FOV)."
-        },
-        "fno": {
-          "src": "PDF p.2, Sec. 2.A",
-          "method": "reported",
-          "confidence": "high",
-          "note": "f/2.8 for both the panomorph lens (PML) and fisheye lens (FEL) test designs."
-        },
-        "elementCount": {
-          "src": "PDF p.2, Sec. 2.A",
-          "method": "reported",
-          "confidence": "high",
-          "note": "12 lenses for the panomorph lens (PML) with aspheric front element (comparison fisheye lens has 9 spherical lenses)."
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的加工装调公差严问题。",
-          "en": "Addresses Tolerance & Manufacturability in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于经典单块 PAL / FCP与公差与杂散光策略，主要光学指标：视场 360°×(0.0°–90.0°)。",
-          "en": "Applies Classic Monolithic PAL / FCP with Tolerance & Stray Light; key specs: FOV 360°×(0.0°–90.0°)."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "02 全景架构与系统设计"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
-      "id": "li-ping2011-design-of-catadioptric",
-      "zoteroKey": "7DDNY2JU",
-      "doi": "10.3788/ope.20111907.1503",
-      "url": "http://www.opticsjournal.net/Abstract.htm?id=OJ110815000049kQnTqW",
-      "patentNo": null,
-      "title": "Design of catadioptric omnidirectional imaging system in solar blind UV",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Wang Li-ping王丽萍"
-        },
-        {
-          "name": "Li Chun李春"
-        },
-        {
-          "name": "Jin Chun-shui金春水"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "International Optical Inst.",
-          "normId": "intl-other",
-          "country": "US"
-        }
-      ],
-      "year": 2011,
-      "venue": "Optics and Precision Engineering",
-      "venueNorm": "Optics and Precision Engineering",
-      "venueType": "journal",
-      "language": "en",
-      "scope": "benchmark",
-      "abstract": null,
-      "digest": {
-        "zh": "围绕《Design of catadioptric omnidirectional imaging system in solar blind UV》开展经典结构与像差理论研究，采用分离式折反射全景方案。",
-        "en": "Investigates Classic Architecture & Aberration Theory with Split Catadioptric Panoramic architecture."
-      },
-      "keywords": [
-        "Panoramic annular lens",
-        "Classic Architecture & Aberration Theory"
-      ],
-      "keywordsNorm": [
-        "aberration-theory"
-      ],
-      "architecture": "pal-catadioptric-split",
-      "threads": [
-        "classic-theory"
-      ],
-      "spectrum": [
-        "uv"
-      ],
-      "applications": [
-        "other"
-      ],
-      "paperType": "design",
-      "paradigm": "pure-optical",
-      "painPoints": [
-        "blind-zone"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "unknown"
-      ],
-      "specs": {
-        "azimuthFov": 360,
-        "thetaMin": 45,
-        "thetaMax": 90,
-        "fno": 2.0,
-        "mtf": {
-          "value": 0.7,
-          "freq": 17,
-          "field": "all",
-          "condition": "> 0.7 at 17 lp/mm across all fields"
-        }
-      },
-      "specsMeta": {
-        "azimuthFov": {
-          "src": "Author abstract, DOI 10.3788/OPE.20111907.1503",
-          "method": "reported",
-          "confidence": "high"
-        },
-        "thetaMin": {
-          "src": "Author abstract, DOI 10.3788/OPE.20111907.1503",
-          "method": "reported",
-          "confidence": "high",
-          "note": "360° azimuth, 45°–90° elevation."
-        },
-        "thetaMax": {
-          "src": "Author abstract, DOI 10.3788/OPE.20111907.1503",
-          "method": "reported",
-          "confidence": "high",
-          "note": "360° azimuth, 45°–90° elevation."
-        },
-        "fno": {
-          "src": "Author abstract, DOI 10.3788/OPE.20111907.1503",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Relative aperture 1:2."
-        },
-        "mtf": {
-          "src": "Author abstract, DOI 10.3788/OPE.20111907.1503",
-          "method": "reported",
-          "confidence": "high"
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的中心盲区问题。",
-          "en": "Addresses Central Blind Zone in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于分离式折反射全景与经典结构与像差理论策略。",
-          "en": "Applies Split Catadioptric Panoramic with Classic Architecture & Aberration Theory."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "02 全景架构与系统设计",
-        "10 其他折反射与全向架构"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
-      "id": "li2011-single-camera-panoramic",
-      "zoteroKey": "LUY6LHK9",
-      "doi": "10.1364/oe.19.005855",
-      "url": "https://opg.optica.org/oe/abstract.cfm?uri=oe-19-7-5855",
-      "patentNo": null,
-      "title": "Single-camera panoramic stereo imaging system with a fisheye lens and a convex mirror",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Weiming Li"
-        },
-        {
-          "name": "Y. F. Li"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "International Optical Inst.",
-          "normId": "intl-other",
-          "country": "US"
-        }
-      ],
-      "year": 2011,
-      "venue": "Optics Express",
-      "venueNorm": "Optics Express",
-      "venueType": "journal",
-      "language": "en",
-      "scope": "benchmark",
-      "abstract": "This paper presents a panoramic stereo imaging system which uses a single camera coaxially combined with a fisheye lens and a convex mirror. It provides the design methodology, trade analysis, and experimental results using commercially available components. The trade study shows the design equations and the various tradeoffs that must be made during design. The system‟s novelty is that it provides stereo vision over a full 360-degree horizontal field-of-view (FOV). Meanwhile, the entire vertical FOV is enlarged compared to the existing systems. The system is calibrated with a computational model that can accommodate the non-single viewpoint imaging cases to conduct 3D reconstruction in Euclidean space.",
-      "digest": {
-        "zh": "聚焦立体全景与三维测量、计算成像与端到端，采用其他广角 / 鱼眼对标架构。",
-        "en": "This paper presents a panoramic stereo imaging system which uses a single camera coaxially combined with a fisheye lens and a convex mirror. It provides the design methodology, trade analysis, and experimental results using commercially available components."
-      },
-      "keywords": [
-        "Panoramic annular lens",
-        "Stereo Panoramic & 3D Metrology",
-        "Computational Imaging & Co-Design",
-        "Panoramic Perception & Unwrapping"
-      ],
-      "keywordsNorm": [
-        "stereo-3d",
-        "computational-imaging",
-        "panoramic-perception-unwrapping",
-        "panoramic-perception"
-      ],
-      "architecture": "other",
-      "threads": [
-        "stereo-3d",
-        "computational",
-        "perception"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "robot",
-        "vehicle",
-        "space"
-      ],
-      "paperType": "design",
-      "paradigm": "pure-optical",
-      "painPoints": [
-        "task-performance"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "unknown"
-      ],
-      "specs": {
-        "azimuthFov": 360,
-        "thetaMin": 30,
-        "thetaMax": 155,
-        "fno": 16,
-        "palDiameter": 88
-      },
-      "specsMeta": {
-        "azimuthFov": {
-          "src": "PDF p.1, Abstract; p.3, Sec. 1",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Full 360° horizontal panoramic stereo FOV."
-        },
-        "thetaMin": {
-          "src": "PDF p.9, Sec. 5",
-          "method": "derived",
-          "confidence": "high",
-          "note": "Calibrated upper boundary β1 = +60° above horizon => 90° - 60° = 30° from optical axis."
-        },
-        "thetaMax": {
-          "src": "PDF p.9, Sec. 5",
-          "method": "derived",
-          "confidence": "high",
-          "note": "Calibrated lower boundary α2 = -65° below horizon => 90° + 65° = 155° from optical axis (entire vertical FOV = 125°; stereo overlap is 83°–104°, 21°)."
-        },
-        "fno": {
-          "src": "PDF p.9, Sec. 5",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Aperture setting (F16) of the off-the-shelf Fujinon 1.4 mm fisheye lens in the experimental setup."
-        },
-        "palDiameter": {
-          "src": "PDF p.9, Sec. 5",
-          "method": "derived",
-          "confidence": "high",
-          "note": "Derived as 2 × 44 mm from the half-diameter of the commercial hyperbolic convex mirror (largest front optical element)."
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的下游感知任务适配问题。",
-          "en": "Addresses Downstream Perception Gap in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于其他广角 / 鱼眼对标与立体全景与三维测量、计算成像与端到端策略。",
-          "en": "Applies Other / Fisheye Benchmark with Stereo Panoramic & 3D Metrology, Computational Imaging & Co-Design."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "03 多通道_立体与多维感知",
-        "02 全景架构与系统设计",
-        "11 鱼眼与超广角镜头"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
       "id": "ma2011-design-of-a",
       "zoteroKey": "Y9PZS2NM",
       "doi": "10.1364/oe.19.003843",
@@ -2822,139 +1952,6 @@
         "07 PAL非球面与自由曲面",
         "02 全景架构与系统设计",
         "04 变焦与可变视场"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
-      "id": "thibault2011-developments-in-modern",
-      "zoteroKey": "K6VEJQAR",
-      "doi": "10.1117/12.910453",
-      "url": "http://proceedings.spiedigitallibrary.org/proceeding.aspx?doi=10.1117/12.910453",
-      "patentNo": null,
-      "title": "Developments in modern panoramic lenses: lens design, controlled distortion, and characterization",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Simon Thibault"
-        },
-        {
-          "name": "Jocelyn Parent"
-        },
-        {
-          "name": "Hu Zhang"
-        },
-        {
-          "name": "Martin Larivière-Bastien"
-        },
-        {
-          "name": "Anne-Sophie Poulin-Girard"
-        },
-        {
-          "name": "Aymen Arfaoui"
-        },
-        {
-          "name": "Pierre Désaulniers"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "International Optical Inst.",
-          "normId": "intl-other",
-          "country": "US"
-        }
-      ],
-      "year": 2011,
-      "venue": "Conference / Proceedings",
-      "venueNorm": "Proceedings of SPIE",
-      "venueType": "conference",
-      "language": "en",
-      "scope": "core",
-      "abstract": "Almost every aspect concerning the design of modern panoramic lenses brings new challenges to optical designers. Examples of these include ray tracing programs having problems finding the entrance pupil which is moving through the field of view, production particularities due to the shape of the front lenses, ways of tolerancing these systems having strong distortion, particular setups required for their characterization and calibration, and algorithms to properly analyze and make use of the obtained images. To better understand these modern panoramic lenses, the Optical Engineering Research Laboratory at Laval University has been doing research on them during the past few years. The most significant results are being presented in this paper.",
-      "digest": {
-        "zh": "聚焦公差与杂散光、全景感知与图像处理，采用经典单块 PAL / FCP架构。",
-        "en": "Almost every aspect concerning the design of modern panoramic lenses brings new challenges to optical designers. Examples of these include ray tracing programs having problems finding the entrance pupil which is moving through the field of view, production par"
-      },
-      "keywords": [
-        "Optical design",
-        "wide-angle lens",
-        "panoramic",
-        "panomorph",
-        "distortion"
-      ],
-      "keywordsNorm": [
-        "wide-angle-lens",
-        "panoramic",
-        "panomorph",
-        "f-theta-distortion",
-        "stray-light",
-        "panoramic-perception",
-        "aberration-theory"
-      ],
-      "architecture": "fcp-classic",
-      "threads": [
-        "tolerance-stray",
-        "perception",
-        "classic-theory"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "space",
-        "security",
-        "metrology"
-      ],
-      "paperType": "review",
-      "paradigm": "optical-mech",
-      "painPoints": [
-        "distortion",
-        "manufacturability"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "zemax"
-      ],
-      "specs": {},
-      "specsMeta": {},
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的畸变与像质下降、加工装调公差严问题。",
-          "en": "Addresses Distortion & Aberration, Tolerance & Manufacturability in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于经典单块 PAL / FCP与公差与杂散光、全景感知与图像处理策略。",
-          "en": "Applies Classic Monolithic PAL / FCP with Tolerance & Stray Light, Panoramic Perception & Unwrapping."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [
-        {
-          "targetId": "parent2010-spatial-dependence-of",
-          "type": "extends",
-          "note": "Builds on Jocelyn Parent (2010) in tolerance-stray, perception"
-        }
-      ],
-      "citesInternal": [
-        "parent2010-spatial-dependence-of"
-      ],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "01 综述与全景成像基础",
-        "02 全景架构与系统设计"
       ],
       "review": {
         "status": "ai-draft",
@@ -3351,192 +2348,6 @@
       }
     },
     {
-      "id": "shi2012-optical-design-and",
-      "zoteroKey": "9GRG7MQI",
-      "doi": "10.1109/icoom.2012.6316283",
-      "url": "http://ieeexplore.ieee.org/document/6316283/",
-      "patentNo": null,
-      "title": "Optical design and optimization of panoramic objective lens system",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Haodong Shi"
-        },
-        {
-          "name": "Yonggang Zou"
-        },
-        {
-          "name": "Jie Li"
-        },
-        {
-          "name": "Henan Chen"
-        },
-        {
-          "name": "Xiaohui Ma"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "Univ. of Alabama in Huntsville",
-          "normId": "uah",
-          "country": "US"
-        }
-      ],
-      "year": 2012,
-      "venue": "2012 International Conference on Optoelectronics and Microelectronics",
-      "venueNorm": "2012 International Conference on Optoelectronics and Microelectronics",
-      "venueType": "conference",
-      "language": "en",
-      "scope": "core",
-      "abstract": "Panoramic camera’s characteristics are large field of view, large field of depth, small volume, light weight and good seismic performance. It is widely used in aerial reconnaissance, topographic mapping and other fields. The ZEMAX software is used to research the panoramic camera lens. The lens system of the ordinary optical materials are discussed and analyzed. To explore the system structure with better image quality, the modulation transfer function of the lens system is adjusted, the radius of the surface, the thickness of lens and the air gap are optimized. The pros and cons of image quality are analyzed by the aberration curve.",
-      "digest": {
-        "zh": "聚焦经典结构与像差理论，采用经典单块 PAL / FCP架构，主要光学指标：总长 124.5 mm。",
-        "en": "Panoramic camera’s characteristics are large field of view, large field of depth, small volume, light weight and good seismic performance. It is widely used in aerial reconnaissance, topographic mapping and other fields."
-      },
-      "keywords": [
-        "Panoramic annular lens",
-        "Classic Architecture & Aberration Theory"
-      ],
-      "keywordsNorm": [
-        "aberration-theory"
-      ],
-      "architecture": "fcp-classic",
-      "threads": [
-        "classic-theory"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "space",
-        "military"
-      ],
-      "paperType": "theory",
-      "paradigm": "pure-optical",
-      "painPoints": [
-        "distortion"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "zemax"
-      ],
-      "specs": {
-        "thetaMin": 0,
-        "thetaMax": 15,
-        "fno": 5,
-        "efl": 100,
-        "ttl": 124.5,
-        "elementCount": 5,
-        "distortion": 0.05,
-        "distortionModel": "rectilinear",
-        "mtf": {
-          "value": 0.3,
-          "freq": 66,
-          "field": "all",
-          "condition": ">0.30 across all fields (>0.50 on-axis) at 66 lp/mm"
-        },
-        "materials": [
-          {
-            "name": "ZBAF2",
-            "class": "glass"
-          },
-          {
-            "name": "H-ZK11",
-            "class": "glass"
-          },
-          {
-            "name": "ZF10",
-            "class": "glass"
-          }
-        ]
-      },
-      "specsMeta": {
-        "thetaMin": {
-          "src": "PDF p.1 Sec. II.A; p.3 Sec. V",
-          "method": "derived",
-          "confidence": "high",
-          "note": "Conventional refractive photographic objective with 30° full FOV (0°–15° half-FOV)."
-        },
-        "thetaMax": {
-          "src": "PDF p.1 Sec. II.A; p.3 Sec. V",
-          "method": "derived",
-          "confidence": "high",
-          "note": "Half of reported 30° full FOV."
-        },
-        "fno": {
-          "src": "PDF p.1 Sec. II.A, Sec. III",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Relative aperture 1/5 (EFL 100 mm, EPD 20 mm)."
-        },
-        "efl": {
-          "src": "PDF p.1 Sec. II.A, Sec. III",
-          "method": "reported",
-          "confidence": "high"
-        },
-        "ttl": {
-          "src": "PDF p.1 Sec. III",
-          "method": "reported",
-          "confidence": "high"
-        },
-        "elementCount": {
-          "src": "PDF p.1 Sec. III",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Five lenses including two cemented doublets."
-        },
-        "distortion": {
-          "src": "PDF p.2 Sec. IV.B",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Achieved max distortion <0.05% (design specification <1%). Conventional rectilinear objective."
-        },
-        "mtf": {
-          "src": "PDF p.3 Sec. IV.D, Sec. V",
-          "method": "reported",
-          "confidence": "high"
-        },
-        "materials": {
-          "src": "PDF p.1 Sec. III",
-          "method": "reported",
-          "confidence": "high",
-          "note": "CDGM glasses: ZBAF2, H-ZK11, ZF10, ZF10, H-ZK11."
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的畸变与像质下降问题。",
-          "en": "Addresses Distortion & Aberration in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于经典单块 PAL / FCP与经典结构与像差理论策略，主要光学指标：总长 124.5 mm。",
-          "en": "Applies Classic Monolithic PAL / FCP with Classic Architecture & Aberration Theory; key specs: TTL 124.5 mm."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "02 全景架构与系统设计"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
       "id": "yao2012-design-of-a",
       "zoteroKey": "YB48NBJF",
       "doi": "10.1117/12.974921",
@@ -3764,129 +2575,6 @@
       "zmxLensId": null,
       "zoteroCollections": [
         "02 全景架构与系统设计"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
-      "id": "zhu2012-catadioptric-lens-optical",
-      "zoteroKey": "723AFPCL",
-      "doi": "10.1117/12.976309",
-      "url": "http://proceedings.spiedigitallibrary.org/proceeding.aspx?doi=10.1117/12.976309",
-      "patentNo": null,
-      "title": "Catadioptric lens optical simulation and unwrapped distortion correction algorithm",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Wei Zhu"
-        },
-        {
-          "name": "MaoSong Zhang"
-        },
-        {
-          "name": "Xiao Kang"
-        },
-        {
-          "name": "LiQin Ren"
-        },
-        {
-          "name": "Li Tian"
-        },
-        {
-          "name": "Yudong Zhang"
-        },
-        {
-          "name": "Libin Xiang"
-        },
-        {
-          "name": "Sandy To"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "International Optical Inst.",
-          "normId": "intl-other",
-          "country": "US"
-        }
-      ],
-      "year": 2012,
-      "venue": "Conference / Proceedings",
-      "venueNorm": "Proceedings of SPIE",
-      "venueType": "conference",
-      "language": "en",
-      "scope": "benchmark",
-      "abstract": null,
-      "digest": {
-        "zh": "围绕《Catadioptric lens optical simulation and unwrapped distortion correction algorithm》开展全景感知与图像处理研究，采用分离式折反射全景方案。",
-        "en": "Investigates Panoramic Perception & Unwrapping with Split Catadioptric Panoramic architecture."
-      },
-      "keywords": [
-        "Panoramic annular lens",
-        "Panoramic Perception & Unwrapping"
-      ],
-      "keywordsNorm": [
-        "panoramic-perception-unwrapping",
-        "panoramic-perception"
-      ],
-      "architecture": "pal-catadioptric-split",
-      "threads": [
-        "perception"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "other"
-      ],
-      "paperType": "algorithm",
-      "paradigm": "pure-optical",
-      "painPoints": [
-        "distortion"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "unknown"
-      ],
-      "specs": {
-        "azimuthFov": 360
-      },
-      "specsMeta": {
-        "azimuthFov": {
-          "src": "Author abstract, DOI 10.1117/12.976309",
-          "method": "reported",
-          "confidence": "high"
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的畸变与像质下降问题。",
-          "en": "Addresses Distortion & Aberration in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于分离式折反射全景与全景感知与图像处理策略。",
-          "en": "Applies Split Catadioptric Panoramic with Panoramic Perception & Unwrapping."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "09 全景展开_标定与图像处理",
-        "10 其他折反射与全向架构"
       ],
       "review": {
         "status": "ai-draft",
@@ -4416,16 +3104,8 @@
           "en": ""
         }
       },
-      "relations": [
-        {
-          "targetId": "li2011-single-camera-panoramic",
-          "type": "extends",
-          "note": "Builds on Weiming Li (2011) in stereo-3d, perception"
-        }
-      ],
-      "citesInternal": [
-        "li2011-single-camera-panoramic"
-      ],
+      "relations": [],
+      "citesInternal": [],
       "isOwnWork": false,
       "readingNoteId": null,
       "zmxLensId": null,
@@ -5127,16 +3807,10 @@
           "targetId": "huang2012-design-of-panoramic",
           "type": "extends",
           "note": "Builds on Zhi Huang (2012) in classic-theory"
-        },
-        {
-          "targetId": "li2011-single-camera-panoramic",
-          "type": "extends",
-          "note": "Builds on Weiming Li (2011) in classic-theory"
         }
       ],
       "citesInternal": [
-        "huang2012-design-of-panoramic",
-        "li2011-single-camera-panoramic"
+        "huang2012-design-of-panoramic"
       ],
       "isOwnWork": false,
       "readingNoteId": null,
@@ -7390,17 +6064,11 @@
           "targetId": "matthys1991-endoscopic-measurement-using",
           "type": "solves",
           "note": "Builds on Donald R. Matthys (1991) in athermal, infrared-multispectral"
-        },
-        {
-          "targetId": "spencer2007-optical-design-of",
-          "type": "extends",
-          "note": "Builds on Harvey M. Spencer (2007) in athermal, infrared-multispectral"
         }
       ],
       "citesInternal": [
         "huang2012-design-of-panoramic",
-        "matthys1991-endoscopic-measurement-using",
-        "spencer2007-optical-design-of"
+        "matthys1991-endoscopic-measurement-using"
       ],
       "isOwnWork": false,
       "readingNoteId": null,
@@ -8220,175 +6888,6 @@
       "zoteroCollections": [
         "01 综述与全景成像基础",
         "02 全景架构与系统设计"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
-      "id": "fan2019-design-of-a",
-      "zoteroKey": "R6GAGPHN",
-      "doi": "10.1364/ao.58.005311",
-      "url": "https://opg.optica.org/abstract.cfm?URI=ao-58-19-5311",
-      "patentNo": null,
-      "title": "Design of a simple fisheye lens",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Lirong Fan"
-        },
-        {
-          "name": "Lijun Lu"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "International Optical Inst.",
-          "normId": "intl-other",
-          "country": "US"
-        }
-      ],
-      "year": 2019,
-      "venue": "Applied Optics",
-      "venueNorm": "Applied Optics",
-      "venueType": "journal",
-      "language": "en",
-      "scope": "benchmark",
-      "abstract": null,
-      "digest": {
-        "zh": "围绕《Design of a simple fisheye lens》开展经典结构与像差理论研究，采用其他广角 / 鱼眼对标方案。",
-        "en": "Investigates Classic Architecture & Aberration Theory with Other / Fisheye Benchmark architecture."
-      },
-      "keywords": [
-        "Panoramic annular lens",
-        "Classic Architecture & Aberration Theory"
-      ],
-      "keywordsNorm": [
-        "aberration-theory"
-      ],
-      "architecture": "other",
-      "threads": [
-        "classic-theory"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "space"
-      ],
-      "paperType": "design",
-      "paradigm": "pure-optical",
-      "painPoints": [
-        "cost"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "zemax",
-        "codev"
-      ],
-      "specs": {
-        "thetaMin": 0,
-        "thetaMax": 90,
-        "azimuthFov": 360,
-        "efl": 15.0,
-        "fno": 3.5,
-        "ttl": 144.14,
-        "elementCount": 5,
-        "materials": [
-          {
-            "name": "N-LAK8",
-            "class": "glass"
-          },
-          {
-            "name": "N-SF5",
-            "class": "glass"
-          },
-          {
-            "name": "N-FK51A",
-            "class": "glass"
-          },
-          {
-            "name": "N-SF57",
-            "class": "glass"
-          }
-        ]
-      },
-      "specsMeta": {
-        "thetaMin": {
-          "src": "PDF p.3, Sec. 2; p.8, Fig. 12",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Benchmark 180° full-FOV fisheye lens (ω0 = 0°–90°)."
-        },
-        "thetaMax": {
-          "src": "PDF p.3, Sec. 2; p.4, Table 1; p.8, Fig. 12",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Half-FOV ω0 = 90° (2ω0 = 180°)."
-        },
-        "azimuthFov": {
-          "src": "PDF p.1, Sec. 1",
-          "method": "derived",
-          "confidence": "high",
-          "note": "Axially symmetric fisheye lens."
-        },
-        "efl": {
-          "src": "PDF p.4, Table 1",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Design requirement 15 ± 2 mm."
-        },
-        "fno": {
-          "src": "PDF p.4, Table 1; p.8, Sec. 4 & Fig. 12",
-          "method": "reported",
-          "confidence": "high"
-        },
-        "ttl": {
-          "src": "PDF p.8, Table 10",
-          "method": "derived",
-          "confidence": "high",
-          "note": "Sum of all axial thicknesses and spacings from Surface 1 to image plane in Table 10 (144.138 mm; Table 1 spec <=150 mm)."
-        },
-        "elementCount": {
-          "src": "PDF p.1, Abstract; p.8, Table 10",
-          "method": "reported",
-          "confidence": "high",
-          "note": "2 negative meniscus pre-group lenses + 3 post-group singlet lenses = 5 elements."
-        },
-        "materials": {
-          "src": "PDF p.3, Sec. 2; p.6, Sec. 3.B; p.8, Table 10",
-          "method": "reported",
-          "confidence": "high"
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的镜片数多 / 成本高问题。",
-          "en": "Addresses Element Count & Cost in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于其他广角 / 鱼眼对标与经典结构与像差理论策略。",
-          "en": "Applies Other / Fisheye Benchmark with Classic Architecture & Aberration Theory."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "11 鱼眼与超广角镜头"
       ],
       "review": {
         "status": "ai-draft",
@@ -9329,17 +7828,11 @@
           "targetId": "huang2017-design-of-a",
           "type": "extends",
           "note": "Builds on Yun-han Huang (2017) in classic-theory"
-        },
-        {
-          "targetId": "li2011-single-camera-panoramic",
-          "type": "extends",
-          "note": "Builds on Weiming Li (2011) in classic-theory"
         }
       ],
       "citesInternal": [
         "huang2012-design-of-panoramic",
         "huang2017-design-of-a",
-        "li2011-single-camera-panoramic",
         "luo2016-non-blind-area",
         "wang2015-design-of-panoramic",
         "zhou2016-comparison-of-two"
@@ -9527,161 +8020,6 @@
       "zoteroCollections": [
         "02 全景架构与系统设计",
         "06 小型化与轻量化"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
-      "id": "amani2020-dual-view-catadioptric",
-      "zoteroKey": "667WZ72R",
-      "doi": "10.1364/ao.400023",
-      "url": "https://opg.optica.org/abstract.cfm?URI=ao-59-25-7630",
-      "patentNo": null,
-      "title": "Dual-view catadioptric panoramic system based on even aspheric elements",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Alireza Amani"
-        },
-        {
-          "name": "Jian Bai",
-          "authorId": "bai-jian"
-        },
-        {
-          "name": "Xiao Huang"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "International Optical Inst.",
-          "normId": "intl-other",
-          "country": "US"
-        }
-      ],
-      "year": 2020,
-      "venue": "Applied Optics",
-      "venueNorm": "Applied Optics",
-      "venueType": "journal",
-      "language": "en",
-      "scope": "benchmark",
-      "abstract": "We propose a compact catadioptric imaging system based on even aspheric elements to solve some major limitations of conventional panoramic structure, such as field of view, blind spot, resolution, illumination, and less structure is introduced. The design includes a catadioptric front unit that is capable of providing a compression image of a panoramic scene and of relaying high-performance aspheric lenses to a decompression image. It is arranged to project two uncompressed images from two channels on a single sensor. Their optical paths do not interfere with each other, and there is no blind-spot image.",
-      "digest": {
-        "zh": "聚焦双通道与无盲区、自由曲面与 Q-type，采用分离式折反射全景架构。",
-        "en": "We propose a compact catadioptric imaging system based on even aspheric elements to solve some major limitations of conventional panoramic structure, such as field of view, blind spot, resolution, illumination, and less structure is introduced. The design incl"
-      },
-      "keywords": [
-        "Panoramic annular lens",
-        "Dual-Channel & Blind-Zone-Free",
-        "Freeform & Q-type Surfaces",
-        "Miniaturization & Lightweight"
-      ],
-      "keywordsNorm": [
-        "dual-channel",
-        "freeform-surface",
-        "compact-lightweight",
-        "blind-zone-free"
-      ],
-      "architecture": "pal-catadioptric-split",
-      "threads": [
-        "no-blind-zone",
-        "freeform",
-        "miniaturization"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "other"
-      ],
-      "paperType": "design",
-      "paradigm": "pure-optical",
-      "painPoints": [
-        "blind-zone",
-        "volume",
-        "distortion"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "unknown"
-      ],
-      "specs": {
-        "azimuthFov": 360,
-        "thetaMin": 40,
-        "thetaMax": 139,
-        "frontChannel": {
-          "thetaMax": 40
-        },
-        "efl": 0.433,
-        "imageHeight": 1.05
-      },
-      "specsMeta": {
-        "azimuthFov": {
-          "src": "Author abstract, DOI 10.1364/AO.400023",
-          "method": "reported",
-          "confidence": "high"
-        },
-        "thetaMin": {
-          "src": "Publisher Table 1, DOI 10.1364/AO.400023",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Panoramic channel 40°–139°; forward channel 0°–40°."
-        },
-        "thetaMax": {
-          "src": "Publisher Table 1, DOI 10.1364/AO.400023",
-          "method": "reported",
-          "confidence": "high"
-        },
-        "frontChannel": {
-          "src": "Publisher Table 1, DOI 10.1364/AO.400023",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Forward channel 0°–40°, EFL 0.417 mm."
-        },
-        "efl": {
-          "src": "Publisher Table 1, DOI 10.1364/AO.400023",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Panoramic channel EFL 0.433 mm."
-        },
-        "imageHeight": {
-          "src": "Publisher Table 1, DOI 10.1364/AO.400023",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Max image height 1.05 mm."
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的中心盲区、体积重量大、畸变与像质下降问题。",
-          "en": "Addresses Central Blind Zone, Size & Weight, Distortion & Aberration in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于分离式折反射全景与双通道与无盲区、自由曲面与 Q-type策略。",
-          "en": "Applies Split Catadioptric Panoramic with Dual-Channel & Blind-Zone-Free, Freeform & Q-type Surfaces."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "07 PAL非球面与自由曲面",
-        "02 全景架构与系统设计",
-        "03 多通道_立体与多维感知",
-        "10 其他折反射与全向架构"
       ],
       "review": {
         "status": "ai-draft",
@@ -9884,7 +8222,6 @@
         "cheng2016-design-of-an",
         "huang2012-design-of-panoramic",
         "huang2013-stray-light-analysis",
-        "li2011-single-camera-panoramic",
         "wang2015-design-of-panoramic",
         "wang2019-extremely-wide-angle",
         "zhou2016-comparison-of-two"
@@ -10284,11 +8621,6 @@
       },
       "relations": [
         {
-          "targetId": "amani2020-dual-view-catadioptric",
-          "type": "extends",
-          "note": "Builds on Alireza Amani (2020) in no-blind-zone, freeform"
-        },
-        {
           "targetId": "luo2016-non-blind-area",
           "type": "solves",
           "note": "Builds on Yujie Luo (2016) in no-blind-zone, freeform"
@@ -10300,7 +8632,6 @@
         }
       ],
       "citesInternal": [
-        "amani2020-dual-view-catadioptric",
         "luo2016-non-blind-area",
         "niu2007-design-of-a",
         "wang2015-design-of-a",
@@ -10703,115 +9034,6 @@
       "zoteroCollections": [
         "02 全景架构与系统设计",
         "08 PAL杂散光与鬼像"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
-      "id": "thibault2021-panoramic-lens-an",
-      "zoteroKey": "BUKK9NSW",
-      "doi": "10.1117/12.2603635",
-      "url": "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/12078/2603635/Panoramic-lens-an-historical-perspective--from-sky-lens-to/10.1117/12.2603635.full",
-      "patentNo": null,
-      "title": "Panoramic lens an historical perspective: from sky lens to consumer wide angle freeform optics",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Simon Thibault"
-        },
-        {
-          "name": "Richard N. Pfisterer"
-        },
-        {
-          "name": "Henning Rehn"
-        },
-        {
-          "name": "Simon Thibault"
-        },
-        {
-          "name": "Peter P. Clark"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "International Optical Inst.",
-          "normId": "intl-other",
-          "country": "US"
-        }
-      ],
-      "year": 2021,
-      "venue": "International Optical Design Conference 2021",
-      "venueNorm": "International Optical Design Conference 2021",
-      "venueType": "conference",
-      "language": "en",
-      "scope": "core",
-      "abstract": null,
-      "digest": {
-        "zh": "围绕《Panoramic lens an historical perspective: from sky lens to consumer wide angle freeform optics》开展自由曲面与 Q-type、经典结构与像差理论研究，采用自由曲面 / Q-type PAL方案。",
-        "en": "Investigates Freeform & Q-type Surfaces, Classic Architecture & Aberration Theory with Freeform / Q-type PAL architecture."
-      },
-      "keywords": [
-        "Panoramic annular lens",
-        "Freeform & Q-type Surfaces",
-        "Classic Architecture & Aberration Theory"
-      ],
-      "keywordsNorm": [
-        "freeform-surface",
-        "aberration-theory"
-      ],
-      "architecture": "pal-freeform",
-      "threads": [
-        "freeform",
-        "classic-theory"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "vr"
-      ],
-      "paperType": "review",
-      "paradigm": "pure-optical",
-      "painPoints": [
-        "distortion"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "unknown"
-      ],
-      "specs": {},
-      "specsMeta": {},
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的畸变与像质下降问题。",
-          "en": "Addresses Distortion & Aberration in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于自由曲面 / Q-type PAL与自由曲面与 Q-type、经典结构与像差理论策略。",
-          "en": "Applies Freeform / Q-type PAL with Freeform & Q-type Surfaces, Classic Architecture & Aberration Theory."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "02 全景架构与系统设计",
-        "01 综述与全景成像基础",
-        "07 PAL非球面与自由曲面"
       ],
       "review": {
         "status": "ai-draft",
@@ -11376,166 +9598,6 @@
       }
     },
     {
-      "id": "hao2022-ultra-wide-varifocal",
-      "zoteroKey": "A6IWITZ7",
-      "doi": "10.1364/prj.455331",
-      "url": "https://opg.optica.org/abstract.cfm?URI=prj-10-7-1543",
-      "patentNo": null,
-      "title": "Ultra-wide varifocal imaging with selectable region of interest capacity using alvarez lenses actuated by a dielectric elastomer",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Qun Hao"
-        },
-        {
-          "name": "Chuanxun Chen"
-        },
-        {
-          "name": "Jie Cao"
-        },
-        {
-          "name": "Zhikuo Li"
-        },
-        {
-          "name": "Yang Cheng"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "Beijing Institute of Technology",
-          "normId": "bit",
-          "country": "CN"
-        }
-      ],
-      "year": 2022,
-      "venue": "Photonics Research",
-      "venueNorm": "Photonics Research",
-      "venueType": "journal",
-      "language": "en",
-      "scope": "benchmark",
-      "abstract": "A remarkable feature of Alvarez lenses is that a wide focal length tuning range can be achieved using lateral displacement rather than commonly used axial translation, thus, reducing the overall length of varifocal imaging systems. Here, we present novel lens elements based on Alvarez lenses actuated by a dielectric elastomer (DE). The proposed lens elements are composed of the varifocal component and the scanning component. Based on the proposed lens elements, an imaging system is built to realize ultra-wide varifocal imaging with a selectable region of interest. The lens elements have a variable focus function based on an Alvarez lens structure and a DE actuator and a scanning function based on the DE-based four-quadrant actuators. The large deformation generated by the DE actuators permits the lateral displacement of the Alvarez lenses up to 1.145 mm. The focal length variation of the proposed varifocal component is up to 30.5 times, where the maximum focal length is 181 mm and the minimum focal length is 5.94 mm. The rise and fall times of the varifocal component are 160 ms and 295 ms, respectively. By applying different voltages on four-quadrant actuators, the scanning component allows the varifocal component to move in different directions and endows the varifocal component with a selectable region of interest imaging capability. The scanning range of the scanning component is 17.57°. The imaging resolution of the imaging system is approximately 181 lp/mm. The system developed in the current study has the potential to be used in consumer electronics, endoscopy, and microscopy in the future.",
-      "digest": {
-        "zh": "聚焦自由曲面与 Q-type、变焦与可变视场，采用其他广角 / 鱼眼对标架构。",
-        "en": "A remarkable feature of Alvarez lenses is that a wide focal length tuning range can be achieved using lateral displacement rather than commonly used axial translation, thus, reducing the overall length of varifocal imaging systems. Here, we present novel lens "
-      },
-      "keywords": [
-        "Panoramic annular lens",
-        "Freeform & Q-type Surfaces",
-        "Zoom & Variable FOV",
-        "Ultra-Wide FOV & Large Aperture"
-      ],
-      "keywordsNorm": [
-        "freeform-surface",
-        "zoom-variable-fov",
-        "ultra-wide-fov-large-aperture",
-        "ultra-wide-fov"
-      ],
-      "architecture": "other",
-      "threads": [
-        "freeform",
-        "zoom-focus",
-        "wide-fov-fast"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "endoscope",
-        "robot",
-        "vehicle"
-      ],
-      "paperType": "system",
-      "paradigm": "pure-optical",
-      "painPoints": [
-        "distortion"
-      ],
-      "manufacturing": [
-        "wafer-level"
-      ],
-      "designTools": [
-        "unknown"
-      ],
-      "specs": {
-        "efl": 5.94,
-        "eflRange": [
-          5.94,
-          181
-        ],
-        "zoomRatios": [
-          30.5
-        ],
-        "elementCount": 2,
-        "materials": [
-          {
-            "name": "Acrylic (PMMA)",
-            "class": "plastic"
-          }
-        ]
-      },
-      "specsMeta": {
-        "efl": {
-          "src": "PDF p.1 Abstract; p.5 Section 3; p.8 Conclusion",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Minimum measured focal length of DE-actuated Alvarez varifocal component (tuning range 5.94-181 mm, plus negative -181 to -5.94 mm)."
-        },
-        "eflRange": {
-          "src": "PDF p.1 Abstract; p.5 Section 3; p.8 Conclusion",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Measured positive focal length tuning range of Alvarez varifocal component."
-        },
-        "zoomRatios": {
-          "src": "PDF p.1 Abstract; p.5 Section 3; p.8 Conclusion",
-          "method": "reported",
-          "confidence": "high",
-          "note": "30.5x focal length variation (181 mm / 5.94 mm)."
-        },
-        "elementCount": {
-          "src": "PDF p.2-3, Section 2",
-          "method": "reported",
-          "confidence": "high",
-          "note": "2 complementary cubic-freeform Alvarez lens elements (6.0 mm diameter)."
-        },
-        "materials": {
-          "src": "PDF p.3, Section 2",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Alvarez lens elements diamond-turned from acrylic (n=1.47; n=1.49 on p.5)."
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的畸变与像质下降问题。",
-          "en": "Addresses Distortion & Aberration in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于其他广角 / 鱼眼对标与自由曲面与 Q-type、变焦与可变视场策略。",
-          "en": "Applies Other / Fisheye Benchmark with Freeform & Q-type Surfaces, Zoom & Variable FOV."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "04 变焦与可变视场"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
       "id": "johnson2022-multi-spectral-panoramic",
       "zoteroKey": "SV3S3TSK",
       "doi": "10.1117/12.2618003",
@@ -11916,11 +9978,6 @@
       },
       "relations": [
         {
-          "targetId": "fan2019-design-of-a",
-          "type": "extends",
-          "note": "Builds on Lirong Fan (2019) in stereo-3d"
-        },
-        {
           "targetId": "huang2012-design-of-panoramic",
           "type": "extends",
           "note": "Builds on Zhi Huang (2012) in stereo-3d"
@@ -11932,10 +9989,8 @@
         }
       ],
       "citesInternal": [
-        "fan2019-design-of-a",
         "huang2012-design-of-panoramic",
         "huang2013-stray-light-analysis",
-        "li2011-single-camera-panoramic",
         "ma2011-design-of-a",
         "matthys1991-endoscopic-measurement-using",
         "niu2007-design-of-a",
@@ -12441,11 +10496,6 @@
       },
       "relations": [
         {
-          "targetId": "amani2020-dual-view-catadioptric",
-          "type": "extends",
-          "note": "Builds on Alireza Amani (2020) in athermal, infrared-multispectral"
-        },
-        {
           "targetId": "luo2016-non-blind-area",
           "type": "extends",
           "note": "Builds on Yujie Luo (2016) in athermal, infrared-multispectral"
@@ -12457,7 +10507,6 @@
         }
       ],
       "citesInternal": [
-        "amani2020-dual-view-catadioptric",
         "luo2016-non-blind-area",
         "ma2011-design-of-a",
         "wang2014-design-of-vari",
@@ -12475,155 +10524,6 @@
         "02 全景架构与系统设计",
         "05 红外_多光谱与无热化全景",
         "06 小型化与轻量化"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
-      "id": "hu2023-ultra-wide-angle",
-      "zoteroKey": "ZZZAVQAE",
-      "doi": "10.1117/12.2686361",
-      "url": "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/12765/2686361/Ultra-wide-angle-metalens-design-with-ray-based-and-wave/10.1117/12.2686361.full",
-      "patentNo": null,
-      "title": "Ultra-wide angle metalens design with ray-based and wave-based tools",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Richard L.C. Hu"
-        },
-        {
-          "name": "Yijun Ding"
-        },
-        {
-          "name": "Rengmao Wu"
-        },
-        {
-          "name": "Yongtian Wang"
-        },
-        {
-          "name": "Tina E. Kidger"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "International Optical Inst.",
-          "normId": "intl-other",
-          "country": "US"
-        }
-      ],
-      "year": 2023,
-      "venue": "Optical Design and Testing XIII",
-      "venueNorm": "Proceedings of SPIE",
-      "venueType": "conference",
-      "language": "en",
-      "scope": "benchmark",
-      "abstract": "Designing a metalens of millimeter scale or larger is challenging. We demonstrate how to combine a ray-based automatic design tool with a wave-based inverse design tool to design a mm-size ultra-wide angle metalens imaging system.",
-      "digest": {
-        "zh": "聚焦超表面与衍射混合、超大视场与大孔径，采用其他广角 / 鱼眼对标架构。",
-        "en": "Designing a metalens of millimeter scale or larger is challenging. We demonstrate how to combine a ray-based automatic design tool with a wave-based inverse design tool to design a mm-size ultra-wide angle metalens imaging system."
-      },
-      "keywords": [
-        "Metalens",
-        "Metasurface",
-        "mm-size Metalens Design",
-        "ray-based approach",
-        "wave-based approach",
-        "design tool"
-      ],
-      "keywordsNorm": [
-        "metasurface",
-        "ray-based-approach",
-        "wave-based-approach",
-        "design-tool",
-        "doe",
-        "ultra-wide-fov"
-      ],
-      "architecture": "other",
-      "threads": [
-        "meta-doe",
-        "wide-fov-fast"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "other"
-      ],
-      "paperType": "design",
-      "paradigm": "pure-optical",
-      "painPoints": [
-        "distortion"
-      ],
-      "manufacturing": [
-        "wafer-level"
-      ],
-      "designTools": [
-        "codev"
-      ],
-      "specs": {
-        "thetaMin": 0,
-        "thetaMax": 85,
-        "elementCount": 1,
-        "materials": [
-          {
-            "name": "SiO2",
-            "class": "glass"
-          }
-        ]
-      },
-      "specsMeta": {
-        "thetaMin": {
-          "src": "PDF p.3, Fig. 3",
-          "method": "reported",
-          "confidence": "high",
-          "note": "On-axis to 85° half-FOV (170° full FOV) metalens benchmark."
-        },
-        "thetaMax": {
-          "src": "PDF p.2 Section 1 & Fig. 1; p.3 Fig. 3",
-          "method": "reported",
-          "confidence": "high",
-          "note": "85° half-FOV in air (170° full FOV)."
-        },
-        "elementCount": {
-          "src": "PDF p.2, Section 1-2",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Single 1-mm-diameter metasurface metalens (scaled to 400 um for FDTD validation)."
-        },
-        "materials": {
-          "src": "PDF p.2, Section 2",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Hexagonal nano-pillar array on SiO2 substrate."
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的畸变与像质下降问题。",
-          "en": "Addresses Distortion & Aberration in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于其他广角 / 鱼眼对标与超表面与衍射混合、超大视场与大孔径策略。",
-          "en": "Applies Other / Fisheye Benchmark with Metasurface & DOE Hybrid, Ultra-Wide FOV & Large Aperture."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "11 鱼眼与超广角镜头"
       ],
       "review": {
         "status": "ai-draft",
@@ -12827,11 +10727,6 @@
       },
       "relations": [
         {
-          "targetId": "amani2020-dual-view-catadioptric",
-          "type": "extends",
-          "note": "Builds on Alireza Amani (2020) in tolerance-stray, wide-fov-fast"
-        },
-        {
           "targetId": "cheng2016-design-of-an",
           "type": "extends",
           "note": "Builds on Dewen Cheng (2016) in tolerance-stray, wide-fov-fast"
@@ -12843,7 +10738,6 @@
         }
       ],
       "citesInternal": [
-        "amani2020-dual-view-catadioptric",
         "cheng2016-design-of-an",
         "gao2021-design-of-a",
         "gao2022-compact-and-lightweight",
@@ -13156,11 +11050,6 @@
       },
       "relations": [
         {
-          "targetId": "amani2020-dual-view-catadioptric",
-          "type": "extends",
-          "note": "Builds on Alireza Amani (2020) in tolerance-stray, wide-fov-fast"
-        },
-        {
           "targetId": "gao2021-design-of-a",
           "type": "extends",
           "note": "Builds on Shaohua Gao (2021) in tolerance-stray, wide-fov-fast"
@@ -13172,7 +11061,6 @@
         }
       ],
       "citesInternal": [
-        "amani2020-dual-view-catadioptric",
         "gao2021-design-of-a",
         "gao2022-compact-and-lightweight",
         "gao2022-review-on-panoramic",
@@ -13411,11 +11299,6 @@
       },
       "relations": [
         {
-          "targetId": "amani2020-dual-view-catadioptric",
-          "type": "extends",
-          "note": "Builds on Alireza Amani (2020) in athermal, infrared-multispectral"
-        },
-        {
           "targetId": "gao2021-design-of-a",
           "type": "extends",
           "note": "Builds on Shaohua Gao (2021) in athermal, infrared-multispectral"
@@ -13427,7 +11310,6 @@
         }
       ],
       "citesInternal": [
-        "amani2020-dual-view-catadioptric",
         "gao2021-design-of-a",
         "gao2022-review-on-panoramic",
         "huang2017-design-of-a",
@@ -13663,7 +11545,6 @@
         "huang2012-design-of-panoramic",
         "huang2013-stray-light-analysis",
         "huang2017-design-of-a",
-        "li2011-single-camera-panoramic",
         "luo2016-non-blind-area",
         "ma2011-design-of-a",
         "matthys1991-endoscopic-measurement-using",
@@ -13892,7 +11773,6 @@
         "huang2012-design-of-panoramic",
         "huang2013-stray-light-analysis",
         "huang2017-design-of-a",
-        "li2011-single-camera-panoramic",
         "luo2016-non-blind-area",
         "ma2011-design-of-a",
         "matthys1991-endoscopic-measurement-using",
@@ -14969,218 +12849,6 @@
       }
     },
     {
-      "id": "keselman2024-whats-the-best",
-      "zoteroKey": "6HGFZL9U",
-      "doi": null,
-      "url": "https://scholar.google.com/scholar?q=What’s the best lens for stereo? An exploration of lens models and their stereos",
-      "patentNo": null,
-      "title": "What’s the best lens for stereo? An exploration of lens models and their stereoscopic depth performance",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Leonid Keselman"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "International Optical Inst.",
-          "normId": "intl-other",
-          "country": "US"
-        }
-      ],
-      "year": 2024,
-      "venue": "Conference / Proceedings",
-      "venueNorm": "Proceedings of SPIE",
-      "venueType": "journal",
-      "language": "en",
-      "scope": "core",
-      "abstract": "We introduce the use of various projection functions in the analysis of stereoscopic depth sensors. Through these methods, we are able to design stereo systems which are not bound by traditional quadratic depth error. Additionally, we demonstrate how existing correspondence algorithms can be modiﬁed to handle these lens designs. In addition, we can construct lens projection models which are more suited to natural lens designs, and build stereo systems with minimal re-sampling errors. This also allows us to construct wide-angler stereoscopic systems than previously possible, without signiﬁcant re-sampling or sacriﬁcing accuracy.",
-      "digest": {
-        "zh": "聚焦经典结构与像差理论，采用经典单块 PAL / FCP架构，主要光学指标：F/5.6。",
-        "en": "We introduce the use of various projection functions in the analysis of stereoscopic depth sensors. Through these methods, we are able to design stereo systems which are not bound by traditional quadratic depth error."
-      },
-      "keywords": [
-        "Panoramic annular lens",
-        "Classic Architecture & Aberration Theory"
-      ],
-      "keywordsNorm": [
-        "aberration-theory"
-      ],
-      "architecture": "fcp-classic",
-      "threads": [
-        "classic-theory"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "vehicle",
-        "security",
-        "metrology"
-      ],
-      "paperType": "review",
-      "paradigm": "pure-optical",
-      "painPoints": [
-        "task-performance"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "unknown"
-      ],
-      "specs": {},
-      "specsMeta": {},
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的下游感知任务适配问题。",
-          "en": "Addresses Downstream Perception Gap in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于经典单块 PAL / FCP与经典结构与像差理论策略，主要光学指标：F/5.6。",
-          "en": "Applies Classic Monolithic PAL / FCP with Classic Architecture & Aberration Theory; key specs: F/5.6."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "01 综述与全景成像基础"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
-      "id": "li2024-structural-optical-design",
-      "zoteroKey": "NQ7J2GMX",
-      "doi": "10.1016/j.optcom.2023.130022",
-      "url": "https://www.sciencedirect.com/science/article/abs/pii/S0030401823007708",
-      "patentNo": null,
-      "title": "Structural optical design of multi-group, high zoom ratio optical systems",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Hao Li"
-        },
-        {
-          "name": "Haihong Chen"
-        },
-        {
-          "name": "Xingxin Li"
-        },
-        {
-          "name": "Haiping Song"
-        },
-        {
-          "name": "Dong Wang"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "International Optical Inst.",
-          "normId": "intl-other",
-          "country": "US"
-        }
-      ],
-      "year": 2024,
-      "venue": "Optics Communications",
-      "venueNorm": "Optics Communications",
-      "venueType": "journal",
-      "language": "en",
-      "scope": "benchmark",
-      "abstract": null,
-      "digest": {
-        "zh": "围绕《Structural optical design of multi-group, high zoom ratio optical systems》开展变焦与可变视场研究，采用其他广角 / 鱼眼对标方案。",
-        "en": "Investigates Zoom & Variable FOV with Other / Fisheye Benchmark architecture."
-      },
-      "keywords": [
-        "强化学习光学设计",
-        "全文待获取",
-        "文献编号:E05"
-      ],
-      "keywordsNorm": [
-        "e05",
-        "zoom-variable-fov"
-      ],
-      "architecture": "other",
-      "threads": [
-        "zoom-focus"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "other"
-      ],
-      "paperType": "design",
-      "paradigm": "pure-optical",
-      "painPoints": [
-        "distortion"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "unknown"
-      ],
-      "specs": {
-        "zoomRatios": [
-          20,
-          35
-        ]
-      },
-      "specsMeta": {
-        "zoomRatios": {
-          "src": "Publisher abstract, DOI 10.1016/j.optcom.2023.130022",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Two designs: 4-group 20x and 5-group 35x."
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的畸变与像质下降问题。",
-          "en": "Addresses Distortion & Aberration in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于其他广角 / 鱼眼对标与变焦与可变视场策略。",
-          "en": "Applies Other / Fisheye Benchmark with Zoom & Variable FOV."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "04 变焦与可变视场"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
       "id": "liao2024-real-time-ghost",
       "zoteroKey": "87LSFC57",
       "doi": "10.1364/oe.525648",
@@ -15533,11 +13201,6 @@
       },
       "relations": [
         {
-          "targetId": "amani2020-dual-view-catadioptric",
-          "type": "extends",
-          "note": "Builds on Alireza Amani (2020) in zoom-focus"
-        },
-        {
           "targetId": "wang2015-design-of-panoramic",
           "type": "extends",
           "note": "Builds on Junhua Wang (2015) in zoom-focus"
@@ -15549,7 +13212,6 @@
         }
       ],
       "citesInternal": [
-        "amani2020-dual-view-catadioptric",
         "wang2015-design-of-panoramic",
         "wang2021-design-of-a",
         "wang2022-design-of-stereo"
@@ -15772,24 +13434,12 @@
       },
       "relations": [
         {
-          "targetId": "amani2020-dual-view-catadioptric",
-          "type": "extends",
-          "note": "Builds on Alireza Amani (2020) in no-blind-zone, miniaturization"
-        },
-        {
-          "targetId": "fan2019-design-of-a",
-          "type": "extends",
-          "note": "Builds on Lirong Fan (2019) in no-blind-zone, miniaturization"
-        },
-        {
           "targetId": "gao2021-design-of-a",
           "type": "solves",
           "note": "Builds on Shaohua Gao (2021) in no-blind-zone, miniaturization"
         }
       ],
       "citesInternal": [
-        "amani2020-dual-view-catadioptric",
-        "fan2019-design-of-a",
         "gao2021-design-of-a",
         "gao2022-compact-and-lightweight",
         "gao2022-review-on-panoramic",
@@ -16468,17 +14118,11 @@
           "targetId": "gao2022-review-on-panoramic",
           "type": "extends",
           "note": "Builds on Shaohua Gao (2022) in infrared-multispectral, miniaturization"
-        },
-        {
-          "targetId": "li2011-single-camera-panoramic",
-          "type": "extends",
-          "note": "Builds on Weiming Li (2011) in infrared-multispectral, miniaturization"
         }
       ],
       "citesInternal": [
         "gao2022-compact-and-lightweight",
         "gao2022-review-on-panoramic",
-        "li2011-single-camera-panoramic",
         "wang2015-design-of-panoramic",
         "zhou2020-design-and-implementation"
       ],
@@ -16952,351 +14596,6 @@
       }
     },
     {
-      "id": "lin2025-ultra-wide-angle",
-      "zoteroKey": "T3XMCL6U",
-      "doi": "10.1117/12.3072257",
-      "url": "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/13596/3072257/Ultra-wide-angle-optical-lens-design-for-spaceborne-applications/10.1117/12.3072257.full",
-      "patentNo": null,
-      "title": "Ultra-wide angle optical lens design for spaceborne applications",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Sheng-Feng Lin"
-        },
-        {
-          "name": "Shih-Fang Liao"
-        },
-        {
-          "name": "Wei-Hsun Cheng"
-        },
-        {
-          "name": "Jessica DeGroote Nelson"
-        },
-        {
-          "name": "Ching-Cherng Sun"
-        },
-        {
-          "name": "Simon Thibault"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "International Optical Inst.",
-          "normId": "intl-other",
-          "country": "US"
-        }
-      ],
-      "year": 2025,
-      "venue": "Current Developments in Lens Design and Optical Engineering XXVI",
-      "venueNorm": "Optical Engineering",
-      "venueType": "conference",
-      "language": "en",
-      "scope": "benchmark",
-      "abstract": "This paper presents the optical design and performance evaluation of a compact ultra-wide-angle, pan-focus lens system optimized for spaceborne imaging platforms such as CubeSats and small satellites. Motivated by increasing demands for ultra-wide field-of-view (FOV), high-resolution optical sensors in support of space domain awareness, hazard detection, and real-time situational monitoring, the proposed system features a novel configuration derived from a Super-Anguloninspired retrofocus lens type in combination with field lens element of architecture. The design integrates radiation hardness glass elements, a symmetrical multi-group layout, and avoids cemented and aspherical surfaces to ensure resilience under space environment constraints. The optical system achieves a diagonal FOV greater than 90∞ with a fnumber of approximately 4.0 and an effective focal length of 8 mm. Performance metrics include modulation transfer function (MTF) values exceeding 0.3 at 91 lp/mm across the entire field, distortion below ±1%, and minimal residual aberrations. The design meets the strict optical and mechanical requirements for compact satellite deployment and represents a high-performance imaging solution for next-generation spaceborne applications.",
-      "digest": {
-        "zh": "聚焦小型化与轻量化、消色差与复消色差，采用其他广角 / 鱼眼对标架构。",
-        "en": "This paper presents the optical design and performance evaluation of a compact ultra-wide-angle, pan-focus lens system optimized for spaceborne imaging platforms such as CubeSats and small satellites. Motivated by increasing demands for ultra-wide field-of-vie"
-      },
-      "keywords": [
-        "optical lens design",
-        "radiation shielding",
-        "spaceborne camera instruments",
-        "radiation hardness"
-      ],
-      "keywordsNorm": [
-        "optical-lens-design",
-        "radiation-shielding",
-        "spaceborne-camera-instruments",
-        "radiation-hardness",
-        "compact-lightweight",
-        "achromatization",
-        "ultra-wide-fov",
-        "aberration-theory"
-      ],
-      "architecture": "other",
-      "threads": [
-        "miniaturization",
-        "achromat",
-        "wide-fov-fast",
-        "classic-theory"
-      ],
-      "spectrum": [
-        "nir"
-      ],
-      "applications": [
-        "space",
-        "security"
-      ],
-      "paperType": "theory",
-      "paradigm": "pure-optical",
-      "painPoints": [
-        "volume",
-        "distortion",
-        "resolution"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "codev"
-      ],
-      "specs": {
-        "thetaMin": 0,
-        "thetaMax": 45.5,
-        "fno": 4,
-        "efl": 8.0,
-        "ttl": 71.7,
-        "imageHeight": 7.95,
-        "elementCount": 12,
-        "distortion": 1.0,
-        "distortionModel": "rectilinear",
-        "mtf": {
-          "value": 0.3,
-          "freq": 91,
-          "field": "all",
-          "condition": ">0.3 across entire field (0°–45.5°)"
-        },
-        "materials": [
-          {
-            "name": "Optical Glass",
-            "class": "glass"
-          }
-        ]
-      },
-      "specsMeta": {
-        "thetaMin": {
-          "src": "PDF p.5 Section 4, Fig. 3",
-          "method": "reported",
-          "confidence": "high",
-          "note": "On-axis field F1 = 0°."
-        },
-        "thetaMax": {
-          "src": "PDF p.5 Section 4, Fig. 3; p.6 Fig. 4",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Maximum evaluated diagonal half-FOV is 45.5° (full diagonal FOV >90°; Conclusion mentions up to 91.5°)."
-        },
-        "fno": {
-          "src": "PDF p.1 Abstract; p.2 Table 1",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Approximate design value (~4.0)."
-        },
-        "efl": {
-          "src": "PDF p.1 Abstract; p.2 Table 1",
-          "method": "reported",
-          "confidence": "high"
-        },
-        "ttl": {
-          "src": "PDF p.5 Section 3",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Achieved total optical length 71.7 mm (within ≤80 mm spec in Table 1)."
-        },
-        "imageHeight": {
-          "src": "PDF p.2 Table 1; p.3 Section 2",
-          "method": "derived",
-          "confidence": "high",
-          "note": "Derived as half of 15.9 mm active CIS diagonal."
-        },
-        "elementCount": {
-          "src": "PDF p.4 Section 3; p.6 Section 5",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Twelve uncemented spherical refractive elements (front element is radiation-hardened optical glass)."
-        },
-        "distortion": {
-          "src": "PDF p.1 Abstract; p.6 Section 4 & 5, Fig. 4(c)",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Within ±1% across full field up to 45.5° half-FOV."
-        },
-        "distortionModel": {
-          "src": "PDF p.2 Section 2",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Rectilinear projection (EFL = ImageHeight / [2·tan(FOV/2)])."
-        },
-        "mtf": {
-          "src": "PDF p.1 Abstract; p.5 Section 4, Fig. 3(a); p.6 Section 5",
-          "method": "reported",
-          "confidence": "high"
-        },
-        "materials": {
-          "src": "PDF p.1 Abstract; p.5 Section 3",
-          "method": "reported",
-          "confidence": "medium",
-          "note": "Radiation-hardened optical glass front element and refractive optical glass elements; specific catalog codes not listed."
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的体积重量大、畸变与像质下降、分辨率 / 空间带宽积问题。",
-          "en": "Addresses Size & Weight, Distortion & Aberration, Resolution & MTF in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于其他广角 / 鱼眼对标与小型化与轻量化、消色差与复消色差策略。",
-          "en": "Applies Other / Fisheye Benchmark with Miniaturization & Lightweight, Achromatization & Broadband."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "11 鱼眼与超广角镜头"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
-      "id": "liu2025-learned-binocular-encoding",
-      "zoteroKey": "BT39XTIZ",
-      "doi": "10.1109/cvpr52734.2025.01476",
-      "url": "https://openaccess.thecvf.com/content/CVPR2025/html/Liu_Learned_Binocular-Encoding_Optics_for_RGBD_Imaging_Using_Joint_Stereo_and_CVPR_2025_paper.html",
-      "patentNo": null,
-      "title": "Learned binocular-encoding optics for RGBD imaging using joint stereo and focus cues",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Yuhui Liu"
-        },
-        {
-          "name": "Liangxun Ou"
-        },
-        {
-          "name": "Qiang Fu"
-        },
-        {
-          "name": "Hadi Amata"
-        },
-        {
-          "name": "Wolfgang Heidrich"
-        },
-        {
-          "name": "Yifan Peng"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "Japanese Inst. / Industry",
-          "normId": "jp-inst",
-          "country": "JP"
-        }
-      ],
-      "year": 2025,
-      "venue": "2025 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
-      "venueNorm": "IEEE/CVF CVPR",
-      "venueType": "conference",
-      "language": "en",
-      "scope": "benchmark",
-      "abstract": null,
-      "digest": {
-        "zh": "围绕《Learned binocular-encoding optics for RGBD imaging using joint stereo and focus cues》开展立体全景与三维测量研究，采用其他广角 / 鱼眼对标方案。",
-        "en": "Investigates Stereo Panoramic & 3D Metrology with Other / Fisheye Benchmark architecture."
-      },
-      "keywords": [
-        "强化学习光学设计",
-        "文献编号:D07"
-      ],
-      "keywordsNorm": [
-        "d07",
-        "stereo-3d"
-      ],
-      "architecture": "other",
-      "threads": [
-        "stereo-3d"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "metrology"
-      ],
-      "paperType": "design",
-      "paradigm": "co-design",
-      "painPoints": [
-        "task-performance"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "differentiable"
-      ],
-      "specs": {
-        "efl": 35,
-        "fno": 8.18,
-        "materials": [
-          {
-            "name": "Fused Silica",
-            "class": "glass"
-          }
-        ]
-      },
-      "specsMeta": {
-        "efl": {
-          "src": "PDF p.2 Section A.3; p.8 Section D.2 (Supplementary Material)",
-          "method": "reported",
-          "confidence": "high",
-          "note": "35 mm Nikon f/2D camera lens per binocular channel (textFile is Supplementary Material)."
-        },
-        "fno": {
-          "src": "PDF p.8 Section D.2 (Supplementary Material)",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Equivalent working F-number of prototype with 4.41 mm DOE positioned at the aperture plane (ME→A = 0.97); simulation in Section A.3 uses F/8."
-        },
-        "materials": {
-          "src": "PDF p.5 Fig. 4; p.6 Section D.1 (Supplementary Material)",
-          "method": "reported",
-          "confidence": "high",
-          "note": "16-level DOE fabricated on a 4-inch fused silica wafer."
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的下游感知任务适配问题。",
-          "en": "Addresses Downstream Perception Gap in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于其他广角 / 鱼眼对标与立体全景与三维测量策略。",
-          "en": "Applies Other / Fisheye Benchmark with Stereo Panoramic & 3D Metrology."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "03 多通道_立体与多维感知"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
-      }
-    },
-    {
       "id": "pan2025-design-of-a",
       "zoteroKey": "UJUPT926",
       "doi": "10.1364/oe.564513",
@@ -17498,7 +14797,6 @@
         "huang2012-design-of-panoramic",
         "huang2013-stray-light-analysis",
         "ke2023-ultra-wide-angle",
-        "li2011-single-camera-panoramic",
         "liao2023-general-design-algorithm",
         "luo2016-non-blind-area",
         "matthys1991-endoscopic-measurement-using",
@@ -17947,11 +15245,6 @@
       },
       "relations": [
         {
-          "targetId": "amani2020-dual-view-catadioptric",
-          "type": "extends",
-          "note": "Builds on Alireza Amani (2020) in no-blind-zone, wide-fov-fast"
-        },
-        {
           "targetId": "gao2022-review-on-panoramic",
           "type": "extends",
           "note": "Builds on Shaohua Gao (2022) in no-blind-zone, wide-fov-fast"
@@ -17963,7 +15256,6 @@
         }
       ],
       "citesInternal": [
-        "amani2020-dual-view-catadioptric",
         "gao2022-review-on-panoramic",
         "huang2017-design-of-a",
         "liu2016-design-of-high",
@@ -18173,205 +15465,6 @@
         "status": "ai-draft",
         "reviewedAt": "2026-12-02",
         "note": "Previously human-checked record. Front-channel removal and revised MTF provenance await confirmation."
-      }
-    },
-    {
-      "id": "zhang2026-zoom-lens-structure",
-      "zoteroKey": "BWMEPNMM",
-      "doi": "10.1016/j.rineng.2026.112408",
-      "url": "https://www.sciencedirect.com/science/article/pii/S2590123026034262",
-      "patentNo": null,
-      "title": "Zoom lens structure search with differentiable ray tracing",
-      "titleZh": null,
-      "authors": [
-        {
-          "name": "Wenguan Zhang"
-        },
-        {
-          "name": "Tuo Sun"
-        },
-        {
-          "name": "Xiangang Gao"
-        },
-        {
-          "name": "Jiajian He"
-        },
-        {
-          "name": "Qirun Zhang"
-        },
-        {
-          "name": "Huajun Feng"
-        },
-        {
-          "name": "Zhihai Xu"
-        },
-        {
-          "name": "Yueting Chen"
-        },
-        {
-          "name": "Shiqi Chen"
-        },
-        {
-          "name": "Qi Li"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "Zhejiang University",
-          "normId": "zju",
-          "country": "CN"
-        }
-      ],
-      "year": 2026,
-      "venue": "Results in Engineering",
-      "venueNorm": "Results in Engineering",
-      "venueType": "journal",
-      "language": "en",
-      "scope": "benchmark",
-      "abstract": null,
-      "digest": {
-        "zh": "围绕《Zoom lens structure search with differentiable ray tracing》开展变焦与可变视场、计算成像与端到端研究，采用其他广角 / 鱼眼对标方案，主要光学指标：F/2.5。",
-        "en": "Investigates Zoom & Variable FOV, Computational Imaging & Co-Design with Other / Fisheye Benchmark architecture; key specs: F/2.5."
-      },
-      "keywords": [
-        "强化学习光学设计",
-        "全文待获取",
-        "文献编号:C12",
-        "Zoom lens design"
-      ],
-      "keywordsNorm": [
-        "c12",
-        "zoom-variable-fov",
-        "computational-imaging"
-      ],
-      "architecture": "other",
-      "threads": [
-        "zoom-focus",
-        "computational"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "endoscope",
-        "robot",
-        "space"
-      ],
-      "paperType": "design",
-      "paradigm": "co-design",
-      "painPoints": [
-        "distortion"
-      ],
-      "manufacturing": [
-        "unknown"
-      ],
-      "designTools": [
-        "zemax",
-        "codev",
-        "differentiable",
-        "custom-code"
-      ],
-      "specs": {
-        "thetaMin": 0,
-        "thetaMax": 21.8,
-        "zoomRatios": [
-          2,
-          4,
-          7,
-          10,
-          20
-        ],
-        "eflRange": [
-          5,
-          100
-        ],
-        "fnoRange": [
-          3,
-          6
-        ],
-        "elementCount": 15,
-        "materials": [
-          {
-            "name": "Optical Glass",
-            "class": "glass"
-          }
-        ]
-      },
-      "specsMeta": {
-        "thetaMin": {
-          "src": "PDF p.10 Section 4.1",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Normalized fields 0, 0.5, 0.707, 1."
-        },
-        "thetaMax": {
-          "src": "PDF p.11 Table 4",
-          "method": "derived",
-          "confidence": "high",
-          "note": "Wide-angle half-FOV of the 20× zoom system (43.6° / 2 = 21.8°; telephoto full FOV is 2.3°, half-FOV 1.15°, consistent with y_M = f·tan(theta) = 2.00 mm)."
-        },
-        "zoomRatios": {
-          "src": "PDF p.11 Table 4",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Five benchmark zoom specifications in main text (a 40× example is also mentioned in supplementary material)."
-        },
-        "eflRange": {
-          "src": "PDF p.11 Table 4, Section 4.3",
-          "method": "reported",
-          "confidence": "high",
-          "note": "20× zoom design specification (5.0–100.0 mm across 5 zoom configurations in Fig. 7)."
-        },
-        "fnoRange": {
-          "src": "PDF p.11 Table 4",
-          "method": "reported",
-          "confidence": "high",
-          "note": "20× zoom design specification (F/3.0–F/6.0)."
-        },
-        "elementCount": {
-          "src": "PDF p.11 Table 5",
-          "method": "derived",
-          "confidence": "high",
-          "note": "20× zoom design form SD|DS|DS|SDSD (5 singlets + 5 doublets = 15 all-spherical elements)."
-        },
-        "materials": {
-          "src": "PDF p.10 Section 4.3",
-          "method": "reported",
-          "confidence": "high",
-          "note": "Schott glass catalog used for all zoom lens designs."
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的畸变与像质下降问题。",
-          "en": "Addresses Distortion & Aberration in panoramic annular optical systems."
-        },
-        "innovation": {
-          "zh": "基于其他广角 / 鱼眼对标与变焦与可变视场、计算成像与端到端策略，主要光学指标：F/2.5。",
-          "en": "Applies Other / Fisheye Benchmark with Zoom & Variable FOV, Computational Imaging & Co-Design; key specs: F/2.5."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [
-        "li2024-structural-optical-design"
-      ],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "04 变焦与可变视场"
-      ],
-      "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
       }
     }
   ]

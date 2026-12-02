@@ -14,8 +14,14 @@
   "architectures": [
     {
       "id": "fcp-classic",
-      "label": { "zh": "经典单块 PAL / FCP", "en": "Classic Monolithic PAL / FCP" },
-      "short": { "zh": "经典单块", "en": "Classic PAL" },
+      "label": {
+        "zh": "经典单块 PAL / FCP",
+        "en": "Classic Monolithic PAL / FCP"
+      },
+      "short": {
+        "zh": "经典单块",
+        "en": "Classic PAL"
+      },
       "color": "#1f5f9e",
       "description": {
         "zh": "单个 PAL 块（两次折射 + 两次反射）+ 中继组，球面为主",
@@ -24,8 +30,14 @@
     },
     {
       "id": "pal-aspheric",
-      "label": { "zh": "非球面 PAL", "en": "Aspheric PAL" },
-      "short": { "zh": "非球面", "en": "Aspheric" },
+      "label": {
+        "zh": "非球面 PAL",
+        "en": "Aspheric PAL"
+      },
+      "short": {
+        "zh": "非球面",
+        "en": "Aspheric"
+      },
       "color": "#1b9e77",
       "description": {
         "zh": "PAL 块或中继组引入偶次/高次非球面以校正大视场像差与畸变",
@@ -34,8 +46,14 @@
     },
     {
       "id": "pal-freeform",
-      "label": { "zh": "自由曲面 / Q-type PAL", "en": "Freeform / Q-type PAL" },
-      "short": { "zh": "自由曲面", "en": "Freeform" },
+      "label": {
+        "zh": "自由曲面 / Q-type PAL",
+        "en": "Freeform / Q-type PAL"
+      },
+      "short": {
+        "zh": "自由曲面",
+        "en": "Freeform"
+      },
       "color": "#d95f02",
       "description": {
         "zh": "采用 Q-type 非球面、自由曲面或 XY 多项式等高自由度面型",
@@ -44,8 +62,14 @@
     },
     {
       "id": "pal-dual-channel",
-      "label": { "zh": "双通道 / 无盲区 PAL", "en": "Dual-Channel / Blind-Zone-Free PAL" },
-      "short": { "zh": "双通道无盲区", "en": "Dual-Channel" },
+      "label": {
+        "zh": "双通道 / 无盲区 PAL",
+        "en": "Dual-Channel / Blind-Zone-Free PAL"
+      },
+      "short": {
+        "zh": "双通道无盲区",
+        "en": "Dual-Channel"
+      },
       "color": "#7570b3",
       "description": {
         "zh": "增加前视通道或分视场复用，消除或显著减小中心盲区",
@@ -54,8 +78,14 @@
     },
     {
       "id": "pal-multi-block",
-      "label": { "zh": "多块 / 胶合 PAL 块", "en": "Multi-Block / Cemented PAL" },
-      "short": { "zh": "多块/胶合", "en": "Multi-Block" },
+      "label": {
+        "zh": "多块 / 胶合 PAL 块",
+        "en": "Multi-Block / Cemented PAL"
+      },
+      "short": {
+        "zh": "多块/胶合",
+        "en": "Multi-Block"
+      },
       "color": "#e7298a",
       "description": {
         "zh": "两块及以上 PAL 块、胶合 PAL 块或双折反头，用于消色差、立体或扩视场",
@@ -64,8 +94,14 @@
     },
     {
       "id": "pal-diffractive-meta",
-      "label": { "zh": "衍射 / 超表面混合 PAL", "en": "Diffractive / Meta-Hybrid PAL" },
-      "short": { "zh": "衍射/超表面", "en": "DOE / Meta" },
+      "label": {
+        "zh": "衍射 / 超表面混合 PAL",
+        "en": "Diffractive / Meta-Hybrid PAL"
+      },
+      "short": {
+        "zh": "衍射/超表面",
+        "en": "DOE / Meta"
+      },
       "color": "#66a61e",
       "description": {
         "zh": "引入二元衍射面（DOE）或超表面元件实现消色差、无热化或轻量化",
@@ -74,39 +110,28 @@
     },
     {
       "id": "pal-minimalist",
-      "label": { "zh": "极简 / 少片 PAL（计算成像）", "en": "Minimalist / Computational PAL" },
-      "short": { "zh": "极简计算", "en": "Minimalist" },
+      "label": {
+        "zh": "极简 / 少片 PAL（计算成像）",
+        "en": "Minimalist / Computational PAL"
+      },
+      "short": {
+        "zh": "极简计算",
+        "en": "Minimalist"
+      },
       "color": "#e6ab02",
       "description": {
         "zh": "光学端大幅精简镜片数，结合深度学习或端到端算法恢复像质",
         "en": "Drastically simplified optics paired with deep restoration or end-to-end co-design"
-      }
-    },
-    {
-      "id": "pal-catadioptric-split",
-      "label": { "zh": "分离式折反射全景", "en": "Split Catadioptric Panoramic" },
-      "short": { "zh": "分离折反射", "en": "Split Catadioptric" },
-      "color": "#a6761d",
-      "description": {
-        "zh": "反射镜与透镜分离的全向折反射系统（用于结构对标）",
-        "en": "Separated mirror-and-lens omnidirectional catadioptric systems (benchmark)"
-      }
-    },
-    {
-      "id": "other",
-      "label": { "zh": "其他广角 / 鱼眼对标", "en": "Other / Fisheye Benchmark" },
-      "short": { "zh": "其他/鱼眼", "en": "Other / Fisheye" },
-      "color": "#666666",
-      "description": {
-        "zh": "鱼眼、超广角或其他用于性能对标的全景架构",
-        "en": "Fisheye, ultra-wide-angle, or other panoramic architectures for benchmarking"
       }
     }
   ],
   "threads": [
     {
       "id": "classic-theory",
-      "label": { "zh": "经典结构与像差理论", "en": "Classic Architecture & Aberration Theory" },
+      "label": {
+        "zh": "经典结构与像差理论",
+        "en": "Classic Architecture & Aberration Theory"
+      },
       "color": "#1f5f9e",
       "summary": {
         "zh": "围绕平面圆柱投影（FCP）、PAL 块光焦度分配、匹兹瓦尔和校正、入瞳位置与像差分析展开的理论奠基脉络。",
@@ -119,7 +144,10 @@
     },
     {
       "id": "athermal",
-      "label": { "zh": "无热化设计", "en": "Athermalization" },
+      "label": {
+        "zh": "无热化设计",
+        "en": "Athermalization"
+      },
       "color": "#d95f02",
       "summary": {
         "zh": "面向宽温域（-40 °C ~ +80 °C）可见光及红外全景环带系统的光学被动、机械被动与折衍混合消热差演进脉络。",
@@ -132,7 +160,10 @@
     },
     {
       "id": "achromat",
-      "label": { "zh": "消色差与复消色差", "en": "Achromatization & Broadband" },
+      "label": {
+        "zh": "消色差与复消色差",
+        "en": "Achromatization & Broadband"
+      },
       "color": "#1b9e77",
       "summary": {
         "zh": "通过胶合 PAL 块、低色散玻璃组合、折衍混合与宽波段共焦优化抑制轴向与倍率色差。",
@@ -145,7 +176,10 @@
     },
     {
       "id": "no-blind-zone",
-      "label": { "zh": "双通道与无盲区", "en": "Dual-Channel & Blind-Zone-Free" },
+      "label": {
+        "zh": "双通道与无盲区",
+        "en": "Dual-Channel & Blind-Zone-Free"
+      },
       "color": "#7570b3",
       "summary": {
         "zh": "利用 PAL 块中心区域透射/偏振复用或前视子系统，实现 360°×(0°–θmax) 全向无盲区成像。",
@@ -158,7 +192,10 @@
     },
     {
       "id": "freeform",
-      "label": { "zh": "自由曲面与 Q-type", "en": "Freeform & Q-type Surfaces" },
+      "label": {
+        "zh": "自由曲面与 Q-type",
+        "en": "Freeform & Q-type Surfaces"
+      },
       "color": "#e7298a",
       "summary": {
         "zh": "将偶次非球面、Q-type 正交多项式及自由曲面引入 PAL 块与中继组，突破大视场/大孔径与小型化瓶颈。",
@@ -171,7 +208,10 @@
     },
     {
       "id": "wide-fov-fast",
-      "label": { "zh": "超大视场与大孔径", "en": "Ultra-Wide FOV & Large Aperture" },
+      "label": {
+        "zh": "超大视场与大孔径",
+        "en": "Ultra-Wide FOV & Large Aperture"
+      },
       "color": "#66a61e",
       "summary": {
         "zh": "面向超半球（Full FOV > 220°~280°）与大相对孔径（F/# ≤ 2.0）极限规格的结构创新与像差平衡。",
@@ -184,7 +224,10 @@
     },
     {
       "id": "infrared-multispectral",
-      "label": { "zh": "红外与多光谱", "en": "Infrared & Multispectral" },
+      "label": {
+        "zh": "红外与多光谱",
+        "en": "Infrared & Multispectral"
+      },
       "color": "#e6ab02",
       "summary": {
         "zh": "向 SWIR、MWIR、LWIR 及双波段共口径拓展，兼顾 100% 冷光阑匹配、硫系玻璃应用与宽温成像。",
@@ -197,7 +240,10 @@
     },
     {
       "id": "computational",
-      "label": { "zh": "计算成像与端到端", "en": "Computational Imaging & Co-Design" },
+      "label": {
+        "zh": "计算成像与端到端",
+        "en": "Computational Imaging & Co-Design"
+      },
       "color": "#a6761d",
       "summary": {
         "zh": "通过极简 PAL 光学端 + 深度复原网络（如 PAL-Restormer）、可微光线追迹与智能优化（RL/PSO）实现光学-算法联合设计。",
@@ -210,7 +256,10 @@
     },
     {
       "id": "meta-doe",
-      "label": { "zh": "超表面与衍射混合", "en": "Metasurface & DOE Hybrid" },
+      "label": {
+        "zh": "超表面与衍射混合",
+        "en": "Metasurface & DOE Hybrid"
+      },
       "color": "#2b8cbe",
       "summary": {
         "zh": "将二元衍射面或超表面引入全景成像链路，以负色散与相位自由度替代多片折射元件。",
@@ -223,7 +272,10 @@
     },
     {
       "id": "tolerance-stray",
-      "label": { "zh": "公差与杂散光", "en": "Tolerance & Stray Light" },
+      "label": {
+        "zh": "公差与杂散光",
+        "en": "Tolerance & Stray Light"
+      },
       "color": "#c51b7d",
       "summary": {
         "zh": "针对 PAL 块内部多次反射鬼像、直通杂散光、遮光罩/挡光环设计及加工装调敏感度开展的系统工程分析。",
@@ -236,7 +288,10 @@
     },
     {
       "id": "miniaturization",
-      "label": { "zh": "小型化与轻量化", "en": "Miniaturization & Lightweight" },
+      "label": {
+        "zh": "小型化与轻量化",
+        "en": "Miniaturization & Lightweight"
+      },
       "color": "#009e73",
       "summary": {
         "zh": "面向无人机、移动机器人、内窥镜与穿戴设备的紧凑短总长（低 TTL）、轻质量（< 30 g）与小口径 PAL 设计。",
@@ -249,7 +304,10 @@
     },
     {
       "id": "stereo-3d",
-      "label": { "zh": "立体全景与三维测量", "en": "Stereo Panoramic & 3D Metrology" },
+      "label": {
+        "zh": "立体全景与三维测量",
+        "en": "Stereo Panoramic & 3D Metrology"
+      },
       "color": "#56b4e9",
       "summary": {
         "zh": "通过双 PAL 块同轴堆叠、双通道视差或单镜头双视场实现 360° 全向立体测距与三维重建。",
@@ -262,7 +320,10 @@
     },
     {
       "id": "polarization",
-      "label": { "zh": "偏振全景", "en": "Polarization Panoramic" },
+      "label": {
+        "zh": "偏振全景",
+        "en": "Polarization Panoramic"
+      },
       "color": "#cc79a7",
       "summary": {
         "zh": "结合偏振分束、偏振复用通道或偏振敏感探测器，实现全向偏振成像或无盲区双通道复用。",
@@ -275,7 +336,10 @@
     },
     {
       "id": "zoom-focus",
-      "label": { "zh": "变焦与可变视场", "en": "Zoom & Variable FOV" },
+      "label": {
+        "zh": "变焦与可变视场",
+        "en": "Zoom & Variable FOV"
+      },
       "color": "#f0e442",
       "summary": {
         "zh": "通过移动中继组、液体透镜/Alvarez 元件或双构型切换实现全景环带视场或倍率动态可调。",
@@ -288,7 +352,10 @@
     },
     {
       "id": "fabrication-test",
-      "label": { "zh": "加工、装调与检测", "en": "Fabrication, Alignment & Testing" },
+      "label": {
+        "zh": "加工、装调与检测",
+        "en": "Fabrication, Alignment & Testing"
+      },
       "color": "#8c510a",
       "summary": {
         "zh": "PAL 块双面同轴加工、单点金刚石车削、注塑成型、干涉检测与全景镜头标定验证。",
@@ -301,7 +368,10 @@
     },
     {
       "id": "perception",
-      "label": { "zh": "全景感知与图像处理", "en": "Panoramic Perception & Unwrapping" },
+      "label": {
+        "zh": "全景感知与图像处理",
+        "en": "Panoramic Perception & Unwrapping"
+      },
       "color": "#0173b2",
       "summary": {
         "zh": "面向全景展开、标定、语义分割、深度估计、SLAM 与目标检测的算法与硬件协同研究。",
@@ -314,114 +384,710 @@
     }
   ],
   "spectrum": [
-    { "id": "vis", "label": { "zh": "可见光 (VIS)", "en": "VIS" }, "color": "#1f5f9e" },
-    { "id": "nir", "label": { "zh": "近红外 (NIR)", "en": "NIR" }, "color": "#1b9e77" },
-    { "id": "swir", "label": { "zh": "短波红外 (SWIR)", "en": "SWIR" }, "color": "#66a61e" },
-    { "id": "mwir", "label": { "zh": "中波红外 (MWIR)", "en": "MWIR" }, "color": "#e6ab02" },
-    { "id": "lwir", "label": { "zh": "长波红外 (LWIR)", "en": "LWIR" }, "color": "#d95f02" },
-    { "id": "uv", "label": { "zh": "紫外 (UV)", "en": "UV" }, "color": "#7570b3" },
-    { "id": "multi", "label": { "zh": "多波段 / 宽波段", "en": "Multi / Broadband" }, "color": "#e7298a" }
+    {
+      "id": "vis",
+      "label": {
+        "zh": "可见光 (VIS)",
+        "en": "VIS"
+      },
+      "color": "#1f5f9e"
+    },
+    {
+      "id": "nir",
+      "label": {
+        "zh": "近红外 (NIR)",
+        "en": "NIR"
+      },
+      "color": "#1b9e77"
+    },
+    {
+      "id": "swir",
+      "label": {
+        "zh": "短波红外 (SWIR)",
+        "en": "SWIR"
+      },
+      "color": "#66a61e"
+    },
+    {
+      "id": "mwir",
+      "label": {
+        "zh": "中波红外 (MWIR)",
+        "en": "MWIR"
+      },
+      "color": "#e6ab02"
+    },
+    {
+      "id": "lwir",
+      "label": {
+        "zh": "长波红外 (LWIR)",
+        "en": "LWIR"
+      },
+      "color": "#d95f02"
+    },
+    {
+      "id": "uv",
+      "label": {
+        "zh": "紫外 (UV)",
+        "en": "UV"
+      },
+      "color": "#7570b3"
+    },
+    {
+      "id": "multi",
+      "label": {
+        "zh": "多波段 / 宽波段",
+        "en": "Multi / Broadband"
+      },
+      "color": "#e7298a"
+    }
   ],
   "applications": [
-    { "id": "security", "label": { "zh": "安防监控", "en": "Security & Surveillance" }, "color": "#1f5f9e" },
-    { "id": "vehicle", "label": { "zh": "车载 / 自动驾驶", "en": "Automotive / ADAS" }, "color": "#d95f02" },
-    { "id": "robot", "label": { "zh": "机器人导航", "en": "Robotics & SLAM" }, "color": "#1b9e77" },
-    { "id": "uav", "label": { "zh": "无人机避障", "en": "UAV Sensing" }, "color": "#7570b3" },
-    { "id": "endoscope", "label": { "zh": "内窥 / 管道检测", "en": "Endoscopy & Pipe" }, "color": "#e7298a" },
-    { "id": "space", "label": { "zh": "空间 / 天文", "en": "Space & Astronomy" }, "color": "#66a61e" },
-    { "id": "military", "label": { "zh": "军事侦察预警", "en": "Defense & Warning" }, "color": "#a6761d" },
-    { "id": "vr", "label": { "zh": "VR / 全景摄影", "en": "VR & Panoramic Photo" }, "color": "#e6ab02" },
-    { "id": "metrology", "label": { "zh": "工业测量 / 3D", "en": "Metrology & 3D" }, "color": "#2b8cbe" },
-    { "id": "other", "label": { "zh": "通用 / 其他", "en": "General / Other" }, "color": "#666666" }
+    {
+      "id": "security",
+      "label": {
+        "zh": "安防监控",
+        "en": "Security & Surveillance"
+      },
+      "color": "#1f5f9e"
+    },
+    {
+      "id": "vehicle",
+      "label": {
+        "zh": "车载 / 自动驾驶",
+        "en": "Automotive / ADAS"
+      },
+      "color": "#d95f02"
+    },
+    {
+      "id": "robot",
+      "label": {
+        "zh": "机器人导航",
+        "en": "Robotics & SLAM"
+      },
+      "color": "#1b9e77"
+    },
+    {
+      "id": "uav",
+      "label": {
+        "zh": "无人机避障",
+        "en": "UAV Sensing"
+      },
+      "color": "#7570b3"
+    },
+    {
+      "id": "endoscope",
+      "label": {
+        "zh": "内窥 / 管道检测",
+        "en": "Endoscopy & Pipe"
+      },
+      "color": "#e7298a"
+    },
+    {
+      "id": "space",
+      "label": {
+        "zh": "空间 / 天文",
+        "en": "Space & Astronomy"
+      },
+      "color": "#66a61e"
+    },
+    {
+      "id": "military",
+      "label": {
+        "zh": "军事侦察预警",
+        "en": "Defense & Warning"
+      },
+      "color": "#a6761d"
+    },
+    {
+      "id": "vr",
+      "label": {
+        "zh": "VR / 全景摄影",
+        "en": "VR & Panoramic Photo"
+      },
+      "color": "#e6ab02"
+    },
+    {
+      "id": "metrology",
+      "label": {
+        "zh": "工业测量 / 3D",
+        "en": "Metrology & 3D"
+      },
+      "color": "#2b8cbe"
+    },
+    {
+      "id": "other",
+      "label": {
+        "zh": "通用 / 其他",
+        "en": "General / Other"
+      },
+      "color": "#666666"
+    }
   ],
   "paperTypes": [
-    { "id": "design", "label": { "zh": "光学设计", "en": "Optical Design" }, "color": "#1f5f9e" },
-    { "id": "theory", "label": { "zh": "理论 / 像差分析", "en": "Theory & Aberration" }, "color": "#7570b3" },
-    { "id": "fabrication", "label": { "zh": "加工装调", "en": "Fabrication & Alignment" }, "color": "#a6761d" },
-    { "id": "test", "label": { "zh": "测试评价", "en": "Testing & Stray Light" }, "color": "#e6ab02" },
-    { "id": "algorithm", "label": { "zh": "图像算法", "en": "Algorithm & Perception" }, "color": "#1b9e77" },
-    { "id": "system", "label": { "zh": "系统集成与应用", "en": "System & Application" }, "color": "#d95f02" },
-    { "id": "review", "label": { "zh": "综述", "en": "Review" }, "color": "#e7298a" },
-    { "id": "patent", "label": { "zh": "专利", "en": "Patent" }, "color": "#666666" }
+    {
+      "id": "design",
+      "label": {
+        "zh": "光学设计",
+        "en": "Optical Design"
+      },
+      "color": "#1f5f9e"
+    },
+    {
+      "id": "theory",
+      "label": {
+        "zh": "理论 / 像差分析",
+        "en": "Theory & Aberration"
+      },
+      "color": "#7570b3"
+    },
+    {
+      "id": "fabrication",
+      "label": {
+        "zh": "加工装调",
+        "en": "Fabrication & Alignment"
+      },
+      "color": "#a6761d"
+    },
+    {
+      "id": "test",
+      "label": {
+        "zh": "测试评价",
+        "en": "Testing & Stray Light"
+      },
+      "color": "#e6ab02"
+    },
+    {
+      "id": "algorithm",
+      "label": {
+        "zh": "图像算法",
+        "en": "Algorithm & Perception"
+      },
+      "color": "#1b9e77"
+    },
+    {
+      "id": "system",
+      "label": {
+        "zh": "系统集成与应用",
+        "en": "System & Application"
+      },
+      "color": "#d95f02"
+    },
+    {
+      "id": "review",
+      "label": {
+        "zh": "综述",
+        "en": "Review"
+      },
+      "color": "#e7298a"
+    },
+    {
+      "id": "patent",
+      "label": {
+        "zh": "专利",
+        "en": "Patent"
+      },
+      "color": "#666666"
+    }
   ],
   "paradigms": [
-    { "id": "pure-optical", "label": { "zh": "纯光学设计", "en": "Pure Optical Design" }, "color": "#1f5f9e" },
-    { "id": "optical-mech", "label": { "zh": "光机热一体化", "en": "Opto-Mech-Thermal" }, "color": "#d95f02" },
-    { "id": "co-design", "label": { "zh": "光学-算法联合设计", "en": "Optical-Algorithm Co-Design" }, "color": "#1b9e77" },
-    { "id": "system-perception", "label": { "zh": "面向感知的系统级设计", "en": "Perception-Oriented System" }, "color": "#7570b3" }
+    {
+      "id": "pure-optical",
+      "label": {
+        "zh": "纯光学设计",
+        "en": "Pure Optical Design"
+      },
+      "color": "#1f5f9e"
+    },
+    {
+      "id": "optical-mech",
+      "label": {
+        "zh": "光机热一体化",
+        "en": "Opto-Mech-Thermal"
+      },
+      "color": "#d95f02"
+    },
+    {
+      "id": "co-design",
+      "label": {
+        "zh": "光学-算法联合设计",
+        "en": "Optical-Algorithm Co-Design"
+      },
+      "color": "#1b9e77"
+    },
+    {
+      "id": "system-perception",
+      "label": {
+        "zh": "面向感知的系统级设计",
+        "en": "Perception-Oriented System"
+      },
+      "color": "#7570b3"
+    }
   ],
   "manufacturing": [
-    { "id": "grind-polish", "label": { "zh": "传统磨抛", "en": "Grind & Polish" }, "color": "#1f5f9e" },
-    { "id": "diamond-turning", "label": { "zh": "单点金刚石车削", "en": "Diamond Turning" }, "color": "#d95f02" },
-    { "id": "molding-glass", "label": { "zh": "玻璃模压", "en": "Glass Molding" }, "color": "#1b9e77" },
-    { "id": "molding-plastic", "label": { "zh": "塑料注塑", "en": "Plastic Injection" }, "color": "#7570b3" },
-    { "id": "3d-print", "label": { "zh": "3D 打印", "en": "3D Printing" }, "color": "#e7298a" },
-    { "id": "wafer-level", "label": { "zh": "晶圆级 / 微纳加工", "en": "Wafer-Level / Nano" }, "color": "#66a61e" },
-    { "id": "unknown", "label": { "zh": "未说明", "en": "Unspecified" }, "color": "#999999" }
+    {
+      "id": "grind-polish",
+      "label": {
+        "zh": "传统磨抛",
+        "en": "Grind & Polish"
+      },
+      "color": "#1f5f9e"
+    },
+    {
+      "id": "diamond-turning",
+      "label": {
+        "zh": "单点金刚石车削",
+        "en": "Diamond Turning"
+      },
+      "color": "#d95f02"
+    },
+    {
+      "id": "molding-glass",
+      "label": {
+        "zh": "玻璃模压",
+        "en": "Glass Molding"
+      },
+      "color": "#1b9e77"
+    },
+    {
+      "id": "molding-plastic",
+      "label": {
+        "zh": "塑料注塑",
+        "en": "Plastic Injection"
+      },
+      "color": "#7570b3"
+    },
+    {
+      "id": "3d-print",
+      "label": {
+        "zh": "3D 打印",
+        "en": "3D Printing"
+      },
+      "color": "#e7298a"
+    },
+    {
+      "id": "wafer-level",
+      "label": {
+        "zh": "晶圆级 / 微纳加工",
+        "en": "Wafer-Level / Nano"
+      },
+      "color": "#66a61e"
+    },
+    {
+      "id": "unknown",
+      "label": {
+        "zh": "未说明",
+        "en": "Unspecified"
+      },
+      "color": "#999999"
+    }
   ],
   "designTools": [
-    { "id": "zemax", "label": { "zh": "Zemax / OpticStudio", "en": "Zemax / OpticStudio" } },
-    { "id": "codev", "label": { "zh": "CODE V", "en": "CODE V" } },
-    { "id": "lighttools", "label": { "zh": "LightTools / TracePro", "en": "LightTools / TracePro" } },
-    { "id": "custom-code", "label": { "zh": "自研算法 / MATLAB", "en": "Custom Code / MATLAB" } },
-    { "id": "differentiable", "label": { "zh": "可微光学 / PyTorch", "en": "Differentiable / PyTorch" } },
-    { "id": "unknown", "label": { "zh": "未说明", "en": "Unspecified" } }
+    {
+      "id": "zemax",
+      "label": {
+        "zh": "Zemax / OpticStudio",
+        "en": "Zemax / OpticStudio"
+      }
+    },
+    {
+      "id": "codev",
+      "label": {
+        "zh": "CODE V",
+        "en": "CODE V"
+      }
+    },
+    {
+      "id": "lighttools",
+      "label": {
+        "zh": "LightTools / TracePro",
+        "en": "LightTools / TracePro"
+      }
+    },
+    {
+      "id": "custom-code",
+      "label": {
+        "zh": "自研算法 / MATLAB",
+        "en": "Custom Code / MATLAB"
+      }
+    },
+    {
+      "id": "differentiable",
+      "label": {
+        "zh": "可微光学 / PyTorch",
+        "en": "Differentiable / PyTorch"
+      }
+    },
+    {
+      "id": "unknown",
+      "label": {
+        "zh": "未说明",
+        "en": "Unspecified"
+      }
+    }
   ],
   "venueTypes": [
-    { "id": "journal", "label": { "zh": "期刊论文", "en": "Journal" }, "color": "#1f5f9e" },
-    { "id": "conference", "label": { "zh": "会议论文", "en": "Conference" }, "color": "#1b9e77" },
-    { "id": "thesis", "label": { "zh": "学位论文", "en": "Thesis" }, "color": "#7570b3" },
-    { "id": "patent", "label": { "zh": "专利", "en": "Patent" }, "color": "#d95f02" },
-    { "id": "book", "label": { "zh": "专著", "en": "Book" }, "color": "#a6761d" },
-    { "id": "preprint", "label": { "zh": "预印本", "en": "Preprint" }, "color": "#666666" }
+    {
+      "id": "journal",
+      "label": {
+        "zh": "期刊论文",
+        "en": "Journal"
+      },
+      "color": "#1f5f9e"
+    },
+    {
+      "id": "conference",
+      "label": {
+        "zh": "会议论文",
+        "en": "Conference"
+      },
+      "color": "#1b9e77"
+    },
+    {
+      "id": "thesis",
+      "label": {
+        "zh": "学位论文",
+        "en": "Thesis"
+      },
+      "color": "#7570b3"
+    },
+    {
+      "id": "patent",
+      "label": {
+        "zh": "专利",
+        "en": "Patent"
+      },
+      "color": "#d95f02"
+    },
+    {
+      "id": "book",
+      "label": {
+        "zh": "专著",
+        "en": "Book"
+      },
+      "color": "#a6761d"
+    },
+    {
+      "id": "preprint",
+      "label": {
+        "zh": "预印本",
+        "en": "Preprint"
+      },
+      "color": "#666666"
+    }
   ],
   "painPoints": [
-    { "id": "blind-zone", "label": { "zh": "中心盲区", "en": "Central Blind Zone" }, "color": "#7570b3" },
-    { "id": "volume", "label": { "zh": "体积重量大", "en": "Size & Weight" }, "color": "#1b9e77" },
-    { "id": "aperture", "label": { "zh": "通光孔径受限", "en": "Small Aperture / Low Light" }, "color": "#66a61e" },
-    { "id": "temperature", "label": { "zh": "宽温热离焦", "en": "Thermal Defocus" }, "color": "#d95f02" },
-    { "id": "chromatic", "label": { "zh": "色差 / 宽波段焦移", "en": "Chromatic / Broadband Shift" }, "color": "#e6ab02" },
-    { "id": "distortion", "label": { "zh": "畸变与像质下降", "en": "Distortion & Aberration" }, "color": "#1f5f9e" },
-    { "id": "resolution", "label": { "zh": "分辨率 / 空间带宽积", "en": "Resolution & MTF" }, "color": "#2b8cbe" },
-    { "id": "cost", "label": { "zh": "镜片数多 / 成本高", "en": "Element Count & Cost" }, "color": "#a6761d" },
-    { "id": "stray-light", "label": { "zh": "杂散光与鬼像", "en": "Stray Light & Ghosting" }, "color": "#c51b7d" },
-    { "id": "manufacturability", "label": { "zh": "加工装调公差严", "en": "Tolerance & Manufacturability" }, "color": "#8c510a" },
-    { "id": "task-performance", "label": { "zh": "下游感知任务适配", "en": "Downstream Perception Gap" }, "color": "#e7298a" }
+    {
+      "id": "blind-zone",
+      "label": {
+        "zh": "中心盲区",
+        "en": "Central Blind Zone"
+      },
+      "color": "#7570b3"
+    },
+    {
+      "id": "volume",
+      "label": {
+        "zh": "体积重量大",
+        "en": "Size & Weight"
+      },
+      "color": "#1b9e77"
+    },
+    {
+      "id": "aperture",
+      "label": {
+        "zh": "通光孔径受限",
+        "en": "Small Aperture / Low Light"
+      },
+      "color": "#66a61e"
+    },
+    {
+      "id": "temperature",
+      "label": {
+        "zh": "宽温热离焦",
+        "en": "Thermal Defocus"
+      },
+      "color": "#d95f02"
+    },
+    {
+      "id": "chromatic",
+      "label": {
+        "zh": "色差 / 宽波段焦移",
+        "en": "Chromatic / Broadband Shift"
+      },
+      "color": "#e6ab02"
+    },
+    {
+      "id": "distortion",
+      "label": {
+        "zh": "畸变与像质下降",
+        "en": "Distortion & Aberration"
+      },
+      "color": "#1f5f9e"
+    },
+    {
+      "id": "resolution",
+      "label": {
+        "zh": "分辨率 / 空间带宽积",
+        "en": "Resolution & MTF"
+      },
+      "color": "#2b8cbe"
+    },
+    {
+      "id": "cost",
+      "label": {
+        "zh": "镜片数多 / 成本高",
+        "en": "Element Count & Cost"
+      },
+      "color": "#a6761d"
+    },
+    {
+      "id": "stray-light",
+      "label": {
+        "zh": "杂散光与鬼像",
+        "en": "Stray Light & Ghosting"
+      },
+      "color": "#c51b7d"
+    },
+    {
+      "id": "manufacturability",
+      "label": {
+        "zh": "加工装调公差严",
+        "en": "Tolerance & Manufacturability"
+      },
+      "color": "#8c510a"
+    },
+    {
+      "id": "task-performance",
+      "label": {
+        "zh": "下游感知任务适配",
+        "en": "Downstream Perception Gap"
+      },
+      "color": "#e7298a"
+    }
   ],
   "athermalMethods": [
-    { "id": "optical-passive", "label": { "zh": "光学被动无热化", "en": "Optical Passive" } },
-    { "id": "mech-passive", "label": { "zh": "机械被动无热化", "en": "Mechanical Passive" } },
-    { "id": "doe-hybrid", "label": { "zh": "折衍混合无热化", "en": "DOE Hybrid" } },
-    { "id": "active", "label": { "zh": "主动无热化", "en": "Active Athermal" } },
-    { "id": "none", "label": { "zh": "未涉及", "en": "None" } }
+    {
+      "id": "optical-passive",
+      "label": {
+        "zh": "光学被动无热化",
+        "en": "Optical Passive"
+      }
+    },
+    {
+      "id": "mech-passive",
+      "label": {
+        "zh": "机械被动无热化",
+        "en": "Mechanical Passive"
+      }
+    },
+    {
+      "id": "doe-hybrid",
+      "label": {
+        "zh": "折衍混合无热化",
+        "en": "DOE Hybrid"
+      }
+    },
+    {
+      "id": "active",
+      "label": {
+        "zh": "主动无热化",
+        "en": "Active Athermal"
+      }
+    },
+    {
+      "id": "none",
+      "label": {
+        "zh": "未涉及",
+        "en": "None"
+      }
+    }
   ],
   "materialClasses": [
-    { "id": "glass", "label": { "zh": "光学玻璃", "en": "Optical Glass" }, "color": "#1f5f9e" },
-    { "id": "crystal", "label": { "zh": "红外晶体 (Ge/Si/ZnSe)", "en": "IR Crystal" }, "color": "#d95f02" },
-    { "id": "chalcogenide", "label": { "zh": "硫系玻璃", "en": "Chalcogenide" }, "color": "#e6ab02" },
-    { "id": "plastic", "label": { "zh": "光学塑料", "en": "Optical Plastic" }, "color": "#1b9e77" }
+    {
+      "id": "glass",
+      "label": {
+        "zh": "光学玻璃",
+        "en": "Optical Glass"
+      },
+      "color": "#1f5f9e"
+    },
+    {
+      "id": "crystal",
+      "label": {
+        "zh": "红外晶体 (Ge/Si/ZnSe)",
+        "en": "IR Crystal"
+      },
+      "color": "#d95f02"
+    },
+    {
+      "id": "chalcogenide",
+      "label": {
+        "zh": "硫系玻璃",
+        "en": "Chalcogenide"
+      },
+      "color": "#e6ab02"
+    },
+    {
+      "id": "plastic",
+      "label": {
+        "zh": "光学塑料",
+        "en": "Optical Plastic"
+      },
+      "color": "#1b9e77"
+    }
   ],
   "metrics": {
-    "fullFov": { "unit": "°", "better": "max", "label": { "zh": "全视场角", "en": "Full FOV" } },
-    "blindZone": { "unit": "°", "better": "min", "label": { "zh": "盲区角", "en": "Blind Zone" } },
-    "verticalFov": { "unit": "°", "better": "max", "label": { "zh": "垂直视场", "en": "Vertical FOV" } },
-    "fno": { "unit": "", "better": "min", "label": { "zh": "F 数", "en": "F-number" } },
-    "efl": { "unit": "mm", "better": "none", "label": { "zh": "有效焦距", "en": "EFL" } },
-    "ttl": { "unit": "mm", "better": "min", "label": { "zh": "光学总长", "en": "TTL" } },
-    "palDiameter": { "unit": "mm", "better": "min", "label": { "zh": "PAL 口径", "en": "PAL Diameter" } },
-    "compactness": { "unit": "", "better": "min", "label": { "zh": "紧凑度", "en": "Compactness" } },
-    "elementCount": { "unit": "片", "better": "min", "label": { "zh": "镜片数", "en": "Elements" } },
-    "distortion": { "unit": "%", "better": "min", "label": { "zh": "最大畸变", "en": "Max Distortion" } },
-    "tempRange": { "unit": "°C", "better": "max", "label": { "zh": "工作温宽", "en": "Temp. Range" } },
-    "relIllumination": { "unit": "%", "better": "max", "label": { "zh": "相对照度", "en": "Rel. Illumination" } },
-    "coldShieldEff": { "unit": "%", "better": "max", "label": { "zh": "冷光阑效率", "en": "Cold Shield Eff." } }
+    "fullFov": {
+      "unit": "°",
+      "better": "max",
+      "label": {
+        "zh": "全视场角",
+        "en": "Full FOV"
+      }
+    },
+    "blindZone": {
+      "unit": "°",
+      "better": "min",
+      "label": {
+        "zh": "盲区角",
+        "en": "Blind Zone"
+      }
+    },
+    "verticalFov": {
+      "unit": "°",
+      "better": "max",
+      "label": {
+        "zh": "垂直视场",
+        "en": "Vertical FOV"
+      }
+    },
+    "fno": {
+      "unit": "",
+      "better": "min",
+      "label": {
+        "zh": "F 数",
+        "en": "F-number"
+      }
+    },
+    "efl": {
+      "unit": "mm",
+      "better": "none",
+      "label": {
+        "zh": "有效焦距",
+        "en": "EFL"
+      }
+    },
+    "ttl": {
+      "unit": "mm",
+      "better": "min",
+      "label": {
+        "zh": "光学总长",
+        "en": "TTL"
+      }
+    },
+    "palDiameter": {
+      "unit": "mm",
+      "better": "min",
+      "label": {
+        "zh": "PAL 口径",
+        "en": "PAL Diameter"
+      }
+    },
+    "compactness": {
+      "unit": "",
+      "better": "min",
+      "label": {
+        "zh": "紧凑度",
+        "en": "Compactness"
+      }
+    },
+    "elementCount": {
+      "unit": "片",
+      "better": "min",
+      "label": {
+        "zh": "镜片数",
+        "en": "Elements"
+      }
+    },
+    "distortion": {
+      "unit": "%",
+      "better": "min",
+      "label": {
+        "zh": "最大畸变",
+        "en": "Max Distortion"
+      }
+    },
+    "tempRange": {
+      "unit": "°C",
+      "better": "max",
+      "label": {
+        "zh": "工作温宽",
+        "en": "Temp. Range"
+      }
+    },
+    "relIllumination": {
+      "unit": "%",
+      "better": "max",
+      "label": {
+        "zh": "相对照度",
+        "en": "Rel. Illumination"
+      }
+    },
+    "coldShieldEff": {
+      "unit": "%",
+      "better": "max",
+      "label": {
+        "zh": "冷光阑效率",
+        "en": "Cold Shield Eff."
+      }
+    }
   },
   "recordThresholds": [
-    { "metric": "fullFov", "op": ">", "value": 180, "label": { "zh": "首次超半球 (>180°)", "en": "First Hyper-Hemispheric (>180°)" } },
-    { "metric": "fullFov", "op": ">=", "value": 240, "label": { "zh": "首次超广环带 (≥240°)", "en": "First Ultra-Wide (≥240°)" } },
-    { "metric": "blindZone", "op": "==", "value": 0, "label": { "zh": "首次无盲区 (0°)", "en": "First Blind-Zone-Free (0°)" } },
-    { "metric": "fno", "op": "<", "value": 2.0, "label": { "zh": "首次大孔径 (F/# < 2.0)", "en": "First Fast Aperture (F/# < 2.0)" } },
-    { "metric": "tempRange", "op": ">=", "value": 100, "label": { "zh": "首次宽温无热化 (ΔT ≥ 100 °C)", "en": "First Wide Athermal (ΔT ≥ 100 °C)" } }
+    {
+      "metric": "fullFov",
+      "op": ">",
+      "value": 180,
+      "label": {
+        "zh": "首次超半球 (>180°)",
+        "en": "First Hyper-Hemispheric (>180°)"
+      }
+    },
+    {
+      "metric": "fullFov",
+      "op": ">=",
+      "value": 240,
+      "label": {
+        "zh": "首次超广环带 (≥240°)",
+        "en": "First Ultra-Wide (≥240°)"
+      }
+    },
+    {
+      "metric": "blindZone",
+      "op": "==",
+      "value": 0,
+      "label": {
+        "zh": "首次无盲区 (0°)",
+        "en": "First Blind-Zone-Free (0°)"
+      }
+    },
+    {
+      "metric": "fno",
+      "op": "<",
+      "value": 2.0,
+      "label": {
+        "zh": "首次大孔径 (F/# < 2.0)",
+        "en": "First Fast Aperture (F/# < 2.0)"
+      }
+    },
+    {
+      "metric": "tempRange",
+      "op": ">=",
+      "value": 100,
+      "label": {
+        "zh": "首次宽温无热化 (ΔT ≥ 100 °C)",
+        "en": "First Wide Athermal (ΔT ≥ 100 °C)"
+      }
+    }
   ],
   "anchorKeywords": [
     "panoramic-annular-lens",
@@ -542,7 +1208,10 @@
   },
   "infeasiblePairs": {
     "athermalMethod:spectrum": [
-      ["active", "uv"]
+      [
+        "active",
+        "uv"
+      ]
     ],
     "architecture:spectrum": []
   }
