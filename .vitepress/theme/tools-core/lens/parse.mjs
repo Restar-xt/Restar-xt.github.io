@@ -155,6 +155,7 @@ const round = (v, n) => Number(v.toFixed(n));
 
 function parseColumnTable(lines, warn) {
   const surfaces = [];
+  const implicitStops = [];
   const surfaceLines = [];
   let roles = null;
   let started = false;
@@ -236,7 +237,10 @@ function parseColumnTable(lines, warn) {
       id: idInfo.kind === "stop" ? String(lastNumericId + 1) : idInfo.id,
       isStop: idInfo.kind === "stop" || stopInLine || STOP_ANYWHERE_RE.test(rest.join(" ")),
     });
-    if (idInfo.kind === "stop") lastNumericId += 1;
+    if (idInfo.kind === "stop") {
+      lastNumericId += 1;
+      implicitStops.push(s);
+    }
     s.asphMarked = idInfo.asph || /非球面|\bASP\b/i.test(rest.join(" "));
     if (MIRROR_RE.test(line)) s.material = { kind: "MIRROR" };
 
@@ -245,6 +249,11 @@ function parseColumnTable(lines, warn) {
     surfaceLines.push(i);
   }
 
+  // An unnumbered STO may precede an explicitly numbered S1. Keep the optical
+  // surface's patent ID so its aspheric coefficients cannot attach to the stop.
+  for (const [index, stop] of implicitStops.entries()) {
+    if (surfaces.some(s => s !== stop && s.id === stop.id)) stop.id = index ? `STO${index + 1}` : "STO";
+  }
   if (!roles && surfaces.length) {
     warn("没有找到表头，按“R d nd νd”的默认列顺序解析。", null, "info");
   }

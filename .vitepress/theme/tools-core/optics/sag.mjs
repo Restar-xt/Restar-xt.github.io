@@ -45,7 +45,7 @@ export function surfaceSag(surface, r, convention = "STANDARD") {
     }
   }
 
-  return { sag: z, valid };
+  return { sag: z, valid: valid && Number.isFinite(z) };
 }
 
 /**
@@ -70,10 +70,10 @@ export function sampleSurfaceProfile(surface, zVertex, semiDia, convention = "ST
   const c = R === Infinity || R === -Infinity || !Number.isFinite(R) || Math.abs(R) < 1e-12 ? 0 : 1 / R;
   const k = convertConic(surface.conic ?? 0, convention);
 
-  let effectiveMaxY = Math.max(0.1, semiDia || 1);
+  let effectiveMaxY = Math.max(0, Number.isFinite(semiDia) ? semiDia : 1);
   let clipped = false;
   if (c !== 0 && 1 + k > 0) {
-    const maxPhysR = 0.995 / (Math.abs(c) * Math.sqrt(1 + k));
+    const maxPhysR = (1 - 1e-9) / (Math.abs(c) * Math.sqrt(1 + k));
     if (effectiveMaxY > maxPhysR) {
       effectiveMaxY = maxPhysR;
       clipped = true;
@@ -89,82 +89,23 @@ export function sampleSurfaceProfile(surface, zVertex, semiDia, convention = "ST
   return { points, semiDia: effectiveMaxY, clipped };
 }
 
-/**
- * 检查边缘厚度与相邻面相交（包含玻璃块及空气间隔）
- */
-export function checkGeometry(sys, paraxialResult = null) {
-  const surfaces = sys?.surfaces || [];
-  const convention = sys?.asphereConvention || "STANDARD";
-  const issues = [];
-  const gaps = [];
+// Compatibility export for existing consumers.
+export { checkGeometry } from "./aperture.mjs";
 
-  let sign = 1;
-  for (let i = 0; i < surfaces.length; i++) {
-    const s1 = surfaces[i];
-    if (s1.material?.kind === "MIRROR") sign = -sign;
-
-    const d = Number.isFinite(s1.thickness) ? s1.thickness : 0;
-    const s2 = i < surfaces.length - 1 ? surfaces[i + 1] : { radius: Infinity, type: "STANDARD", conic: 0, coeffs: {} };
-
-    const sd1 = s1.semiDiameter || paraxialResult?.surfaces?.[i]?.effectiveSemiDia || 5;
-    const sd2 = i < surfaces.length - 1
-      ? (s2.semiDiameter || paraxialResult?.surfaces?.[i + 1]?.effectiveSemiDia || sd1)
-      : sd1;
-    const rMax = Math.max(0.2, Math.min(sd1, sd2));
-
-    let minGap = Infinity;
-    let maxGap = -Infinity;
-    let minGapR = 0;
-    let sagInvalid = false;
-
-    const samples = 24;
-    for (let k = 0; k <= samples; k++) {
-      const r = (rMax * k) / samples;
-      const g1 = surfaceSag(s1, r, convention);
-      const g2 = surfaceSag(s2, r, convention);
-      if (!g1.valid || !g2.valid) sagInvalid = true;
-      // 沿传播方向的有效间隙（正方向为 +1，反射后为 -1）
-      const axialSep = sign * (d + g2.sag - g1.sag);
-      if (axialSep < minGap) {
-        minGap = axialSep;
-        minGapR = r;
+/** Analytic derivative using the same conic/radial polynomial convention as sag. */
+export function surfaceSlope(surface, y, convention = "STANDARD") {
+  const c = Number.isFinite(surface.radius) && surface.radius !== 0 ? 1 / surface.radius : 0;
+  const k = convertConic(surface.conic, convention);
+  const rad = 1 - (1 + k) * c * c * y * y;
+  if (rad <= 0) return NaN;
+  let slope = c * y / Math.sqrt(rad);
+  if (surface.type !== "STANDARD") {
+    for (const [power, coefficient] of Object.entries(surface.coeffs || {})) {
+      const p = Number(power);
+      if (p > 0 && Number.isFinite(p) && Number.isFinite(coefficient)) {
+        slope += p * coefficient * Math.sign(y) * Math.abs(y) ** (p - 1);
       }
-      if (axialSep > maxGap) maxGap = axialSep;
-    }
-
-    const isLastToImage = i === surfaces.length - 1;
-    const gapInfo = {
-      fromId: s1.id,
-      toId: isLastToImage ? "IMG" : s2.id,
-      centerThickness: sign * d,
-      edgeThickness: minGap,
-      kind: s1.material?.kind || "AIR",
-      rMax,
-      crossed: minGap < -1e-4,
-      sagInvalid,
-    };
-    gaps.push(gapInfo);
-
-    if (minGap < -1e-4 && !(isLastToImage && d === 0)) {
-      issues.push({
-        surfaceIndex: i,
-        fromId: gapInfo.fromId,
-        toId: gapInfo.toId,
-        edgeThickness: minGap,
-        atR: minGapR,
-        kind: gapInfo.kind,
-        type: gapInfo.kind === "AIR" ? "air_crossing" : "negative_edge_thickness",
-      });
-    }
-    if (sagInvalid) {
-      issues.push({
-        surfaceIndex: i,
-        fromId: gapInfo.fromId,
-        toId: gapInfo.toId,
-        type: "hemisphere_exceeded",
-      });
     }
   }
-
-  return { issues, gaps };
+  return slope;
 }

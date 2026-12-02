@@ -3,6 +3,7 @@
 
 import { isGlass } from "../lens/schema.mjs";
 import { lookupGlass } from "../glass/match.mjs";
+import { isVirtualSurface, identifyElements } from "./topology.mjs";
 
 const EPS = 1e-12;
 
@@ -49,7 +50,9 @@ export function traceParaxialRay(surfaces, y1, u0, band = "d") {
   for (let i = 0; i < surfaces.length; i++) {
     const s = surfaces[i];
     const r = s.radius;
-    const c = r === Infinity || r === -Infinity || !Number.isFinite(r) || Math.abs(r) < EPS ? 0 : 1 / r;
+    const baseC = !Number.isFinite(r) || Math.abs(r) < EPS ? 0 : 1 / r;
+    const a2 = s.type !== "STANDARD" && Number.isFinite(s.coeffs?.["2"]) ? s.coeffs["2"] : 0;
+    const c = baseC + 2 * a2;
 
     let nNext;
     if (s.material?.kind === "MIRROR") {
@@ -124,7 +127,13 @@ export function analyzeParaxial(sys) {
     ? surfaces[surfaces.length - 1].thickness
     : 0;
   const defocus = Number.isFinite(bfl) ? lastD - bfl : 0;
-  const ttl = traceA.ttl;
+  const vertexZ = [0];
+  for (const s of surfaces) vertexZ.push(vertexZ.at(-1) + (Number.isFinite(s.thickness) ? s.thickness : 0));
+  const physicalZ = surfaces.flatMap((s, i) => isVirtualSurface(surfaces, i) ? [] : [vertexZ[i]]);
+  const hasMirrors = surfaces.some(s => s.material?.kind === "MIRROR");
+  const ttl = hasMirrors
+    ? Math.max(...physicalZ, vertexZ.at(-1)) - Math.min(...physicalZ, vertexZ.at(-1))
+    : vertexZ.at(-1) - (physicalZ[0] ?? 0);
 
   // 停光阑索引
   let stopIdx = surfaces.findIndex((s) => s.isStop);
@@ -136,6 +145,15 @@ export function analyzeParaxial(sys) {
 
   // 入瞳位置（相对第 1 面顶点，正值表示在第 1 面之后）
   const enpPos = -alpha;
+
+  const objectDistance = sys.object?.distance;
+  const finiteObject = Number.isFinite(objectDistance) && objectDistance > 0;
+  const objectSlope = finiteObject ? 1 / objectDistance : 0;
+  const traceMarginal = finiteObject ? traceParaxialRay(surfaces, 1, objectSlope) : traceA;
+  const chiefAlpha = Math.abs(traceMarginal.rays[stopIdx].y) > EPS
+    ? -yBStop / traceMarginal.rays[stopIdx].y : 0;
+  const pupilScale = finiteObject && Math.abs(objectDistance + enpPos) > EPS
+    ? objectDistance / (objectDistance + enpPos) : 1;
 
   // 出瞳位置（相对最后一面顶点）
   const yChiefLast = alpha * traceA.yAtLastSurface + traceB.yAtLastSurface;
@@ -174,7 +192,7 @@ export function analyzeParaxial(sys) {
   let halfFovDeg = sys.patentSpec?.halfFov ?? null;
   let paraxialImageHeight = null;
 
-  const yChiefImg = alpha * traceA.yAtImage + traceB.yAtImage;
+  const yChiefImg = chiefAlpha * traceMarginal.yAtImage + traceB.yAtImage;
 
   if (sys.fields?.type === "IMAGE_HEIGHT" && maxFieldVal > 0) {
     chiefScale = Math.abs(yChiefImg) > EPS ? maxFieldVal / Math.abs(yChiefImg) : 0;
@@ -192,8 +210,8 @@ export function analyzeParaxial(sys) {
   // 逐面光线高度（用于 2D 截面半口径估计与光路绘制）
   const semiEpd = epd / 2;
   const surfaceData = surfaces.map((s, i) => {
-    const ym = traceA.rays[i].y * semiEpd;
-    const yc = (alpha * traceA.rays[i].y + traceB.rays[i].y) * chiefScale;
+    const ym = traceMarginal.rays[i].y * semiEpd * pupilScale;
+    const yc = (chiefAlpha * traceMarginal.rays[i].y + traceB.rays[i].y) * chiefScale;
     const raySemiDia = Math.abs(ym) + Math.abs(yc);
     return {
       id: s.id,
@@ -224,6 +242,23 @@ export function analyzeParaxial(sys) {
     imageHeight: paraxialImageHeight,
   });
 
+  const conjugateDistance = Math.abs(traceMarginal.uLast) > EPS
+    ? -traceMarginal.yAtLastSurface / traceMarginal.uLast : Infinity;
+  const magnification = finiteObject && Number.isFinite(conjugateDistance)
+    ? -(traceB.yAtLastSurface + conjugateDistance * traceB.uLast) / objectDistance : null;
+  const workingFno = finiteObject && Math.abs(traceMarginal.uLast * semiEpd * pupilScale) > EPS
+    ? 1 / (2 * Math.abs(traceMarginal.uLast * semiEpd * pupilScale)) : null;
+  const lastElement = identifyElements(surfaces).filter(e => e.kind !== "mirror").at(-1);
+  let coverGlass = null;
+  if (lastElement?.indices.length === 2 && lastElement.indices.every(i =>
+    !Number.isFinite(surfaces[i].radius) && !Object.values(surfaces[i].coeffs || {}).some(Boolean))) {
+    const [front, back] = lastElement.indices;
+    const previous = surfaces.findLastIndex((s, i) => i < front && !isVirtualSurface(surfaces, i));
+    coverGlass = { airGap: vertexZ.at(-1) - vertexZ[back],
+      lensToImage: previous >= 0 ? vertexZ.at(-1) - vertexZ[previous] : null };
+    comparisons.hints.push("cover_glass_bfl");
+  }
+
   return {
     valid: true,
     isAfocal,
@@ -232,6 +267,20 @@ export function analyzeParaxial(sys) {
     lastThickness: lastD,
     defocus,
     ttl,
+    pathLength: traceA.ttl,
+    ttlDefinition: hasMirrors ? "mechanical_span" : "first_lens_to_image",
+    vertexZ,
+    finiteObject,
+    objectSlope,
+    pupilScale,
+    chiefAlpha,
+    traceMarginal,
+    conjugateDistance,
+    conjugateImageZ: vertexZ.at(-2) + conjugateDistance,
+    conjugateDefocus: lastD - conjugateDistance,
+    magnification,
+    workingFno,
+    coverGlass,
     fno,
     epd,
     epdEstimated,
@@ -251,7 +300,7 @@ export function analyzeParaxial(sys) {
   };
 }
 
-function compareWithSpec(spec = {}, calc = {}) {
+export function compareWithSpec(spec = {}, calc = {}) {
   const rows = [];
   const check = (key, label, patentVal, calcVal, unit) => {
     if (!Number.isFinite(patentVal) || patentVal === 0 || !Number.isFinite(calcVal)) return;
@@ -278,6 +327,9 @@ function compareWithSpec(spec = {}, calc = {}) {
 
   // 提示常见录入错误原因
   const hints = [];
+  if (spec.imageHeight > 0 && Math.abs(calc.imageHeight / spec.imageHeight - 2) < 0.2) {
+    hints.push("full_vs_half_fov");
+  }
   const eflRow = rows.find((r) => r.key === "efl");
   if (eflRow && eflRow.status !== "pass") {
     if (eflRow.calculated < 0 && eflRow.patent > 0) {

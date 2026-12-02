@@ -13,10 +13,17 @@
         <span v-if="Number.isFinite(parax.defocus)" class="m-sub">
           Δ {{ parax.defocus >= 0 ? '+' : '' }}{{ parax.defocus.toFixed(3) }} mm
         </span>
+        <span v-if="parax.coverGlass" class="m-sub">
+          {{ isEn ? 'Lens → IMG / cover air gap' : '末透镜至像面 / 滤光片后空气隙' }}:
+          {{ fmtVal(parax.coverGlass.lensToImage, '') }} / {{ fmtVal(parax.coverGlass.airGap, 'mm') }}
+        </span>
       </div>
       <div class="metric-card s-card">
         <span class="m-label">TTL</span>
         <strong class="m-val">{{ fmtVal(parax.ttl, 'mm') }}</strong>
+        <span class="m-sub" :title="`Σ|d| = ${fmtVal(parax.pathLength, 'mm')}`">
+          {{ parax.ttlDefinition === 'mechanical_span' ? (isEn ? 'Mechanical span' : '机械轴向跨度') : (isEn ? 'First lens → IMG' : '首实体面至像面') }}
+        </span>
       </div>
       <div class="metric-card s-card">
         <span class="m-label">EPD / F/#</span>
@@ -37,6 +44,11 @@
         <span class="m-sub">
           Petzval R: {{ fmtVal(parax.petzvalRadius, 'mm') }}
         </span>
+      </div>
+      <div v-if="parax.finiteObject" class="metric-card s-card">
+        <span class="m-label">{{ isEn ? 'Finite conjugate / magnification' : '有限共轭像距 / 放大率' }}</span>
+        <strong class="m-val">{{ fmtVal(parax.conjugateDistance, 'mm') }} / {{ fmtVal(parax.magnification, '') }}</strong>
+        <span class="m-sub">{{ isEn ? 'Working F/#' : '工作 F/#' }} {{ fmtVal(parax.workingFno, '') }} · Δ {{ fmtVal(parax.conjugateDefocus, 'mm') }}</span>
       </div>
     </div>
 
@@ -104,12 +116,22 @@
     <!-- 2D 截面图 SVG -->
     <div class="layout-card s-card">
       <div class="card-head">
-        <strong>{{ isEn ? "2D Optical Cross-Section" : "2D 镜头截面图与近轴光路" }}</strong>
+        <strong>{{ isEn ? "2D Optical Cross-Section" : "2D 镜头截面图与光线验证" }}</strong>
         <div class="layout-controls">
           <label class="toggle-inline">
             <input v-model="showRays" type="checkbox" />
-            <span>{{ isEn ? "Paraxial Rays" : "近轴光线" }}</span>
+            <span>{{ isEn ? "Rays" : "光线" }}</span>
           </label>
+          <select v-model="rayMode" :aria-label="isEn ? 'Ray engine' : '光线模式'">
+            <option value="real">{{ isEn ? 'Real meridional rays' : '真实子午光线' }}</option>
+            <option value="paraxial">{{ isEn ? 'First-order approximation' : '一阶近轴近似' }}</option>
+            <option value="optiland" :disabled="!optiland">Optiland</option>
+          </select>
+          <button type="button" :disabled="busy" @click="runOptiland">{{ isEn ? 'Optiland review' : 'Optiland 精确复核' }}</button>
+          <button v-if="busy" type="button" @click="cancelOptiland">{{ isEn ? 'Cancel' : '取消' }}</button>
+          <button type="button" :aria-label="isEn ? 'Zoom in' : '放大'" @click="zoomView(0.8)">＋</button>
+          <button type="button" :aria-label="isEn ? 'Zoom out' : '缩小'" @click="zoomView(1.25)">−</button>
+          <button type="button" @click="resetView">{{ isEn ? 'Reset view' : '重置视图' }}</button>
           <label class="toggle-inline">
             <input v-model="showLabels" type="checkbox" />
             <span>{{ isEn ? "Surface IDs" : "面号标注" }}</span>
@@ -117,8 +139,47 @@
         </div>
       </div>
 
+      <p class="empty-cmp">
+        {{ isEn
+          ? "Real meridional tracing uses d-line indices and iterative stop aiming. Dashed rays end at failure or the preview aperture limit; estimated edges are not measured vignetting. Paraxial mode projects approximate heights onto the surfaces."
+          : "真实子午追迹采用 d 线折射率与迭代光阑瞄准。虚线在追迹失败或预览口径超限处截断；估计边界不代表实测渐晕。近轴模式将一阶近似高度投影到曲面。" }}
+      </p>
+      <p v-if="!real.valid" class="empty-cmp">{{ isEn ? 'Real tracing unavailable; using paraxial preview.' : '真实追迹未得到有效光束，已回退近轴预览。' }} {{ failureText(real.reason) }}</p>
+      <p v-if="busy" role="status" class="empty-cmp">Optiland: {{ progress }}</p>
+      <p v-if="optilandError" role="alert" class="geo-alert-item">{{ optilandError }}</p>
+      <table v-if="optiland" class="cmp-table">
+        <thead><tr><th>{{ isEn ? 'Engine' : '引擎' }}</th><th>EFL / BFL (mm)</th><th>{{ isEn ? 'Failed / total rays' : '失败 / 总光线数' }}</th></tr></thead>
+        <tbody>
+          <tr><td>{{ isEn ? 'JS (d-line; EFL/BFL first order)' : 'JS（d 线；EFL/BFL 为近轴值）' }}</td><td>{{ fmtVal(parax.efl, '') }} / {{ fmtVal(parax.bfl, '') }}</td><td>{{ real.failedRays }} / {{ real.rays.length }}</td></tr>
+          <tr><td>Optiland {{ optiland.version }} ({{ fmtVal(optiland.wavelength, 'μm') }})</td><td>{{ fmtVal(optiland.efl, '') }} / {{ fmtVal(optiland.bfl, '') }}</td><td>{{ optiland.failedRays }} / {{ optiland.rays.length }}</td></tr>
+        </tbody>
+      </table>
+      <p v-if="optiland" class="empty-cmp">{{ isEn ? 'Ray counts may use different field samples. Optiland uses the selected primary wavelength.' : '两引擎的视场采样可能不同；Optiland 使用当前主波长。' }} {{ optiland.notes?.join(' · ') }}</p>
+      <details>
+        <summary>{{ isEn ? "Surface aperture details" : "各面口径明细表（展开查看）" }}</summary>
+        <p class="empty-cmp">
+          {{ isEn
+            ? "Clear apertures use successful real rays, with a paraxial fallback. Mechanical edges share one radius per element. Estimates are not exported unless explicitly adopted below."
+            : "通光口径优先取成功的真实光线包络，失败时回退近轴估计；同一元件共用机械外径。估计值默认不导出，只有主动采纳后才写入面表。" }}
+        </p>
+        <div class="aperture-table-wrap"><table class="cmp-table">
+          <thead><tr><th>{{ isEn ? 'Surface' : '面号' }}</th><th>{{ isEn ? 'Source' : '来源' }}</th><th>CA (mm)</th><th>MD (mm)</th><th>{{ isEn ? 'Status' : '状态' }}</th><th>{{ isEn ? 'Specified radius (mm)' : '填写半口径 (mm)' }}</th></tr></thead>
+          <tbody><tr v-for="(a, i) in geo.apertures" :key="i">
+            <td>{{ a.id }}</td><td>{{ apertureSource(a.source) }}</td><td>{{ a.clearSemiDia.toFixed(3) }}</td><td>{{ a.mechSemiDia.toFixed(3) }}</td>
+            <td>{{ a.rayEnvelopeExceeded ? (isEn ? 'Envelope exceeded' : '光束超限') : a.limited ? (isEn ? 'Geometry limited' : '几何受限') : (isEn ? 'Normal' : '正常') }}</td>
+            <td><input type="number" min="0" step="any" :aria-label="`${a.id} semi-diameter`" :value="system.surfaces[i].semiDiameter ?? ''" @change="updateAperture(i, $event)" /></td>
+          </tr></tbody>
+        </table></div>
+        <button type="button" :disabled="!geo.apertures.some(a => a.estimated && a.clearSemiDia > 0)" @click="adoptApertures">{{ isEn ? 'Optional: write estimated clear apertures to surface table' : '可选：将当前估算通光口径写入面表' }}</button>
+      </details>
+      <p v-if="geo.apertures.some(a => a.rayEnvelopeExceeded)" class="hint-list">
+        {{ isEn
+          ? "Some ray envelopes exceed the geometry-safe preview aperture. Check possible vignetting or R/d errors; a non-overlapping preview does not establish optical feasibility."
+          : "部分面的光束包络超出几何安全半径，可能存在渐晕或 R/d 录入误差；预览不重叠不代表光学设计可行。" }}
+      </p>
+
       <div v-if="geo.issues.length" class="geo-alerts">
-        <div v-for="(iss, idx) in geo.issues" :key="idx" class="geo-alert-item">
+        <div v-for="(iss, idx) in geo.issues" :key="idx" :class="['geo-alert-item', { warning: iss.level !== 'error' }]">
           ⚠️
           <span v-if="iss.type === 'negative_edge_thickness'">
             {{ isEn
@@ -130,6 +191,9 @@
               ? `Air gap collision between Surface ${iss.fromId} and ${iss.toId} (${iss.edgeThickness.toFixed(3)} mm) — check R sign or thickness!`
               : `第 ${iss.fromId} 面与第 ${iss.toId} 面空气间隙为负（${iss.edgeThickness.toFixed(3)} mm），两个面在边缘处相交！` }}
           </span>
+          <span v-else-if="iss.type === 'aperture_limited'">
+            {{ isEn ? `Surface ${iss.fromId}: preview aperture limited` : `第 ${iss.fromId} 面预览口径已按几何约束收缩` }} ({{ limitText(iss.reason) }})
+          </span>
           <span v-else>
             {{ isEn
               ? `Surface ${iss.fromId} exceeds hemisphere limit at estimated clear aperture.`
@@ -139,7 +203,9 @@
       </div>
 
       <div class="svg-wrap">
-        <svg :viewBox="svgData.viewBox" class="lens-svg" preserveAspectRatio="xMidYMid meet">
+        <svg :viewBox="viewBox" class="lens-svg" preserveAspectRatio="xMidYMid meet"
+          @wheel.prevent="zoomView($event.deltaY > 0 ? 1.15 : 1 / 1.15)"
+          @pointerdown="startDrag" @pointermove="moveDrag" @pointerup="stopDrag" @pointercancel="stopDrag" @lostpointercapture="stopDrag">
           <!-- 光轴 -->
           <line
             :x1="svgData.minZ - svgData.padZ"
@@ -155,7 +221,7 @@
             :key="`el-${idx}`"
             :d="el.d"
             :class="['lens-fill', { crossed: el.crossed }]"
-          />
+          ><title>{{ el.title }}</title></path>
 
           <!-- 单独的空气界面 / 反射面轮廓 -->
           <path
@@ -213,18 +279,12 @@
 
           <!-- 近轴光线束 -->
           <g v-if="showRays">
-            <polyline
-              v-for="(poly, idx) in svgData.axialRays"
-              :key="`ax-${idx}`"
-              :points="poly"
-              class="ray-axial"
-            />
-            <polyline
-              v-for="(poly, idx) in svgData.fieldRays"
-              :key="`fd-${idx}`"
-              :points="poly"
-              class="ray-field"
-            />
+            <g v-for="(ray, idx) in svgData.rays" :key="idx">
+              <polyline :points="ray.points" :class="[ray.field ? 'ray-field' : 'ray-axial', { 'ray-failed': ray.failed }]">
+                <title>{{ ray.failed ? failureText(ray.reason) : (isEn ? 'Transmitted ray' : '通过光线') }}</title>
+              </polyline>
+              <text v-if="ray.failed && ray.end" :x="ray.end.z" :y="-ray.end.y" :font-size="svgData.fontSize" text-anchor="middle" class="failure-mark">×<title>{{ failureText(ray.reason) }}</title></text>
+            </g>
           </g>
 
           <!-- 面号标注 -->
@@ -248,11 +308,15 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
+import { computed, ref, watch, onBeforeUnmount } from "vue";
+import { withBase } from "vitepress";
 import { useI18n } from "@/i18n";
-import { cloneLens, isGlass } from "@/tools-core/lens/schema.mjs";
+import { cloneLens } from "@/tools-core/lens/schema.mjs";
 import { analyzeParaxial } from "@/tools-core/optics/paraxial.mjs";
-import { checkGeometry, computeVertexZ, sampleSurfaceProfile, surfaceSag } from "@/tools-core/optics/sag.mjs";
+import { checkGeometry } from "@/tools-core/optics/sag.mjs";
+import { traceMeridional } from "@/tools-core/optics/realray.mjs";
+import { buildLayout } from "@/tools-core/optics/layout.mjs";
+import { createOptilandClient } from "@/tools-core/optics/optiland-client.mjs";
 
 const props = defineProps({
   system: { type: Object, required: true },
@@ -263,9 +327,65 @@ const { isEn } = useI18n();
 
 const showRays = ref(true);
 const showLabels = ref(true);
+const rayMode = ref("real");
+const optiland = ref(null);
+const busy = ref(false);
+const progress = ref("");
+const optilandError = ref("");
+let client;
+let revision = 0;
 
 const parax = computed(() => analyzeParaxial(props.system));
-const geo = computed(() => checkGeometry(props.system, parax.value));
+const real = computed(() => traceMeridional(props.system, parax.value));
+const geo = computed(() => checkGeometry(props.system, parax.value, real.value));
+
+const cancelOptiland = () => {
+  revision++;
+  client?.cancel();
+  busy.value = false;
+};
+const runOptiland = async () => {
+  const request = ++revision;
+  busy.value = true;
+  optilandError.value = "";
+  progress.value = isEn.value ? "Loading…" : "正在加载…";
+  try {
+    client ||= createOptilandClient(withBase("/optics/optiland.worker.js"));
+    const result = await client.trace(cloneLens(props.system), stage => {
+      if (request === revision) progress.value = stage;
+    });
+    if (request === revision) { optiland.value = result; rayMode.value = "optiland"; }
+  } catch (error) {
+    if (request === revision) optilandError.value = error.message;
+  } finally {
+    if (request === revision) busy.value = false;
+  }
+};
+watch(() => props.system, () => {
+  cancelOptiland(); optiland.value = null; optilandError.value = "";
+  if (rayMode.value === "optiland") rayMode.value = "real";
+  resetView();
+}, { deep: true, flush: "sync" });
+onBeforeUnmount(cancelOptiland);
+
+const updateAperture = (i, event) => {
+  const raw = event.target.value, n = Number(raw);
+  if (raw !== "" && (!Number.isFinite(n) || n <= 0)) {
+    event.target.value = props.system.surfaces[i].semiDiameter ?? "";
+    return;
+  }
+  const next = cloneLens(props.system);
+  next.surfaces[i].semiDiameter = raw === "" ? null : n;
+  emit("update:system", next);
+};
+const adoptApertures = () => {
+  const next = cloneLens(props.system);
+  for (const a of geo.value.apertures) if (a.estimated && a.clearSemiDia > 0) next.surfaces[a.surfaceIndex].semiDiameter = a.clearSemiDia;
+  emit("update:system", next);
+};
+const apertureSource = source => ({ specified: isEn.value ? "Specified" : "已填写", real_ray: isEn.value ? "Real rays" : "真实追迹", paraxial_fallback: isEn.value ? "Paraxial fallback" : "近轴回退" })[source];
+const limitText = reason => isEn.value ? reason : ({ hemisphere: "圆锥面有效域", edge_thickness: "边缘厚度", air_gap: "空气间隙", asphere_domain: "非球面有效域", fallback_cap: "近轴估计上限" })[reason];
+const failureText = reason => isEn.value ? reason : ({ miss_surface: "未求得曲面交点", backward_intersection: "交点落在传播方向后方", TIR: "全反射", blocked_aperture: "指定口径遮挡", preview_aperture_limit: "超出估计预览口径（非实测渐晕）", aim_failed: "光阑瞄准未收敛", image_behind_ray: "像面在传播方向后方", no_valid_bundle: "无有效通光光束", missing_aperture: "请填写有效 F/# 或 EPD", unresolved_zoom: "变焦间隔未解析", invalid_stop: "光阑半径无效", empty_surfaces: "无光学面" })[reason] || reason;
 
 const fmtVal = (v, unit) => {
   if (v === Infinity || v === -Infinity) return "∞";
@@ -282,12 +402,16 @@ const updateSpec = (key, val) => {
 
 const hintText = (code) => {
   const zhMap = {
+    full_vs_half_fov: "近轴像高约为专利值的 2 倍，请检查是否将全视场角 2ω 填成了半视场角 ω。",
+    cover_glass_bfl: "末端含平行平板：BFL 卡片另列末透镜至像面距离和滤光片后空气隙，请核对专利采用的定义。",
     negative_efl: "计算焦距为负而专利为正：可能是某个曲率半径漏了负号，或整列 R 符号相反。",
     unit_scale: "数值疑似相差 10 倍：请检查原专利是否使用 cm 而非 mm，或先执行焦距缩放。",
     radius_or_thickness_mismatch: "请核对是否有曲率半径漏掉负号、小数点错位、玻璃折射率填错，或非球面 K 公式约定差异。",
     ttl_mismatch: "总长与专利不符：请检查是否漏掉某行间隔 d，或错把“像面距离”删掉了。",
   };
   const enMap = {
+    full_vs_half_fov: "Image height is about twice the patent value. Check full field 2ω versus half field ω.",
+    cover_glass_bfl: "A rear cover plate is present. Compare lens-to-image distance and cover air gap with the patent's BFL definition.",
     negative_efl: "Calculated EFL is negative while patent spec is positive — check for a missing minus sign on a radius.",
     unit_scale: "Off by ~10× — check whether the patent used cm instead of mm.",
     radius_or_thickness_mismatch: "Check for missing minus signs, shifted decimals, wrong nd, or K-convention mismatch.",
@@ -297,163 +421,33 @@ const hintText = (code) => {
 };
 
 // 生成 2D 截面 SVG 数据
-const svgData = computed(() => {
-  const surfaces = props.system?.surfaces || [];
-  if (!surfaces.length || !parax.value.valid) {
-    return {
-      viewBox: "0 -10 100 20",
-      minZ: 0,
-      maxZ: 100,
-      padZ: 5,
-      elements: [],
-      surfacePaths: [],
-      mirrorTicks: [],
-      stopMarker: null,
-      imgZ: 100,
-      imgH: 5,
-      axialRays: [],
-      fieldRays: [],
-      labels: [],
-      fontSize: 3,
-    };
-  }
-
-  const convention = props.system.asphereConvention || "STANDARD";
-  const zs = computeVertexZ(surfaces);
-  const profiles = surfaces.map((s, i) => {
-    const sd = parax.value.surfaces[i]?.effectiveSemiDia || 5;
-    return sampleSurfaceProfile(s, zs[i], sd, convention, 24);
-  });
-
-  const crossedSet = new Set(geo.value.issues.map((x) => x.surfaceIndex));
-  const elements = [];
-  const surfacePaths = [];
-  const mirrorTicks = [];
-
-  for (let i = 0; i < surfaces.length; i++) {
-    const s = surfaces[i];
-    const p1 = profiles[i];
-    const dPath = p1.points.map((pt, k) => `${k === 0 ? "M" : "L"}${pt.z.toFixed(3)},${(-pt.y).toFixed(3)}`).join(" ");
-    surfacePaths.push({
-      d: dPath,
-      isMirror: s.material?.kind === "MIRROR",
-      crossed: crossedSet.has(i),
-    });
-
-    if (s.material?.kind === "MIRROR") {
-      const span = p1.semiDia * 0.14;
-      for (let k = 4; k < p1.points.length - 4; k += 8) {
-        const pt = p1.points[k];
-        mirrorTicks.push({ x1: pt.z, y1: -pt.y, x2: pt.z + span, y2: -pt.y - span });
-      }
-    }
-
-    if (isGlass(s.material) && i < surfaces.length - 1) {
-      const p2 = profiles[i + 1];
-      const topLine = `L${p2.points[p2.points.length - 1].z.toFixed(3)},${(-p2.points[p2.points.length - 1].y).toFixed(3)}`;
-      const backPts = [...p2.points].reverse();
-      const backPath = backPts.map((pt) => `L${pt.z.toFixed(3)},${(-pt.y).toFixed(3)}`).join(" ");
-      elements.push({
-        d: `${dPath} ${topLine} ${backPath} Z`,
-        crossed: crossedSet.has(i),
-      });
-    }
-  }
-
-  // 光阑标记
-  const stopIdx = surfaces.findIndex((s) => s.isStop);
-  let stopMarker = null;
-  if (stopIdx >= 0) {
-    const sd = profiles[stopIdx].semiDia;
-    stopMarker = { z: zs[stopIdx], r: sd, tick: Math.max(sd * 0.25, 0.4) };
-  }
-
-  // 光线折线（先在每个面取 sag 交点 z + sag）
-  const axialRays = [];
-  const fieldRays = [];
-  const semiEpd = parax.value.epd / 2;
-  const { traceA, traceB, alpha, chiefScale } = parax.value;
-
-  const tracePts = (yFn) => {
-    const pts = [];
-    // 入射段（第 1 面左侧）
-    const totalSpan = Math.max(1, Math.max(...zs) - Math.min(...zs));
-    const leadZ = zs[0] - totalSpan * 0.12;
-    const y0 = yFn(0);
-    const u0 = traceA.rays[0].uIn * semiEpd;
-    pts.push(`${leadZ.toFixed(3)},${(-(y0 - u0 * (zs[0] - leadZ))).toFixed(3)}`);
-
-    for (let i = 0; i < surfaces.length; i++) {
-      const y = yFn(i);
-      const { sag } = surfaceSag(surfaces[i], y, convention);
-      pts.push(`${(zs[i] + sag).toFixed(3)},${(-y).toFixed(3)}`);
-    }
-    // 像面
-    const lastY = yFn(surfaces.length);
-    pts.push(`${zs[surfaces.length].toFixed(3)},${(-lastY).toFixed(3)}`);
-    return pts.join(" ");
-  };
-
-  for (const frac of [1, 0, -1]) {
-    axialRays.push(
-      tracePts((i) => (i < surfaces.length ? traceA.rays[i].y * semiEpd * frac : traceA.yAtImage * semiEpd * frac)),
-    );
-  }
-  if (chiefScale > 0) {
-    for (const frac of [1, 0, -1]) {
-      fieldRays.push(
-        tracePts((i) => {
-          if (i < surfaces.length) {
-            const yc = (alpha * traceA.rays[i].y + traceB.rays[i].y) * chiefScale;
-            const ym = traceA.rays[i].y * semiEpd * frac;
-            return yc + ym;
-          }
-          const ycImg = (alpha * traceA.yAtImage + traceB.yAtImage) * chiefScale;
-          const ymImg = traceA.yAtImage * semiEpd * frac;
-          return ycImg + ymImg;
-        }),
-      );
-    }
-  }
-
-  // 计算视图包围盒
-  const allZ = [...zs, ...profiles.flatMap((p) => p.points.map((pt) => pt.z))];
-  const allY = [
-    ...profiles.map((p) => p.semiDia),
-    Math.abs(parax.value.paraxialImageHeight || 0),
-    semiEpd,
-  ];
-  const minZ = Math.min(...allZ);
-  const maxZ = Math.max(...allZ);
-  const spanZ = Math.max(5, maxZ - minZ);
-  const maxY = Math.max(1, ...allY);
-  const padZ = spanZ * 0.16;
-  const padY = maxY * 0.35;
-  const fontSize = Math.max(maxY * 0.11, spanZ * 0.025);
-
-  const labels = surfaces.map((s, i) => ({
-    x: zs[i],
-    y: profiles[i].semiDia + fontSize * 1.15,
-    text: s.isStop ? `STO` : s.id,
-  }));
-
-  return {
-    viewBox: `${(minZ - padZ).toFixed(2)} ${(-(maxY + padY)).toFixed(2)} ${(spanZ + padZ * 2).toFixed(2)} ${((maxY + padY) * 2).toFixed(2)}`,
-    minZ,
-    maxZ,
-    padZ,
-    elements,
-    surfacePaths,
-    mirrorTicks,
-    stopMarker,
-    imgZ: zs[surfaces.length],
-    imgH: Math.max(maxY * 0.9, Math.abs(parax.value.paraxialImageHeight || 0) * 1.05),
-    axialRays,
-    fieldRays,
-    labels,
-    fontSize,
-  };
-});
+const effectiveMode = computed(() => rayMode.value === "real" && !real.value.valid ? "paraxial" : rayMode.value);
+const svgData = computed(() => buildLayout(props.system, parax.value, geo.value,
+  effectiveMode.value === "optiland" ? optiland.value : real.value, effectiveMode.value));
+const viewport = ref(null);
+const viewBox = computed(() => (viewport.value || svgData.value.viewBox.split(" ").map(Number)).join(" "));
+const resetView = () => { viewport.value = null; };
+const zoomView = factor => {
+  const [x, y, w, h] = (viewport.value || svgData.value.viewBox.split(" ").map(Number));
+  const baseW = Number(svgData.value.viewBox.split(" ")[2]);
+  const nw = Math.min(baseW * 5, Math.max(baseW / 100, w * factor));
+  const nh = h * nw / w;
+  viewport.value = [x + (w - nw) / 2, y + (h - nh) / 2, nw, nh];
+};
+let drag = null;
+const startDrag = event => {
+  if (event.button !== 0) return;
+  event.currentTarget.setPointerCapture(event.pointerId);
+  drag = { x: event.clientX, y: event.clientY, box: viewBox.value.split(" ").map(Number) };
+};
+const moveDrag = event => {
+  if (!drag) return;
+  const matrix = event.currentTarget.getScreenCTM();
+  if (!matrix) return;
+  viewport.value = [drag.box[0] - (event.clientX - drag.x) / matrix.a,
+    drag.box[1] - (event.clientY - drag.y) / matrix.d, drag.box[2], drag.box[3]];
+};
+const stopDrag = () => { drag = null; };
 </script>
 
 <style lang="scss" scoped>
@@ -589,6 +583,7 @@ const svgData = computed(() => {
 
 .layout-controls {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.9rem;
   .toggle-inline {
     display: inline-flex;
@@ -613,7 +608,24 @@ const svgData = computed(() => {
   color: var(--main-error-color);
   font-size: 0.82rem;
   font-weight: 600;
+  &.warning {
+    background: var(--main-warning-color-gray);
+    color: var(--main-warning-color);
+  }
 }
+
+.aperture-table-wrap { overflow-x: auto; }
+.aperture-table-wrap input { width: 7rem; }
+.layout-card button, .layout-card select, .aperture-table-wrap input {
+  border: 1px solid var(--main-card-border);
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  background: var(--main-card-second-background);
+  color: var(--main-font-color);
+  font-size: 0.8rem;
+}
+.layout-card button { cursor: pointer; }
+.layout-card button:disabled { opacity: 0.5; cursor: default; }
 
 .svg-wrap {
   width: 100%;
@@ -625,6 +637,9 @@ const svgData = computed(() => {
 }
 
 .lens-svg {
+  touch-action: none;
+  cursor: grab;
+  &:active { cursor: grabbing; }
   width: 100%;
   height: 360px;
   display: block;
@@ -701,5 +716,7 @@ const svgData = computed(() => {
     fill: var(--main-font-second-color);
     font-family: var(--font-mono);
   }
+  .ray-failed { stroke-dasharray: 4 3; opacity: 0.5; }
+  .failure-mark { fill: var(--main-error-color); }
 }
 </style>

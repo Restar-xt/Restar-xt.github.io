@@ -1,6 +1,7 @@
 // 镜头数据自动合理性审查（对应方案 §2 ③ 与 §12.5 / §12.7）
 import { isGlass } from "../lens/schema.mjs";
 import { checkGlassPlausibility } from "../glass/match.mjs";
+import { isVirtualSurface } from "./topology.mjs";
 
 /**
  * 对 LensSystem 执行逐面与逐列合理性审查
@@ -41,7 +42,7 @@ export function auditLensSystem(sys) {
         if ((mirrorCount + 1) % 2 === 1 && s.thickness > 0) {
           flag(i, s.id, "thickness", "warn", "mirror_thickness_sign", `第 ${s.id} 面为反射面，反射后的间隔 d 通常为负值。`);
         }
-      } else if (!expectedSignOk) {
+      } else if (!expectedSignOk && !isVirtualSurface(surfaces, i)) {
         flag(i, s.id, "thickness", "warn", "negative_thickness", `第 ${s.id} 面间隔 d = ${s.thickness} mm 符号异常，请核对。`);
       }
       if (isGlass(s.material) && Math.abs(s.thickness) > 50) {
