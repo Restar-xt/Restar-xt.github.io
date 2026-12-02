@@ -4,6 +4,10 @@ description: Browser-based optical design utilities — Patent to ZMX converter,
 aside: false
 ---
 
+<script setup>
+import ToolsHub from "@/components/Tools/ToolsHub.vue";
+</script>
+
 <ClientOnly>
   <ToolsHub />
 </ClientOnly>

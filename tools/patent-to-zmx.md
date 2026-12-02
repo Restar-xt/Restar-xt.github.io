@@ -4,6 +4,10 @@ description: Convert optical patent prescription tables into OpticStudio .zmx fi
 aside: false
 ---
 
+<script setup>
+import PatentToZmxApp from "@/components/Tools/PatentToZmx/PatentToZmx.vue";
+</script>
+
 <ClientOnly>
-  <PatentToZmx />
+  <PatentToZmxApp />
 </ClientOnly>
