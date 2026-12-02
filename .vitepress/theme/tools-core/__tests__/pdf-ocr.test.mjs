@@ -12,12 +12,16 @@ describe("PDF layout reconstruction", () => {
       { str: "1.20", x: 180, y: 700, width: 24, height: 10 },
       { str: "1.23×10", x: 50, y: 650, width: 42, height: 10 },
       { str: "-5", x: 93, y: 654, width: 10, height: 6 },
+      { str: "3.4×10", x: 50, y: 610, width: 38, height: 10 },
+      { str: "-", x: 89, y: 614, width: 4, height: 6 },
+      { str: "7", x: 94, y: 614, width: 5, height: 6 },
     ];
     const res = reconstructTextFromItems(items, { yDirection: "up", twoColumn: false });
     const lines = res.text.split("\n");
-    assert.equal(lines.length, 2);
+    assert.equal(lines.length, 3);
     assert.equal(lines[0], "4*\t-85.000\t1.20");
     assert.equal(lines[1], "1.23e-5");
+    assert.equal(lines[2], "3.4e-7");
   });
 
   it("handles two-column layout and cropBox filtering", () => {

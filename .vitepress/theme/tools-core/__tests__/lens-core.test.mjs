@@ -184,6 +184,56 @@ describe("LLM JSON & Schema", () => {
     assert.equal(system.surfaces[1].material.nd, 1.5);
     assert.equal(system.patentSpec.efl, 50.0);
   });
+
+  it("parses numeric unquoted keys, escaped JSON strings, nested wrappers, and surface aliases", () => {
+    const numericAndNested = `{
+      result: {
+        surfaces: [
+          {id: 1, R: ∞, d: 3.0, n: 1.5168, v: 64.17, isStop: true, aspheric: true}
+        ],
+        aspheric: {
+          1: { K: -0.5, A4: -1.2e-5 }
+        }
+      }
+    }`;
+    const r1 = parseLlmOrLensJson(numericAndNested);
+    assert.equal(r1.system.surfaces[0].radius, Infinity);
+    assert.equal(r1.system.surfaces[0].type, "EVENASPH");
+    assert.equal(r1.system.surfaces[0].coeffs["4"], -1.2e-5);
+
+    const escaped = '{\\"surfaces\\": [{\\"id\\": \\"1\\", \\"radius\\": 25, \\"thickness\\": 4, \\"nd\\": 1.5, \\"vd\\": 60, \\"stop\\": true}]}';
+    const r2 = parseLlmOrLensJson(escaped);
+    assert.equal(r2.system.surfaces[0].radius, 25);
+
+    const backslashNewlines = String.raw`{\
+&#x20; "surfaces": [\
+&#x20;   { "id": "12", "radius": -11.214, "thickness": 1.232, "nd": null, "vd": null, "glass": null, "aspheric": true, "stop": true }\
+&#x20; ],\
+&#x20; "aspheric": { "12": { "K": 0.000, "A4": 5.422e-5 } },\
+&#x20; "spec": { "efl": 8.5, "fno": 1.9, "halfFov": 30.8, "imageHeight": 4.65 }\
+}`;
+    const r3 = parseLlmOrLensJson(backslashNewlines);
+    assert.equal(r3.system.surfaces[0].id, "12");
+    assert.equal(r3.system.surfaces[0].type, "EVENASPH");
+    assert.equal(r3.system.surfaces[0].coeffs["4"], 5.422e-5);
+    assert.equal(r3.system.patentSpec.efl, 8.5);
+  });
+
+  it("parses separate multi-page transposed aspheric table with Surf. / 面序号 / * headers", () => {
+    const raw = `
+面号   R       d      nd      vd
+1*    15.0    2.5    1.544   55.9
+2*   -30.0    8.0
+
+面序号   1*       2*
+K       -0.4     0.2
+A4:     1.2e-4  -2.3e-4
+`;
+    const { system } = parseLensText(raw);
+    assert.equal(system.surfaces[0].type, "EVENASPH");
+    assert.equal(system.surfaces[0].conic, -0.4);
+    assert.equal(system.surfaces[1].coeffs["4"], -2.3e-4);
+  });
 });
 
 describe("glass catalog & matching", () => {

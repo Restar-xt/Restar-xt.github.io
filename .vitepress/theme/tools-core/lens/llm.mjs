@@ -1,4 +1,4 @@
-// 多模态大模型提示词模板（附录 B）与 JSON Schema 校验/导入
+// 多模态大模型提示词模板（附录 B）与 JSON Schema 容错校验/导入
 import { createLensSystem, createSurface, deserializeLens } from "./schema.mjs";
 import { lookupGlass } from "../glass/match.mjs";
 
@@ -60,16 +60,37 @@ Rules:
 3. Set stop=true for the aperture stop; set aspheric=true for aspheric surfaces.
 4. Write null for any illegible digit—do not guess.`;
 
+function preCleanText(raw) {
+  let s = String(raw || "")
+    .trim()
+    .replace(/^\uFEFF/, "")
+    .replace(/[\u200B-\u200D\u2060]/g, "")
+    .replace(/\u00A0/g, " ")
+    // 解码偶发从网页/Markdown 复制带入的 HTML 实体
+    .replace(/&#x20;|&nbsp;/gi, " ")
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;|&#39;/gi, "'")
+    .replace(/&amp;/gi, "&")
+    // 去掉 Markdown 硬换行留在行尾的反斜杠（如 `{\\n  "surfaces": [\\n`）
+    .replace(/\\[ \t]*(\r?\n)/g, "$1")
+    .replace(/[“”]/g, '"')
+    .replace(/[‘’]/g, "'");
+  // 若整段文本是带转义引号的 JSON 字符串形态，如 {\"surfaces\": ...}
+  if (/^\{\s*\\"/.test(s) || /^\[\s*\{\s*\\"/.test(s)) {
+    s = s.replace(/\\"/g, '"').replace(/\\n/g, "\n").replace(/\\t/g, "\t");
+  }
+  return s;
+}
+
 /** 收集文本中候选 JSON 片段（代码块优先，其次配对花/方括号块） */
 export function extractJsonCandidates(raw) {
-  const s = String(raw || "").trim().replace(/^\uFEFF/, "");
+  const s = preCleanText(raw);
   const candidates = [];
 
   for (const m of s.matchAll(/```(?:json|jsonc|js|javascript)?\s*([\s\S]*?)```/gi)) {
     if (m[1]?.trim()) candidates.push(m[1].trim());
   }
 
-  // 扫描所有顶层平衡的 { ... } 或 [ ... ] 块（避免被前面正文里的 {实施例1} 误导）
   for (let i = 0; i < s.length; i++) {
     const ch = s[i];
     if (ch !== "{" && ch !== "[") continue;
@@ -100,7 +121,6 @@ export function extractJsonCandidates(raw) {
     }
   }
 
-  // 优先尝试包含 surfaces 或 version 的候选块
   candidates.sort((a, b) => {
     const score = (x) => (x.includes("surfaces") ? 2 : x.includes("radius") ? 1 : 0);
     return score(b) - score(a) || b.length - a.length;
@@ -114,17 +134,16 @@ export function extractJsonString(raw) {
   return extractJsonCandidates(raw)[0];
 }
 
-/** 容错清洗并解析 JSON（支持弯引号、单引号、无引号键名、注释、尾随逗号、无引号 Infinity、Python True/False/None） */
+/** 容错清洗并解析 JSON（支持弯引号、单引号、无引号键名含数字键、注释、尾随逗号、∞/Infinity、Python True/False/None、二次编码字符串） */
 export function parseLenientJson(rawText) {
-  const cleanedRaw = String(rawText || "")
-    .trim()
-    .replace(/^\uFEFF/, "")
-    .replace(/[“”]/g, '"')
-    .replace(/[‘’]/g, "'")
-    .replace(/\u00A0/g, " ");
+  const cleanedRaw = preCleanText(rawText);
 
   try {
-    return JSON.parse(cleanedRaw);
+    let direct = JSON.parse(cleanedRaw);
+    for (let depth = 0; depth < 2 && typeof direct === "string"; depth++) {
+      direct = JSON.parse(preCleanText(direct));
+    }
+    return direct;
   } catch {
     // 继续走词法容错清洗
   }
@@ -185,7 +204,7 @@ export function parseLenientJson(rawText) {
     i += 1;
   }
 
-  // 2. 在字符串外部替换无引号键名、Python 关键字、Infinity 与尾随逗号
+  // 2. 在字符串外部替换无引号键名（含纯数字键如 4:）、Python 关键字、Infinity/∞
   let normalized = "";
   let inDouble = false;
   let escaped = false;
@@ -193,15 +212,19 @@ export function parseLenientJson(rawText) {
 
   const flushPlain = (txt) => {
     let t = txt;
-    // 无引号属性名：{ surfaces: ... , stop: true } -> { "surfaces": ... , "stop": true }
-    t = t.replace(/([{,]\s*)([A-Za-z_$][A-Za-z0-9_$-]*)\s*:/g, '$1"$2":');
-    // 无引号 Infinity / -Infinity / NaN
-    t = t.replace(/([:\[,]\s*)(-?Infinity)\b/g, '$1"$2"');
-    t = t.replace(/([:\[,]\s*)NaN\b/g, "$1null");
+    // 无引号属性名：{ surfaces: ... , 4: { ... } } -> { "surfaces": ... , "4": { ... } }
+    t = t.replace(/([{,]\s*)([A-Za-z0-9_$.-]+)\s*:/g, '$1"$2":');
+    // 无引号 Infinity / +Infinity / -Infinity / ∞ / NaN / undefined
+    t = t.replace(/([:\[,]\s*)[+]?Infinity\b/g, '$1"Infinity"');
+    t = t.replace(/([:\[,]\s*)-Infinity\b/g, '$1"-Infinity"');
+    t = t.replace(/([:\[,]\s*)∞/g, '$1"Infinity"');
+    t = t.replace(/([:\[,]\s*)(?:NaN|undefined)\b/g, "$1null");
     // Python 布尔/空值
     t = t.replace(/([:\[,]\s*)True\b/g, "$1true");
     t = t.replace(/([:\[,]\s*)False\b/g, "$1false");
     t = t.replace(/([:\[,]\s*)None\b/g, "$1null");
+    // 缺失逗号（换行分隔两个属性或对象/数组元素时）
+    t = t.replace(/([0-9"}\]]|true|false|null)[ \t]*\r?\n[ \t]*(?=["{\[])/g, "$1,\n");
     return t;
   };
 
@@ -225,25 +248,45 @@ export function parseLenientJson(rawText) {
   }
   if (buf) normalized += flushPlain(buf);
 
-  // 3. 去掉对象/数组尾随逗号（仅在引号外几乎等价于正则清除）
+  // 3. 去掉对象/数组尾随逗号
   normalized = normalized.replace(/,\s*([}\]])/g, "$1");
 
-  return JSON.parse(normalized);
+  let parsed = JSON.parse(normalized);
+  for (let depth = 0; depth < 2 && typeof parsed === "string"; depth++) {
+    parsed = parseLenientJson(parsed);
+  }
+  return parsed;
+}
+
+/** 若 JSON 被包在外层对象里（如 { "result": { "surfaces": [...] } }），向下解包找到镜头对象 */
+function unwrapLensContainer(obj, depth = 0) {
+  if (!obj || typeof obj !== "object" || depth > 4) return null;
+  if (Array.isArray(obj)) {
+    return obj.length && typeof obj[0] === "object" ? { surfaces: obj } : null;
+  }
+  if (Array.isArray(obj.surfaces)) return obj;
+  for (const val of Object.values(obj)) {
+    if (val && typeof val === "object") {
+      const found = unwrapLensContainer(val, depth + 1);
+      if (found) return found;
+    }
+  }
+  return null;
 }
 
 /** 识别非球面公式文本是否使用日本 K 约定 (1 - K*c^2*r^2) */
 export function detectAsphereConvention(formulaText) {
   if (!formulaText) return "STANDARD";
   const cleaned = String(formulaText).replace(/\s+/g, "");
-  // 若出现 (1+K) 或 (1+k) 或 (1+κ) 则为标准 Zemax 约定
   if (/\(1\+[Kkκ]\)/.test(cleaned)) return "STANDARD";
-  // 若出现 1-Kc 或 1-kc^2 或 1-κc^2 则为 K_IS_KAPPA
   if (/1-[Kkκ]\*?c/.test(cleaned) || /1-[Kkκ]\*?r/.test(cleaned)) return "K_IS_KAPPA";
   return "STANDARD";
 }
 
 function parseRadiusVal(v) {
-  if (v === Infinity || v === "Infinity" || v === "INF" || v === "inf" || v === "∞") return Infinity;
+  if (v === Infinity || v === "Infinity" || v === "INF" || v === "inf" || v === "∞" || v === "平面" || v === "PLANO") {
+    return Infinity;
+  }
   if (v === -Infinity || v === "-Infinity") return -Infinity;
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
@@ -275,23 +318,17 @@ export function parseLlmOrLensJson(raw) {
     throw new Error(`JSON 解析失败: ${lastErr?.message || "格式无效"}`);
   }
 
-  if (Array.isArray(data)) {
-    data = { surfaces: data };
-  }
-
-  if (typeof data !== "object") {
-    throw new Error("JSON 顶层必须是对象或面数组。");
-  }
-
   // 若本身就是 LensSystem JSON
   if (data.version === 1 && Array.isArray(data.surfaces) && data.surfaces[0]?.material) {
     const sys = deserializeLens(data);
     return { system: sys, warnings };
   }
 
-  if (!Array.isArray(data.surfaces) || !data.surfaces.length) {
+  const unwrapped = unwrapLensContainer(data);
+  if (!unwrapped || !Array.isArray(unwrapped.surfaces) || !unwrapped.surfaces.length) {
     throw new Error("JSON 中缺少非空的 surfaces 数组。");
   }
+  data = unwrapped;
 
   const sys = createLensSystem();
   if (data.asphereFormula) {
@@ -306,20 +343,24 @@ export function parseLlmOrLensJson(raw) {
   }
 
   sys.surfaces = data.surfaces.map((item, idx) => {
-    const id = String(item.id ?? idx + 1);
-    const radius = parseRadiusVal(item.radius);
+    const id = String(item.id ?? item.surface ?? item.surf ?? idx + 1);
+    const rawRadius = item.radius ?? item.R ?? item.r;
+    const radius = parseRadiusVal(rawRadius);
     if (radius === null) {
       warnings.push({ level: "warn", msg: `第 ${id} 面半径为 null 或无效，暂设为 Infinity。` });
     }
-    const thickness = Number(item.thickness);
-    if (item.thickness == null || !Number.isFinite(thickness)) {
+    const rawThickness = item.thickness ?? item.d ?? item.D;
+    const thickness = Number(rawThickness);
+    if (rawThickness == null || !Number.isFinite(thickness)) {
       warnings.push({ level: "warn", msg: `第 ${id} 面厚度缺失或无效，暂设为 0。` });
     }
 
     let material = { kind: "AIR" };
     const glassName = item.glass ? String(item.glass).trim() : "";
-    const nd = item.nd != null && Number.isFinite(Number(item.nd)) ? Number(item.nd) : null;
-    const vd = item.vd != null && Number.isFinite(Number(item.vd)) ? Number(item.vd) : null;
+    const rawNd = item.nd ?? item.n ?? item.Nd;
+    const rawVd = item.vd ?? item.v ?? item.Vd ?? item.abbe;
+    const nd = rawNd != null && Number.isFinite(Number(rawNd)) ? Number(rawNd) : null;
+    const vd = rawVd != null && Number.isFinite(Number(rawVd)) ? Number(rawVd) : null;
 
     if (glassName.toUpperCase() === "MIRROR" || item.mirror) {
       material = { kind: "MIRROR" };
@@ -345,12 +386,12 @@ export function parseLlmOrLensJson(raw) {
       radius: radius ?? Infinity,
       thickness: Number.isFinite(thickness) ? thickness : 0,
       material,
-      isStop: Boolean(item.stop),
+      isStop: Boolean(item.stop ?? item.isStop),
       semiDiameter: Number.isFinite(Number(item.semiDiameter)) ? Number(item.semiDiameter) : null,
     });
 
-    // 非球面映射
-    const asphEntry = data.aspheric?.[id] ?? data.aspheric?.[String(idx + 1)] ?? null;
+    // 非球面映射（同时支持顶层 data.aspheric[id] 与面内 item.conic/coeffs）
+    const asphEntry = data.aspheric?.[id] ?? data.aspheric?.[String(idx + 1)] ?? item.asphericCoeffs ?? null;
     if (asphEntry && typeof asphEntry === "object") {
       const coeffs = {};
       let conic = 0;
@@ -369,7 +410,13 @@ export function parseLlmOrLensJson(raw) {
       const powers = Object.keys(coeffs).map(Number);
       if (powers.some((p) => p % 2 === 1)) s.type = "ODDASPH";
       else if (powers.length > 0) s.type = "EVENASPH";
-    } else if (item.aspheric) {
+    } else if (item.coeffs && typeof item.coeffs === "object") {
+      s.conic = Number.isFinite(Number(item.conic)) ? Number(item.conic) : 0;
+      s.coeffs = item.coeffs;
+      const powers = Object.keys(s.coeffs).map(Number);
+      if (powers.some((p) => p % 2 === 1)) s.type = "ODDASPH";
+      else if (powers.length > 0) s.type = "EVENASPH";
+    } else if (item.aspheric === true) {
       warnings.push({ level: "warn", msg: `第 ${id} 面标记为非球面，但 aspheric 对象中缺少对应系数。` });
     }
 
@@ -381,7 +428,6 @@ export function parseLlmOrLensJson(raw) {
     warnings.push({ level: "info", msg: "JSON 中未标记光阑面，已默认设第 1 面为光阑。" });
   }
 
-  // 规格字段
   if (data.spec && typeof data.spec === "object") {
     const sp = data.spec;
     sys.patentSpec = {

@@ -149,16 +149,28 @@ function clusterAndFormatRows(items, yDirection) {
         ? curr.y - prev.y > (prev.height || medianH) * 0.18
         : prev.y - curr.y > (prev.height || medianH) * 0.18;
 
-      // 科学计数法上标拼接：1.23×10 + (-5) -> 1.23e-5
-      if (isSmaller && shiftedUp && gap < (prev.height || medianH) * 0.9 && /^[+-−-]?\d{1,2}$/.test(s)) {
+      // 科学计数法上标拼接：1.23×10 + (-5) 或拆分符号 "-" + "5" -> 1.23e-5
+      const isSupSign = isSmaller && shiftedUp && gap < (prev.height || medianH) * 0.9 && /^[+-−]$/.test(s);
+      if (isSupSign && /(?:[×·xX*]?\s*10)$/.test(lineStr)) {
+        const signCh = s === "−" ? "-" : s;
+        lineStr = lineStr.replace(/(?:\s*[×·xX*]?\s*10)$/, `e${signCh}`);
+        prev = { ...curr, str: s, height: prev.height, y: prev.y };
+        continue;
+      }
+      if (isSmaller && shiftedUp && gap < (prev.height || medianH) * 0.9 && /^[+-−]?\d{1,2}$/.test(s)) {
         const expVal = s.replace(/[−]/g, "-");
         if (/(?:[×·xX*]?\s*10)$/.test(lineStr)) {
           lineStr = lineStr.replace(/(?:\s*[×·xX*]?\s*10)$/, `e${expVal}`);
-          prev = { ...curr, str: s, height: prev.height };
+          prev = { ...curr, str: s, height: prev.height, y: prev.y };
+          continue;
+        }
+        if (/e[+-]$/.test(lineStr) && /^\d{1,2}$/.test(expVal)) {
+          lineStr += expVal;
+          prev = { ...curr, str: s, height: prev.height, y: prev.y };
           continue;
         }
         lineStr += `^${expVal}`;
-        prev = { ...curr, str: s, height: prev.height };
+        prev = { ...curr, str: s, height: prev.height, y: prev.y };
         continue;
       }
 

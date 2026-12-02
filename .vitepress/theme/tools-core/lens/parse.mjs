@@ -101,8 +101,11 @@ export function parseLensText(raw, options = {}) {
     return { system: sys, warnings, sourceLines: lines, surfaceLines: [] };
   }
 
-  // 2. 非球面系数
-  const asph = parseAspherics(lines, tableResult.endLine, warn);
+  // 2. 非球面系数（从最后一个面表行之后开始扫描，即使没有“像面”或“非球面系数”标题也能识别独立非球面表）
+  const asphStart = tableResult.surfaceLines.length
+    ? Math.min(tableResult.endLine, tableResult.surfaceLines[tableResult.surfaceLines.length - 1] + 2)
+    : tableResult.endLine;
+  const asph = parseAspherics(lines, asphStart, warn);
   for (const [id, data] of Object.entries(asph)) {
     const s = sys.surfaces.find((x) => x.id === id);
     if (!s) {
@@ -417,6 +420,9 @@ const coefPower = (label, oldStyle) => {
   return null;
 };
 
+const ASPH_HDR_WORD_RE = /^(面号|面番号|面編号|面序号|面|Surface|Surf\.?|S\.?No\.?|No\.?|系数|係数|非球面系数|Asph\.?)$/i;
+const ASPH_SURF_CELL_RE = /^(?:第)?(?:S|s|R)?(\d{1,3})(?:\*|\(ASP\)|ASP|面)?$/;
+
 function parseAspherics(lines, fromLine, warn) {
   const result = {};
   const put = (id, key, v) => {
@@ -439,14 +445,27 @@ function parseAspherics(lines, fromLine, warn) {
     const tokens = tokenize(line);
     if (!tokens.length) continue;
 
-    // (c) 转置表表头：面号 S4 S5 … / 面号 S2 / 4 5 …
-    const ids = tokens
-      .filter((t) => !/^(面号|面番号|面|Surface|Surf|系数|係数|No\.?)$/.test(t))
-      .map((t) => t.match(/^(?:S|s|R)?(\d{1,3})\*?$/));
-    if (ids.length >= 1 && ids.every(Boolean) && tokens.some((t) => /^(面号|面番号|面|Surface|Surf|系数|係数)$/.test(t) || /^S\d/i.test(t))) {
+    // (c) 转置表表头：面号 S4 S5 … / 面号 1 2 3 / 1* 2* 3* …
+    const nonHdrTokens = tokens.filter((t) => !ASPH_HDR_WORD_RE.test(t));
+    const ids = nonHdrTokens.map((t) => t.match(ASPH_SURF_CELL_RE));
+    const hasHdrOrMarked =
+      tokens.some((t) => ASPH_HDR_WORD_RE.test(t)) ||
+      nonHdrTokens.some((t) => /^(?:S|第)\d|\*$|面$/i.test(t));
+    if (nonHdrTokens.length >= 1 && ids.every(Boolean) && hasHdrOrMarked) {
       transHeader = ids.map((m) => m[1]);
       rowHeader = null;
       continue;
+    }
+
+    // (c) 转置表数据行：K 0 0 … / A4: 1e-5 2e-5 …（优先于键值形式，防止 A4: 后面多个数字被键值正则跳过）
+    const leadCoef = tokens[0].replace(/[:=]$/, "");
+    if (transHeader && COEF_LABEL_RE.test(leadCoef) && !tokens.slice(1).some((t) => /=/.test(t))) {
+      const key = coefPower(leadCoef, oldStyle);
+      const nums = tokens.slice(1).filter(isNumberToken).map(parseNumber);
+      if (nums.length >= 1) {
+        nums.forEach((v, j) => transHeader[j] && put(transHeader[j], key, v));
+        continue;
+      }
     }
 
     // (a) 键值形式
@@ -468,24 +487,16 @@ function parseAspherics(lines, fromLine, warn) {
 
     // (b) 行表表头：K A4 A6 …
     const labels = tokens.filter((t) => COEF_LABEL_RE.test(t));
-    const nonLabel = tokens.filter((t) => !COEF_LABEL_RE.test(t) && !headerRoleOf(t) && !/^(面号|面番号|Surface|系数|係数)$/.test(t));
+    const nonLabel = tokens.filter((t) => !COEF_LABEL_RE.test(t) && !headerRoleOf(t) && !ASPH_HDR_WORD_RE.test(t));
     if (labels.length >= 2 && nonLabel.length === 0) {
       rowHeader = labels.map((l) => coefPower(l, oldStyle));
       transHeader = null;
       continue;
     }
 
-    // (c) 转置表数据行：K 0 0 …
-    if (transHeader && COEF_LABEL_RE.test(tokens[0])) {
-      const key = coefPower(tokens[0], oldStyle);
-      const nums = tokens.slice(1).filter(isNumberToken).map(parseNumber);
-      nums.forEach((v, j) => transHeader[j] && put(transHeader[j], key, v));
-      continue;
-    }
-
-    // (b) 行表数据行：4 0 -1.2e-5 …
+    // (b) 行表数据行：4 0 -1.2e-5 … / 4面 / 第4面 / S4*
     if (rowHeader) {
-      const idm = tokens[0].match(/^(?:S|s|R)?(\d{1,3})\*?$/);
+      const idm = tokens[0].match(ASPH_SURF_CELL_RE);
       const nums = tokens.slice(1).filter(isNumberToken).map(parseNumber);
       if (idm && nums.length >= 1) {
         nums.forEach((v, j) => rowHeader[j] && put(idm[1], rowHeader[j], v));
