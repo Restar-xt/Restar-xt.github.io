@@ -16,7 +16,7 @@
   >
     <template #controls>
       <select v-model="metric" class="mini-select">
-        <option v-for="m in metricList" :key="m.id" :value="m.id">{{ m.label }}{{ m.id === "elementCount" ? (isEn ? " (small samples)" : "（小样本）") : "" }}</option>
+        <option v-for="m in metricList" :key="m.id" :value="m.id">{{ m.label }}</option>
       </select>
     </template>
 

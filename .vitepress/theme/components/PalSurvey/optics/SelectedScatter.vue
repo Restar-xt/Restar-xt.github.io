@@ -1,7 +1,7 @@
 <template>
   <ChartFrame code="B1" interaction="drawer"
-    :title="isEn ? 'Selected optical metrics' : '已选文献光学指标散点'"
-    :subtitle="isEn ? `Selected in scope: ${selected.length} · Filtered: ${store.filteredPapers.length}` : `筛选内已选 ${selected.length} 篇 · 当前筛选 ${store.filteredPapers.length} 篇`"
+    :title="isEn ? 'Compare optical metrics' : '对比篮光学指标散点'"
+    :subtitle="subtitle"
     :sample-count="plottedCount" :table-data="tableData"
     @export-svg="fn => chartRef?.exportSvg(fn)" @export-png="fn => chartRef?.exportPng(fn)">
     <template #controls>
@@ -17,9 +17,11 @@
       <label><input v-model="background" type="checkbox" /> {{ isEn ? "Background" : "背景" }}</label>
     </template>
     <div class="scatter-wrap">
-      <EChartBox ref="chartRef" :option="option" height="360px" @chart-click="p => store.openDrawer(p.data.id)" />
-      <p v-if="!store.selectedIds.length" class="guide">{{ isEn ? "Select ☆ on a paper card to compare papers." : "在文献卡片上点 ☆ 选择要对比的文献" }}</p>
-      <p v-else-if="!selected.length" class="guide">{{ isEn ? "No selected papers match the filters." : "当前筛选内没有已选文献" }}</p>
+      <EChartBox ref="chartRef" :option="option" height="360px" @chart-click="p => p?.data?.id && store.openDrawer(p.data.id)" />
+      <p v-if="!store.selectedIds.length && previewActive" class="guide preview-tip">
+        {{ isEn ? "Previewing representative PALs · add papers above or click '+ Compare' on any card." : "当前展示代表作预览 · 可在上方快速添加论文，或在任意卡片点「+ 加入对比」自定义" }}
+      </p>
+      <p v-else-if="store.selectedIds.length && !selected.length" class="guide">{{ isEn ? "No papers in compare basket match current filters." : "当前筛选范围内没有对比篮中的文献" }}</p>
     </div>
     <p v-for="entry in missing" :key="entry.metric">
       {{ isEn ? 'Missing' : '缺少' }} {{ metricName(entry.metric) }} ({{ entry.names.length }}) · {{ entry.names.join('、') }}
@@ -55,7 +57,19 @@ function point(paper) {
     value: [axes.x, axes.y].map(m => getMetricValue(paper, m, store.filters.includeLowConfidence)),
   };
 }
-const selected = computed(() => store.selectedOpticsPapers.map(p => ({
+const previewActive = computed(() => !store.selectedIds.length && store.previewOpticsPapers.length > 0);
+const activePapers = computed(() => store.selectedIds.length ? store.selectedOpticsPapers : store.previewOpticsPapers);
+const subtitle = computed(() => {
+  if (store.selectedIds.length) {
+    return isEn.value
+      ? `In compare basket: ${activePapers.value.length} · Filtered: ${store.filteredPapers.length}`
+      : `对比篮内 ${activePapers.value.length} 篇 · 当前筛选 ${store.filteredPapers.length} 篇`;
+  }
+  return isEn.value
+    ? `Representative preview (${activePapers.value.length}) · Filtered: ${store.filteredPapers.length}`
+    : `代表作预览 (${activePapers.value.length} 篇) · 当前筛选 ${store.filteredPapers.length} 篇`;
+});
+const selected = computed(() => activePapers.value.map(p => ({
   ...point(p), symbol: p.isOwnWork ? "path://M0,-10 L2.4,-3.2 L9.5,-3.1 L3.8,1.2 L5.9,8.1 L0,4 L-5.9,8.1 L-3.8,1.2 L-9.5,-3.1 L-2.4,-3.2 Z" : "circle",
   itemStyle: {color: store.vocab?.architectures.find(a => a.id === p.architecture)?.color},
 })));

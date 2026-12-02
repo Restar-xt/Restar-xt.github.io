@@ -27,22 +27,23 @@ import { computePolarFovSectors } from "@/tools-core/literature/optics-analytics
 
 const props = defineProps({
   papersOverride: { type: Array, default: null },
+  interactive: { type: Boolean, default: true },
 });
 
 const { isEn } = useI18n();
 const store = usePalSurveyStore();
-const { sortedPapers, selectedOpticsPapers, vocab } = storeToRefs(store);
+const { previewOpticsPapers, selectedOpticsPapers, vocab } = storeToRefs(store);
 const chartRef = ref(null);
 
-const sourceList = computed(() => props.papersOverride ?? (store.selectedIds.length ? selectedOpticsPapers.value : sortedPapers.value));
+const sourceList = computed(() => props.papersOverride ?? (store.selectedIds.length ? selectedOpticsPapers.value : previewOpticsPapers.value));
 const polar = computed(() => computePolarFovSectors(sourceList.value));
 const subtitle = computed(() => {
   const n = sourceList.value.length;
   const shown = polar.value.tracks.length;
   if (props.papersOverride || store.selectedIds.length)
-    return isEn.value ? `Selected in scope: ${n} · ${shown} with field angles` : `筛选内已选 ${n} 篇 · ${shown} 篇含视场参数`;
-  return isEn.value ? `No selection · ${n} filtered · first ${shown} with angles in list order. Select ☆ on a card.`
-    : `未选择 · 当前筛选 ${n} 篇，按列表排序展示前 ${shown} 篇含视场参数的文献。在卡片上点 ☆ 选择。`;
+    return isEn.value ? `Comparing ${n} · ${shown} with field angles` : `对比篮 ${n} 篇 · ${shown} 篇含视场参数`;
+  return isEn.value ? `Representative preview (${shown} with angles) · add papers above to customize.`
+    : `代表作预览（${shown} 篇含视场参数）· 可在上方快速添加或卡片点「+ 加入对比」自定义`;
 });
 
 const palette = computed(() => vocab.value?.palette || ["#1f5f9e", "#d95f02", "#1b9e77", "#7570b3", "#e7298a", "#66a61e", "#e6ab02", "#a6761d"]);
@@ -122,6 +123,7 @@ const tableData = computed(() => ({
 }));
 
 function onClick(params) {
+  if (!props.interactive) return;
   const t = polar.value.tracks[params.dataIndex];
   if (t?.paperId) store.openDrawer(t.paperId);
 }

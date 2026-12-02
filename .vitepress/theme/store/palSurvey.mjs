@@ -15,6 +15,8 @@ export function paperLabel(paper) {
   return [paper.authors?.[0]?.name || paper.id, paper.year].join(" ");
 }
 
+export const MAX_SELECTED = 8;
+
 export const filterFields = {
   eraId: ["era", "阶段", "Era"],
   architectures: ["arch", "流派", "Architecture"],
@@ -26,11 +28,9 @@ export const filterFields = {
   keyword: ["q", "搜索", "Search"],
   keywordNorm: ["kw", "关键词", "Keyword"],
   onlyOwnWork: ["own", "本人工作", "Own work"],
-  includeBenchmark: ["benchmark", "含对标", "Include benchmarks"],
   includeLowConfidence: ["low", "含低置信度", "Include low confidence"],
   parallelBrushIds: ["brush", "框选", "Brush"],
   yearRange: ["range", "年份", "Years"],
-  timeReplayYear: ["until", "截至", "Through"],
 };
 
 export const usePalSurveyStore = defineStore("palSurvey", {
@@ -70,18 +70,13 @@ export const usePalSurveyStore = defineStore("palSurvey", {
       return filterPapers(state.papers, state.filters, state.meta?.eras || []);
     },
 
-    // Always excludes benchmark papers (for bibliometrics & evolution)
-    filteredCorePapers(state) {
-      return filterPapers(state.papers, state.filters, state.meta?.eras || [], {
-        allowBenchmark: false,
-      });
+    // Pure PAL corpus: filteredCorePapers & filteredBenchmarkablePapers alias filteredPapers
+    filteredCorePapers() {
+      return this.filteredPapers;
     },
 
-    // Includes benchmark papers when comparing optical boundaries (B1/D1)
-    filteredBenchmarkablePapers(state) {
-      return filterPapers(state.papers, state.filters, state.meta?.eras || [], {
-        allowBenchmark: true,
-      });
+    filteredBenchmarkablePapers() {
+      return this.filteredPapers;
     },
 
     sortedPapers() {
@@ -102,8 +97,16 @@ export const usePalSurveyStore = defineStore("palSurvey", {
       const visible = new Set(this.filteredPapers.map(p => p.id));
       return this.selectedPapers.filter(p => visible.has(p.id));
     },
+    previewOpticsPapers() {
+      const list = this.filteredPapers;
+      const repIds = new Set(this.eras.flatMap((e) => e.representativePapers || []));
+      const withAngles = list.filter((p) => p.specs?.thetaMin != null && p.specs?.thetaMax != null);
+      const reps = withAngles.filter((p) => repIds.has(p.id));
+      const rest = withAngles.filter((p) => !repIds.has(p.id)).sort((a, b) => (b.specs?.fullFov ?? 0) - (a.specs?.fullFov ?? 0));
+      return [...reps, ...rest].slice(0, 6);
+    },
     comparePapers() {
-      return this.selectedPapers.slice(0, 6);
+      return this.selectedPapers.slice(0, MAX_SELECTED);
     },
     yearBounds(state) {
       if (!state.papers.length) return [1985, 2026];
@@ -214,7 +217,7 @@ export const usePalSurveyStore = defineStore("palSurvey", {
       const idx = this.selectedIds.indexOf(paperId);
       if (idx >= 0) {
         this.selectedIds.splice(idx, 1);
-      } else if (this.selectedIds.length < 12) {
+      } else if (this.selectedIds.length < MAX_SELECTED) {
         this.selectedIds.push(paperId);
       }
       this.syncToUrl();
@@ -227,7 +230,18 @@ export const usePalSurveyStore = defineStore("palSurvey", {
 
     validSelection(ids) {
       const known = new Set(this.papers.map(p => p.id));
-      return [...new Set(ids)].filter(id => known.has(id)).slice(0, 12);
+      return [...new Set(ids)].filter(id => known.has(id)).slice(0, MAX_SELECTED);
+    },
+    fillRepresentativeSelection() {
+      this.setSelected(this.previewOpticsPapers.map((p) => p.id));
+    },
+    fillTopFovSelection() {
+      const top = [...this.filteredPapers]
+        .filter((p) => p.specs?.fullFov != null)
+        .sort((a, b) => (b.specs.fullFov ?? 0) - (a.specs.fullFov ?? 0))
+        .slice(0, 5)
+        .map((p) => p.id);
+      this.setSelected(top);
     },
     clearSelected() {
       this.setSelected([]);

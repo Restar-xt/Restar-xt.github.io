@@ -31,8 +31,8 @@
             >
               {{ drawerPaper.doi ? `DOI: ${drawerPaper.doi}` : "Source" }} ↗
             </a>
-            <button type="button" class="act-btn" :disabled="selectedIds.length >= 12 && !selectedIds.includes(drawerPaper.id)" :aria-pressed="selectedIds.includes(drawerPaper.id)" @click="store.toggleSelected(drawerPaper.id)">
-              {{ selectedIds.includes(drawerPaper.id) ? (isEn ? "★ Selected" : "★ 已选") : (isEn ? "☆ Select" : "☆ 加入已选") }}
+            <button type="button" class="act-btn" :disabled="selectedIds.length >= 8 && !selectedIds.includes(drawerPaper.id)" :aria-pressed="selectedIds.includes(drawerPaper.id)" @click="store.toggleSelected(drawerPaper.id)">
+              {{ selectedIds.includes(drawerPaper.id) ? (isEn ? "✓ In compare" : "✓ 已在对比") : (isEn ? "+ Compare" : "+ 加入对比") }}
             </button>
             <button type="button" class="act-btn" @click="copyBib">BibTeX</button>
           </div>

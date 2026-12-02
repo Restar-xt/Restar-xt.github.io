@@ -1,18 +1,18 @@
 <!-- 全景环带发展与全面文献分析独立主视图 (PAL Scientific Survey) -->
 <template>
   <div class="pal-survey-page">
-    <!-- [1] 顶部栏头 -->
+    <!-- [1] 紧凑顶部栏头 -->
     <header class="survey-header s-card">
-      <div>
+      <div class="header-main">
         <h1 class="page-title">{{ t("pal.pageTitle") }}</h1>
-        <p class="page-subtitle">{{ t("pal.pageSubtitle") }}</p>
+        <p class="page-subtitle">
+          {{ t("pal.pageSubtitle") }}
+          <span v-if="meta?.updatedAt" class="updated-tag">
+            · {{ t("pal.updatedAt") }} {{ meta.updatedAt }}
+          </span>
+        </p>
       </div>
-      <div v-if="meta?.updatedAt" class="header-meta">
-        <span
-          >{{ t("pal.updatedAt") }}: <strong>{{ meta.updatedAt }}</strong></span
-        >
-      </div>
-      <div id="pal-header-actions" class="subtab-row" />
+      <div id="pal-header-actions" class="header-actions" />
     </header>
 
     <div v-if="loading" class="loading-banner s-card">
@@ -23,76 +23,145 @@
     </div>
 
     <template v-else-if="loaded">
-      <!-- [1b] 核心 KPI -->
+      <!-- [1b] 紧凑 KPI 条 -->
       <KpiCards />
-      <aside v-if="intro" class="survey-note s-card">
-        {{
-          isEn
-            ? "Choose a thread or era → Explore a chart → Open a paper or compare papers"
-            : "① 选择脉络或阶段 → ② 在图表中探索 → ③ 查看论文详情或点 ☆ 选择文献"
-        }}
-        <button @click="dismissIntro">{{ isEn ? "Got it" : "知道了" }}</button>
-      </aside>
 
-      <!-- [2] 全局控制条 + 技术脉络导航条 -->
-      <ControlBar @show-papers="showPapers" />
+      <!-- [2] 全局筛选控制条 -->
+      <ControlBar />
 
+      <!-- [3] 脉络 / 阶段导读（仅选中单个阶段或脉络时显示） -->
       <GuideBanner />
-      <nav class="workbench-tabs">
+
+      <!-- [4] 主工作台一级导航 -->
+      <nav class="workbench-tabs" role="tablist">
         <button
           v-for="tab in sections"
           :key="tab[0]"
+          type="button"
+          role="tab"
           class="wb-tab"
           :class="{ active: activeWorkbenchTab === tab[0] }"
           @click="setWbTab(tab[0])"
         >
-          {{ tab[isEn ? 2 : 1] }} {{ tab[0] === "papers" ? "(" + filteredPapers.length + ")" : "" }}
+          {{ tab[isEn ? 2 : 1] }}
+          <span v-if="tab[0] === 'papers'" class="tab-badge">{{ filteredPapers.length }}</span>
         </button>
       </nav>
+
+      <!-- 板块 E: 发展脉络（单行平铺子 Tab，无双层下拉与时间回放干扰） -->
       <section v-if="activeWorkbenchTab === 'evolution'" class="section-block">
         <div class="subtab-row">
           <button
-            v-for="g in groups"
-            :key="g.ids[0]"
+            v-for="tab in evoTabs"
+            :key="tab.id"
+            type="button"
             class="subtab-btn"
-            :class="{ active: group === g }"
-            @click="activeEvolutionTab = g.ids[0]"
+            :class="{ active: activeEvolutionTab === tab.id }"
+            @click="activeEvolutionTab = tab.id"
           >
-            {{ isEn ? g.en : g.zh }}
+            {{ isEn ? tab.en : tab.zh }}
           </button>
-          <select
-            v-model="activeEvolutionTab"
-            :aria-label="isEn ? 'Evolution chart' : '发展脉络图表'"
-          >
-            <option v-for="id in group.ids" :key="id" :value="id">
-              {{ isEn ? evoLabels[id].en : evoLabels[id].zh }}
-            </option>
-          </select>
         </div>
-        <TimeReplay v-if="group === groups[0]" />
         <DevScroll v-if="activeEvolutionTab === 'scroll'" />
         <EraSnapshot v-else-if="activeEvolutionTab === 'snapshot'" />
-        <AdoptionChart v-else-if="activeEvolutionTab === 'adoption'" />
-        <ArchPhylogeny v-else-if="activeEvolutionTab === 'phylogeny'" />
-        <PainPointSankey v-else-if="activeEvolutionTab === 'painpoints'" />
         <RecordEvolution v-else-if="activeEvolutionTab === 'records'" />
-        <ShiftPanel v-else-if="activeEvolutionTab === 'shifts'" />
+        <AdoptionChart v-else-if="activeEvolutionTab === 'adoption'" />
+        <PainPointSankey v-else-if="activeEvolutionTab === 'painpoints'" />
         <MainPath v-else-if="activeEvolutionTab === 'mainpath'" />
       </section>
 
+      <!-- 板块 B / C / A -->
       <section
         v-if="['optics', 'themes', 'bibliometrics'].includes(activeWorkbenchTab)"
         class="section-block"
       >
-        <!-- 板块 B: 光学性能边界 -->
+        <!-- 板块 B: 光学性能边界（内置就地对比篮选文条） -->
         <div v-if="activeWorkbenchTab === 'optics'" class="section-block">
-          <label><input type="checkbox" :checked="store.filters.includeBenchmark"
-            @change="store.changeFilters({ includeBenchmark: $event.target.checked })" />
-            {{ isEn ? "Include fisheye / catadioptric benchmarks" : "含对标（鱼眼 / 折反射）" }}</label>
-          <h2 class="section-title">{{ isEn ? "Overall distribution" : "总体分布" }} ({{ filteredPapers.length }})</h2>
-          <div class="charts-grid"><ArchBoxplot /><CorrParallel /></div>
-          <h2 class="section-title">{{ isEn ? "Selected papers" : "已选文献对比" }} ({{ store.selectedOpticsPapers.length }})</h2>
-          <div class="charts-grid"><SelectedScatter /><PolarFov /></div>
+          <h2 class="section-title">
+            {{ isEn ? "Overall Distribution" : "总体分布" }}
+            <span class="count-pill">{{ filteredPapers.length }}</span>
+          </h2>
+          <div class="charts-grid">
+            <ArchBoxplot />
+            <CorrParallel />
+          </div>
+
+          <div class="compare-picker s-card">
+            <div class="picker-head">
+              <h2 class="section-title">
+                {{ isEn ? "Paper Comparison Basket" : "指定文献光学对比" }}
+                <span class="count-pill">{{ selectedIds.length }}/8</span>
+              </h2>
+              <div class="picker-presets">
+                <button type="button" class="mini-action" @click="store.fillRepresentativeSelection()">
+                  {{ isEn ? "Fill representative (6)" : "一键填入代表作" }}
+                </button>
+                <button type="button" class="mini-action" @click="store.fillTopFovSelection()">
+                  {{ isEn ? "Top 5 FOV" : "视场 Top 5" }}
+                </button>
+                <button
+                  v-if="selectedIds.length >= 2"
+                  type="button"
+                  class="mini-action primary"
+                  @click="compareOpen = true"
+                >
+                  {{ isEn ? "Open comparison table" : "打开参数对照表" }}
+                </button>
+                <button
+                  v-if="selectedIds.length"
+                  type="button"
+                  class="mini-action"
+                  @click="store.clearSelected()"
+                >
+                  {{ isEn ? "Clear" : "清空" }}
+                </button>
+              </div>
+            </div>
+
+            <div class="picker-search-row">
+              <div class="picker-input-wrap">
+                <input
+                  v-model="pickerQuery"
+                  type="search"
+                  class="picker-input"
+                  :disabled="selectedIds.length >= 8"
+                  :placeholder="
+                    selectedIds.length >= 8
+                      ? (isEn ? 'Compare basket full (max 8)' : '对比篮已满（最多 8 篇）')
+                      : (isEn ? '+ Search PAL paper by title / author / year to add…' : '+ 搜索标题 / 作者 / 年份，直接加入对比篮…')
+                  "
+                  @focus="pickerOpen = true"
+                  @blur="closePickerLater"
+                />
+                <ul v-if="pickerOpen && pickerCandidates.length" class="picker-dropdown s-card">
+                  <li v-for="p in pickerCandidates" :key="p.id">
+                    <button type="button" class="picker-opt" @mousedown.prevent="addFromPicker(p.id)">
+                      <span class="opt-year">{{ p.year }}</span>
+                      <span class="opt-title">{{ p.title }}</span>
+                      <span v-if="p.specs?.fullFov" class="opt-meta">{{ p.specs.fullFov }}°</span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+              <div v-if="store.selectedPapers.length" class="picker-chips">
+                <button
+                  v-for="p in store.selectedPapers"
+                  :key="p.id"
+                  type="button"
+                  class="sel-chip"
+                  :title="p.title"
+                  @click="store.toggleSelected(p.id)"
+                >
+                  {{ paperLabel(p) }} ×
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <SelectedScatter />
+            <PolarFov />
+          </div>
         </div>
 
         <!-- 板块 C: 主题演进与研究空白 -->
@@ -112,35 +181,18 @@
         </div>
       </section>
 
-      <!-- [5] 脉络 / 阶段演进导读横幅 -->
-
-      <div v-if="store.lastFilterChange || store.notice" role="status" class="survey-toast s-card">
-        <template v-if="store.notice">{{ store.notice }}</template>
-        <template v-else>
-          {{ changeLabel }} · {{ filteredPapers.length }} {{ isEn ? "papers" : "篇文献" }}
-          <button @click="store.undoFilter()">{{ isEn ? "Undo" : "撤销" }}</button>
-          <button @click="showPapers">{{ isEn ? "View papers" : "查看文献" }}</button>
-        </template>
-        <button
-          aria-label="Close"
-          @click="
-            store.notice = '';
-            store.lastFilterChange = null;
-          "
-        >
-          ×
-        </button>
-      </div>
-      <!-- [6] 论文阅读式卡片墙 (D2) -->
+      <!-- [5] 论文阅读式卡片墙 (D2) -->
       <section v-if="activeWorkbenchTab === 'papers'" ref="wall" class="section-block">
         <div class="wall-header">
           <h2 class="section-title">
-            {{ isEn ? "Literature Cards" : "文献精读卡片墙" }}
+            {{ isEn ? "PAL Literature List" : "PAL 文献精读列表" }}
             <span class="count-pill">{{ sortedPapers.length }}</span>
           </h2>
           <div class="wall-controls">
             <button
               v-if="store.filters.threads.length && sortBy !== 'year-asc'"
+              type="button"
+              class="mini-action"
               @click="sortBy = 'year-asc'"
             >
               {{ isEn ? "Read chronologically" : "按时间正序阅读" }}
@@ -170,29 +222,43 @@
         </div>
       </section>
 
-      <!-- Floating Compare Bar (D1) -->
+      <!-- 底部唯一悬浮条：对比篮 (D1) -->
       <div v-if="selectedIds.length" class="floating-compare s-card">
-        <strong>{{ isEn ? "Selected" : "已选文献" }} {{ selectedIds.length }}/12</strong>
+        <strong class="cmp-title">{{ isEn ? "Compare" : "对比篮" }} {{ selectedIds.length }}/8</strong>
         <div class="selection-chips">
-          <button v-for="p in store.selectedPapers" :key="p.id" :title="p.title" class="cmp-btn" @click="store.toggleSelected(p.id)">
+          <button
+            v-for="p in store.selectedPapers"
+            :key="p.id"
+            type="button"
+            :title="p.title"
+            class="cmp-btn"
+            @click="store.toggleSelected(p.id)"
+          >
             {{ paperLabel(p) }} ×
           </button>
         </div>
-        <button class="cmp-btn" @click="viewOptics">{{ isEn ? "View optics" : "在光学图中查看" }}</button>
+        <button
+          v-if="activeWorkbenchTab !== 'optics'"
+          type="button"
+          class="cmp-btn"
+          @click="viewOptics"
+        >
+          {{ isEn ? "View in Optics" : "在光学图中对比" }}
+        </button>
         <button
           type="button"
           class="cmp-btn primary"
           :disabled="selectedIds.length < 2"
           @click="compareOpen = true"
         >
-          {{ t("pal.compareOpen") }}
+          {{ isEn ? "Compare table" : "参数对照表" }}
         </button>
         <button type="button" class="cmp-btn" @click="store.clearSelected()">
           {{ t("pal.compareClear") }}
         </button>
       </div>
 
-      <!-- [7] Compare Modal & Knowledge Drawer -->
+      <!-- [6] Compare Modal & Knowledge Drawer -->
       <CompareModal />
       <PaperDrawer />
     </template>
@@ -202,7 +268,7 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { filterFields, paperLabel, usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { paperLabel, usePalSurveyStore } from "@/store/palSurvey.mjs";
 
 const { t, isEn } = useI18n();
 const store = usePalSurveyStore();
@@ -221,177 +287,141 @@ const {
 } = storeToRefs(store);
 
 const visibleCount = ref(24);
+const pickerQuery = ref("");
+const pickerOpen = ref(false);
 
 const evoTabs = [
-  { id: "scroll", code: "E1", zh: "发展长卷", en: "Dev Scroll" },
-  { id: "snapshot", code: "E2", zh: "代际快照", en: "Era Snapshot" },
-  { id: "adoption", code: "E3", zh: "首现与采纳", en: "Adoption" },
-  { id: "records", code: "E6", zh: "指标纪录", en: "Records" },
-  { id: "painpoints", code: "E5", zh: "痛点迁移", en: "Pain→Solution" },
-  { id: "shifts", code: "E7", zh: "多维份额", en: "Multi-Facet" },
-  { id: "phylogeny", code: "E4", zh: "结构谱系", en: "Phylogeny" },
-  { id: "mainpath", code: "E8", zh: "主发展路径", en: "Main Path" },
+  { id: "scroll", zh: "发展长卷", en: "Dev Scroll" },
+  { id: "snapshot", zh: "代际快照", en: "Era Snapshot" },
+  { id: "records", zh: "指标纪录", en: "Records" },
+  { id: "adoption", zh: "首现与采纳", en: "Adoption" },
+  { id: "painpoints", zh: "痛点迁移", en: "Pain→Solution" },
+  { id: "mainpath", zh: "主发展路径", en: "Main Path" },
 ];
 
 const sections = [
   ["evolution", "发展脉络", "Evolution"],
   ["optics", "光学性能", "Optics"],
-  ["themes", "主题与空白", "Themes & gaps"],
+  ["themes", "主题与空白", "Themes & Gaps"],
   ["bibliometrics", "文献计量", "Bibliometrics"],
   ["papers", "文献列表", "Papers"],
 ];
-const groups = [
-  { zh: "时间线", en: "Timeline", ids: ["scroll", "snapshot", "mainpath"] },
-  { zh: "技术演进", en: "Technology", ids: ["adoption", "phylogeny", "painpoints"] },
-  { zh: "指标", en: "Metrics", ids: ["records", "shifts"] },
-];
-const evoLabels = Object.fromEntries(evoTabs.map((tab) => [tab.id, tab]));
-const group = computed(
-  () => groups.find((g) => g.ids.includes(activeEvolutionTab.value)) || groups[0],
-);
-const intro = ref(false);
-function dismissIntro() {
-  intro.value = false;
-  try {
-    localStorage.setItem("pal-guide-dismissed", "1");
-  } catch {}
-}
-const wall = ref(null);
-async function showPapers() {
-  setWbTab("papers");
-  await nextTick();
-  wall.value?.scrollIntoView({ block: "start" });
-}
-const changeLabel = computed(() => {
-  const keys = store.lastFilterChange?.fields || [];
-  if (keys.length !== 1) return isEn.value ? "Filters reset" : "已重置筛选";
-  const field = keys[0];
-  const value = store.filters[field];
-  const id = Array.isArray(value) ? value[0] : value;
-  const options = field === "eraId" ? store.eras : store.vocab?.[field];
-  const item = Array.isArray(options) && options.find((x) => x.id === id);
-  const label = item?.label || item?.name;
-  const detail =
-    field === "parallelBrushIds" && value
-      ? value.length
-      : label?.[isEn.value ? "en" : "zh"] ||
-        (id === true ? (isEn.value ? "On" : "已开启") : id || null);
-  return (
-    filterFields[field][isEn.value ? 2 : 1] +
-    " · " +
-    (detail ?? (isEn.value ? "Cleared" : "已清除"))
-  );
+
+const pickerCandidates = computed(() => {
+  const sel = new Set(selectedIds.value);
+  const q = pickerQuery.value.trim().toLowerCase();
+  return filteredPapers.value
+    .filter((p) => !sel.has(p.id))
+    .filter((p) => {
+      if (!q) return true;
+      const authors = (p.authors || []).map((a) => a.name).join(" ").toLowerCase();
+      return (
+        (p.title || "").toLowerCase().includes(q) ||
+        (p.titleZh || "").toLowerCase().includes(q) ||
+        authors.includes(q) ||
+        String(p.year).includes(q)
+      );
+    })
+    .slice(0, 8);
 });
-let feedbackTimer;
-watch([() => store.lastFilterChange, () => store.notice], () => {
-  clearTimeout(feedbackTimer);
-  feedbackTimer = setTimeout(() => {
-    store.notice = "";
-    store.lastFilterChange = null;
-  }, 10000);
-});
-onBeforeUnmount(() => {
-  clearTimeout(feedbackTimer);
-  store.notice = "";
-  store.lastFilterChange = null;
-});
-watch([activeEvolutionTab, sortBy], () => store.syncToUrl());
-async function viewOptics() {
-  setWbTab("optics");
-  await nextTick();
-  document.querySelector(".workbench-tabs")?.scrollIntoView({ block: "center" });
+
+function addFromPicker(id) {
+  store.toggleSelected(id);
+  pickerQuery.value = "";
+  pickerOpen.value = false;
 }
-function setWbTab(tab) {
-  activeWorkbenchTab.value = tab;
+
+function closePickerLater() {
+  setTimeout(() => {
+    pickerOpen.value = false;
+  }, 150);
+}
+
+const visiblePapers = computed(() => sortedPapers.value.slice(0, visibleCount.value));
+
+function setWbTab(id) {
+  activeWorkbenchTab.value = id;
   store.syncToUrl();
 }
 
+function viewOptics() {
+  setWbTab("optics");
+}
 
-
-const visiblePapers = computed(() => sortedPapers.value.slice(0, visibleCount.value));
+watch(
+  () => [activeEvolutionTab.value, sortBy.value],
+  () => {
+    if (loaded.value) store.syncToUrl();
+  },
+);
 
 watch(filteredPapers, () => {
   visibleCount.value = 24;
 });
 
 onMounted(() => {
-  try {
-    intro.value = !localStorage.getItem("pal-guide-dismissed");
-  } catch {
-    intro.value = true;
-  }
   store.init();
 });
 </script>
 
 <style lang="scss" scoped>
-.survey-note,
-.survey-toast {
-  padding: 1rem;
-}
-.survey-note button,
-.survey-toast button {
-  color: var(--main-color);
-  cursor: pointer;
-  text-align: start;
-}
-.survey-toast {
-  position: fixed;
-  z-index: 80;
-  bottom: 5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 94vw;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-.loading-banner::after {
-  content: "";
-  display: block;
-  margin: 1rem auto;
-  height: 3rem;
-  border-radius: 0.5rem;
-  background: var(--main-card-second-background);
-}
-
 .pal-survey-page {
+  --pal-fs-page: 1.45rem;
+  --pal-fs-sec: 1.02rem;
+  --pal-fs-body: 0.875rem;
+  --pal-fs-sub: 0.8125rem;
+  --pal-fs-xs: 0.75rem;
+
   width: 100%;
   max-width: 1320px;
-  margin: 0.75rem auto 3rem;
+  margin: 0.5rem auto 4.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
-  animation: fade-up 0.45s backwards;
+  gap: 0.85rem;
+  font-family: var(--main-font-family);
+  font-size: var(--pal-fs-body);
+  animation: fade-up 0.4s backwards;
+
+  :deep(:is(button, input, select, summary, table)) {
+    font-family: inherit;
+  }
 }
 
 .survey-header {
-  padding: 1.4rem 1.65rem;
+  padding: 0.95rem 1.25rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.8rem;
+  gap: 0.75rem;
   cursor: default;
+  overflow: visible;
+  position: relative;
+  z-index: 30;
 
   .page-title {
     margin: 0;
-    font-family: var(--font-serif);
-    font-size: 1.7rem;
+    font-size: var(--pal-fs-page);
     font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
   }
 
   .page-subtitle {
-    margin: 0.35rem 0 0;
-    font-size: 0.9rem;
+    margin: 0.2rem 0 0;
+    font-size: var(--pal-fs-sub);
     color: var(--main-font-second-color);
   }
 
-  .header-meta {
-    font-size: 0.8rem;
-    font-family: var(--font-mono);
-    color: var(--main-font-second-color);
+  .updated-tag {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
   }
 }
 
@@ -405,20 +435,12 @@ onMounted(() => {
 .section-block {
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
-}
-
-.section-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
+  gap: 0.75rem;
 }
 
 .section-title {
   margin: 0;
-  font-size: 1.12rem;
+  font-size: var(--pal-fs-sec);
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -426,29 +448,32 @@ onMounted(() => {
 }
 
 .count-pill {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--pal-fs-xs);
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   background: var(--main-color-bg);
   color: var(--main-color);
 }
 
-.subtab-row,
-.workbench-tabs {
+.workbench-tabs,
+.subtab-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
 
-.subtab-btn,
-.wb-tab {
-  padding: 0.34rem 0.72rem;
+.wb-tab,
+.subtab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.9rem;
   border-radius: 9px;
   border: 1px solid var(--main-card-border);
   background: var(--main-card-second-background);
   color: var(--main-font-color);
-  font-size: 0.78rem;
+  font-size: var(--pal-fs-body);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.16s;
@@ -460,22 +485,180 @@ onMounted(() => {
     border-color: var(--main-color);
     background: var(--main-color);
     color: #ffffff;
+    .tab-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
   }
 }
 
-.wb-tab {
-  padding: 0.44rem 0.95rem;
-  font-size: 0.86rem;
+.subtab-btn {
+  padding: 0.3rem 0.72rem;
+  font-size: var(--pal-fs-sub);
+  font-weight: 500;
+}
+
+.tab-badge {
+  font-size: var(--pal-fs-xs);
+  font-variant-numeric: tabular-nums;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--main-color-bg);
+  color: var(--main-color);
 }
 
 .charts-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 0.9rem;
 
   @media (max-width: 1120px) {
     grid-template-columns: 1fr;
   }
+}
+
+.compare-picker {
+  padding: 0.8rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  overflow: visible;
+  position: relative;
+  z-index: 15;
+  cursor: default;
+}
+
+.picker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.picker-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.mini-action {
+  height: 30px;
+  padding: 0 0.65rem;
+  border-radius: 7px;
+  border: 1px solid var(--main-card-border);
+  background: var(--main-card-second-background);
+  color: var(--main-font-color);
+  font-size: var(--pal-fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+  &:hover {
+    border-color: var(--main-color);
+    color: var(--main-color);
+  }
+  &.primary {
+    background: var(--main-color);
+    border-color: var(--main-color);
+    color: #ffffff;
+    &:hover {
+      opacity: 0.9;
+      color: #ffffff;
+    }
+  }
+}
+
+.picker-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.picker-input-wrap {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.picker-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--main-card-border);
+  background: var(--main-card-second-background);
+  color: var(--main-font-color);
+  font-size: var(--pal-fs-sub);
+  &:focus {
+    outline: none;
+    border-color: var(--main-color);
+  }
+}
+
+.picker-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.3rem;
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+  z-index: 60;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+}
+
+.picker-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.55rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--main-font-color);
+  font-size: var(--pal-fs-xs);
+  text-align: left;
+  cursor: pointer;
+  &:hover {
+    background: var(--main-color-bg);
+    color: var(--main-color);
+  }
+  .opt-year {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .opt-title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .opt-meta {
+    font-variant-numeric: tabular-nums;
+    color: var(--main-font-second-color);
+    flex-shrink: 0;
+  }
+}
+
+.picker-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.sel-chip {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--main-color);
+  background: var(--main-color-bg);
+  color: var(--main-color);
+  font-size: var(--pal-fs-xs);
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .wall-header {
@@ -485,6 +668,12 @@ onMounted(() => {
   justify-content: space-between;
   gap: 0.6rem;
 
+  .wall-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
   .sort-select {
     height: 34px;
     padding: 0 0.65rem;
@@ -492,14 +681,14 @@ onMounted(() => {
     border: 1px solid var(--main-card-border);
     background: var(--main-card-second-background);
     color: var(--main-font-color);
-    font-size: 0.8rem;
+    font-size: var(--pal-fs-sub);
   }
 }
 
 .cards-list {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.75rem;
 }
 
 .load-more-wrap {
@@ -509,12 +698,12 @@ onMounted(() => {
 }
 
 .load-more-btn {
-  padding: 0.5rem 1.4rem;
+  padding: 0.45rem 1.3rem;
   border-radius: 999px;
   border: 1px solid var(--main-color);
   background: var(--main-color-bg);
   color: var(--main-color);
-  font-size: 0.84rem;
+  font-size: var(--pal-fs-sub);
   font-weight: 600;
   cursor: pointer;
   &:hover {
@@ -523,31 +712,48 @@ onMounted(() => {
   }
 }
 
-.selection-chips { display: flex; gap: .3rem; overflow-x: auto; }
+.selection-chips {
+  display: flex;
+  gap: 0.3rem;
+  overflow-x: auto;
+}
+
 .floating-compare {
-  border: 1px solid #bb963d;
+  border: 1px solid var(--main-color);
   max-width: 96vw;
   width: max-content;
   white-space: nowrap;
-  @media (max-width: 680px) { flex-wrap: wrap; .selection-chips { order: 1; width: 100%; } }
   position: fixed;
-  bottom: 1.25rem;
+  bottom: 1rem;
   left: 50%;
   transform: translateX(-50%);
   z-index: 800;
-  padding: 0.6rem 1rem;
+  padding: 0.5rem 0.9rem;
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  gap: 0.55rem;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+
+  @media (max-width: 680px) {
+    flex-wrap: wrap;
+    .selection-chips {
+      order: 1;
+      width: 100%;
+    }
+  }
+
+  .cmp-title {
+    font-size: var(--pal-fs-sub);
+    font-variant-numeric: tabular-nums;
+  }
 
   .cmp-btn {
-    padding: 0.28rem 0.72rem;
+    padding: 0.26rem 0.68rem;
     border-radius: 8px;
     border: 1px solid var(--main-card-border);
     background: var(--main-card-second-background);
     color: var(--main-font-color);
-    font-size: 0.78rem;
+    font-size: var(--pal-fs-xs);
     font-weight: 600;
     cursor: pointer;
     &.primary {

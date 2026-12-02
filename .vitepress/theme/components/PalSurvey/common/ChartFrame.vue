@@ -28,13 +28,15 @@
         >
           ⓘ {{ t("pal.methodInfo") }}
         </button>
-        <details v-if="canExport && !showTable"><summary>{{ isEn ? "Export chart" : "导出图" }}</summary>
-        <button type="button" class="frame-btn" @click="onExportSvg">
-          SVG
-        </button>
-        <button v-if="canExport && !showTable" type="button" class="frame-btn" @click="onExportPng">
-          3× PNG
-        </button></details>
+        <div v-if="canExport && !showTable" class="export-pop-wrap">
+          <button type="button" class="frame-btn" :class="{ active: showExport }" @click.stop="showExport = !showExport">
+            {{ isEn ? "Export" : "导出" }} ▾
+          </button>
+          <div v-if="showExport" class="export-pop s-card" @click.stop>
+            <button type="button" class="export-item" @click="onExportSvg(); showExport = false">SVG</button>
+            <button type="button" class="export-item" @click="onExportPng(); showExport = false">3× PNG</button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -88,13 +90,17 @@ const props = defineProps({
 
 const emit = defineEmits(["export-svg", "export-png"]);
 
-const hints = { filter: ["点击分类筛选全页", "Select a category to filter"], drawer: ["点击论文查看详情 / 加入已选", "Open a paper for details or selection"], mixed: ["点击阶段筛选，点击论文查看详情 / 加入已选", "Select an era to filter or a paper for details"], brush: ["拖动轴筛选", "Brush an axis to filter"] };
+const hints = { filter: ["点击分类筛选全页", "Click a category to filter"], drawer: ["点击数据点查看详情 / 加入对比", "Click a point for details or compare"], mixed: ["点击阶段筛选，点击论文查看详情 / 加入对比", "Click an era to filter or a paper for details"], brush: ["拖动轴框选筛选", "Brush an axis to filter"] };
 const { t, isEn } = useI18n();
 const palStore = usePalSurveyStore();
 const { academicWhite, meta } = storeToRefs(palStore);
 
 const showTable = ref(false);
 const showMethod = ref(false);
+const showExport = ref(false);
+function closeExport() { showExport.value = false; }
+onMounted(() => document.addEventListener("click", closeExport));
+onBeforeUnmount(() => document.removeEventListener("click", closeExport));
 const updatedAt = computed(() => meta.value?.updatedAt || "");
 
 const dateStamp = computed(() => (updatedAt.value || new Date().toISOString().slice(0, 10)).replace(/[^0-9-]/g, ""));
@@ -109,10 +115,36 @@ function onExportPng() {
 </script>
 
 <style lang="scss" scoped>
-.chart-frame {
-  padding: 1.15rem 1.25rem;
+.export-pop-wrap { position: relative; }
+.export-pop {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 96px;
+  padding: 0.25rem;
   display: flex;
   flex-direction: column;
+  gap: 0.15rem;
+  z-index: 40;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+.export-item {
+  border: none;
+  background: transparent;
+  color: var(--main-font-color);
+  font-size: var(--pal-fs-xs, 0.75rem);
+  padding: 0.3rem 0.5rem;
+  border-radius: 5px;
+  text-align: left;
+  cursor: pointer;
+  &:hover { background: var(--main-color-bg); color: var(--main-color); }
+}
+
+.chart-frame {
+  padding: 1.1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
   gap: 0.75rem;
   cursor: default;
   user-select: text;

@@ -88,6 +88,12 @@ async function loadECharts() {
   return core;
 }
 
+function resolveChartFont(white) {
+  if (white) return '"Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif';
+  if (typeof window === "undefined") return 'Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
+  return getComputedStyle(document.body).fontFamily || 'Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
+}
+
 function buildThemedOption(raw) {
   const dark = isDark.value;
   const white = academicWhite.value;
@@ -95,19 +101,19 @@ function buildThemedOption(raw) {
   const subColor = white ? "#4b5563" : dark ? "#9aa5b1" : "#64748b";
   const splitColor = white ? "#e5e7eb" : dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
   const bg = white ? "#ffffff" : "transparent";
+  const fontFamily = resolveChartFont(white);
 
   return {
     backgroundColor: bg,
     textStyle: {
       color: textColor,
-      fontFamily: white
-        ? '"Times New Roman", "Noto Serif SC", "Songti SC", Georgia, serif'
-        : "var(--main-font-family, Inter, sans-serif)",
+      fontFamily,
+      fontSize: 12,
     },
     tooltip: {
       backgroundColor: dark ? "#1e2430" : "#ffffff",
       borderColor: dark ? "#334155" : "#e2e8f0",
-      textStyle: { color: dark ? "#e2e8f0" : "#1e293b", fontSize: 12 },
+      textStyle: { color: dark ? "#e2e8f0" : "#1e293b", fontSize: 12, fontFamily },
       ...(raw.tooltip || {}),
     },
     ...raw,

@@ -16,9 +16,6 @@
           {{ archMeta ? tr(archMeta.short || archMeta.label) : paper.architecture }}
         </span>
         <span v-if="paper.isOwnWork" class="own-badge">★ {{ isEn ? "Own Work" : "本人工作" }}</span>
-        <span v-if="paper.scope === 'benchmark'" class="bench-badge">{{
-          isEn ? "Benchmark" : "对标"
-        }}</span>
       </div>
     </div>
 
@@ -53,45 +50,47 @@
       </span>
     </div>
 
-    <!-- Threads & Clickable Keywords -->
+    <!-- Threads & Keywords (display-only badges to prevent accidental filter changes) -->
     <div class="tags-row">
-      <button
+      <span
         v-for="tid in paper.threads || []"
         :key="tid"
-        type="button"
         class="thread-tag"
-        @click="store.setSingleThread(tid)"
       >
         {{ threadLabel(tid) }}
-      </button>
-      <button
+      </span>
+      <span
         v-for="kw in (paper.keywordsNorm || []).slice(0, 4)"
         :key="kw"
-        type="button"
         class="kw-tag"
-        @click="store.toggleKeyword(kw)"
       >
         #{{ kw }}
-      </button>
+      </span>
     </div>
 
-    <!-- Actions Row -->
+    <!-- Actions Row (clean 3-action bar) -->
     <div class="card-actions">
       <button
         type="button"
         class="pill-btn"
+        @click="store.openDrawer(paper.id)"
+      >
+        {{ isEn ? "Details" : "查看详情" }}
+      </button>
+      <button
+        type="button"
+        class="pill-btn"
+        :class="{ active: isSelected }"
         :aria-pressed="isSelected"
-        :disabled="!isSelected && selectedIds.length >= 12"
+        :disabled="!isSelected && selectedIds.length >= 8"
         @click="store.toggleSelected(paper.id)"
       >
         {{
           isSelected
-            ? (isEn ? "★ Selected" : "★ 已选")
-            : selectedIds.length >= 12
-              ? isEn
-                ? "Limit of 12"
-                : "已满 12 篇"
-              : (isEn ? "☆ Select" : "☆ 加入已选")
+            ? (isEn ? "✓ In compare" : "✓ 已在对比")
+            : selectedIds.length >= 8
+              ? (isEn ? "Compare full (8)" : "对比篮已满 (8)")
+              : (isEn ? "+ Compare" : "+ 加入对比")
         }}
       </button>
       <a
@@ -101,22 +100,8 @@
         rel="noopener noreferrer"
         class="pill-btn paper-link"
       >
-        {{ paper.doi ? `DOI: ${paper.doi}` : isEn ? "Source Link" : "原文链接" }} ↗
+        {{ isEn ? "Source" : "原文" }} ↗
       </a>
-      <details>
-        <summary :aria-label="isEn ? 'More actions' : '更多操作'">⋯</summary>
-        <a v-if="readingNotePost" :href="readingNotePost" class="pill-btn">
-          📖 {{ t("pal.readNote") }}
-        </a>
-        <a
-          v-if="isDev && paper.zoteroKey"
-          :href="`zotero://select/library/items/${paper.zoteroKey}`"
-          class="pill-btn"
-        >
-          Zotero ↗
-        </a>
-        <button type="button" class="pill-btn" @click="copyBib">BibTeX</button>
-      </details>
     </div>
   </article>
 </template>
