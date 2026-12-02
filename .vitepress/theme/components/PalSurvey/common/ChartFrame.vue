@@ -4,7 +4,7 @@
     <header class="frame-header">
       <div class="frame-title-group">
         
-        <h3 class="frame-title">{{ title }}</h3>
+        <h3 class="frame-title"><small v-if="code" class="chart-code">{{ code }}</small> {{ title }}</h3>
         <small v-if="interaction !== 'none' && !showTable">{{ hints[interaction][isEn ? 1 : 0] }}</small>
         <span v-if="subtitle" class="frame-subtitle">{{ subtitle }}</span>
       </div>
@@ -88,7 +88,7 @@ const props = defineProps({
 
 const emit = defineEmits(["export-svg", "export-png"]);
 
-const hints = { filter: ["点击分类筛选", "Select a category to filter"], drawer: ["点击论文查看", "Select a paper for details"], mixed: ["点击阶段筛选，点击论文查看", "Select an era to filter or a paper for details"], brush: ["拖动轴筛选", "Brush an axis to filter"] };
+const hints = { filter: ["点击分类筛选全页", "Select a category to filter"], drawer: ["点击论文查看详情 / 加入已选", "Open a paper for details or selection"], mixed: ["点击阶段筛选，点击论文查看详情 / 加入已选", "Select an era to filter or a paper for details"], brush: ["拖动轴筛选", "Brush an axis to filter"] };
 const { t, isEn } = useI18n();
 const palStore = usePalSurveyStore();
 const { academicWhite, meta } = storeToRefs(palStore);

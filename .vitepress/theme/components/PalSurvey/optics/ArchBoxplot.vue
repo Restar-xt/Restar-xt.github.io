@@ -3,7 +3,7 @@
   <ChartFrame interaction="drawer"
     code="B3"
     :title="isEn ? 'Optical Metric Distribution by Architecture' : '结构流派光学指标分布箱线图'"
-    :subtitle="isEn ? 'Boxplot (n ≥ 5) + Jitter scatter (n < 5 scatter-only)' : '箱线图（n ≥ 5）叠加原始散点；每组 n < 5 时仅绘散点'"
+    :subtitle="isEn ? `Filtered: ${filteredPapers.length} papers · * n < 5, points only` : `当前筛选 ${filteredPapers.length} 篇 · * n < 5，仅绘散点`"
     :sample-count="totalN"
     :table-data="tableData"
     :method-note="
@@ -16,7 +16,7 @@
   >
     <template #controls>
       <select v-model="metric" class="mini-select">
-        <option v-for="m in metricList" :key="m.id" :value="m.id">{{ m.label }}</option>
+        <option v-for="m in metricList" :key="m.id" :value="m.id">{{ m.label }}{{ m.id === "elementCount" ? (isEn ? " (small samples)" : "（小样本）") : "" }}</option>
       </select>
     </template>
 
@@ -28,12 +28,12 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { paperLabel, usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { computeArchitectureBoxplot } from "@/tools-core/literature/optics-analytics.mjs";
 
 const { tr, isEn } = useI18n();
 const store = usePalSurveyStore();
-const { filteredCorePapers, vocab, filters } = storeToRefs(store);
+const { filteredPapers, vocab, filters } = storeToRefs(store);
 
 const chartRef = ref(null);
 const metric = ref("fullFov");
@@ -46,7 +46,7 @@ const metricList = computed(() =>
 );
 
 const boxData = computed(() =>
-  computeArchitectureBoxplot(filteredCorePapers.value, metric.value, vocab.value, filters.value.includeLowConfidence),
+  computeArchitectureBoxplot(filteredPapers.value, metric.value, vocab.value, filters.value.includeLowConfidence),
 );
 
 const totalN = computed(() => boxData.value.groups.reduce((s, g) => s + g.n, 0));
@@ -56,18 +56,21 @@ const option = computed(() => {
   if (!gs.length) return null;
 
   const boxSeriesData = gs.map((g) =>
-    g.summary ? [g.summary.min, g.summary.q1, g.summary.median, g.summary.q3, g.summary.max] : null,
+    g.summary ? [g.summary.min, g.summary.q1, g.summary.median, g.summary.q3, g.summary.max] : [],
   );
   const jitterData = [];
   gs.forEach((g, idx) => {
     g.points.forEach((pt, pi) => {
       const offset = ((pi % 5) - 2) * 0.08;
+      const selected = store.selectedOpticsPapers.find(p => p.id === pt.paperId);
       jitterData.push({
         value: [idx + offset, pt.value],
         paperId: pt.paperId,
         title: pt.title,
         year: pt.year,
-        itemStyle: { color: g.color, opacity: 0.85 },
+        symbolSize: selected ? 14 : 8,
+        label: selected ? { show: true, position: "top", formatter: paperLabel(selected) } : undefined,
+        itemStyle: { color: g.color, opacity: 0.85, borderColor: "#b88619", borderWidth: selected ? 2 : 0 },
       });
     });
   });
@@ -81,12 +84,12 @@ const option = computed(() => {
           : `${p.name}: ${Array.isArray(p.value) ? `Med ${p.value[3]}` : p.value}`,
     },
     grid: { top: 28, left: 54, right: 20, bottom: 56 },
-    xAxis: {
+    xAxis: [{
       type: "category",
-      data: gs.map((g) => `${tr(g.short)} (n=${g.n})`),
+      data: gs.map(g => ({ value: `${tr(g.short)} (n=${g.n})${g.scatterOnly ? "*" : ""}`, textStyle: g.scatterOnly ? {color: "#8491a1"} : undefined })),
       axisLabel: { rotate: 18, interval: 0 },
-    },
-    yAxis: { type: "value", name: metricList.value.find((m) => m.id === metric.value)?.label },
+    }, {type: "value", min: -0.5, max: gs.length - 0.5, show: false}],
+    yAxis: { scale: true, type: "value", name: metricList.value.find((m) => m.id === metric.value)?.label },
     series: [
       {
         name: "Boxplot",
@@ -97,7 +100,8 @@ const option = computed(() => {
       {
         name: "Papers",
         type: "scatter",
-        symbolSize: 8,
+        xAxisIndex: 1,
+        labelLayout: { hideOverlap: true },
         data: jitterData,
       },
     ],

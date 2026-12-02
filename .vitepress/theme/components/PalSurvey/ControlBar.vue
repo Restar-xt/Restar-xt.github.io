@@ -43,6 +43,14 @@
         </option>
       </select>
 
+      <select :value="filters.threads[0] || ''" class="pal-select"
+        @change="onSingleArrayChange('threads', $event.target.value)">
+        <option value="">{{ isEn ? "All threads" : "全部脉络" }} ({{ threadPool.length }})</option>
+        <option v-for="thread in threadOptions" :key="thread.id" :value="thread.id">
+          {{ tr(thread.label) }} ({{ thread.count }})
+        </option>
+      </select>
+
       <details>
         <summary>{{ isEn ? "More filters" : "更多筛选" }}</summary>
         <select
@@ -73,14 +81,6 @@
           />
           <span>★ {{ t("pal.onlyOwnWork") }}</span>
         </label>
-        <label class="toggle-chip" :class="{ active: filters.includeBenchmark }">
-          <input
-            :checked="filters.includeBenchmark"
-            type="checkbox"
-            @change="store.changeFilters({ includeBenchmark: $event.target.checked })"
-          />
-          <span>⚖ {{ t("pal.includeBenchmark") }}</span>
-        </label>
       </details>
       <Teleport to="#pal-header-actions">
         <details>
@@ -89,7 +89,7 @@
             <input v-model="academicWhite" type="checkbox" />
             <span>📄 {{ t("pal.academicWhite") }}</span>
           </label>
-          <label class="toggle-chip" :class="{ active: filters.includeLowConfidence }">
+          <label v-if="hasLowConfidence" class="toggle-chip" :class="{ active: filters.includeLowConfidence }">
             <input
               :checked="filters.includeLowConfidence"
               type="checkbox"
@@ -115,7 +115,7 @@
 
     <!-- Active filter chips -->
     <div class="active-chips">
-      <strong>{{ filteredPapers.length }} {{ isEn ? "papers" : "篇文献" }}</strong>
+      <button class="ctrl-btn" @click="$emit('show-papers')">{{ filteredPapers.length }} {{ isEn ? "papers → View list" : "篇 → 查看列表" }}</button>
       <span v-for="chip in activeChips" :key="chip.key" class="filter-chip">
         {{ chip.label }}
         <button type="button" class="chip-x" @click="chip.clear()">×</button>
@@ -127,12 +127,20 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
+import { filterPapers } from "@/tools-core/literature/filters.mjs";
+defineEmits(["show-papers"]);
 import { filterFields, usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { buildCompareTableData, papersToBibtex, toCsv } from "@/tools-core/literature/export.mjs";
 
 const { t, tr, isEn } = useI18n();
 const store = usePalSurveyStore();
 const { filters, academicWhite, eras, vocab, hasFilters, filteredPapers } = storeToRefs(store);
+
+const hasLowConfidence = computed(() => store.papers.some(p => Object.values(p.specsConfidence || {}).includes("low")));
+const threadPool = computed(() => filterPapers(store.papers, { ...filters.value, threads: [] }, eras.value));
+const threadOptions = computed(() => (vocab.value?.threads || []).map(thread => ({
+  ...thread, count: threadPool.value.filter(p => p.threads?.includes(thread.id)).length,
+})));
 
 function onSingleArrayChange(field, val) {
   store.changeFilters({ [field]: val ? [val] : [] });
@@ -192,6 +200,9 @@ function exportFilteredBib() {
 
 <style lang="scss" scoped>
 .control-bar {
+  position: sticky;
+  top: var(--vp-nav-height, 64px);
+  z-index: 20;
   padding: 0.9rem 1.1rem;
   display: flex;
   flex-direction: column;

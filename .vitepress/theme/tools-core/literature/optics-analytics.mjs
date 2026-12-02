@@ -2,10 +2,10 @@
  * Optical Performance Boundary & Research Gap Analytics Engine (Sections B & C)
  * Pure JS, zero Vue/DOM dependencies.
  */
-import { getMetricDirection, getMetricValue, round2 } from "./schema.mjs";
+import { getMetricValue, round2 } from "./schema.mjs";
 import { fiveNumberSummary, mannWhitneyU, spearman } from "./stats.mjs";
 
-export const PARETO_PRESETS = [
+export const SCATTER_PRESETS = [
   { id: "fov-fno", x: "fullFov", y: "fno", label: { zh: "全视场角 vs F/#", en: "Full FOV vs F/#" } },
   { id: "vfov-blind", x: "verticalFov", y: "blindZone", label: { zh: "垂直视场 vs 盲区角", en: "Vertical FOV vs Blind Zone" } },
   { id: "fov-compact", x: "fullFov", y: "compactness", label: { zh: "全视场角 vs 紧凑度", en: "Full FOV vs Compactness" } },
@@ -13,75 +13,6 @@ export const PARETO_PRESETS = [
   { id: "dist-fov", x: "distortion", y: "fullFov", label: { zh: "最大畸变 vs 全视场角", en: "Distortion vs Full FOV" } },
   { id: "temp-fno", x: "tempRange", y: "fno", label: { zh: "无热化温宽 ΔT vs F/#", en: "Temp. Range ΔT vs F/#" } },
 ];
-
-function dominates(a, b, dirX, dirY) {
-  const bx = dirX === "max" ? a.x >= b.x : a.x <= b.x;
-  const by = dirY === "max" ? a.y >= b.y : a.y <= b.y;
-  const strictX = dirX === "max" ? a.x > b.x : a.x < b.x;
-  const strictY = dirY === "max" ? a.y > b.y : a.y < b.y;
-  return bx && by && (strictX || strictY);
-}
-
-/**
- * B1 / B2: Compute Multi-Objective Pareto Frontier from paper list and (xMetric, yMetric).
- */
-export function computeParetoFrontier(papers, xMetric, yMetric, vocab, includeLowConfidence = false) {
-  const dirX = getMetricDirection(xMetric, vocab);
-  const dirY = getMetricDirection(yMetric, vocab);
-
-  const points = [];
-  for (const p of papers) {
-    const xv = getMetricValue(p, xMetric, includeLowConfidence);
-    const yv = getMetricValue(p, yMetric, includeLowConfidence);
-    if (xv == null || yv == null) continue;
-    points.push({
-      paperId: p.id,
-      title: p.title,
-      year: p.year,
-      x: xv,
-      y: yv,
-      architecture: p.architecture,
-      scope: p.scope || "core",
-      isOwnWork: p.isOwnWork,
-      isPareto: false,
-    });
-  }
-
-  for (let i = 0; i < points.length; i++) {
-    let isDominated = false;
-    for (let j = 0; j < points.length; j++) {
-      if (i === j) continue;
-      if (dominates(points[j], points[i], dirX, dirY)) {
-        isDominated = true;
-        break;
-      }
-    }
-    points[i].isPareto = !isDominated;
-  }
-
-  const frontier = points
-    .filter((pt) => pt.isPareto)
-    .sort((a, b) => (a.x !== b.x ? a.x - b.x : a.y - b.y));
-
-  return { points, frontier, dirX, dirY, n: points.length };
-}
-
-/**
- * B2: Per-era Pareto frontiers (cumulative up to era.end) to show frontier progression over time.
- */
-export function computeEraParetoFrontiers(papers, eras, xMetric, yMetric, vocab, includeLowConfidence = false) {
-  return eras.map((era) => {
-    const sub = papers.filter((p) => p.year <= era.end);
-    const res = computeParetoFrontier(sub, xMetric, yMetric, vocab, includeLowConfidence);
-    return {
-      eraId: era.id,
-      name: era.name,
-      color: era.color,
-      n: res.n,
-      frontier: res.frontier,
-    };
-  });
-}
 
 /**
  * B3: Architecture metric boxplot + jitter + optional Mann-Whitney U comparison.
@@ -116,9 +47,9 @@ export function computeArchitectureBoxplot(papers, metric, vocab, includeLowConf
 }
 
 /**
- * B4: PAL Polar Annular FOV Coverage Sectors (max 8 tracks).
+ * B4: PAL Polar Annular FOV Coverage Sectors (max 12 tracks).
  */
-export function computePolarFovSectors(papers, maxTracks = 8) {
+export function computePolarFovSectors(papers, maxTracks = 12) {
   const valid = papers.filter(
     (p) => typeof p.specs?.thetaMin === "number" && typeof p.specs?.thetaMax === "number",
   );

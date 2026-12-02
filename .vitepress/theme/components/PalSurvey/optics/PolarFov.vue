@@ -8,14 +8,14 @@
     :table-data="tableData"
     :method-note="
       isEn
-        ? '0° is forward optical axis, 90° is horizon, 180° is rear. Colored annular arcs show θmin–θmax; dashed center cone shows blind zone; dual-channel systems display frontal channel coverage. Shows up to 8 papers (uses Compare selection if ≥ 2 selected).'
-        : '以光轴前向为 0°、水平为 90°、后向为 180° 建立极坐标，实心扇环表示环带视场 θmin–θmax，前向虚线区表示中心盲区，双通道无盲区系统叠加前视通道扇区（最多 8 条）。'
+        ? '0° is forward optical axis, 90° is horizon, 180° is rear. Colored annular arcs show θmin–θmax; dashed center cone shows blind zone; dual-channel systems display frontal channel coverage. Shows up to 12 papers.'
+        : '以光轴前向为 0°、水平为 90°、后向为 180° 建立极坐标，实心扇环表示环带视场 θmin–θmax，前向虚线区表示中心盲区，双通道无盲区系统叠加前视通道扇区（最多 12 条）。'
     "
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"
   >
     <EChartBox v-if="polar.tracks.length" ref="chartRef" :option="option" height="420px" @chart-click="onClick" />
-    <EmptyState v-else />
+    <p v-else>{{ isEn ? "No papers in this source report both field angles." : "此范围内没有同时报告 θmin 和 θmax 的文献。" }}</p>
   </ChartFrame>
 </template>
 
@@ -31,24 +31,18 @@ const props = defineProps({
 
 const { isEn } = useI18n();
 const store = usePalSurveyStore();
-const { filteredCorePapers, comparePapers, vocab } = storeToRefs(store);
+const { sortedPapers, selectedOpticsPapers, vocab } = storeToRefs(store);
 const chartRef = ref(null);
 
-const sourceList = computed(() => {
-  if (props.papersOverride?.length) return props.papersOverride;
-  if (comparePapers.value.length >= 2) return comparePapers.value;
-  return filteredCorePapers.value;
-});
-
-const polar = computed(() => computePolarFovSectors(sourceList.value, 8));
-
+const sourceList = computed(() => props.papersOverride ?? (store.selectedIds.length ? selectedOpticsPapers.value : sortedPapers.value));
+const polar = computed(() => computePolarFovSectors(sourceList.value));
 const subtitle = computed(() => {
-  if (polar.value.truncated) {
-    return isEn.value
-      ? `Showing 8 of ${polar.value.totalValid} papers with FOV (select papers in Compare to customize)`
-      : `已展示前 8 篇（共 ${polar.value.totalValid} 篇含视场参数；勾选对比可自定义展示）`;
-  }
-  return isEn.value ? "0° forward · 90° horizon · 180° rear" : "0° 前向光轴 · 90° 水平 · 180° 后向";
+  const n = sourceList.value.length;
+  const shown = polar.value.tracks.length;
+  if (props.papersOverride || store.selectedIds.length)
+    return isEn.value ? `Selected in scope: ${n} · ${shown} with field angles` : `筛选内已选 ${n} 篇 · ${shown} 篇含视场参数`;
+  return isEn.value ? `No selection · ${n} filtered · first ${shown} with angles in list order. Select ☆ on a card.`
+    : `未选择 · 当前筛选 ${n} 篇，按列表排序展示前 ${shown} 篇含视场参数的文献。在卡片上点 ☆ 选择。`;
 });
 
 const palette = computed(() => vocab.value?.palette || ["#1f5f9e", "#d95f02", "#1b9e77", "#7570b3", "#e7298a", "#66a61e", "#e6ab02", "#a6761d"]);
@@ -64,10 +58,10 @@ const option = computed(() => {
       formatter: (p) => {
         const t = tracks[p.dataIndex];
         if (!t) return "";
-        return `<b>${t.label}</b><br/>${t.title}<br/>Annular: ${t.thetaMin}°–${t.thetaMax}° · Blind Zone: ${t.blindZone}°${t.frontThetaMax ? `<br/>Front channel: 0°–${t.frontThetaMax}°` : ""}`;
+        return `<b>${t.label}</b><br/>${t.title}<br/>Annular: ${t.thetaMin}°–${t.thetaMax}° · ${t.thetaMin === 0 ? (isEn.value ? "No blind zone" : "无盲区") : `Blind Zone: ${t.blindZone}°`}${t.frontThetaMax ? `<br/>Front channel: 0°–${t.frontThetaMax}°` : ""}`;
       },
     },
-    polar: { radius: ["18%", "84%"] },
+    polar: { radius: ["16%", "70%"] },
     angleAxis: {
       type: "value",
       min: 0,
@@ -78,14 +72,15 @@ const option = computed(() => {
       axisLabel: {
         formatter: (v) => {
           const deg = v <= 180 ? v : 360 - v;
-          return `${deg}°`;
+          const names = isEn.value ? {0: "Forward", 90: "Horizon", 180: "Rear"} : {0: "前向光轴", 90: "水平", 180: "后向"};
+          return [deg + "°", names[deg]].filter(Boolean).join(" ");
         },
       },
     },
     radiusAxis: {
       type: "category",
       data: tracks.map((t) => t.label),
-      axisLabel: { fontSize: 10 },
+      axisLabel: { show: false },
     },
     series: [
       {
@@ -94,57 +89,25 @@ const option = computed(() => {
         renderItem(params, api) {
           const idx = params.dataIndex;
           const t = tracks[idx];
-          const cx = params.coordSys.cx;
-          const cy = params.coordSys.cy;
-          const r0 = api.coord([idx, 0])[0] - 8;
-          const r1 = r0 + 14;
+          const { cx, cy, r, r0 } = params.coordSys;
+          const step = (r - r0) / tracks.length;
+          const inner = r0 + (idx + 0.15) * step;
+          const outer = inner + 0.7 * step;
+          const radians = deg => (deg - 90) * Math.PI / 180;
+          const sector = (from, to, style) => ({
+            type: "sector",
+            shape: { cx, cy, r0: inner, r: outer, startAngle: radians(from), endAngle: radians(to), clockwise: true },
+            style,
+          });
           const color = t.isOwnWork ? "#eab308" : palette.value[idx % palette.value.length];
-          const toRad = (deg) => ((90 - deg) * Math.PI) / 180;
-
-          const children = [
-            // Right annular sector (thetaMin -> thetaMax)
-            {
-              type: "sector",
-              shape: {
-                cx,
-                cy,
-                r0: Math.max(10, r0),
-                r: Math.max(16, r1),
-                startAngle: -toRad(t.thetaMax),
-                endAngle: -toRad(t.thetaMin),
-              },
-              style: { fill: color, opacity: 0.78 },
-            },
-            // Symmetric left annular sector (-thetaMax -> -thetaMin)
-            {
-              type: "sector",
-              shape: {
-                cx,
-                cy,
-                r0: Math.max(10, r0),
-                r: Math.max(16, r1),
-                startAngle: -toRad(-t.thetaMin),
-                endAngle: -toRad(-t.thetaMax),
-              },
-              style: { fill: color, opacity: 0.78 },
-            },
-          ];
-
-          if (t.frontThetaMax) {
-            children.push({
-              type: "sector",
-              shape: {
-                cx,
-                cy,
-                r0: Math.max(10, r0),
-                r: Math.max(16, r1),
-                startAngle: -toRad(t.frontThetaMax),
-                endAngle: -toRad(-t.frontThetaMax),
-              },
-              style: { fill: color, opacity: 0.35, stroke: color, lineDash: [3, 2] },
-            });
-          }
-
+          const fill = { fill: color, opacity: 0.8 };
+          const children = [sector(t.thetaMin, t.thetaMax, fill), sector(-t.thetaMax, -t.thetaMin, fill)];
+          if (t.thetaMin > 0) children.push(sector(-t.thetaMin, t.thetaMin, {
+            fill: "rgba(148,163,184,.12)", stroke: "#94a3b8", lineDash: [2, 2],
+          }));
+          if (t.frontThetaMax) children.push(sector(-t.frontThetaMax, t.frontThetaMax, {
+            fill: color, opacity: 0.35, stroke: color, lineDash: [3, 2],
+          }));
           return { type: "group", children };
         },
         data: tracks.map((t, i) => ({ value: [i, t.thetaMax], paperId: t.paperId })),

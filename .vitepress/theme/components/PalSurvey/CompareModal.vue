@@ -16,6 +16,7 @@
         </header>
 
         <div class="dialog-body">
+          <p v-if="store.selectedIds.length > 6">{{ isEn ? "Comparing the first 6 selected papers." : "本次对比展示最先选中的 6 篇文献。" }}</p>
           <div class="charts-row">
             <div class="radar-box">
               <h4>{{ isEn ? "6-Axis Normalized Radar" : "六维归一化性能雷达图" }}</h4>

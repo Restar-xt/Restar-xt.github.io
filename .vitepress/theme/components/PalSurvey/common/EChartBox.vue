@@ -1,6 +1,7 @@
 <!-- ECharts 5 统一封装（SSR 安全、按需引入、SVG 渲染、暗黑/学术白底联动、SVG/3x PNG 导出） -->
 <template>
   <ClientOnly>
+    <p v-if="renderError" role="alert">{{ isEn ? "Chart rendering failed" : "图表渲染失败" }} · {{ renderError }}</p>
     <div
       ref="chartEl"
       class="pal-echart-box"
@@ -12,6 +13,7 @@
 
 <script setup>
 import { storeToRefs } from "pinia";
+import { useI18n } from "@/i18n";
 import { mainStore } from "@/store";
 import { usePalSurveyStore } from "@/store/palSurvey.mjs";
 
@@ -28,6 +30,8 @@ const palStore = usePalSurveyStore();
 const { themeValue } = storeToRefs(siteStore);
 const { academicWhite } = storeToRefs(palStore);
 
+const { isEn } = useI18n();
+const renderError = ref("");
 const chartEl = ref(null);
 let echartsLib = null;
 let instance = null;
@@ -39,16 +43,19 @@ async function loadECharts() {
   if (echartsLib) return echartsLib;
   const [
     core,
+    features,
     charts,
     components,
     renderers,
   ] = await Promise.all([
     import("echarts/core"),
+    import("echarts/features"),
     import("echarts/charts"),
     import("echarts/components"),
     import("echarts/renderers"),
   ]);
   core.use([
+    features.LabelLayout,
     charts.BarChart,
     charts.LineChart,
     charts.ScatterChart,
@@ -142,6 +149,15 @@ function buildThemedOption(raw) {
   };
 }
 
+function applyOption() {
+  try {
+    instance.setOption(buildThemedOption(props.option), true);
+    renderError.value = "";
+  } catch (error) {
+    renderError.value = error.message || String(error);
+  }
+}
+
 async function initChart() {
   if (typeof window === "undefined" || !chartEl.value) return;
   const ec = await loadECharts();
@@ -151,7 +167,7 @@ async function initChart() {
     instance = null;
   }
   instance = ec.init(chartEl.value, null, { renderer: "svg" });
-  instance.setOption(buildThemedOption(props.option), true);
+  applyOption();
 
   instance.on("click", (params) => emit("chart-click", params));
   instance.on("axisareaselected", () => {
@@ -173,7 +189,7 @@ watch(
   () => [props.option, isDark.value, academicWhite.value],
   () => {
     if (instance) {
-      instance.setOption(buildThemedOption(props.option), true);
+      applyOption();
     } else {
       initChart();
     }

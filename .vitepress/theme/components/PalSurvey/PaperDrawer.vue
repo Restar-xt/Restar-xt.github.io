@@ -31,8 +31,8 @@
             >
               {{ drawerPaper.doi ? `DOI: ${drawerPaper.doi}` : "Source" }} ↗
             </a>
-            <button type="button" class="act-btn" @click="store.toggleCompare(drawerPaper.id)">
-              {{ compareIds.includes(drawerPaper.id) ? t("pal.compareAdded") : t("pal.compareAdd") }}
+            <button type="button" class="act-btn" :disabled="selectedIds.length >= 12 && !selectedIds.includes(drawerPaper.id)" :aria-pressed="selectedIds.includes(drawerPaper.id)" @click="store.toggleSelected(drawerPaper.id)">
+              {{ selectedIds.includes(drawerPaper.id) ? (isEn ? "★ Selected" : "★ 已选") : (isEn ? "☆ Select" : "☆ 加入已选") }}
             </button>
             <button type="button" class="act-btn" @click="copyBib">BibTeX</button>
           </div>
@@ -109,7 +109,7 @@ import { paperToBibtex } from "@/tools-core/literature/export.mjs";
 
 const { t, tr, isEn } = useI18n();
 const store = usePalSurveyStore();
-const { drawerPaper, drawerDetail, compareIds, papers, vocab } = storeToRefs(store);
+const { drawerPaper, drawerDetail, selectedIds, papers, vocab } = storeToRefs(store);
 const isDev = import.meta.env.DEV;
 
 const specRows = computed(() => {

@@ -2,7 +2,7 @@
 <template>
   <article
     class="pal-paper-card s-card"
-    :class="{ 'is-own': paper.isOwnWork, 'is-compared': isCompared }"
+    :class="{ 'is-own': paper.isOwnWork, 'is-compared': isSelected }"
     :style="{ '--era-color': era?.color || 'var(--main-color)' }"
   >
     <div class="card-top">
@@ -80,18 +80,18 @@
       <button
         type="button"
         class="pill-btn"
-        :aria-pressed="isCompared"
-        :disabled="!isCompared && compareIds.length >= 6"
-        @click="store.toggleCompare(paper.id)"
+        :aria-pressed="isSelected"
+        :disabled="!isSelected && selectedIds.length >= 12"
+        @click="store.toggleSelected(paper.id)"
       >
         {{
-          isCompared
-            ? t("pal.compareAdded")
-            : compareIds.length >= 6
+          isSelected
+            ? (isEn ? "★ Selected" : "★ 已选")
+            : selectedIds.length >= 12
               ? isEn
-                ? "Limit of 6"
-                : "已满 6 篇"
-              : "+ " + t("pal.compareAdd")
+                ? "Limit of 12"
+                : "已满 12 篇"
+              : (isEn ? "☆ Select" : "☆ 加入已选")
         }}
       </button>
       <a
@@ -135,12 +135,12 @@ const props = defineProps({
 
 const { t, tr, isEn } = useI18n();
 const store = usePalSurveyStore();
-const { vocab, eras, compareIds } = storeToRefs(store);
+const { vocab, eras, selectedIds } = storeToRefs(store);
 
 const expanded = ref(false);
 const isDev = import.meta.env.DEV;
 
-const isCompared = computed(() => compareIds.value.includes(props.paper.id));
+const isSelected = computed(() => selectedIds.value.includes(props.paper.id));
 const era = computed(() => getPaperEra(props.paper, eras.value));
 const archMeta = computed(() =>
   vocab.value?.architectures?.find((a) => a.id === props.paper.architecture),

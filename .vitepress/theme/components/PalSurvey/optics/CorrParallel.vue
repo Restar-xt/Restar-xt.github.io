@@ -3,8 +3,8 @@
   <ChartFrame :interaction="view === 'parallel' ? 'brush' : 'none'"
     code="B5"
     :title="isEn ? 'Parameter Correlation Matrix & Parallel Coordinates' : '光学参数相关性矩阵与多维平行坐标'"
-    :subtitle="view === 'corr' ? (isEn ? 'Spearman rank correlation (n < 10 dimmed)' : 'Spearman 秩相关矩阵（成对删除缺失值，n < 10 灰显）') : (isEn ? 'Drag on any axis to brush-filter papers' : '在任意竖轴上拖动框选可实时联动筛选下方文献')"
-    :sample-count="filteredCorePapers.length"
+    :subtitle="(isEn ? `Filtered: ${filteredPapers.length} papers · ` : `当前筛选 ${filteredPapers.length} 篇 · `) + (view === 'corr' ? (isEn ? 'Spearman rank correlation (n < 10 dimmed)' : 'Spearman 秩相关矩阵（成对删除缺失值，n < 10 灰显）') : (isEn ? 'Drag on any axis to brush-filter papers' : '在任意竖轴上拖动框选可实时联动筛选全页文献'))"
+    :sample-count="filteredPapers.length"
     :method-note="
       isEn
         ? 'Spearman correlation handles monotonic non-linear optical trade-offs with pairwise deletion; cells with n < 10 are dimmed. Parallel coordinates let you brush multiple dimensions simultaneously.'
@@ -37,7 +37,7 @@ import { getMetricValue } from "@/tools-core/literature/schema.mjs";
 
 const { tr, isEn } = useI18n();
 const store = usePalSurveyStore();
-const { filteredCorePapers, vocab, filters } = storeToRefs(store);
+const { filteredPapers, vocab, filters } = storeToRefs(store);
 
 const brushReset = ref(0);
 watch(() => filters.value.parallelBrushIds, (next, prev) => { if (next === null && prev !== null) brushReset.value++; });
@@ -51,11 +51,11 @@ const mLabel = (m) => {
 };
 
 const spearmanMat = computed(() =>
-  computeSpearmanMatrix(filteredCorePapers.value, corrMetrics, filters.value.includeLowConfidence),
+  computeSpearmanMatrix(filteredPapers.value, corrMetrics, filters.value.includeLowConfidence),
 );
 
 const parallelRows = computed(previous => {
-  const rows = filterPapers(store.papers, { ...filters.value, parallelBrushIds: null }, store.eras, { allowBenchmark: false })
+  const rows = filterPapers(store.papers, { ...filters.value, parallelBrushIds: null }, store.eras)
     .map(p => ({ id: p.id, value: [p.year, ...["fullFov","fno","blindZone","ttl","elementCount"].map(metric => getMetricValue(p, metric, filters.value.includeLowConfidence))] }))
     .filter(row => row.value.slice(1).filter(v => v != null).length >= 2);
   return previous && rows.length === previous.length && rows.every((row, i) => row.id === previous[i].id && row.value.every((v, j) => v === previous[i].value[j])) ? previous : rows;
@@ -124,7 +124,7 @@ const option = computed(() => {
       {
         type: "parallel",
         lineStyle: { width: 1.6, opacity: 0.55, color: "#1f5f9e" },
-        data: rows,
+        data: rows.map(row => store.selectedIds.includes(row.id) ? { ...row, lineStyle: { width: 3, color: "#c08b20", opacity: 1 } } : row),
       },
     ],
   };

@@ -1,25 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  computeParetoFrontier,
+  computePolarFovSectors,
   computeResearchGapMatrix,
   computeSpearmanMatrix,
 } from "../literature/optics-analytics.mjs";
 import { spearman } from "../literature/stats.mjs";
 
-test("Pareto frontier on 4 hand-calculated points (max fullFov, min fno)", () => {
-  const papers = [
-    { id: "p1", year: 2010, specs: { fullFov: 200, fno: 1.5 } }, // Pareto
-    { id: "p2", year: 2012, specs: { fullFov: 240, fno: 2.0 } }, // Pareto
-    { id: "p3", year: 2014, specs: { fullFov: 210, fno: 2.5 } }, // Dominated by p2
-    { id: "p4", year: 2016, specs: { fullFov: 260, fno: 2.8 } }, // Pareto
-  ];
-  const res = computeParetoFrontier(papers, "fullFov", "fno");
-  assert.equal(res.n, 4);
-  assert.deepEqual(
-    res.frontier.map((p) => p.paperId),
-    ["p1", "p2", "p4"],
-  );
+test("Polar tracks preserve source order and cap valid papers at twelve", () => {
+  const papers = Array.from({ length: 14 }, (_, i) => ({
+    id: String(i), specs: { thetaMin: 60, thetaMax: 120 },
+  })).reverse();
+  const polar = computePolarFovSectors([{ id: "missing" }, ...papers]);
+  assert.equal(polar.totalValid, 14);
+  assert.deepEqual(polar.tracks.map(t => t.paperId), papers.slice(0, 12).map(p => p.id));
+  assert.equal(computePolarFovSectors(papers.slice(0, 1)).tracks.length, 1);
 });
 
 test("Research Gap Matrix: O=0 & E>=2 -> gap; O=0 & E<2 -> insufficient", () => {

@@ -11,6 +11,10 @@ import {
 } from "@/tools-core/literature/filters.mjs";
 
 // URL aliases retain compatibility with previously shared survey links.
+export function paperLabel(paper) {
+  return [paper.authors?.[0]?.name || paper.id, paper.year].join(" ");
+}
+
 export const filterFields = {
   eraId: ["era", "阶段", "Era"],
   architectures: ["arch", "流派", "Architecture"],
@@ -52,7 +56,7 @@ export const usePalSurveyStore = defineStore("palSurvey", {
     activeWorkbenchTab: "evolution", // "bibliometrics" | "optics" | "themes"
     activeEvolutionTab: "scroll", // "scroll" | "snapshot" | "adoption" | "phylogeny" | "painpoints" | "records" | "shifts" | "mainpath"
     sortBy: "year-desc", // "year-desc" | "year-asc" | "fov-desc" | "fno-asc"
-    compareIds: [], // D1 (2-6 papers)
+    selectedIds: [], // Selection order is also the comparison order.
     compareOpen: false,
     drawerPaperId: null, // D3
   }),
@@ -80,15 +84,36 @@ export const usePalSurveyStore = defineStore("palSurvey", {
       });
     },
 
+    sortedPapers() {
+      const arr = [...this.filteredPapers];
+      switch (this.sortBy) {
+        case "year-asc":
+          return arr.sort((a, b) => a.year - b.year || a.id.localeCompare(b.id));
+        case "fov-desc":
+          return arr.sort((a, b) => (b.specs?.fullFov ?? -1) - (a.specs?.fullFov ?? -1));
+        case "fno-asc":
+          return arr.sort((a, b) => (a.specs?.fno ?? 99) - (b.specs?.fno ?? 99));
+        case "year-desc":
+        default:
+          return arr.sort((a, b) => b.year - a.year || a.id.localeCompare(b.id));
+      }
+    },
+    selectedOpticsPapers() {
+      const visible = new Set(this.filteredPapers.map(p => p.id));
+      return this.selectedPapers.filter(p => visible.has(p.id));
+    },
+    comparePapers() {
+      return this.selectedPapers.slice(0, 6);
+    },
     yearBounds(state) {
       if (!state.papers.length) return [1985, 2026];
       const ys = state.papers.map((p) => p.year);
       return [Math.min(...ys), Math.max(...ys)];
     },
 
-    comparePapers(state) {
+    selectedPapers(state) {
       const map = new Map(state.papers.map((p) => [p.id, p]));
-      return state.compareIds.map((id) => map.get(id)).filter(Boolean);
+      return state.selectedIds.map((id) => map.get(id)).filter(Boolean);
     },
 
     drawerPaper(state) {
@@ -185,21 +210,28 @@ export const usePalSurveyStore = defineStore("palSurvey", {
       this.changeFilters({ keywordNorm: this.filters.keywordNorm === word ? null : word });
     },
 
-    toggleCompare(paperId) {
-      const idx = this.compareIds.indexOf(paperId);
+    toggleSelected(paperId) {
+      const idx = this.selectedIds.indexOf(paperId);
       if (idx >= 0) {
-        this.compareIds.splice(idx, 1);
-      } else if (this.compareIds.length < 6) {
-        this.compareIds.push(paperId);
+        this.selectedIds.splice(idx, 1);
+      } else if (this.selectedIds.length < 12) {
+        this.selectedIds.push(paperId);
       }
       this.syncToUrl();
     },
 
-    setCompareIds(ids) {
-      this.compareIds = [...new Set(ids)].slice(0, 6);
+    setSelected(ids) {
+      this.selectedIds = this.validSelection(ids);
       this.syncToUrl();
     },
 
+    validSelection(ids) {
+      const known = new Set(this.papers.map(p => p.id));
+      return [...new Set(ids)].filter(id => known.has(id)).slice(0, 12);
+    },
+    clearSelected() {
+      this.setSelected([]);
+    },
     async openDrawer(paperId) {
       this.drawerPaperId = paperId;
       await this.ensureDetails();
@@ -224,8 +256,9 @@ export const usePalSurveyStore = defineStore("palSurvey", {
       params.set("tab", this.activeWorkbenchTab);
       params.set("evo", this.activeEvolutionTab);
       params.set("sort", this.sortBy);
-      if (this.compareIds.length) params.set("cmp", this.compareIds.join(","));
-      else params.delete("cmp");
+      params.delete("cmp");
+      if (this.selectedIds.length) params.set("sel", this.selectedIds.join(","));
+      else params.delete("sel");
       window.history.replaceState(window.history.state, "", url);
     },
 
@@ -269,9 +302,7 @@ export const usePalSurveyStore = defineStore("palSurvey", {
         "shifts",
       ]);
       restoreChoice("sort", "sortBy", ["year-desc", "year-asc", "fov-desc", "fno-asc"]);
-      this.compareIds = [...new Set((params.get("cmp") || "").split(","))]
-        .filter((id) => this.papers.some((p) => p.id === id))
-        .slice(0, 6);
+      this.selectedIds = this.validSelection((params.get("sel") ?? params.get("cmp") ?? "").split(","));
     },
   },
 });
