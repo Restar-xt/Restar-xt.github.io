@@ -91,8 +91,24 @@ export function toZmx(sys, options = {}) {
   surfaces.forEach((s, i) => {
     lines.push(`SURF ${i + 1}`);
     if (s.isStop) lines.push("  STOP");
-    const surfType = s.type === "EVENASPH" || s.type === "ODDASPH" ? s.type : "STANDARD";
-    lines.push(`  TYPE ${surfType}`);
+    const rawSurfType = s.type === "EVENASPH" || s.type === "ODDASPH" ? s.type : "STANDARD";
+    const nonZeroPowers = Object.entries(s.coeffs || {})
+      .filter(([, v]) => Number.isFinite(v) && v !== 0)
+      .map(([k]) => Number(k))
+      .filter((k) => Number.isFinite(k) && k > 0);
+    const maxNonZeroEven = Math.max(0, ...nonZeroPowers.filter((k) => k % 2 === 0));
+    const maxNonZeroAll = Math.max(0, ...nonZeroPowers);
+
+    // OpticStudio EVENASPH 仅支持 PARM 1..8（最高 r^16），ODDASPH 仅支持 PARM 1..8（最高 r^8）。
+    // 若包含更高阶系数（如手机镜头常见的 A18/A20），必须升级为 XASPHERE / XOSPHERE 并通过 XDAT 写入，
+    // 否则 OpticStudio 会静默忽略 PARM 9/10，导致边缘面型严重失真。
+    let zmxSurfType = rawSurfType;
+    if (rawSurfType === "EVENASPH" && maxNonZeroEven > 16) {
+      zmxSurfType = "XASPHERE";
+    } else if (rawSurfType === "ODDASPH" && maxNonZeroAll > 8) {
+      zmxSurfType = "XOSPHERE";
+    }
+    lines.push(`  TYPE ${zmxSurfType}`);
 
     const curv = s.radius === Infinity || s.radius === -Infinity || !Number.isFinite(s.radius) || s.radius === 0
       ? 0
@@ -105,19 +121,31 @@ export function toZmx(sys, options = {}) {
       lines.push(`  CONI ${fmtExp(zemaxConic)}`);
     }
 
-    if (surfType === "EVENASPH") {
-      const maxEven = Math.max(16, ...Object.keys(s.coeffs || {}).map(Number).filter((k) => Number.isFinite(k) && k % 2 === 0));
-      const nParms = Math.min(10, Math.ceil(maxEven / 2));
-      for (let k = 1; k <= nParms; k++) {
+    if (zmxSurfType === "EVENASPH") {
+      for (let k = 1; k <= 8; k++) {
         const val = s.coeffs?.[String(2 * k)] ?? 0;
         lines.push(`  PARM ${k} ${val === 0 ? "0" : fmtExp(val)}`);
       }
-    } else if (surfType === "ODDASPH") {
-      const maxOdd = Math.max(8, ...Object.keys(s.coeffs || {}).map(Number).filter((k) => Number.isFinite(k)));
-      const nParms = Math.min(12, maxOdd);
-      for (let k = 1; k <= nParms; k++) {
+    } else if (zmxSurfType === "XASPHERE") {
+      const maxTerm = Math.min(240, Math.ceil(maxNonZeroEven / 2));
+      lines.push(`  XDAT 1 ${maxTerm} 0 0 1 0`);
+      lines.push("  XDAT 2 1.0 0 0 1 0");
+      for (let k = 1; k <= maxTerm; k++) {
+        const val = s.coeffs?.[String(2 * k)] ?? 0;
+        lines.push(`  XDAT ${k + 2} ${val === 0 ? "0" : fmtExp(val)} 0 0 1 0`);
+      }
+    } else if (zmxSurfType === "ODDASPH") {
+      for (let k = 1; k <= 8; k++) {
         const val = s.coeffs?.[String(k)] ?? 0;
         lines.push(`  PARM ${k} ${val === 0 ? "0" : fmtExp(val)}`);
+      }
+    } else if (zmxSurfType === "XOSPHERE") {
+      const maxTerm = Math.min(240, maxNonZeroAll);
+      lines.push(`  XDAT 1 ${maxTerm} 0 0 1 0`);
+      lines.push("  XDAT 2 1.0 0 0 1 0");
+      for (let k = 1; k <= maxTerm; k++) {
+        const val = s.coeffs?.[String(k)] ?? 0;
+        lines.push(`  XDAT ${k + 2} ${val === 0 ? "0" : fmtExp(val)} 0 0 1 0`);
       }
     }
 

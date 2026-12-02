@@ -161,4 +161,33 @@ describe("audit & exporters", () => {
     assert.equal(decoded.meta.source, "US12345678");
     assert.equal(decoded.surfaces[1].coeffs["4"], -1.5e-5);
   });
+
+  it("upgrades even aspheres with A18/A20+ to OpticStudio XASPHERE with XDAT", () => {
+    const sys = createLensSystem({
+      aperture: { type: "FNO", value: 1.75 },
+      fields: { type: "ANGLE", values: [0, 25, 36] },
+      surfaces: [
+        createSurface({
+          id: "1",
+          type: "EVENASPH",
+          radius: 2.214,
+          thickness: 1.071,
+          material: { kind: "MODEL", nd: 1.5444, vd: 55.82 },
+          isStop: true,
+          conic: -0.3626,
+          coeffs: { 4: 1.8708e-3, 16: 6.1057e-4, 18: -1.7346e-4, 20: 1.7731e-5 },
+        }),
+      ],
+    });
+
+    const zmx = toZmx(sys);
+    assert.ok(zmx.includes("  TYPE XASPHERE\r\n"));
+    assert.ok(!zmx.includes("  TYPE EVENASPH\r\n"));
+    assert.ok(zmx.includes("  XDAT 1 10 0 0 1 0\r\n"));
+    assert.ok(zmx.includes("  XDAT 2 1.0 0 0 1 0\r\n"));
+    assert.ok(zmx.includes("  XDAT 3 0 0 0 1 0\r\n"));
+    assert.ok(zmx.includes("  XDAT 4 1.870800000000E-3 0 0 1 0\r\n"));
+    assert.ok(zmx.includes("  XDAT 11 -1.734600000000E-4 0 0 1 0\r\n"));
+    assert.ok(zmx.includes("  XDAT 12 1.773100000000E-5 0 0 1 0\r\n"));
+  });
 });
