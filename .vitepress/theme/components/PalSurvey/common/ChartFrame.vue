@@ -7,7 +7,7 @@
           <h3 class="frame-title">
             <small v-if="code" class="chart-code">{{ code }}</small> {{ title }}
           </h3>
-          <span v-if="interaction !== 'none' && !showTable" class="interaction-hint">{{
+          <span v-if="hints[interaction] && !showTable" class="interaction-hint">{{
             hints[interaction][isEn ? 1 : 0]
           }}</span>
         </div>

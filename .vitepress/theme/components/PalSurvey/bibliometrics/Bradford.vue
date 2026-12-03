@@ -1,7 +1,7 @@
 <!-- D2 出版渠道分布与 Bradford 离散定律三区检验（帕累托双轴 + 33.3%/66.7% 标线） -->
 <template>
   <ChartFrame
-    interaction="click"
+    interaction="filter"
     code="D2"
     :title="
       view === 'bradford'

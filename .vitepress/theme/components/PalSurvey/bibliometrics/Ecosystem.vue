@@ -1,7 +1,7 @@
 <!-- D3 作者产出（全计数/分数计数与普赖斯定律）、Louvain 合作网络与机构/国家版图 -->
 <template>
   <ChartFrame
-    interaction="click"
+    interaction="filter"
     code="D3"
     :title="titleText"
     :subtitle="subtitleText"

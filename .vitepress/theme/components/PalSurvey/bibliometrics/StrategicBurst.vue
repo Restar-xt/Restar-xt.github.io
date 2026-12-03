@@ -1,7 +1,7 @@
 <!-- D4 主题战略坐标（Callon 四象限）与前沿突现检测（Kleinberg 二态突现） -->
 <template>
   <ChartFrame
-    interaction="click"
+    interaction="filter"
     code="D4"
     :title="
       view === 'callon'
@@ -18,8 +18,8 @@
     :table-data="tableData"
     :method-note="
       isEn
-        ? 'Callon diagram clusters normalized keywords (freq ≥ 2, cluster ≥ 3) via Louvain on equivalence index e_ij = c_ij²/(c_i·c_j), splitting quadrants at medians. Kleinberg 2-state Viterbi burst detector uses s = 2.0, γ = 1.0, and minFreq = 3 to suppress single-year noise.'
-        : 'Callon 战略坐标基于规范关键词共现等价指数 e_ij = c_ij²/(c_i·c_j) 执行 Louvain 聚类（词频 ≥ 2、簇规模 ≥ 3），以向心度与密度中位数划分四象限；Kleinberg 二态突现检测采用 s = 2.0、γ = 1.0 且限定总词频 ≥ 3 以抑制小样本偶发噪声。'
+        ? 'Callon diagram clusters normalized keywords (freq ≥ 2, cluster ≥ 3) via Louvain on equivalence index e_ij = c_ij²/(c_i·c_j), splitting quadrants at medians. Kleinberg 2-state Viterbi burst detector uses s = 1.8, γ = 0.45, and minFreq = 3 calibrated for n ≈ 75.'
+        : 'Callon 战略坐标基于规范关键词共现等价指数 e_ij = c_ij²/(c_i·c_j) 执行 Louvain 聚类（词频 ≥ 2、簇规模 ≥ 3），以向心度与密度中位数划分四象限；Kleinberg 二态突现检测采用 s = 1.8、γ = 0.45 且限定总词频 ≥ 3，适配小样本时间序列。'
     "
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"
@@ -78,7 +78,7 @@ const callon = computed(() =>
   computeCallonStrategicDiagram(filteredCorePapers.value, { minFreq: 2, minClusterSize: 3 }),
 );
 const burst = computed(() =>
-  computeKleinbergBursts(filteredCorePapers.value, { s: 2.0, gamma: 1.0, minFreq: 3, topN: 15 }),
+  computeKleinbergBursts(filteredCorePapers.value, { s: 1.8, gamma: 0.45, minFreq: 3, topN: 15 }),
 );
 
 const QUAD_COLOR = {
@@ -107,8 +107,8 @@ const subtitleText = computed(() => {
       : `共 ${callon.value.clusters.length} 个主题聚类 · 中位数向心度=${callon.value.medianCentrality}，密度=${callon.value.medianDensity}`;
   }
   return isEn.value
-    ? `${burst.value.bursts.length} bursts detected (s=2.0, γ=1.0, freq≥3)`
-    : `检出 ${burst.value.bursts.length} 条关键词突现区间（参数 s=2.0，γ=1.0，词频 ≥ 3）`;
+    ? `${burst.value.bursts.length} bursts detected (s=1.8, γ=0.45, freq≥3)`
+    : `检出 ${burst.value.bursts.length} 条关键词突现区间（参数 s=1.8，γ=0.45，词频 ≥ 3）`;
 });
 
 const option = computed(() => {

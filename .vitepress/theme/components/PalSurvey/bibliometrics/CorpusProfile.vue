@@ -1,7 +1,7 @@
 <!-- D6 语料构成画像：语种 × 文献载体类型 & 研究类型（paperType）跨阶段演进 -->
 <template>
   <ChartFrame
-    interaction="click"
+    interaction="filter"
     code="D6"
     :title="
       view === 'langVenue'

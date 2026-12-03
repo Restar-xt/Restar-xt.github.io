@@ -1,7 +1,7 @@
 <!-- D5 语料内部引文计量（库内高被引 LCS、引文时滞与半衰期、跨阶段知识流动矩阵） -->
 <template>
   <ChartFrame
-    interaction="click"
+    interaction="drawer"
     code="D5"
     :title="titleText"
     :subtitle="subtitleText"

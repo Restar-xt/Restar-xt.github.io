@@ -81,6 +81,7 @@ async function loadECharts() {
     components.MarkAreaComponent,
     components.MarkPointComponent,
     components.ToolboxComponent,
+    components.GraphicComponent,
     renderers.SVGRenderer,
     renderers.CanvasRenderer,
   ]);

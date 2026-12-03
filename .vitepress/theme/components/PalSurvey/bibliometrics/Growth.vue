@@ -1,7 +1,7 @@
 <!-- D1 年度发文趋势、技术路线堆叠与增长模型拟合（指数 / Logistic + 阶段底色带 + JSD 分期依据） -->
 <template>
   <ChartFrame
-    interaction="click"
+    interaction="filter"
     code="D1"
     :title="
       showJs
