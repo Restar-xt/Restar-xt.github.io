@@ -114,12 +114,9 @@ export function filterPapers(papers, filterState = {}, eras = [], opts = {}) {
 /** Restore retired/unknown view links to supported, non-empty views. */
 export function resolveSurveyTabs(tab, evolution) {
   return {
-    workbench:
-      tab === "bibliometrics"
-        ? "themes"
-        : ["evolution", "optics", "themes", "papers"].includes(tab)
-          ? tab
-          : "evolution",
+    workbench: ["evolution", "optics", "themes", "bibliometrics", "papers"].includes(tab)
+      ? tab
+      : "evolution",
     evolution: ["scroll", "snapshot", "records"].includes(evolution) ? evolution : "scroll",
   };
 }

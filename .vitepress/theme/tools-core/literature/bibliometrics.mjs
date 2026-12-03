@@ -173,13 +173,58 @@ export function detectLouvainCommunities(nodeIds, edges) {
 }
 
 /**
- * A3: Author or Institution Ecosystem (Lifecycle + Co-authorship Network)
+ * Newman-Girvan weighted modularity Q for an undirected graph and community map.
+ */
+export function computeModularity(nodeIds, edges, comms) {
+  let m2 = 0;
+  const deg = new Map(nodeIds.map((id) => [id, 0]));
+  for (const { source, target, weight = 1 } of edges) {
+    if (!deg.has(source) || !deg.has(target) || source === target) continue;
+    deg.set(source, deg.get(source) + weight);
+    deg.set(target, deg.get(target) + weight);
+    m2 += 2 * weight;
+  }
+  if (m2 === 0) return 0;
+
+  const commInternal = new Map();
+  const commDegree = new Map();
+  for (const id of nodeIds) {
+    const c = comms.get(id);
+    commDegree.set(c, (commDegree.get(c) || 0) + (deg.get(id) || 0));
+  }
+  for (const { source, target, weight = 1 } of edges) {
+    if (!deg.has(source) || !deg.has(target) || source === target) continue;
+    if (comms.get(source) === comms.get(target)) {
+      const c = comms.get(source);
+      commInternal.set(c, (commInternal.get(c) || 0) + 2 * weight);
+    }
+  }
+  let q = 0;
+  for (const [c, totDeg] of commDegree.entries()) {
+    const inW = commInternal.get(c) || 0;
+    q += inW / m2 - (totDeg / m2) ** 2;
+  }
+  return round2(q);
+}
+
+/**
+ * D3: Author or Institution Ecosystem (Full & Fractional Counts, Price's Law, Louvain Network, Countries)
  */
 export function computeAuthorEcosystem(papers, mode = "author", topN = 15) {
-  const entityMap = new Map(); // id -> { id, name, total, byYear: Map }
+  const entityMap = new Map(); // id -> { id, name, country, total, fractional, byYear: Map, paperIds: Set }
   const edgeMap = new Map();
+  const countryMap = new Map();
+  let multiAuthorCount = 0;
+  let intlCollabCount = 0;
 
   for (const p of papers) {
+    if ((p.authors || []).length >= 2) multiAuthorCount++;
+    const pCountries = [...new Set((p.affiliations || []).map((a) => a.country).filter(Boolean))];
+    if (pCountries.length >= 2) intlCollabCount++;
+    for (const c of pCountries) {
+      countryMap.set(c, (countryMap.get(c) || 0) + 1);
+    }
+
     let entities = [];
     if (mode === "institution") {
       const seen = new Set();
@@ -201,13 +246,24 @@ export function computeAuthorEcosystem(papers, mode = "author", topN = 15) {
       }
     }
 
+    const frac = entities.length ? 1 / entities.length : 0;
     for (const e of entities) {
       if (!entityMap.has(e.id)) {
-        entityMap.set(e.id, { id: e.id, name: e.name, country: e.country || "", total: 0, byYear: new Map() });
+        entityMap.set(e.id, {
+          id: e.id,
+          name: e.name,
+          country: e.country || "",
+          total: 0,
+          fractional: 0,
+          byYear: new Map(),
+          paperIds: new Set(),
+        });
       }
       const rec = entityMap.get(e.id);
       rec.total++;
+      rec.fractional += frac;
       rec.byYear.set(p.year, (rec.byYear.get(p.year) || 0) + 1);
+      rec.paperIds.add(p.id);
     }
 
     for (let i = 0; i < entities.length; i++) {
@@ -219,20 +275,36 @@ export function computeAuthorEcosystem(papers, mode = "author", topN = 15) {
     }
   }
 
-  const lifecycle = [...entityMap.values()]
-    .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name))
+  const allEntities = [...entityMap.values()].sort(
+    (a, b) => b.total - a.total || b.fractional - a.fractional || a.name.localeCompare(b.name),
+  );
+  const maxTotal = allEntities[0]?.total || 0;
+  const priceThreshold = maxTotal ? round2(0.749 * Math.sqrt(maxTotal)) : 0;
+  const coreEntities = allEntities.filter((e) => e.total >= Math.ceil(priceThreshold));
+  const corePaperIds = new Set();
+  for (const ce of coreEntities) {
+    for (const pid of ce.paperIds) corePaperIds.add(pid);
+  }
+
+  const toRow = (e) => {
+    const years = [...e.byYear.keys()].sort((a, b) => a - b);
+    return {
+      id: e.id,
+      name: e.name,
+      country: e.country,
+      total: e.total,
+      fractional: round2(e.fractional),
+      startYear: years[0],
+      endYear: years[years.length - 1],
+      points: years.map((y) => ({ year: y, count: e.byYear.get(y) })),
+    };
+  };
+
+  const lifecycle = allEntities.slice(0, topN).map(toRow);
+  const lifecycleFractional = [...allEntities]
+    .sort((a, b) => b.fractional - a.fractional || b.total - a.total || a.name.localeCompare(b.name))
     .slice(0, topN)
-    .map((e) => {
-      const years = [...e.byYear.keys()].sort((a, b) => a - b);
-      return {
-        id: e.id,
-        name: e.name,
-        total: e.total,
-        startYear: years[0],
-        endYear: years[years.length - 1],
-        points: years.map((y) => ({ year: y, count: e.byYear.get(y) })),
-      };
-    });
+    .map(toRow);
 
   // Co-authorship network (filter nodes with degree >= 2 or total >= 2)
   const rawEdges = [...edgeMap.entries()].map(([k, weight]) => {
@@ -250,15 +322,42 @@ export function computeAuthorEcosystem(papers, mode = "author", topN = 15) {
   const activeSet = new Set(activeNodeIds);
   const edges = rawEdges.filter((e) => activeSet.has(e.source) && activeSet.has(e.target));
   const comms = detectLouvainCommunities(activeNodeIds, edges);
+  const modularity = computeModularity(activeNodeIds, edges, comms);
+  const communityCount = new Set(comms.values()).size;
 
   const nodes = activeNodeIds.map((id) => ({
     id,
     name: entityMap.get(id).name,
     value: entityMap.get(id).total,
+    fractional: round2(entityMap.get(id).fractional),
     community: comms.get(id) || 0,
   }));
 
-  return { lifecycle, network: { nodes, edges } };
+  const countries = [...countryMap.entries()]
+    .map(([country, count]) => ({
+      country,
+      count,
+      share: papers.length ? round2((count / papers.length) * 100) : 0,
+    }))
+    .sort((a, b) => b.count - a.count || a.country.localeCompare(b.country));
+
+  const totalFractional = round2(allEntities.reduce((s, e) => s + e.fractional, 0));
+
+  return {
+    totalEntities: allEntities.length,
+    totalFractional,
+    priceThreshold,
+    coreCount: coreEntities.length,
+    coreCoverage: papers.length ? round2((corePaperIds.size / papers.length) * 100) : 0,
+    multiAuthorCount,
+    multiAuthorRate: papers.length ? round2((multiAuthorCount / papers.length) * 100) : 0,
+    intlCollabCount,
+    intlCollabRate: papers.length ? round2((intlCollabCount / papers.length) * 100) : 0,
+    countries,
+    lifecycle,
+    lifecycleFractional,
+    network: { nodes, edges, modularity, communityCount },
+  };
 }
 
 /**
@@ -467,4 +566,141 @@ export function computeKleinbergBursts(papers, { s = 2.0, gamma = 1.0, minFreq =
 
   bursts.sort((a, b) => b.strength - a.strength || a.startYear - b.startYear);
   return { years, bursts: bursts.slice(0, topN), method: "kleinberg" };
+}
+
+/**
+ * D5: Local Citation Metrics (LCS Top N, Citation Lag Histogram, Half-Life, Price Index, Era Flow)
+ */
+export function computeLocalCitationMetrics(papers, citationEdges = [], eras = [], { topN = 12, refYear } = {}) {
+  const byId = new Map(papers.map((p) => [p.id, p]));
+  const maxYear = refYear || (papers.length ? Math.max(...papers.map((p) => p.year)) : new Date().getFullYear());
+  const lcsCount = new Map();
+  const lagValues = [];
+  const eraFlowMap = new Map();
+
+  const findEraId = (year) => eras.find((e) => year >= e.start && year <= e.end)?.id || null;
+
+  let validEdges = 0;
+  for (const edge of citationEdges || []) {
+    const [citingId, citedId] = Array.isArray(edge) ? edge : [edge.source, edge.target];
+    const citing = byId.get(citingId);
+    const cited = byId.get(citedId);
+    if (!citing || !cited || citingId === citedId) continue;
+    validEdges++;
+    lcsCount.set(citedId, (lcsCount.get(citedId) || 0) + 1);
+
+    const lag = citing.year - cited.year;
+    if (lag >= 0) lagValues.push(lag);
+
+    const fromEra = findEraId(citing.year);
+    const toEra = findEraId(cited.year);
+    if (fromEra && toEra) {
+      const k = `${fromEra}||${toEra}`;
+      eraFlowMap.set(k, (eraFlowMap.get(k) || 0) + 1);
+    }
+  }
+
+  const topCited = [...lcsCount.entries()]
+    .map(([id, lcs]) => {
+      const p = byId.get(id);
+      const age = Math.max(1, maxYear - p.year + 1);
+      return {
+        id,
+        title: p.title,
+        titleZh: p.titleZh || null,
+        author: p.authors?.[0]?.name || id,
+        year: p.year,
+        eraId: findEraId(p.year),
+        lcs,
+        lcsPerYear: round2(lcs / age),
+      };
+    })
+    .sort((a, b) => b.lcs - a.lcs || a.year - b.year)
+    .slice(0, topN);
+
+  const sortedLags = [...lagValues].sort((a, b) => a - b);
+  const halfLife = sortedLags.length ? round2(quantile(sortedLags, 0.5)) : null;
+  const meanLag = sortedLags.length ? round2(mean(sortedLags)) : null;
+  const within5 = sortedLags.filter((v) => v <= 5).length;
+  const priceIndex = sortedLags.length ? round2((within5 / sortedLags.length) * 100) : null;
+
+  const lagCounts = new Map();
+  for (const l of sortedLags) lagCounts.set(l, (lagCounts.get(l) || 0) + 1);
+  const maxLag = sortedLags.length ? sortedLags[sortedLags.length - 1] : 0;
+  let cum = 0;
+  const lags = [];
+  for (let l = 0; l <= maxLag; l++) {
+    const count = lagCounts.get(l) || 0;
+    cum += count;
+    lags.push({
+      lag: l,
+      count,
+      cumShare: sortedLags.length ? round2((cum / sortedLags.length) * 100) : 0,
+    });
+  }
+
+  const eraMatrix = [...eraFlowMap.entries()].map(([k, count]) => {
+    const [fromEraId, toEraId] = k.split("||");
+    return { fromEraId, toEraId, count };
+  });
+
+  return {
+    totalEdges: validEdges,
+    citedPaperCount: lcsCount.size,
+    avgInternalRefs: papers.length ? round2(validEdges / papers.length) : 0,
+    topCited,
+    lags,
+    halfLife,
+    meanLag,
+    priceIndex,
+    eraMatrix,
+  };
+}
+
+/**
+ * D6: Corpus Composition (Language × VenueType, PaperType × Era)
+ */
+export function computeCorpusComposition(papers, eras = []) {
+  const venueOrder = ["journal", "conference", "thesis", "book", "patent"];
+  const langOrder = ["en", "zh"];
+
+  const langByVenue = venueOrder
+    .map((vt) => {
+      const subset = papers.filter((p) => (p.venueType || "journal") === vt);
+      const en = subset.filter((p) => p.language === "en").length;
+      const zh = subset.filter((p) => p.language === "zh").length;
+      const other = subset.length - en - zh;
+      return { venueType: vt, total: subset.length, en, zh, other };
+    })
+    .filter((r) => r.total > 0);
+
+  const langTotals = {
+    en: papers.filter((p) => p.language === "en").length,
+    zh: papers.filter((p) => p.language === "zh").length,
+  };
+
+  const paperTypeOrder = ["design", "system", "algorithm", "theory", "test", "fabrication", "review"];
+  const activeTypes = paperTypeOrder.filter((pt) => papers.some((p) => p.paperType === pt));
+
+  const paperTypeByEra = (eras || []).map((era) => {
+    const inEra = papers.filter((p) => p.year >= era.start && p.year <= era.end);
+    const counts = {};
+    const shares = {};
+    for (const pt of activeTypes) {
+      const c = inEra.filter((p) => p.paperType === pt).length;
+      counts[pt] = c;
+      shares[pt] = inEra.length ? round2((c / inEra.length) * 100) : 0;
+    }
+    return {
+      eraId: era.id,
+      name: era.name,
+      start: era.start,
+      end: era.end,
+      total: inEra.length,
+      counts,
+      shares,
+    };
+  });
+
+  return { langOrder, langTotals, langByVenue, activeTypes, paperTypeByEra };
 }

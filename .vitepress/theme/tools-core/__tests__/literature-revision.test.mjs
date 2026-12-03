@@ -34,7 +34,7 @@ test("Retired and unknown evolution URLs always resolve to a rendered view", () 
     assert.equal(resolveSurveyTabs("evolution", value).evolution, "scroll");
   }
   assert.deepEqual(resolveSurveyTabs("bibliometrics", "records"), {
-    workbench: "themes",
+    workbench: "bibliometrics",
     evolution: "records",
   });
   assert.equal(resolveSurveyTabs("unknown", "snapshot").workbench, "evolution");

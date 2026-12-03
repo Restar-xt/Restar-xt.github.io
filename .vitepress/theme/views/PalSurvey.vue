@@ -87,8 +87,11 @@
         </details>
       </section>
 
-      <!-- 板块 B / C / A -->
-      <section v-if="['optics', 'themes'].includes(activeWorkbenchTab)" class="section-block">
+      <!-- 板块 B / C / D -->
+      <section
+        v-if="['optics', 'themes', 'bibliometrics'].includes(activeWorkbenchTab)"
+        class="section-block"
+      >
         <!-- 板块 B: 光学指标边界（内置就地对比篮选文条） -->
         <div v-if="activeWorkbenchTab === 'optics'" class="section-block">
           <h2 class="section-title">
@@ -127,17 +130,17 @@
             <GapMatrix />
             <TechSankey class="full-width" />
           </div>
-          <details class="sources-panel">
-            <summary>{{ isEn ? "Literature sources" : "文献来源" }}</summary>
-            <p class="corpus-disclaimer">
-              {{
-                isEn
-                  ? "Counts describe this personal collection and its coverage, rather than field growth."
-                  : "以下统计描述个人文献库的收录分布，不用于推断领域增长。"
-              }}
-            </p>
-            <div class="charts-grid"><Growth /><Bradford /><Ecosystem class="full-width" /></div>
-          </details>
+        </div>
+
+        <div v-else-if="activeWorkbenchTab === 'bibliometrics'" class="section-block">
+          <div class="charts-grid">
+            <Growth class="full-width" />
+            <Bradford />
+            <Ecosystem />
+            <StrategicBurst class="full-width" />
+            <CitationMetrics />
+            <CorpusProfile />
+          </div>
         </div>
       </section>
 
@@ -259,6 +262,7 @@ const sections = [
   ["evolution", "发展脉络", "Evolution"],
   ["optics", "光学指标", "Optics"],
   ["themes", "技术脉络", "Technology Threads"],
+  ["bibliometrics", "文献计量", "Bibliometrics"],
   ["papers", "文献列表", "Papers"],
 ];
 
