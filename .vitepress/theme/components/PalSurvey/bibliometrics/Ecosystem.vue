@@ -24,7 +24,7 @@
       </button>
     </template>
 
-    <EChartBox v-if="option" ref="chartRef" :option="option" height="400px" />
+    <EChartBox v-if="option" ref="chartRef" :option="option" height="440px" />
     <EmptyState v-else />
   </ChartFrame>
 </template>

@@ -14,7 +14,7 @@
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"
   >
-    <EChartBox v-if="option" ref="chartRef" :option="option" height="360px" />
+    <EChartBox v-if="option" ref="chartRef" :option="option" height="420px" />
     <EmptyState v-else />
   </ChartFrame>
 </template>

@@ -169,21 +169,166 @@
           </div>
         </div>
 
-        <!-- 板块 C: 主题演进与研究空白 -->
-        <div v-else-if="activeWorkbenchTab === 'themes'" class="charts-grid themes-grid">
-          <ThemeRiver />
-          <GapMatrix />
-          <TechSankey />
-          <Lineage />
+        <!-- 板块 C: 主题演进与研究空白（2×2 + 左右对称翼侧导读卡片） -->
+        <div v-else-if="activeWorkbenchTab === 'themes'" class="charts-grid winged-grid">
+          <ChartWithGuide
+            side="left"
+            code="C2"
+            accent="#1f5f9e"
+            :lead="isEn ? 'Track how each research thread rises and shifts over time.' : '看各条技术脉络在不同年份的活跃度与兴衰迁移。'"
+            :points="isEn ? [
+              'Bubble size encodes annual paper count; multi-thread papers count in each.',
+              'Click any bubble or stream to lock that thread; click again to clear.',
+              'Switch to ThemeRiver to compare top 8 streams smoothly.'
+            ] : [
+              '气泡大小代表当年文献数；一篇论文可归属多条脉络。',
+              '点击任意气泡或河道可锁定筛选，再次点击取消。',
+              '可切换河流图观察前 8 条核心脉络的连续演变。'
+            ]"
+            :tip="isEn ? 'Recent two years may have partial indexing coverage.' : '注：最近两年收录尚在持续更新中；浅色行保留原基数。'"
+          >
+            <ThemeRiver />
+          </ChartWithGuide>
+
+          <ChartWithGuide
+            side="right"
+            code="C3"
+            accent="#d95f02"
+            :lead="isEn ? 'Spot under-explored combinations via Observed vs Expected counts.' : '通过观测值 O 与期望值 E 的残差识别潜在研究空白。'"
+            :points="isEn ? [
+              'Numbers show papers matching both row and column criteria.',
+              'Red dashed GAP marks O = 0 with E ≥ 5 (requires n ≥ 30).',
+              'Click any populated cell to cross-filter both dimensions.'
+            ] : [
+              '格内数字表示同时满足行、列条件的文献数量。',
+              '红虚线 GAP 表示 O = 0 且期望 E ≥ 5（需 n ≥ 30）。',
+              '点击有文献的格子可双向联动筛选，再点取消。'
+            ]"
+            :tip="isEn ? '× denotes physically infeasible pairs; dot means sparse sample.' : '注：× 表示物理不可行组合，· 表示样本稀疏暂不判为空白。'"
+          >
+            <GapMatrix />
+          </ChartWithGuide>
+
+          <ChartWithGuide
+            side="left"
+            code="C1"
+            accent="#1b9e77"
+            :lead="isEn ? 'Trace macro flow from Era → Architecture → Thread → Application.' : '从宏观视角追踪阶段、结构、脉络到应用场景的演化流向。'"
+            :points="isEn ? [
+              'Every paper carries total weight 1 across each column (no over-counting).',
+              'Hover a node or band to highlight connected upstream/downstream paths.',
+              'Click any node to filter the entire workbench.'
+            ] : [
+              '每篇文献在各列总流量恒为 1，避免多标签重复放大。',
+              '悬停任意节点或连线可高亮其上下游完整技术路径。',
+              '点击节点即可全局联动筛选对应文献。'
+            ]"
+            :tip="isEn ? 'Band thickness reflects share of corpus moving along that route.' : '提示：连线越粗，表示沿该技术路线演进的文献占比越高。'"
+          >
+            <TechSankey />
+          </ChartWithGuide>
+
+          <ChartWithGuide
+            side="right"
+            code="C4"
+            accent="#7570b3"
+            :lead="isEn ? 'Follow explicit extends / solves technical lineage across years.' : '沿时间轴查看文献间显式的继承（extends）与解决（solves）脉络。'"
+            :points="isEn ? [
+              'Horizontal position follows publication year; colors encode architecture.',
+              'Green arrows indicate solves links; gray arrows indicate extends links.',
+              'Drag/zoom to explore, and click any node to open its detail drawer.'
+            ] : [
+              '横轴按发表年份排布，节点颜色对应光学结构类型。',
+              '绿色箭头表示解决痛点（solves），灰色表示继承改进（extends）。',
+              '支持缩放拖拽，点击任意节点打开右侧精读详情抽屉。'
+            ]"
+            :tip="isEn ? 'Hover edges to read concise evolution notes between two papers.' : '提示：悬停连线可查看两篇文献间的具体演进关系说明。'"
+          >
+            <Lineage />
+          </ChartWithGuide>
         </div>
 
-        <!-- 板块 A: 科学文献计量 -->
-        <div v-else-if="activeWorkbenchTab === 'bibliometrics'" class="charts-grid">
-          <p class="full-width">{{ isEn ? "These statistics describe the author’s personal collection" : "以下统计仅描述作者个人文献库" }}（n = {{ store.papers.length }}）。</p>
-          <Growth />
-          <Bradford />
-          <Ecosystem />
-          <StrategicBurst />
+        <!-- 板块 A: 科学文献计量（2×2 + 左右对称翼侧导读卡片） -->
+        <div v-else-if="activeWorkbenchTab === 'bibliometrics'" class="charts-grid winged-grid">
+          <p class="full-width corpus-disclaimer">
+            {{ isEn ? "Note: Bibliometric statistics describe this curated personal PAL collection" : "说明：以下文献计量统计基于本个人精校 PAL 文献库" }}（n = {{ store.papers.length }}）。
+          </p>
+
+          <ChartWithGuide
+            side="left"
+            code="A1"
+            accent="#1f5f9e"
+            :lead="isEn ? 'Measure field maturity via annual output & cumulative growth fits.' : '从年度发文柱状与累计生长曲线判断 PAL 领域的发展阶段。'"
+            :points="isEn ? [
+              'Switch grouping by Architecture, Venue Type, or Research Paradigm.',
+              'Compares Exponential vs Logistic S-curve using R² and AIC.',
+              'Toggle JS Periodization to inspect structural shift peaks across eras.'
+            ] : [
+              '可按结构类型、文献类型或研究范式切换堆叠维度。',
+              '自动拟合指数与 Logistic 曲线，并用 R² / AIC 择优。',
+              '开启 JSD 分期依据可查看 3 年滑动窗口的突变峰值。'
+            ]"
+            :tip="isEn ? 'Fitting stops at the last complete year to avoid end-year truncation bias.' : '注：拟合截至最后一个完整年份，避免近期收录不全造成偏差。'"
+          >
+            <Growth />
+          </ChartWithGuide>
+
+          <ChartWithGuide
+            side="right"
+            code="A2"
+            accent="#d95f02"
+            :lead="isEn ? 'Identify core journals and conferences via Bradford’s Law.' : '依据布拉德福定律定位 PAL 领域的核心发表期刊与会议。'"
+            :points="isEn ? [
+              'Ranks normalized journals/proceedings by article count (theses excluded).',
+              'Splits cumulative papers into equal thirds: Core, Related, Peripheral.',
+              'Use Table View to inspect exact counts and zone boundaries.'
+            ] : [
+              '仅统计期刊与会议论文，按归一化刊名降序排列。',
+              '按累计发文量三等分划出核心区、相关区与外围区。',
+              '点击右上角“数据表”可查看完整刊物清单与占比。'
+            ]"
+            :tip="isEn ? 'Orange bars highlight the high-concentration Core publishing venues.' : '提示：橙色柱体即承载前 1/3 文献量的高集中度核心刊物。'"
+          >
+            <Bradford />
+          </ChartWithGuide>
+
+          <ChartWithGuide
+            side="left"
+            code="A3"
+            accent="#1b9e77"
+            :lead="isEn ? 'Explore key research groups, active spans, and collaboration clusters.' : '观察核心作者与机构的活跃时间跨度及团队合作社群。'"
+            :points="isEn ? [
+              'Toggle between Authors and Institutions for macro vs micro views.',
+              'Lifecycle view shows active start/end years with annual bubble sizes.',
+              'Network view applies Louvain clustering (hides isolated degree < 2 nodes).'
+            ] : [
+              '支持在“作者”与“机构”两个粒度之间自由切换。',
+              '生命周期视图展示 Top 15 活跃起止年份与年度产出气泡。',
+              '合作网络采用 Louvain 社群聚类（自动隐藏度 < 2 孤立点）。'
+            ]"
+            :tip="isEn ? 'Network view supports pan/zoom to inspect dense co-author cliques.' : '提示：合作网络视图支持鼠标缩放与拖拽查看紧密合作组。'"
+          >
+            <Ecosystem />
+          </ChartWithGuide>
+
+          <ChartWithGuide
+            side="right"
+            code="A4"
+            accent="#7570b3"
+            :lead="isEn ? 'Map theme maturity (Callon) and emerging hot-spots (Kleinberg).' : '识别成熟核心主题（战略坐标）与阶段性突现热点（突现词）。'"
+            :points="isEn ? [
+              'Callon X-axis = Centrality (external links); Y-axis = Density (internal cohesion).',
+              'Top-right = Motor themes; bottom-right = Basic; top-left = Niche.',
+              'Burst view detects sudden keyword surges (CiteSpace-style Kleinberg).'
+            ] : [
+              '战略图横轴为向心度（外部关联），纵轴为密度（内部成熟度）。',
+              '右上为核心驱动主题，右下为基础主题，左上为专业细分方向。',
+              '切换“突现词时间轴”可查看各时期突发兴起的关键词。'
+            ]"
+            :tip="isEn ? 'Click a cluster or burst term to filter matching papers.' : '提示：点击任意聚类气泡或突现词条可直接联动筛选对应文献。'"
+          >
+            <StrategicBurst />
+          </ChartWithGuide>
         </div>
       </section>
 
@@ -275,6 +420,7 @@
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
 import { paperLabel, isReviewed, paperTitle, usePalSurveyStore } from "@/store/palSurvey.mjs";
+import ChartWithGuide from "@/components/PalSurvey/common/ChartWithGuide.vue";
 
 const { t, tr, isEn } = useI18n();
 const store = usePalSurveyStore();
@@ -537,11 +683,29 @@ onMounted(() => {
 }
 
 .full-width { grid-column: 1 / -1; }
+.corpus-disclaimer {
+  margin: 0;
+  padding: 0.48rem 0.85rem;
+  border-radius: 9px;
+  background: var(--main-card-second-background);
+  border: 1px solid var(--main-card-border);
+  font-size: 0.78rem;
+  color: var(--main-font-second-color);
+}
 .charts-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.2rem;
   align-items: stretch;
+
+  &.winged-grid {
+    @media (min-width: 1360px) {
+      width: min(1720px, calc(100vw - 2.4rem));
+      margin-left: 50%;
+      transform: translateX(-50%);
+      gap: 1.25rem 1.35rem;
+    }
+  }
 
   @media (max-width: 1120px) {
     grid-template-columns: 1fr;
