@@ -23,10 +23,14 @@
       </button>
     </template>
 
-    <div class="guide-layout"><aside><details :open="wide"><summary>{{ isEn ? "Reading guide" : "读图指南" }}</summary>{{ isEn ? "Bubble size counts papers. Papers can have multiple threads. Click again to clear. The river shows up to eight threads." : "气泡大小表示当年文献数。一篇文献可属于多条脉络。点击筛选，再点取消；浅色行保留原统计基数。河流图最多显示八条脉络。" }} {{ isEn ? "Recent years have partial coverage." : "最近两年的收录尚不完整。" }}</details>
-    <p v-if="store.filters.threads.length">{{ tr(activeThreads.find(t => t.id === store.filters.threads[0])?.label) }}</p>
-    </aside><div><EChartBox v-if="option" ref="chartRef" :option="option" :height="view === 'river' ? '400px' : (100 + activeThreads.length * 30) + 'px'" @chart-click="onClick" />
-    <EmptyState v-else /></div></div>
+    <div class="chart-wrap">
+      <div v-if="store.filters.threads.length" class="status-pill">
+        {{ isEn ? "Active thread:" : "已锁定脉络：" }}
+        <strong>{{ tr(activeThreads.find(t => t.id === store.filters.threads[0])?.label) }}</strong>
+      </div>
+      <EChartBox v-if="option" ref="chartRef" :option="option" :height="view === 'river' ? '460px' : Math.max(460, 86 + activeThreads.length * 26) + 'px'" @chart-click="onClick" />
+      <EmptyState v-else />
+    </div>
   </ChartFrame>
 </template>
 
@@ -41,7 +45,6 @@ const store = usePalSurveyStore();
 const { vocab } = storeToRefs(store);
 const filteredCorePapers = computed(() => filterPapers(store.papers, { ...store.filters, threads: [] }, store.eras));
 
-const wide = ref(false);
 const chartRef = ref(null);
 const view = ref("matrix");
 
@@ -97,7 +100,12 @@ const option = computed(() => {
           threadId: th.id,
           threadName: tr(th.label),
           year: yr,
-          itemStyle: { color: th.color, opacity: !store.filters.threads.length || store.filters.threads.includes(th.id) ? 0.85 : 0.15 },
+          itemStyle: {
+            color: th.color,
+            borderColor: "rgba(255,255,255,0.85)",
+            borderWidth: 1,
+            opacity: !store.filters.threads.length || store.filters.threads.includes(th.id) ? 0.88 : 0.16,
+          },
         });
       }
     });
@@ -108,9 +116,23 @@ const option = computed(() => {
       formatter: (p) => `<b>${p.data.threadName}</b> (${p.data.year}): <b>${p.data.value[2]}</b>`,
     },
     dataZoom: [{ type: "inside", xAxisIndex: 0 }],
-    grid: { top: 20, left: 150, right: 24, bottom: 38 },
-    xAxis: { type: "value", min: years[0] - 1, max: years.at(-1) + 1, minInterval: 1, axisLabel: { formatter: String } },
-    yAxis: { type: "category", axisLabel: { interval: 0 }, data: reversed.map(t => ({ value: tr(t.label), textStyle: { fontWeight: store.filters.threads.includes(t.id) ? "bold" : "normal", opacity: t.total ? 1 : 0.4 } })) },
+    grid: { top: 18, left: 136, right: 24, bottom: 34 },
+    xAxis: {
+      type: "value",
+      min: years[0] - 1,
+      max: years.at(-1) + 1,
+      minInterval: 1,
+      axisLabel: { formatter: String, fontSize: 11 },
+      splitLine: { show: true, lineStyle: { type: "dashed", opacity: 0.25 } },
+    },
+    yAxis: {
+      type: "category",
+      axisLine: { show: false },
+      axisTick: { show: false },
+      splitLine: { show: true, lineStyle: { type: "dashed", opacity: 0.18 } },
+      axisLabel: { interval: 0, fontSize: 11 },
+      data: reversed.map(t => ({ value: tr(t.label), textStyle: { fontWeight: store.filters.threads.includes(t.id) ? "bold" : "normal", opacity: t.total ? 1 : 0.4 } })),
+    },
     series: [
       {
         type: "scatter",
@@ -128,20 +150,20 @@ function onClick(params) {
 </script>
 
 <style lang="scss" scoped>
-.guide-layout {
+.chart-wrap {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-  aside {
-    width: 100%;
-    box-sizing: border-box;
-    background: var(--main-card-second-background);
-    padding: 0.55rem 0.75rem;
-    border-radius: 8px;
-    font-size: 0.78rem;
-  }
-  summary { font-weight: 600; cursor: pointer; }
-  > div { min-width: 0; width: 100%; }
+  gap: 0.45rem;
+  width: 100%;
+  min-width: 0;
+}
+.status-pill {
+  align-self: flex-start;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--main-color-bg);
+  color: var(--main-color);
 }
 .mini-btn {
   height: 28px;

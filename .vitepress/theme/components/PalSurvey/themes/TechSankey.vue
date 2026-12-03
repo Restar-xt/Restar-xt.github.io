@@ -13,7 +13,7 @@
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"
   >
-    <EChartBox v-if="option" ref="chartRef" :option="option" height="590px" @chart-click="onClick" />
+    <EChartBox v-if="option" ref="chartRef" :option="option" height="500px" @chart-click="onClick" />
     <EmptyState v-else />
   </ChartFrame>
 </template>
@@ -57,16 +57,17 @@ const option = computed(() => {
       {
         type: "sankey",
         labelLayout: { hideOverlap: true },
-        left: 14,
-        right: 130,
-        top: 12,
-        bottom: 12,
-        nodeGap: 12,
+        left: 16,
+        right: 118,
+        top: 16,
+        bottom: 16,
+        nodeWidth: 14,
+        nodeGap: 11,
         emphasis: { focus: "adjacency" },
-        lineStyle: { color: "gradient", curveness: 0.45, opacity: 0.42 },
+        lineStyle: { color: "gradient", curveness: 0.48, opacity: 0.38 },
         data: sankey.value.nodes.map((id) => {
           const m = nodeMeta(id);
-          return { name: id, itemStyle: { color: m.color }, label: { formatter: m.label, fontSize: 10 } };
+          return { name: id, itemStyle: { color: m.color, borderRadius: 3 }, label: { formatter: m.label, fontSize: 10.5 } };
         }),
         links: sankey.value.links,
       },

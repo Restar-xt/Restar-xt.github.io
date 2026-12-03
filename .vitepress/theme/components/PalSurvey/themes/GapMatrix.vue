@@ -18,11 +18,20 @@
       </select>
     </template>
 
-    <div class="guide-layout"><aside><details :open="wide"><summary>{{ isEn ? "Reading guide" : "读图指南" }}</summary>{{ isEn ? "Cells count matching papers. Select a cell to filter both dimensions. Select it again to clear. The matrix keeps its reference sample." : "格内数字是同时符合行、列条件的文献数。点击按两个条件筛选，再点同一格取消。矩阵保留原统计基数。" }}</details>
-    <p v-if="filteredCorePapers.length < 30">{{ isEn ? "Small sample (n < 30)" : "样本不足（n < 30）" }}</p>
-    <p role="status">{{ message || (gapMat.cells.some(isSelected) ? (isEn ? "Selected papers: " : "所选组合文献数：") + store.filteredPapers.length : "") }}</p>
-    </aside><div class="matrix-scroll"><div :style="{ minWidth: (190 + colItems.length * 54) + 'px' }"><EChartBox v-if="option" ref="chartRef" :option="option" :height="(146 + rowItems.length * 30) + 'px'" @chart-click="onClick" />
-    </div></div></div>
+    <div class="chart-wrap">
+      <div v-if="filteredCorePapers.length < 30 || message || gapMat.cells.some(isSelected)" class="status-row" role="status">
+        <span v-if="filteredCorePapers.length < 30" class="status-chip warn">{{ isEn ? "Small sample (n < 30)" : "样本不足（n < 30）" }}</span>
+        <span v-if="message" class="status-chip">{{ message }}</span>
+        <span v-else-if="gapMat.cells.some(isSelected)" class="status-chip">
+          {{ (isEn ? "Selected papers: " : "所选组合文献数：") + store.filteredPapers.length }}
+        </span>
+      </div>
+      <div class="matrix-scroll">
+        <div :style="colItems.length > 9 ? { minWidth: (150 + colItems.length * 46) + 'px' } : {}">
+          <EChartBox v-if="option" ref="chartRef" :option="option" :height="Math.max(460, 140 + rowItems.length * 28) + 'px'" @chart-click="onClick" />
+        </div>
+      </div>
+    </div>
   </ChartFrame>
 </template>
 
@@ -37,7 +46,6 @@ const { tr, isEn } = useI18n();
 const store = usePalSurveyStore();
 const { vocab } = storeToRefs(store);
 
-const wide = ref(false);
 const chartRef = ref(null);
 const presetKey = ref("arch-spec");
 
@@ -90,13 +98,13 @@ const option = computed(() => {
   const cLabels = colItems.value.map((x) => tr(x.short || x.label));
 
   const data = gapMat.value.cells.map((c) => {
-    let itemStyle;
+    let itemStyle = { borderColor: "rgba(255,255,255,0.7)", borderWidth: 2, borderRadius: 4 };
     if (c.status === "gap") {
-      itemStyle = { color: "rgba(239,68,68,0.14)", borderColor: "#ef4444", borderWidth: 2, borderType: "dashed" };
+      itemStyle = { color: "rgba(239,68,68,0.14)", borderColor: "#ef4444", borderWidth: 1.8, borderType: "dashed", borderRadius: 4 };
     } else if (c.status === "insufficient" || c.status === "infeasible") {
-      itemStyle = { color: "rgba(148,163,184,0.14)" };
+      itemStyle = { color: "rgba(148,163,184,0.12)", borderColor: "rgba(255,255,255,0.65)", borderWidth: 2, borderRadius: 4 };
     }
-    if (isSelected(c)) itemStyle = { ...itemStyle, borderWidth: 3, borderColor: "#111827", borderType: "solid" };
+    if (isSelected(c)) itemStyle = { ...itemStyle, borderWidth: 2.5, borderColor: "#111827", borderType: "solid" };
     return {
       value: [c.colIndex, c.rowIndex, c.residual ?? 0],
       cell: c,
@@ -111,14 +119,29 @@ const option = computed(() => {
         return `<b>${rLabels[c.rowIndex]} × ${cLabels[c.colIndex]}</b><br/>O = <b>${c.observed}</b> · E = ${c.expected}<br/>${isEn.value ? "Status" : "判定"}: <b>${statusLabel(c.status)}</b>${c.residual != null ? ` · ${isEn.value ? "Residual" : "标准化残差"}: ${c.residual}` : ""}`;
       },
     },
-    grid: { top: 20, left: 130, right: 60, bottom: 110 },
-    xAxis: { type: "category", data: cfg.value.colVocab === "spectrum" ? colItems.value.map(c => c.id.toUpperCase()) : cLabels, axisLabel: { rotate: 45, interval: 0 } },
-    yAxis: { type: "category", inverse: true, data: rLabels, axisLabel: { interval: 0 } },
+    grid: { top: 18, left: 108, right: 54, bottom: 86 },
+    xAxis: {
+      type: "category",
+      data: cfg.value.colVocab === "spectrum" ? colItems.value.map(c => c.id.toUpperCase()) : cLabels,
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { rotate: 38, interval: 0, fontSize: 11 },
+    },
+    yAxis: {
+      type: "category",
+      inverse: true,
+      data: rLabels,
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { interval: 0, fontSize: 11 },
+    },
     visualMap: {
       min: -2.5,
       max: 3.5,
       orient: "vertical",
-      right: 6,
+      itemWidth: 12,
+      itemHeight: 110,
+      right: 4,
       top: "center",
       inRange: { color: ["#dbeafe", "#60a5fa", "#1f5f9e"] },
     },
@@ -166,20 +189,28 @@ function onClick(params) {
 </script>
 
 <style lang="scss" scoped>
-.guide-layout {
+.chart-wrap {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-  aside {
-    width: 100%;
-    box-sizing: border-box;
-    background: var(--main-card-second-background);
-    padding: 0.55rem 0.75rem;
-    border-radius: 8px;
-    font-size: 0.78rem;
+  gap: 0.45rem;
+  width: 100%;
+  min-width: 0;
+}
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.status-chip {
+  font-size: 0.74rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: var(--main-color-bg);
+  color: var(--main-color);
+  &.warn {
+    background: rgba(239, 68, 68, 0.1);
+    color: #dc2626;
   }
-  summary { font-weight: 600; cursor: pointer; }
-  > div { min-width: 0; width: 100%; }
 }
 .matrix-scroll { overflow-x: auto; }
 .mini-select {

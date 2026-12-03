@@ -3,9 +3,10 @@
   <section class="chart-frame s-card" :class="{ 'academic-mode': academicWhite }">
     <header class="frame-header">
       <div class="frame-title-group">
-        
-        <h3 class="frame-title"><small v-if="code" class="chart-code">{{ code }}</small> {{ title }}</h3>
-        <small v-if="interaction !== 'none' && !showTable">{{ hints[interaction][isEn ? 1 : 0] }}</small>
+        <div class="frame-title-row">
+          <h3 class="frame-title"><small v-if="code" class="chart-code">{{ code }}</small> {{ title }}</h3>
+          <span v-if="interaction !== 'none' && !showTable" class="interaction-hint">{{ hints[interaction][isEn ? 1 : 0] }}</span>
+        </div>
         <span v-if="subtitle" class="frame-subtitle">{{ subtitle }}</span>
       </div>
       <div class="frame-actions">
@@ -141,13 +142,18 @@ function onExportPng() {
 }
 
 .chart-frame {
-  padding: 1.1rem 1.2rem;
+  padding: 1.25rem 1.35rem 1.1rem;
   display: flex;
   flex-direction: column;
   overflow: visible;
-  gap: 0.75rem;
+  gap: 0.85rem;
   cursor: default;
   user-select: text;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  }
 
   &.academic-mode {
     background: #ffffff !important;
@@ -159,16 +165,34 @@ function onExportPng() {
   .frame-header {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 0.65rem;
+    gap: 0.65rem 0.85rem;
   }
 
   .frame-title-group {
     display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+    flex: 1 1 240px;
+  }
+
+  .frame-title-row {
+    display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .interaction-hint {
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.08rem 0.48rem;
+    border-radius: 999px;
+    background: var(--main-card-second-background);
+    border: 1px solid var(--main-card-border);
+    color: var(--main-font-second-color);
   }
 
   .chart-code {
@@ -235,6 +259,10 @@ function onExportPng() {
   .frame-body {
     width: 100%;
     min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
   .data-table-wrap {
@@ -264,6 +292,7 @@ function onExportPng() {
   }
 
   .frame-footer {
+    margin-top: auto;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -272,7 +301,7 @@ function onExportPng() {
     font-size: 0.76rem;
     color: var(--main-font-second-color);
     border-top: 1px dashed var(--main-card-border);
-    padding-top: 0.45rem;
+    padding-top: 0.6rem;
   }
 }
 </style>

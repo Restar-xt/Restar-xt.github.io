@@ -10,9 +10,11 @@
           <span v-if="meta?.updatedAt" class="updated-tag">
             · {{ t("pal.updatedAt") }} {{ meta.updatedAt }}
           </span>
+          <span v-if="meta" class="review-pill">
+            {{ isEn ? "Verified" : "已核对" }} {{ store.papers.filter(isReviewed).length }} / {{ store.papers.length }}
+          </span>
         </p>
-        <p v-if="meta">{{ tr(meta.corpusQuery) }}</p>
-        <p v-if="meta">{{ isEn ? "AI-extracted parameters · human reviewed" : "参数由 AI 从 PDF 提取 · 已人工核对" }} {{ store.papers.filter(isReviewed).length }} / {{ store.papers.length }}</p>
+        <p v-if="meta?.corpusQuery" class="corpus-note">{{ tr(meta.corpusQuery) }}</p>
       </div>
       <div id="pal-header-actions" class="header-actions" />
     </header>
@@ -381,7 +383,7 @@ onMounted(() => {
   margin: 0.5rem auto 4.5rem;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 1.05rem;
   font-family: var(--main-font-family);
   font-size: var(--pal-fs-body);
   animation: fade-up 0.4s backwards;
@@ -412,9 +414,32 @@ onMounted(() => {
   }
 
   .page-subtitle {
-    margin: 0.2rem 0 0;
+    margin: 0.3rem 0 0;
     font-size: var(--pal-fs-sub);
     color: var(--main-font-second-color);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .review-pill {
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 0.08rem 0.5rem;
+    border-radius: 999px;
+    background: var(--main-color-bg);
+    color: var(--main-color);
+  }
+
+  .corpus-note {
+    margin: 0.35rem 0 0;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    color: var(--main-font-second-color);
+    opacity: 0.82;
+    max-width: 960px;
   }
 
   .updated-tag {
@@ -439,7 +464,7 @@ onMounted(() => {
 .section-block {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.95rem;
 }
 
 .section-title {
@@ -515,7 +540,8 @@ onMounted(() => {
 .charts-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: 1.2rem;
+  align-items: stretch;
 
   @media (max-width: 1120px) {
     grid-template-columns: 1fr;

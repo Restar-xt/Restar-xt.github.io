@@ -13,7 +13,7 @@
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"
   >
-    <EChartBox v-if="option" ref="chartRef" :option="option" height="400px" @chart-click="onClick" />
+    <EChartBox v-if="option" ref="chartRef" :option="option" height="500px" @chart-click="onClick" />
     <EmptyState v-else />
   </ChartFrame>
 </template>
@@ -68,14 +68,20 @@ const option = computed(() => {
         roam: true,
         edgeSymbol: ["none", "arrow"],
         edgeSymbolSize: [3, 7],
-        label: { show: true, position: "top", fontSize: 10 },
+        label: { show: true, position: "top", fontSize: 11, distance: 6 },
         data: nodes.map((p, idx) => ({
           id: p.id,
           name: `${p.authors?.[0]?.name || ""} (${p.year})`,
-          x: ((p.year - minY) / (maxY - minY)) * 740 + 30,
-          y: nodes.slice(0, idx).filter(n => n.year === p.year).length * 58 + 30,
-          symbolSize: p.isOwnWork ? 18 : 12,
-          itemStyle: { color: p.isOwnWork ? "#eab308" : archColor(p.architecture) },
+          x: ((p.year - minY) / (maxY - minY)) * 680 + 40,
+          y: nodes.slice(0, idx).filter(n => n.year === p.year).length * 64 + 36,
+          symbolSize: p.isOwnWork ? 20 : 13,
+          itemStyle: {
+            color: p.isOwnWork ? "#eab308" : archColor(p.architecture),
+            borderColor: "#ffffff",
+            borderWidth: 1.5,
+            shadowBlur: 6,
+            shadowColor: "rgba(15, 23, 42, 0.14)",
+          },
           label: { show: p.isOwnWork || links.filter(l => l.target === p.id).length >= 3 },
           paperId: p.id,
           title: paperTitle(p, isEn.value, store.vocab),
