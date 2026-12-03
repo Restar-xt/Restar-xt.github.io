@@ -15,16 +15,34 @@ export function paperLabel(paper) {
   return [paper.authors?.[0]?.name || paper.id, paper.year].join(" ");
 }
 
+export function paperTitle(paper, isEn, vocab) {
+  if (!paper) return "";
+  if (isEn || paper.titleZh) return isEn ? paper.title : paper.titleZh;
+  if (/[\u3400-\u9fff]/u.test(paper.title)) return paper.title;
+  const arch = vocab?.architectures?.find(item => item.id === paper.architecture);
+  return [paperLabel(paper), arch?.label?.zh].filter(Boolean).join(" · ");
+}
+
+export function isReviewed(paper) {
+  return ["human-checked", "human-verified"].includes(paper.reviewStatus);
+}
+
+export function isReviewedDesign(paper) {
+  return isReviewed(paper) && paper.paperType !== "review";
+}
+
 export const MAX_SELECTED = 8;
 
 export const filterFields = {
   eraId: ["era", "阶段", "Era"],
-  architectures: ["arch", "流派", "Architecture"],
+  architectures: ["arch", "结构类型", "Architecture"],
+  timeReplayYear: ["replay", "回放年份", "Replay year"],
+  athermalMethods: ["athermal", "无热化方法", "Athermal method"],
   spectrum: ["spec", "波段", "Band"],
   threads: ["threads", "脉络", "Thread"],
-  applications: ["app", "应用", "Application"],
+  applications: ["app", "应用场景", "Application"],
   venueTypes: ["type", "类型", "Type"],
-  painPoints: ["pain", "痛点", "Pain point"],
+  painPoints: ["pain", "问题", "Pain point"],
   keyword: ["q", "搜索", "Search"],
   keywordNorm: ["kw", "关键词", "Keyword"],
   onlyOwnWork: ["own", "本人工作", "Own work"],
@@ -50,6 +68,7 @@ export const usePalSurveyStore = defineStore("palSurvey", {
     filters: createDefaultFilterState(),
 
     // Global UI state
+    filterSources: {},
     lastFilterChange: null,
     notice: "",
     academicWhite: false, // G4
@@ -99,11 +118,12 @@ export const usePalSurveyStore = defineStore("palSurvey", {
     },
     previewOpticsPapers() {
       const list = this.filteredPapers;
-      const repIds = new Set(this.eras.flatMap((e) => e.representativePapers || []));
-      const withAngles = list.filter((p) => p.specs?.thetaMin != null && p.specs?.thetaMax != null);
-      const reps = withAngles.filter((p) => repIds.has(p.id));
-      const rest = withAngles.filter((p) => !repIds.has(p.id)).sort((a, b) => (b.specs?.fullFov ?? 0) - (a.specs?.fullFov ?? 0));
-      return [...reps, ...rest].slice(0, 6);
+      const eligible = list.filter(p => p.specs?.thetaMin != null && p.specs?.thetaMax != null)
+        .sort((a, b) => b.year - a.year);
+      const groups = [...this.eras].reverse().map(era =>
+        eligible.filter(p => era.representativePapers?.includes(p.id)));
+      const picks = [0, 1].flatMap(rank => groups.map(group => group[rank]).filter(Boolean));
+      return [...new Set([...picks, ...eligible])].slice(0, 6);
     },
     comparePapers() {
       return this.selectedPapers.slice(0, MAX_SELECTED);
@@ -176,18 +196,20 @@ export const usePalSurveyStore = defineStore("palSurvey", {
       }
     },
 
-    changeFilters(patch) {
+    changeFilters(patch, source = "") {
       const previous = this.filters;
       const next = { ...previous, ...patch };
       if (JSON.stringify(previous) === JSON.stringify(next)) return;
       this.notice = "";
       this.filters = next;
-      this.lastFilterChange = { previous, fields: Object.keys(patch) };
+      this.lastFilterChange = { previous, sources: { ...this.filterSources }, fields: Object.keys(patch) };
+      for (const key of Object.keys(patch)) this.filterSources[key] = source;
       this.syncToUrl();
     },
     undoFilter() {
       if (!this.lastFilterChange) return;
       this.filters = this.lastFilterChange.previous;
+      this.filterSources = this.lastFilterChange.sources;
       this.lastFilterChange = null;
       this.syncToUrl();
     },
@@ -200,8 +222,8 @@ export const usePalSurveyStore = defineStore("palSurvey", {
     toggleArrayFilter(field, value) {
       this.changeFilters({ [field]: this.filters[field].includes(value) ? [] : [value] });
     },
-    setSingleThread(id) {
-      this.toggleArrayFilter("threads", id);
+    setSingleThread(id, source = "") {
+      this.changeFilters({ threads: this.filters.threads.includes(id) ? [] : [id] }, source);
     },
     setEra(id) {
       this.changeFilters({ eraId: this.filters.eraId === id ? null : id });

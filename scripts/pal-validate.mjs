@@ -81,6 +81,24 @@ export function validateCorpus(corpus, vocab) {
 
     // Physical sanity checks
     const sp = p.specs || {};
+    const narrative = [p.digest?.zh, p.summary?.innovation?.zh].filter(Boolean).join(" ");
+    const conflicts = new Set();
+    for (const match of narrative.matchAll(/360\s*°\s*[×x]\s*[（(]\s*(\d+(?:\.\d+)?)°?\s*[-–~～]\s*(\d+(?:\.\d+)?)/g)) {
+      const range = [Number(match[1]), Number(match[2])];
+      if (sp.thetaMin != null && sp.thetaMax != null &&
+          ![[sp.thetaMin, sp.thetaMax], ...(sp.frontChannel ? [[0, sp.frontChannel.thetaMax]] : [])]
+            .some(pair => pair.every((value, i) => Math.abs(value - range[i]) < 0.1))) {
+        conflicts.add(`text FOV ${range.join("–")}° differs from channel specifications`);
+      }
+    }
+    for (const match of narrative.matchAll(/F\s*\/\s*(\d+(?:\.\d+)?)/gi)) {
+      if (sp.fno != null && Math.abs(sp.fno - Number(match[1])) > 0.05)
+        conflicts.add(`text F/${match[1]} differs from F/${sp.fno}`);
+    }
+    for (const conflict of conflicts) {
+      const target = p.review?.status?.startsWith("human-") ? errors : warnings;
+      target.push(`${tag} ${conflict}`);
+    }
     if (sp.thetaMin != null && sp.thetaMax != null) {
       if (!(sp.thetaMin >= 0 && sp.thetaMin < sp.thetaMax && sp.thetaMax <= 180)) {
         errors.push(`${tag} Invalid FOV angles: thetaMin=${sp.thetaMin}, thetaMax=${sp.thetaMax}`);

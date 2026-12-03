@@ -1,4 +1,4 @@
-<!-- 全景环带发展与全面文献分析独立主视图 (PAL Scientific Survey) -->
+<!-- 全景环带（PAL）文献分析独立主视图 (PAL Scientific Survey) -->
 <template>
   <div class="pal-survey-page">
     <!-- [1] 紧凑顶部栏头 -->
@@ -11,6 +11,8 @@
             · {{ t("pal.updatedAt") }} {{ meta.updatedAt }}
           </span>
         </p>
+        <p v-if="meta">{{ tr(meta.corpusQuery) }}</p>
+        <p v-if="meta">{{ isEn ? "AI-extracted parameters · human reviewed" : "参数由 AI 从 PDF 提取 · 已人工核对" }} {{ store.papers.filter(isReviewed).length }} / {{ store.papers.length }}</p>
       </div>
       <div id="pal-header-actions" class="header-actions" />
     </header>
@@ -31,6 +33,7 @@
 
       <!-- [3] 脉络 / 阶段导读（仅选中单个阶段或脉络时显示） -->
       <GuideBanner />
+      <ActiveFilterBar />
 
       <!-- [4] 主工作台一级导航 -->
       <nav class="workbench-tabs" role="tablist">
@@ -75,7 +78,7 @@
         v-if="['optics', 'themes', 'bibliometrics'].includes(activeWorkbenchTab)"
         class="section-block"
       >
-        <!-- 板块 B: 光学性能边界（内置就地对比篮选文条） -->
+        <!-- 板块 B: 光学指标边界（内置就地对比篮选文条） -->
         <div v-if="activeWorkbenchTab === 'optics'" class="section-block">
           <h2 class="section-title">
             {{ isEn ? "Overall Distribution" : "总体分布" }}
@@ -137,7 +140,7 @@
                   <li v-for="p in pickerCandidates" :key="p.id">
                     <button type="button" class="picker-opt" @mousedown.prevent="addFromPicker(p.id)">
                       <span class="opt-year">{{ p.year }}</span>
-                      <span class="opt-title">{{ p.title }}</span>
+                      <span class="opt-title">{{ paperTitle(p, isEn, store.vocab) }}</span>
                       <span v-if="p.specs?.fullFov" class="opt-meta">{{ p.specs.fullFov }}°</span>
                     </button>
                   </li>
@@ -165,7 +168,7 @@
         </div>
 
         <!-- 板块 C: 主题演进与研究空白 -->
-        <div v-else-if="activeWorkbenchTab === 'themes'" class="charts-grid">
+        <div v-else-if="activeWorkbenchTab === 'themes'" class="charts-grid themes-grid">
           <ThemeRiver />
           <GapMatrix />
           <TechSankey />
@@ -174,6 +177,7 @@
 
         <!-- 板块 A: 科学文献计量 -->
         <div v-else-if="activeWorkbenchTab === 'bibliometrics'" class="charts-grid">
+          <p class="full-width">{{ isEn ? "These statistics describe the author’s personal collection" : "以下统计仅描述作者个人文献库" }}（n = {{ store.papers.length }}）。</p>
           <Growth />
           <Bradford />
           <Ecosystem />
@@ -223,7 +227,7 @@
       </section>
 
       <!-- 底部唯一悬浮条：对比篮 (D1) -->
-      <div v-if="selectedIds.length" class="floating-compare s-card">
+      <div v-if="selectedIds.length && activeWorkbenchTab !== 'optics'" class="floating-compare s-card">
         <strong class="cmp-title">{{ isEn ? "Compare" : "对比篮" }} {{ selectedIds.length }}/8</strong>
         <div class="selection-chips">
           <button
@@ -268,9 +272,9 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { paperLabel, usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { paperLabel, isReviewed, paperTitle, usePalSurveyStore } from "@/store/palSurvey.mjs";
 
-const { t, isEn } = useI18n();
+const { t, tr, isEn } = useI18n();
 const store = usePalSurveyStore();
 const {
   loading,
@@ -291,18 +295,18 @@ const pickerQuery = ref("");
 const pickerOpen = ref(false);
 
 const evoTabs = [
-  { id: "scroll", zh: "发展长卷", en: "Dev Scroll" },
-  { id: "snapshot", zh: "代际快照", en: "Era Snapshot" },
+  { id: "scroll", zh: "发展时间线", en: "Timeline" },
+  { id: "snapshot", zh: "阶段对比", en: "Era Comparison" },
   { id: "records", zh: "指标纪录", en: "Records" },
-  { id: "adoption", zh: "首现与采纳", en: "Adoption" },
-  { id: "painpoints", zh: "痛点迁移", en: "Pain→Solution" },
+  { id: "adoption", zh: "首现与占比", en: "First & Share" },
+  { id: "painpoints", zh: "问题迁移", en: "Pain→Solution" },
   { id: "mainpath", zh: "主发展路径", en: "Main Path" },
 ];
 
 const sections = [
   ["evolution", "发展脉络", "Evolution"],
-  ["optics", "光学性能", "Optics"],
-  ["themes", "主题与空白", "Themes & Gaps"],
+  ["optics", "光学指标", "Optics"],
+  ["themes", "技术脉络与研究空白", "Themes & Gaps"],
   ["bibliometrics", "文献计量", "Bibliometrics"],
   ["papers", "文献列表", "Papers"],
 ];
@@ -507,6 +511,8 @@ onMounted(() => {
   color: var(--main-color);
 }
 
+.themes-grid.charts-grid { grid-template-columns: minmax(0, 1fr); }
+.full-width { grid-column: 1 / -1; }
 .charts-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

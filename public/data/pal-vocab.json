@@ -1094,6 +1094,22 @@
     "panoramic-imaging",
     "optical-design"
   ],
+  "keywordLabelsZh": {
+    "fabrication-alignment": "加工与装调", "fabrication-alignment-testing": "加工、装调与检测",
+    "theory": "理论", "optical-instruments": "光学仪器", "systems-design": "系统设计",
+    "q-type-asphere": "Q 型非球面", "panoramic-perception": "全景感知", "ultra-wide-fov": "超广视场",
+    "long-focus": "长焦距", "cemented-lenses": "胶合透镜", "star-tracker": "星敏感器",
+    "panoramic-lenses": "全景镜头", "panoramic-lens": "全景镜头", "free-form-surface": "自由曲面",
+    "free-form-surfaces": "自由曲面", "multi-spectral": "多光谱", "horizontal-symmetric-fov": "水平对称视场",
+    "ultra-wide-fov-large-aperture": "超广视场与大孔径", "lens-design": "镜头设计",
+    "tolerancing": "公差分析", "bifocal-lens": "双焦镜头", "panoramic-system": "全景系统",
+    "rectangular-image": "矩形像场", "panoramic-imager": "全景成像仪", "panoramic-shooting": "全景拍摄",
+    "fish-eye-lens": "鱼眼镜头", "virtual-reality": "虚拟现实", "hyper-hemispheric": "超半球视场",
+    "uav-detection": "无人机探测", "lens-system-design": "镜头系统设计", "panoramic-photography": "全景摄影",
+    "ultra-wide-angle-lens": "超广角镜头", "ghost-anal": "鬼像分析", "panoramic-perception-unwrapping": "全景感知与展开",
+    "dual-range-system": "双范围系统", "optical-systems-design": "光学系统设计", "initial-structure-search": "初始结构搜索",
+    "particle-swarm-optimization": "粒子群优化"
+  },
   "keywordSynonyms": {
     "panoramic annular lens": "panoramic-annular-lens",
     "panoramic annular lenses": "panoramic-annular-lens",

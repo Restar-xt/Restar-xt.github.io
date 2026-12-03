@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { filterPapers } from "../literature/filters.mjs";
+import { computeDerivedSpecs } from "../literature/schema.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -17,25 +20,16 @@ test("Polar tracks preserve source order and cap valid papers at twelve", () => 
   assert.equal(computePolarFovSectors(papers.slice(0, 1)).tracks.length, 1);
 });
 
-test("Research Gap Matrix: O=0 & E>=2 -> gap; O=0 & E<2 -> insufficient", () => {
-  const papers = [
-    // Row R1: 6 papers in C1, 0 in C2
-    ...Array.from({ length: 6 }, (_, i) => ({ id: `a${i}`, architecture: "R1", spectrum: ["C1"] })),
-    // Row R2: 2 papers in C1, 4 in C2
-    ...Array.from({ length: 2 }, (_, i) => ({ id: `b${i}`, architecture: "R2", spectrum: ["C1"] })),
-    ...Array.from({ length: 4 }, (_, i) => ({ id: `c${i}`, architecture: "R2", spectrum: ["C2"] })),
-    // Row R3: 1 paper in C1, 0 in C2 -> E(R3,C2) = 1*4/13 = 0.31 < 2 -> insufficient
-    { id: "d0", architecture: "R3", spectrum: ["C1"] },
-  ];
-  // Grand total = 13. For (R1, C2): row=6, col=4, E = 24/13 = 1.85 -> add 1 more C2 to R2 so E >= 2
-  papers.push({ id: "c4", architecture: "R2", spectrum: ["C2"] });
-  // Now grand=14, row(R1)=6, col(C2)=5 => E(R1,C2)=30/14 = 2.14 >= 2 => gap!
-  // row(R3)=1, col(C2)=5 => E(R3,C2)=5/14 = 0.36 < 2 => insufficient!
-  const res = computeResearchGapMatrix(papers, "architecture", "spectrum", ["R1", "R2", "R3"], ["C1", "C2"]);
-  const cellR1C2 = res.cells.find((c) => c.rowId === "R1" && c.colId === "C2");
-  const cellR3C2 = res.cells.find((c) => c.rowId === "R3" && c.colId === "C2");
-  assert.equal(cellR1C2.status, "gap");
-  assert.equal(cellR3C2.status, "insufficient");
+test("Research gaps require an empty cell, at least 30 papers and expectation ≥ 5", () => {
+  const papers = Array.from({ length: 30 }, (_, i) => ({
+    id: String(i), architecture: i < 15 ? "R1" : "R2", spectrum: [i < 15 ? "C1" : "C2"],
+  }));
+  function emptyCell(sample) {
+    return computeResearchGapMatrix(sample, "architecture", "spectrum", ["R1","R2"], ["C1","C2"]).cells[1];
+  }
+  assert.equal(emptyCell(papers).status, "gap");
+  assert.equal(emptyCell(papers.slice(1)).status, "insufficient");
+  assert.equal(emptyCell([...papers.slice(0, 2), ...papers.slice(15), ...papers.slice(15)]).status, "insufficient");
 });
 
 test("Spearman correlation with ties and pairwise deletion of nulls", () => {
@@ -54,4 +48,30 @@ test("Spearman correlation with ties and pairwise deletion of nulls", () => {
   const cell = mat.cells.find((c) => c.metricX === "fullFov" && c.metricY === "fno");
   assert.equal(cell.r, -1);
   assert.equal(cell.reliable, false); // n=3 < 10
+});
+
+
+test("Every PAL matrix cell matches the intersection used by the paper list", () => {
+  const { papers, meta } = JSON.parse(readFileSync(new URL("../../../../public/data/pal-index.json", import.meta.url)));
+  const vocab = JSON.parse(readFileSync(new URL("../../../../public/data/pal-vocab.json", import.meta.url)));
+  for (const [row, rows, col, cols] of [
+    ["architecture", "architectures", "spectrum", "spectrum"],
+    ["threads", "threads", "applications", "applications"],
+    ["athermalMethod", "athermalMethods", "spectrum", "spectrum"],
+  ]) {
+    const { cells } = computeResearchGapMatrix(papers, row, col, vocab[rows].map(r => r.id), vocab[cols].map(c => c.id));
+    for (const cell of cells) {
+      const matches = filterPapers(papers, { [rows]: [cell.rowId], [cols]: [cell.colId] }, meta.eras);
+      assert.equal(cell.observed, matches.length);
+    }
+  }
+});
+
+test("A forward channel may remove the central blind zone while leaving a blind ring", () => {
+  const specs = computeDerivedSpecs({ thetaMin: 30, thetaMax: 90, frontChannel: { thetaMax: 10 }, ttl: 50, efl: 1 });
+  assert.deepEqual(specs.coverage, [[0, 10], [30, 90]]);
+  assert.equal(specs.blindZone, 0);
+  assert.equal(specs.blindRingWidth, 20);
+  assert.equal(specs.blindZoneFree, false);
+  assert.equal(specs.compactness, undefined);
 });

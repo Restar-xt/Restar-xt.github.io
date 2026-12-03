@@ -11,6 +11,7 @@ export function createDefaultFilterState() {
     architectures: [],
     threads: [],
     spectrum: [],
+    athermalMethods: [],
     applications: [],
     venueTypes: [],
     painPoints: [],
@@ -32,6 +33,7 @@ export function hasActiveFilters(f) {
       f.architectures?.length ||
       f.threads?.length ||
       f.spectrum?.length ||
+      f.athermalMethods?.length ||
       f.applications?.length ||
       f.venueTypes?.length ||
       f.painPoints?.length ||
@@ -65,6 +67,7 @@ export function filterPapers(papers, filterState = {}, eras = [], opts = {}) {
     if (f.architectures?.length && !f.architectures.includes(p.architecture)) return false;
     if (f.threads?.length && !f.threads.some((t) => p.threads?.includes(t))) return false;
     if (f.spectrum?.length && !f.spectrum.some((s) => p.spectrum?.includes(s))) return false;
+    if (f.athermalMethods?.length && !f.athermalMethods.includes(p.specs?.athermalMethod)) return false;
     if (f.applications?.length && !f.applications.some((a) => p.applications?.includes(a))) return false;
     if (f.venueTypes?.length && !f.venueTypes.includes(p.venueType)) return false;
     if (f.painPoints?.length && !f.painPoints.some((pp) => p.painPoints?.includes(pp))) return false;
@@ -81,7 +84,7 @@ export function filterPapers(papers, filterState = {}, eras = [], opts = {}) {
         ...(p.authors || []).map((a) => a.name),
         ...(p.affiliations || []).map((a) => a.name),
         ...(p.keywords || []),
-        p.digest?.zh,
+        typeof p.digest === "string" ? p.digest : p.digest?.zh,
         p.digest?.en,
         p.innovation?.zh,
         p.innovation?.en,

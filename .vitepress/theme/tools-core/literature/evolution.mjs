@@ -1,3 +1,4 @@
+import { uniqueDesigns } from "./schema.mjs";
 /**
  * PAL Research Evolution Analytics Engine (Section E: E1-E8)
  * Pure JS, zero Vue/DOM dependencies.
@@ -82,6 +83,7 @@ export function computeFirstAppearances(papers, vocab, recordThresholds = null) 
   const thresholds = recordThresholds || vocab?.recordThresholds || [];
   for (const th of thresholds) {
     const match = sorted.find((p) => {
+      if (th.metric === "blindZone" && th.value === 0 && p.specs?.blindZoneFree === false) return false;
       const val = getMetricValue(p, th.metric, false);
       return evalThreshold(val, th.op, th.value);
     });
@@ -128,7 +130,7 @@ export function computeEraSnapshots(papers, eras, vocab, includeLowConfidence = 
     const metrics = {};
     for (const mKey of keyMetrics) {
       const dir = getMetricDirection(mKey, vocab);
-      const vals = ep
+      const vals = uniqueDesigns(ep)
         .map((p) => getMetricValue(p, mKey, includeLowConfidence))
         .filter((v) => v != null)
         .sort((a, b) => a - b);
@@ -161,7 +163,7 @@ export function computeEraSnapshots(papers, eras, vocab, includeLowConfidence = 
     for (const mKey of keyMetrics) {
       const a = prev.metrics[mKey];
       const b = cur.metrics[mKey];
-      if (a.n >= 3 && b.n >= 3 && a.median != null && b.median != null && a.median !== 0) {
+      if (a.n >= 5 && b.n >= 5 && a.median != null && b.median != null && a.median !== 0) {
         b.deltaPct = round2(((b.median - a.median) / Math.abs(a.median)) * 100);
       }
     }
@@ -201,11 +203,10 @@ export function computeAdoptionCurves(papers, threadIds, minYearTotal = 3) {
       rawShare.push(tot >= minYearTotal ? round2((hit / tot) * 100) : null);
     }
 
-    // 3-year moving average over non-null shares
-    const ma3 = rawShare.map((_, i) => {
-      if (rawShare[i] == null) return null;
-      const win = [rawShare[i - 1], rawShare[i], rawShare[i + 1]].filter((v) => v != null);
-      return win.length ? round2(win.reduce((s, v) => s + v, 0) / win.length) : null;
+    const ma3 = years.map((year, i) => {
+      const total = [year - 1, year, year + 1].reduce((n, y) => n + (totalByYear.get(y) || 0), 0);
+      const hits = (counts[i - 1] || 0) + counts[i] + (counts[i + 1] || 0);
+      return total >= 10 ? round2(100 * hits / total) : null;
     });
 
     return { id: tid, counts, cumulative, rawShare, ma3 };

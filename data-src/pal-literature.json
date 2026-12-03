@@ -4,9 +4,10 @@
       "zh": "全景环带镜头研究变迁与全面文献分析",
       "en": "Panoramic Annular Lens (PAL) Evolution & Scientific Survey"
     },
+    "lastCompleteYear": 2024,
     "updatedAt": "2026-12-02",
     "corpusQuery": {
-      "zh": "数据源自本地 Zotero 全景环带（PAL）核心文献库（涵盖经典单块 FCP、非球面/自由曲面、双通道无盲区、多块胶合、折衍/超表面、红外无热化、变焦、小型化与杂散光等纯 PAL 研究，已剔除鱼眼及常规镜头对标文献）。",
+      "zh": "数据源自本地 Zotero 全景环带（PAL）文献数库（涵盖经典单块 FCP、非球面/自由曲面、双通道无盲区、多块胶合、折衍/超表面、红外无热化、变焦、小型化与杂散光等纯 PAL 研究，已剔除鱼眼及常规镜头对标文献）。",
       "en": "Curated from local Zotero Panoramic Annular Lens (PAL) core collection (covering classic FCP, aspheric/freeform, dual-channel blind-zone-free, multi-block, DOE/meta-hybrid, IR athermal, zoom, miniaturization, and stray-light studies; non-PAL lenses excluded)."
     },
     "eras": [
@@ -61,7 +62,7 @@
       {
         "id": "era-diversification",
         "name": {
-          "zh": "多元化与高性能期",
+          "zh": "多脉络并行发展期",
           "en": "Diversification & High-Performance"
         },
         "start": 2013,
@@ -87,7 +88,7 @@
       {
         "id": "era-computational",
         "name": {
-          "zh": "紧凑化与智能计算期",
+          "zh": "小型化与计算成像期",
           "en": "Compact & Computational Era"
         },
         "start": 2020,
@@ -168,7 +169,7 @@
       "url": "https://linkinghub.elsevier.com/retrieve/pii/0030399285901239",
       "patentNo": null,
       "title": "The tube peeper: a new concept in endoscopy",
-      "titleZh": null,
+      "titleZh": "管腔窥视器：一种内窥成像新概念",
       "authors": [
         {
           "name": "P. Greguss",
@@ -280,7 +281,7 @@
       "url": "http://opticalengineering.spiedigitallibrary.org/article.aspx?doi=10.1117/12.55965",
       "patentNo": null,
       "title": "Endoscopic measurement using radial metrology with digital correlation",
-      "titleZh": null,
+      "titleZh": "利用数字相关径向计量的内窥测量",
       "authors": [
         {
           "name": "Donald R. Matthys"
@@ -378,8 +379,8 @@
           "en": "Addresses Distortion & Aberration in panoramic annular optical systems."
         },
         "innovation": {
-          "zh": "基于经典单块 PAL / FCP与全景感知与图像处理、加工、装调与检测策略。",
-          "en": "Applies Classic Monolithic PAL / FCP with Panoramic Perception & Unwrapping, Fabrication, Alignment & Testing."
+          "zh": "将全景环带成像与散斑计量结合，标定管内壁轮廓仪，并测量圆管在径向压缩下的变形。",
+          "en": ""
         },
         "limitation": {
           "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
@@ -418,10 +419,10 @@
       "url": "https://opg.optica.org/ao/abstract.cfm?URI=ao-33-31-7356",
       "patentNo": null,
       "title": "Panoramic lens",
-      "titleZh": null,
+      "titleZh": "全景镜头",
       "authors": [
         {
-          "name": "Powell Ian",
+          "name": "Ian Powell",
           "authorId": "powell-ian"
         }
       ],
@@ -459,7 +460,7 @@
         "classic-theory"
       ],
       "spectrum": [
-        "vis"
+        "lwir"
       ],
       "applications": [
         "robot",
@@ -599,8 +600,9 @@
         "01 综述与全景成像基础"
       ],
       "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
+        "status": "human-checked",
+        "reviewedAt": "2026-12-03",
+        "notes": "已对照 Zotero PDF 核实为红外 PAL（CaF2/Si/Ge，70°–110°）"
       }
     },
     {
@@ -617,7 +619,7 @@
           "authorId": "bai-jian"
         },
         {
-          "name": "牛爽"
+          "name": "Shuang Niu"
         },
         {
           "name": "杨国光"
@@ -734,21 +736,8 @@
         }
       },
       "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的畸变与像质下降问题。",
-          "en": "Addresses Distortion & Aberration in panoramic annular optical systems."
-        },
         "innovation": {
-          "zh": "基于经典单块 PAL / FCP与经典结构与像差理论策略，主要光学指标：F/8.0。",
-          "en": "Applies Classic Monolithic PAL / FCP with Classic Architecture & Aberration Theory; key specs: F/8.0."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
+          "zh": "提出基于平面圆柱投影的瞬时 360° 全景环带凝视成像系统（半视场角 100°，F/3.02），并完成原理样机与实时展开处理。"
         }
       },
       "relations": [],
@@ -760,8 +749,9 @@
         "02 全景架构与系统设计"
       ],
       "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
+        "status": "human-checked",
+        "reviewedAt": "2026-12-03",
+        "notes": "已对照 Zotero PDF 核实"
       }
     },
     {
@@ -771,13 +761,14 @@
       "url": "https://scholar.google.com/scholar?q=Design of a panoramic annular lens with a long focal length",
       "patentNo": null,
       "title": "Design of a panoramic annular lens with a long focal length",
-      "titleZh": null,
+      "titleZh": "长焦距全景环带镜头设计",
       "authors": [
         {
-          "name": "S Niu"
+          "name": "Shuang Niu"
         },
         {
-          "name": "J Bai"
+          "name": "Jian Bai",
+          "authorId": "bai-jian"
         },
         {
           "name": "X Hou"
@@ -1004,16 +995,10 @@
       "url": "http://proceedings.spiedigitallibrary.org/proceeding.aspx?doi=10.1117/12.755572",
       "patentNo": null,
       "title": "Improvement in design of panoramic annular lens using cemented lenses",
-      "titleZh": null,
+      "titleZh": "使用胶合透镜改进全景环带镜头设计",
       "authors": [
         {
           "name": "Shuang Niu"
-        },
-        {
-          "name": "Yongtian Wang"
-        },
-        {
-          "name": "Theo T. Tschudi"
         },
         {
           "name": "Jian Bai",
@@ -1021,12 +1006,6 @@
         },
         {
           "name": "Xi-yun Hou"
-        },
-        {
-          "name": "Jannick P. Rolland"
-        },
-        {
-          "name": "Kimio Tatsuno"
         },
         {
           "name": "Guo-guang Yang"
@@ -1259,7 +1238,7 @@
       "venueType": "thesis",
       "language": "zh",
       "scope": "core",
-      "abstract": "环带成像系统是全景成像系统的一种,在监视、监控、机器视觉等领域具有广阔的应用前景。全景成像系统通常可理解为是一种能把360°方位角空域内的景物投影到二维成像平面上的光学系统。不同于传统的三维透视投影法,环带成像系统采用了从柱面到平面的投影,因此具有不同的成像特性。 环带成像系统的核心是环带镜头。本论文对环带镜头的特性、物像关系进行了深入的研究,提出了环带镜头的光瞳像差理论和环带镜头的双目立体视觉理论。在此基础上,本文还提出了一种基于液晶快门技术的高分辨环带成像系统,其视场超过水平面,并顺利完成了系统的设计、加工、装校和测试。文中对液晶快门进行了定性和定量的讨论,提出了双层的液晶盒结构,并将液晶快门安装在环带镜头的镜间。制作了带有镜间液晶快门和不带液晶快门的两款环带镜头,分辨率和MTF的对比测试结果证明加装液晶快门对成像质量降低的影响在本系统中可以忽略。 本文对环带镜头中加装的液晶快门不能100%阻挡入射光而带来的拖影问题进行了深入的分析,并用遮阳机构解决了太阳光直射问题,用数字图像处理的方法进行了拖影补偿。对于视场超过水平面的环带图像,结合物像关系的分析,给出了图像展开的基准,并用实验进行了验证。 论文具体研究内容如下: 第一章介绍了课题研究背景,指出环带镜头可为实现全向和实时信息获取提供解决方法,对比了国内外现有的非凝视型和凝视型大视场成像技术,确定了本文的主要研究内容。 第二章对PAL镜的光学特性进行了深入分析,指出了其像面照度优于一般全景镜头的特点。深入讨论了环带镜头的光瞳像差理论,建立了PAL镜的数学模型,提出了用多项式预报光阑球差的快速光线追迹法。 第三章分析了常见的四种实现“非相似”成像的像高表达式,讨论了它们在环带成像系统中的像面放大率及畸变量。提出了利用满足f-θ投影关系的环带镜头实现双目立体视觉的理论,并结合管道内窥系统,提出了利用帧间图像测量物点距离,获取管道内径的方法,用环带镜头设计了一款管道内壁检测系统,给出了管道内径测量的实例和误差分析。 第四章提出了一种将液晶盒作为光学快门的高分辨环带成像系统。为了考察液晶对成像质量的影响,设计并制作了带镜间液晶快门和不带液晶快门的两款高分辨、视场超水平面的环带镜头。对于成像系统读出的图像进行了预处理,重点讨论了如何补偿液晶不能完全关门所带来像面拖影。最后结合第三章分析的物像关系理论,研究了超水平面环带成像系统图像展开算法的特点,提出为了保证子午和弧矢方向放大率一致,图像展开的基准应为90°视场角所对应像面上的圆环,并给出了实验结果。 第五章扭曲向列型液晶进行了定性的讨论和定量的分析,分析的结果可用于指导环带镜头中的液晶快关设计。最后给出了双层液晶盒结构的液晶快门,并给出了透过率的测试结果。 第六章讨论了环带镜头的测试方法,包括分辨率测试和MTF测试。测试了两款环带镜头的光学性能,分析了测试系统中各组件对测试结果的影响,特别是CCD离散器件采样的影响。测试结果显示加装液晶快门并不会导致成像质量的明显下降,两款环带镜头的测试结果均符合我们的设计要求。 最后一章对本文进行了总结,并提出了展望。",
+      "abstract": "环带成像系统是全景成像系统的一种,在监视、监控、机器视觉等领域具有广阔的应用前景。全景成像系统通常可理解为是一种能把360°方位角空域内的景物投影到二维成像平面上的光学系统。不同于传统的三维透视投影法,环带成像系统采用了从柱面到平面的投影,因此具有不同的成像特性。 环带成像系统的核心是环带镜头。本论文对环带镜头的特性、物像关系进行了深入的研究,提出了环带镜头的光瞳像差理论和环带镜头的双目立体视觉理论。在此基础上,本文还提出了一种基于液晶快门技术的高分辨环带成像系统,其视场超过水平面,并顺利完成了系统的设计、加工、装校和测试。文中对液晶快门进行了定性和定量的讨论,提出了双层的液晶盒结构,并将液晶快门安装在环带镜头的镜间。制作了带有镜间液晶快门和不带液晶快门的两款环带镜头,分辨率和MTF的对比测试结果证明加装液晶快门对成像质量降低的影响在本系统中可以忽略。 本文对环带镜头中加装的液晶快门不能100%阻挡入射光而带来的拖影问题进行了深入的分析,并用遮阳机构解决了太阳光直射问题,用数字图像处理的方法进行了拖影补偿。对于视场超过水平面的环带图像,结合物像关系的分析,给出了图像展开的基准,并用实验进行了验证。 论文具体研究内容如下: 第一章介绍了课题研究背景,指出环带镜头可为实现全向和实时信息获取提供解决方法,对比了国内外现有的非凝视型和凝视型大视场成像技术,确定了本文的主要研究内容。 第二章对PAL镜的光学特性进行了深入分析,指出了其像面照度优于一般全景镜头的特点。深入讨论了环带镜头的光瞳像差理论,建立了PAL镜的数学模型,提出了用多项式预报光阑球差的快速光线追迹法。 第三章分析了常见的四种实现“非相似”成像的像高表达式,讨论了它们在环带成像系统中的像面放大率及畸变量。提出了利用满足f-θ投影关系的环带镜头实现双目立体视觉的理论,并结合管道内窥系统,提出了利用帧间图像测量物点距离,获取管道内径的方法,用环带镜头设计了一款管道内壁检测系统,给出了管道内径测量的实例和误差分析。 第四章提出了一种将液晶盒作为光学快门的高分辨环带成像系统。为了考察液晶对成像质量的影响,设计并制作了带镜间液晶快门和不带液晶快门的两款高分辨、视场超水平面的环带镜头。对于成像系统读出的图像进行了预处理,重点讨论了如何补偿液晶不能完全关门所带来像面拖影。最后结合第三章分析的物像关系理论,研究了超水平面环带成像系统图像展开算法的特点,提出为了保证子午和弧矢方向放大率一致,图像展开的基准应为90°视场角所对应像面上的圆环,并给出了实验结果。 第五章扭曲向列型液晶进行了定性的讨论和定量的分析,分析的结果可用于指导环带镜头中的液晶快关设计。最后给出了双层液晶盒结构的液晶快门,并给出了透过率的测试结果。 第六章讨论了环带镜头的测试方法,包括分辨率测试和MTF测试。测试了两款环带镜头的光学指标,分析了测试系统中各组件对测试结果的影响,特别是CCD离散器件采样的影响。测试结果显示加装液晶快门并不会导致成像质量的明显下降,两款环带镜头的测试结果均符合我们的设计要求。 最后一章对本文进行了总结,并提出了展望。",
       "digest": {
         "zh": "环带成像系统是全景成像系统的一种,在监视、监控、机器视觉等领域具有广阔的应用前景。全景成像系统通常可理解为是一种能把360°方位角空域内的景物投影到二维成像平面上的光学系统。不同于传统的三维透视投影法,环带成像系统采用了从柱面到平面的投影,因此具有不同的成像特性。 环带成像系统的核心是环带镜头。本论文对环带镜头的特性、物像关系进行了深入的研究,提出了环带镜头的光瞳像差理论和环带镜头的双目立体视觉理论。在此基础上,本文还提出了一种基于液晶快门技术的高分辨环带成像系统,其视场超过水平面,并顺利完成了系统的设计、加工、装",
         "en": "Focuses on Panoramic Perception & Unwrapping, Ultra-Wide FOV & Large Aperture using Classic Monolithic PAL / FCP."
@@ -1441,7 +1420,7 @@
       "titleZh": "胶合式全景环形透镜的设计",
       "authors": [
         {
-          "name": "牛爽"
+          "name": "Shuang Niu"
         },
         {
           "name": "白剑",
@@ -1657,7 +1636,7 @@
       "titleZh": "全景环带凝视成像光学系统的研究与应用",
       "authors": [
         {
-          "name": "牛爽"
+          "name": "Shuang Niu"
         }
       ],
       "affiliations": [
@@ -1775,7 +1754,7 @@
       "url": "https://opg.optica.org/oe/abstract.cfm?uri=oe-19-5-3843",
       "patentNo": null,
       "title": "Design of a freeform varifocal panoramic optical system with specified annular center of field of view",
-      "titleZh": null,
+      "titleZh": "具有指定环带视场中心的自由曲面变焦全景光学系统设计",
       "authors": [
         {
           "name": "Tao Ma"
@@ -1805,8 +1784,7 @@
       "scope": "core",
       "abstract": null,
       "digest": {
-        "zh": "围绕《Design of a freeform varifocal panoramic optical system with specified annular center of field of view》开展自由曲面与 Q-type、变焦与可变视场研究，采用自由曲面 / Q-type PAL方案，主要光学指标：视场 360°×(80.0°–100.0°)。",
-        "en": "Investigates Freeform & Q-type Surfaces, Zoom & Variable FOV with Freeform / Q-type PAL architecture; key specs: FOV 360°×(80.0°–100.0°)."
+        "zh": "提出旋转自由曲面 PAL 变焦机制，以 90° 入射角为环带中心，旋转时竖直视场在 70°–110°（±20°）与 80°–100°（±10°）之间连续变化。"
       },
       "keywords": [
         "Panoramic annular lens",
@@ -1920,21 +1898,8 @@
         }
       },
       "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的畸变与像质下降问题。",
-          "en": "Addresses Distortion & Aberration in panoramic annular optical systems."
-        },
         "innovation": {
-          "zh": "基于自由曲面 / Q-type PAL与自由曲面与 Q-type、变焦与可变视场策略，主要光学指标：视场 360°×(80.0°–100.0°)。",
-          "en": "Applies Freeform / Q-type PAL with Freeform & Q-type Surfaces, Zoom & Variable FOV; key specs: FOV 360°×(80.0°–100.0°)."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
+          "zh": "采用 X-Y 多项式自由曲面实现绕光轴旋转变焦（环带中心 90°，宽视场 70°–110° 至窄视场 80°–100°），避免传统轴向移动变焦的视场偏移。"
         }
       },
       "relations": [
@@ -1954,8 +1919,9 @@
         "04 变焦与可变视场"
       ],
       "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
+        "status": "human-checked",
+        "reviewedAt": "2026-12-03",
+        "notes": "已对照 Zotero PDF 核实"
       }
     },
     {
@@ -1965,7 +1931,7 @@
       "url": "https://opg.optica.org/oe/abstract.cfm?uri=oe-20-6-6085",
       "patentNo": null,
       "title": "Design of panoramic stereo imaging with single optical system",
-      "titleZh": null,
+      "titleZh": "单光学系统全景立体成像设计",
       "authors": [
         {
           "name": "Zhi Huang"
@@ -2131,8 +2097,8 @@
           "en": "Addresses Central Blind Zone, Downstream Perception Gap in panoramic annular optical systems."
         },
         "innovation": {
-          "zh": "基于经典单块 PAL / FCP与立体全景与三维测量策略，主要光学指标：视场 360°×(60.0°–105.0°)、总长 100.0 mm。",
-          "en": "Applies Classic Monolithic PAL / FCP with Stereo Panoramic & 3D Metrology; key specs: FOV 360°×(60.0°–105.0°), TTL 100.0 mm."
+          "zh": "两组同轴环带镜头在一个传感器上形成同心像环，利用三角测量恢复深度。立体视场为 360° ×（60°–105°），一组镜头利用了另一组的部分盲区。",
+          "en": ""
         },
         "limitation": {
           "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
@@ -2354,7 +2320,7 @@
       "url": "http://proceedings.spiedigitallibrary.org/proceeding.aspx?doi=10.1117/12.974921",
       "patentNo": null,
       "title": "Design of a panoramic annular lens with a horizontal symmetric FOV",
-      "titleZh": null,
+      "titleZh": "水平对称视场全景环带镜头设计",
       "authors": [
         {
           "name": "Yuan Yao"
@@ -2368,15 +2334,6 @@
         },
         {
           "name": "Xi Yun Hou"
-        },
-        {
-          "name": "Yudong Zhang"
-        },
-        {
-          "name": "Libin Xiang"
-        },
-        {
-          "name": "Sandy To"
         }
       ],
       "affiliations": [
@@ -2465,6 +2422,10 @@
             "name": "LAK3",
             "class": "glass"
           }
+        ],
+        "wavebandNm": [
+          486,
+          656
         ]
       },
       "specsMeta": {
@@ -2540,8 +2501,8 @@
           "en": "Addresses Central Blind Zone, Distortion & Aberration, Small Aperture / Low Light in panoramic annular optical systems."
         },
         "innovation": {
-          "zh": "基于非球面 PAL与经典结构与像差理论策略，主要光学指标：视场 360°×(60.0°–120.0°)、F/2.88、总长 20.4 mm。",
-          "en": "Applies Aspheric PAL with Classic Architecture & Aberration Theory; key specs: FOV 360°×(60.0°–120.0°), F/2.88, TTL 20.4 mm."
+          "zh": "通过非球面环带镜头与中继镜组获得水平对称视场。设计总长 20.4 mm、焦距 0.3 mm、F/2.88，评价波段为 486–656 nm。",
+          "en": ""
         },
         "limitation": {
           "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
@@ -2579,7 +2540,9 @@
       "review": {
         "status": "ai-draft",
         "reviewedAt": "2026-12-02"
-      }
+      },
+      "designId": "yao2012-design-of-a",
+      "designGroupingStatus": "provisional"
     },
     {
       "id": "huang2013-stray-light-analysis",
@@ -2588,7 +2551,7 @@
       "url": "https://opg.optica.org/oe/abstract.cfm?uri=oe-21-9-10810",
       "patentNo": null,
       "title": "Stray light analysis and suppression of panoramic annular lens",
-      "titleZh": null,
+      "titleZh": "全景环带镜头杂散光分析与抑制",
       "authors": [
         {
           "name": "Zhi Huang"
@@ -2744,8 +2707,8 @@
           "en": "Addresses Stray Light & Ghosting in panoramic annular optical systems."
         },
         "innovation": {
-          "zh": "基于经典单块 PAL / FCP与公差与杂散光策略，主要光学指标：视场 360°×(30.0°–100.0°)。",
-          "en": "Applies Classic Monolithic PAL / FCP with Tolerance & Stray Light; key specs: FOV 360°×(30.0°–100.0°)."
+          "zh": "追踪环带镜块两个折射面上的分光路径，并将抑制条件写入光学优化函数。相对文中选取的常规设计，杂散光降低超过 80%。",
+          "en": ""
         },
         "limitation": {
           "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
@@ -3357,20 +3320,8 @@
       "url": "http://proceedings.spiedigitallibrary.org/proceeding.aspx?doi=10.1117/12.2071224",
       "patentNo": null,
       "title": "Design of vari-focal panoramic annular lenses based on Alvarez surfaces",
-      "titleZh": null,
+      "titleZh": "基于 Alvarez 曲面的变焦全景环带镜头设计",
       "authors": [
-        {
-          "name": "Yongtian Wang"
-        },
-        {
-          "name": "Chunlei Du"
-        },
-        {
-          "name": "José Sasián"
-        },
-        {
-          "name": "Kimio Tatsuno"
-        },
         {
           "name": "Yujie Luo"
         },
@@ -3513,20 +3464,8 @@
       "url": "http://proceedings.spiedigitallibrary.org/proceeding.aspx?doi=10.1117/12.2071692",
       "patentNo": null,
       "title": "Distortion control for panoramic annular lens with Q-type aspheres",
-      "titleZh": null,
+      "titleZh": "采用 Q 型非球面的全景环带镜头畸变控制",
       "authors": [
-        {
-          "name": "Yongtian Wang"
-        },
-        {
-          "name": "Chunlei Du"
-        },
-        {
-          "name": "José Sasián"
-        },
-        {
-          "name": "Kimio Tatsuno"
-        },
         {
           "name": "Xiangdong Zhou"
         },
@@ -3689,7 +3628,7 @@
       "url": "https://scholar.google.com/scholar?q=Master report review of general panoramic optical systems and designing novel pa",
       "patentNo": null,
       "title": "Master report review of general panoramic optical systems and designing novel panoramic lens systems with global view",
-      "titleZh": null,
+      "titleZh": "全景光学系统综述与全视野新型全景镜头设计",
       "authors": [
         {
           "name": "Donglin Ma"
@@ -3831,17 +3770,8 @@
       "url": "http://proceedings.spiedigitallibrary.org/proceeding.aspx?doi=10.1117/12.2194061",
       "patentNo": null,
       "title": "Design of a novel panoramic lens without central blindness",
-      "titleZh": null,
+      "titleZh": "无中心盲区的新型全景镜头设计",
       "authors": [
-        {
-          "name": "Yongtian Wang"
-        },
-        {
-          "name": "Xiaodi Tan"
-        },
-        {
-          "name": "Kimio Tatsuno"
-        },
         {
           "name": "Chen Gong"
         },
@@ -4059,7 +3989,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=oe-23-15-19489",
       "patentNo": null,
       "title": "Design of panoramic lens based on ogive and aspheric surface",
-      "titleZh": null,
+      "titleZh": "基于卵形面与非球面的全景镜头设计",
       "authors": [
         {
           "name": "Junhua Wang"
@@ -4197,8 +4127,8 @@
           "en": "Addresses Chromatic / Broadband Shift, Distortion & Aberration in panoramic annular optical systems."
         },
         "innovation": {
-          "zh": "基于非球面 PAL与自由曲面与 Q-type、经典结构与像差理论策略，主要光学指标：视场 360°×(45.0°–85.0°)。",
-          "en": "Applies Aspheric PAL with Freeform & Q-type Surfaces, Classic Architecture & Aberration Theory; key specs: FOV 360°×(45.0°–85.0°)."
+          "zh": "利用环形入瞳与光阑的共轭关系校正倍率色差，并调整成像关系。有效焦距达到 10.375 mm，为文中传统方案的 1.54 倍。",
+          "en": ""
         },
         "limitation": {
           "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
@@ -4230,13 +4160,13 @@
       "url": "http://www.opticsjournal.net/Abstract.htm?id=OJ150626000126KgNjPm",
       "patentNo": null,
       "title": "Small Distortion Panoramic Annular Lens Design with Q-Type Aspheres",
-      "titleZh": null,
+      "titleZh": "采用 Q 型非球面的小畸变全景环带镜头设计",
       "authors": [
         {
           "name": "Zhou Xiangdong周向东"
         },
         {
-          "name": "Bai Jian白剑",
+          "name": "Jian Bai",
           "authorId": "bai-jian"
         }
       ],
@@ -4437,7 +4367,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=oe-24-3-2664",
       "patentNo": null,
       "title": "Design of an ultrawide angle catadioptric lens with an annularly stitched aspherical surface",
-      "titleZh": null,
+      "titleZh": "具有环形拼接非球面的超广角折反射镜头设计",
       "authors": [
         {
           "name": "Dewen Cheng"
@@ -4467,8 +4397,8 @@
       "scope": "core",
       "abstract": "We present an ultrawide angle catadioptric lens with a field of view (FOV) of 360° × 270° and F/# of 2.5. The lens consists of two optical configurations: the center configuration is all-refractive and has a FOV of ± 50° and the catadioptric configuration covers the remaining FOV. The MTF at 119lp/mm of the rear FOV (90° to 135°) can be improved by 0.15 via applying an annularly stitched aspherical surface (ASAS) to the rear surface of the catadioptric element. The developed lens presents smaller marginal distortions and higher relative illuminations compared with traditional panoramic lenses. A proof-of-concept prototype producing acceptable image quality is developed.",
       "digest": {
-        "zh": "聚焦经典结构与像差理论，采用非球面 PAL架构，主要光学指标：视场 360°×(90.0°–135.0°)、F/2.8。",
-        "en": "We present an ultrawide angle catadioptric lens with a field of view (FOV) of 360° × 270° and F/# of 2.5. The lens consists of two optical configurations: the center configuration is all-refractive and has a FOV of ± 50° and the catadioptric configuration cove"
+        "zh": "",
+        "en": ""
       },
       "keywords": [
         "Panoramic annular lens",
@@ -4610,8 +4540,8 @@
           "en": "Addresses Distortion & Aberration, Resolution & MTF in panoramic annular optical systems."
         },
         "innovation": {
-          "zh": "基于非球面 PAL与经典结构与像差理论策略，主要光学指标：视场 360°×(90.0°–135.0°)、F/2.8。",
-          "en": "Applies Aspheric PAL with Classic Architecture & Aberration Theory; key specs: FOV 360°×(90.0°–135.0°), F/2.8."
+          "zh": "在折反射元件后表面使用环形拼接非球面，系统达到 360° × 270°、F/2.5。文中的 90°–135° 指后向视场的评价区间。",
+          "en": ""
         },
         "limitation": {
           "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
@@ -4631,8 +4561,9 @@
         "11 鱼眼与超广角镜头"
       ],
       "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
+        "status": "human-checked",
+        "reviewedAt": "2026-12-03",
+        "notes": "已对照 Zotero PDF 核实（360°×270°，中心 ±50° 折射 + 环带折反，F/2.5）"
       }
     },
     {
@@ -4642,7 +4573,7 @@
       "url": "https://iopscience.iop.org/article/10.1088/1742-6596/680/1/012011",
       "patentNo": null,
       "title": "Design of high resolution panoramic endoscope imaging system based on freeform surface",
-      "titleZh": null,
+      "titleZh": "基于自由曲面的高分辨率全景内窥成像系统设计",
       "authors": [
         {
           "name": "Qun Liu"
@@ -4834,7 +4765,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=oe-24-5-4913",
       "patentNo": null,
       "title": "Non-blind area PAL system design based on dichroic filter",
-      "titleZh": null,
+      "titleZh": "基于二向色滤光片的无盲区全景环带系统设计",
       "authors": [
         {
           "name": "Yujie Luo"
@@ -5063,26 +4994,8 @@
       "url": "http://proceedings.spiedigitallibrary.org/proceeding.aspx?doi=10.1117/12.2232205",
       "patentNo": null,
       "title": "A novel design of dual-channel optical system of star-tracker based on non-blind area PAL system",
-      "titleZh": null,
+      "titleZh": "基于无盲区全景环带系统的星敏感器双通道光学设计",
       "authors": [
-        {
-          "name": "Howard A. MacEwen"
-        },
-        {
-          "name": "Giovanni G. Fazio"
-        },
-        {
-          "name": "Makenzie Lystrup"
-        },
-        {
-          "name": "Natalie Batalha"
-        },
-        {
-          "name": "Nicholas Siegler"
-        },
-        {
-          "name": "Edward C. Tong"
-        },
         {
           "name": "Yujie Luo"
         },
@@ -5465,7 +5378,9 @@
       "review": {
         "status": "ai-draft",
         "reviewedAt": "2026-12-02"
-      }
+      },
+      "designId": "yao2012-design-of-a",
+      "designGroupingStatus": "provisional"
     },
     {
       "id": "wang2016-a-design-of",
@@ -5474,17 +5389,8 @@
       "url": "http://proceedings.spiedigitallibrary.org/proceeding.aspx?doi=10.1117/12.2245864",
       "patentNo": null,
       "title": "A design of panoramic lens system to realize the projection from the local annular object field to rectangular image field by using freeform surfaces",
-      "titleZh": null,
+      "titleZh": "利用自由曲面将局部环形物场投影到矩形像场的全景镜头设计",
       "authors": [
-        {
-          "name": "Yongtian Wang"
-        },
-        {
-          "name": "Tina E. Kidger"
-        },
-        {
-          "name": "Kimio Tatsuno"
-        },
         {
           "name": "Xuqi Bian"
         },
@@ -5510,8 +5416,7 @@
       "scope": "core",
       "abstract": "Nowadays, panoramic annular lens (PAL) applies in aerospace, robotics vision, industrial pipeline endoscope and corporate video conferencing. A cylinder-to-plane projection which called the Flat Cylinder Perspective (FCP) is adopted in PAL. The FCP projected the three-dimensional cylindrical field object onto a two-dimensional annular image plane. The optical system has fade zone in the center of detector. Based on the structure of the PAL system, this paper shows that a panoramic lens is designed with free-form surfaces. In the designed optical system, the local annular object field of view is projected onto a rectangular image plane. The free-form panoramic lens has a wide field of view of 140°in horizontal direction and a field of view of 40°in vertical direction. The design of the panoramic lens can maximize the use of area and have no fade zone in rectangular detector.",
       "digest": {
-        "zh": "聚焦自由曲面与 Q-type、经典结构与像差理论，采用自由曲面 / Q-type PAL架构，主要光学指标：视场 360°×(0.0°–70.0°)、总长 60.0 mm。",
-        "en": "Nowadays, panoramic annular lens (PAL) applies in aerospace, robotics vision, industrial pipeline endoscope and corporate video conferencing. A cylinder-to-plane projection which called the Flat Cylinder Perspective (FCP) is adopted in PAL."
+        "zh": "基于 PAL 结构采用自由曲面将局部环带物方视场（水平 140°、垂直 40°）无盲区投影到矩形探测器上。"
       },
       "keywords": [
         "Panoramic Annular Lens",
@@ -5530,7 +5435,7 @@
         "classic-theory"
       ],
       "spectrum": [
-        "mwir"
+        "vis"
       ],
       "applications": [
         "endoscope",
@@ -5605,21 +5510,8 @@
         }
       },
       "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的畸变与像质下降问题。",
-          "en": "Addresses Distortion & Aberration in panoramic annular optical systems."
-        },
         "innovation": {
-          "zh": "基于自由曲面 / Q-type PAL与自由曲面与 Q-type、经典结构与像差理论策略，主要光学指标：视场 360°×(0.0°–70.0°)、总长 60.0 mm。",
-          "en": "Applies Freeform / Q-type PAL with Freeform & Q-type Surfaces, Classic Architecture & Aberration Theory; key specs: FOV 360°×(0.0°–70.0°), TTL 60.0 mm."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
+          "zh": "采用自由曲面将局部环带视场（垂直 40°、水平 140°）映射至矩形像面，提高探测器面积利用率并消除中心盲区。"
         }
       },
       "relations": [
@@ -5646,8 +5538,9 @@
         "07 PAL非球面与自由曲面"
       ],
       "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
+        "status": "human-checked",
+        "reviewedAt": "2026-12-03",
+        "notes": "已对照 Zotero PDF 修正作者（Bian Xuqi 等）及可见光 PMMA 波段"
       }
     },
     {
@@ -5657,17 +5550,8 @@
       "url": "http://proceedings.spiedigitallibrary.org/proceeding.aspx?doi=10.1117/12.2246996",
       "patentNo": null,
       "title": "Optical design of a dual-channel two-focal-length system by utilizing azimuth property of PAL structure",
-      "titleZh": null,
+      "titleZh": "利用全景环带结构方位特性的双通道双焦距系统设计",
       "authors": [
-        {
-          "name": "Yongtian Wang"
-        },
-        {
-          "name": "Tina E. Kidger"
-        },
-        {
-          "name": "Kimio Tatsuno"
-        },
         {
           "name": "Chen Xu"
         },
@@ -5836,7 +5720,7 @@
       "url": "http://opticalengineering.spiedigitallibrary.org/article.aspx?doi=10.1117/1.OE.55.12.125103",
       "patentNo": null,
       "title": "Design of a panoramic long-wave infrared athermal system",
-      "titleZh": null,
+      "titleZh": "长波红外全景无热化系统设计",
       "authors": [
         {
           "name": "Yuan Yao"
@@ -5901,9 +5785,7 @@
         "infrared-multispectral"
       ],
       "spectrum": [
-        "lwir",
-        "vis",
-        "multi"
+        "lwir"
       ],
       "applications": [
         "endoscope",
@@ -5950,6 +5832,10 @@
             "name": "GASIR1_M",
             "class": "crystal"
           }
+        ],
+        "wavebandNm": [
+          8000,
+          12000
         ]
       },
       "specsMeta": {
@@ -6089,7 +5975,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=ao-55-12-3219",
       "patentNo": null,
       "title": "Comparison of two panoramic front unit arrangements in design of a super wide angle panoramic annular lens",
-      "titleZh": null,
+      "titleZh": "超广角全景环带镜头设计中两种全景前组布局的比较",
       "authors": [
         {
           "name": "Xiangdong Zhou"
@@ -6124,8 +6010,7 @@
       "scope": "core",
       "abstract": null,
       "digest": {
-        "zh": "围绕《Comparison of two panoramic front unit arrangements in design of a super wide angle panoramic annular lens》开展超大视场与大孔径研究，采用经典单块 PAL / FCP方案，主要光学指标：视场 360°×(60.0°–105.0°)。",
-        "en": "Investigates Ultra-Wide FOV & Large Aperture with Classic Monolithic PAL / FCP architecture; key specs: FOV 360°×(60.0°–105.0°)."
+        "zh": "对比块状与壳状全景头部单元（BSPFU/SSPFU）的场曲校正与工艺可行性，结合含 3 片 Qbfs 非球面的 6 片中继镜实现 360°×(30°–120°) 超大视场 PAL。"
       },
       "keywords": [
         "⭐"
@@ -6284,21 +6169,8 @@
         }
       },
       "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的畸变与像质下降问题。",
-          "en": "Addresses Distortion & Aberration in panoramic annular optical systems."
-        },
         "innovation": {
-          "zh": "基于经典单块 PAL / FCP与超大视场与大孔径策略，主要光学指标：视场 360°×(60.0°–105.0°)。",
-          "en": "Applies Classic Monolithic PAL / FCP with Ultra-Wide FOV & Large Aperture; key specs: FOV 360°×(60.0°–105.0°)."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
+          "zh": "系统对比块状与壳状全景头部单元，采用块状头部单元配合 Qbfs 非球面中继镜实现 360°×(30°–120°)、F/3.8、畸变 <1% 的超广角 PAL。"
         }
       },
       "relations": [
@@ -6331,8 +6203,9 @@
         "02 全景架构与系统设计"
       ],
       "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
+        "status": "human-checked",
+        "reviewedAt": "2026-12-03",
+        "notes": "已对照 Zotero PDF 核实"
       }
     },
     {
@@ -6342,7 +6215,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=oe-25-22-27691",
       "patentNo": null,
       "title": "Design of a compact two-channel panoramic optical system",
-      "titleZh": null,
+      "titleZh": "紧凑型双通道全景光学系统设计",
       "authors": [
         {
           "name": "Yun-han Huang"
@@ -6478,8 +6351,8 @@
           "en": "Addresses Size & Weight in panoramic annular optical systems."
         },
         "innovation": {
-          "zh": "基于双通道 / 无盲区 PAL与双通道与无盲区、小型化与轻量化策略，主要光学指标：视场 360°×(38.0°–80.0°)。",
-          "en": "Applies Dual-Channel / Blind-Zone-Free PAL with Dual-Channel & Blind-Zone-Free, Miniaturization & Lightweight; key specs: FOV 360°×(38.0°–80.0°)."
+          "zh": "在同一环带镜头内设置两条独立光路，共用像面。样机覆盖 38°–80° 的前视场和 102°–140° 的后视场，两段视场之间仍有空隙。",
+          "en": ""
         },
         "limitation": {
           "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
@@ -6693,21 +6566,8 @@
         }
       },
       "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的体积重量大、畸变与像质下降、分辨率 / 空间带宽积问题。",
-          "en": "Addresses Size & Weight, Distortion & Aberration, Resolution & MTF in panoramic annular optical systems."
-        },
         "innovation": {
-          "zh": "基于非球面 PAL与公差与杂散光、小型化与轻量化策略，主要光学指标：视场 360°×(30.0°–120.0°)。",
-          "en": "Applies Aspheric PAL with Tolerance & Stray Light, Miniaturization & Lightweight; key specs: FOV 360°×(30.0°–120.0°)."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
+          "zh": "围绕超大视场高分辨率全景环带光学系统开展头部单元场曲特性分析与非球面中继镜组优化设计（360°×(30°–100°)，F/8）。"
         }
       },
       "relations": [
@@ -6750,7 +6610,7 @@
       "url": "https://spiedigitallibrary.org/ebooks/SL/Introduction-to-Panoramic-Lenses/eISBN-9781510619890/10.1117/3.2322575",
       "patentNo": null,
       "title": "Introduction to panoramic lenses",
-      "titleZh": null,
+      "titleZh": "全景镜头导论",
       "authors": [
         {
           "name": "Claudio Pernechele"
@@ -6901,31 +6761,13 @@
       "url": "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/11338/2548110/Design-of-cemented-compact-two-channel-panoramic-annular-optical-system/10.1117/12.2548110.full",
       "patentNo": null,
       "title": "Design of cemented compact two channel panoramic annular optical system",
-      "titleZh": null,
+      "titleZh": "紧凑型胶合双通道全景环带光学系统设计",
       "authors": [
         {
           "name": "Jingyu Liu"
         },
         {
           "name": "Ye Wang"
-        },
-        {
-          "name": "HaiMei Gong"
-        },
-        {
-          "name": "John E. Greivenkamp"
-        },
-        {
-          "name": "Jun Tanida"
-        },
-        {
-          "name": "Yadong Jiang"
-        },
-        {
-          "name": "Jin Lu"
-        },
-        {
-          "name": "Dong Liu"
         }
       ],
       "affiliations": [
@@ -6937,7 +6779,7 @@
       ],
       "year": 2019,
       "venue": "AOPC 2019: Optical Sensing and Imaging Technology",
-      "venueNorm": "AOPC 2019: Optical Sensing and Imaging Technology",
+      "venueNorm": "Proceedings of SPIE",
       "venueType": "conference",
       "language": "en",
       "scope": "core",
@@ -7377,6 +7219,10 @@
             "name": "ZF11",
             "class": "glass"
           }
+        ],
+        "wavebandNm": [
+          486,
+          656
         ]
       },
       "specsMeta": {
@@ -7443,21 +7289,8 @@
         }
       },
       "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的体积重量大、色差 / 宽波段焦移、杂散光与鬼像问题。",
-          "en": "Addresses Size & Weight, Chromatic / Broadband Shift, Stray Light & Ghosting in panoramic annular optical systems."
-        },
         "innovation": {
-          "zh": "基于衍射 / 超表面混合 PAL与公差与杂散光、小型化与轻量化策略，主要光学指标：视场 360°×(0.0°–90.0°)、总长 12.0 mm。",
-          "en": "Applies Diffractive / Meta-Hybrid PAL with Tolerance & Stray Light, Miniaturization & Lightweight; key specs: FOV 360°×(0.0°–90.0°), TTL 12.0 mm."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
+          "zh": "采用三胶合头部单元与中继镜组实现小型化环带全景系统，视场 360°×(40°–95°)、F/2.16、工作波段 486–656 nm、总长 12 mm。"
         }
       },
       "relations": [],
@@ -7470,8 +7303,9 @@
         "06 小型化与轻量化"
       ],
       "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
+        "status": "human-checked",
+        "reviewedAt": "2026-12-03",
+        "notes": "已对照 Zotero PDF 核实"
       }
     },
     {
@@ -7481,7 +7315,7 @@
       "url": "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/11338/2547629/Design-of-high-resolution-panoramic-annular-lens-system/10.1117/12.2547629.full",
       "patentNo": null,
       "title": "Design of high resolution panoramic annular lens system",
-      "titleZh": null,
+      "titleZh": "高分辨率全景环带镜头系统设计",
       "authors": [
         {
           "name": "Jia Wang"
@@ -7499,24 +7333,6 @@
         },
         {
           "name": "Yongxiao Hua"
-        },
-        {
-          "name": "HaiMei Gong"
-        },
-        {
-          "name": "John E. Greivenkamp"
-        },
-        {
-          "name": "Jun Tanida"
-        },
-        {
-          "name": "Yadong Jiang"
-        },
-        {
-          "name": "Jin Lu"
-        },
-        {
-          "name": "Dong Liu"
         }
       ],
       "affiliations": [
@@ -7528,7 +7344,7 @@
       ],
       "year": 2019,
       "venue": "AOPC 2019: Optical Sensing and Imaging Technology",
-      "venueNorm": "AOPC 2019: Optical Sensing and Imaging Technology",
+      "venueNorm": "Proceedings of SPIE",
       "venueType": "conference",
       "language": "en",
       "scope": "core",
@@ -7580,31 +7396,24 @@
       },
       "specsMeta": {
         "azimuthFov": {
-          "src": "Author abstract, DOI 10.1117/12.2547629",
-          "method": "reported",
-          "confidence": "high"
+          "confidence": "low",
+          "note": "Zotero 中无本地 PDF 与摘要，待补全后核实"
         },
         "elementCount": {
-          "src": "Author abstract, DOI 10.1117/12.2547629",
-          "method": "reported",
-          "confidence": "high",
-          "note": "9 lenses in 6 groups."
+          "confidence": "low",
+          "note": "Zotero 中无本地 PDF 与摘要，待补全后核实"
         },
         "distortion": {
-          "src": "Author abstract, DOI 10.1117/12.2547629",
-          "method": "reported",
-          "confidence": "high",
-          "note": "F-theta distortion <1%."
+          "confidence": "low",
+          "note": "Zotero 中无本地 PDF 与摘要，待补全后核实"
         },
         "distortionModel": {
-          "src": "Author abstract, DOI 10.1117/12.2547629",
-          "method": "reported",
-          "confidence": "high"
+          "confidence": "low",
+          "note": "Zotero 中无本地 PDF 与摘要，待补全后核实"
         },
         "mtf": {
-          "src": "Author abstract, DOI 10.1117/12.2547629",
-          "method": "reported",
-          "confidence": "high"
+          "confidence": "low",
+          "note": "Zotero 中无本地 PDF 与摘要，待补全后核实"
         }
       },
       "summary": {
@@ -7635,7 +7444,8 @@
       ],
       "review": {
         "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
+        "reviewedAt": "2026-12-03",
+        "notes": "本机 Zotero 存在条目但缺少 PDF 与摘要，光学指标暂标低置信度。"
       }
     },
     {
@@ -7645,7 +7455,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=ao-58-16-4381",
       "patentNo": null,
       "title": "Extremely wide-angle lens with transmissive and catadioptric integration",
-      "titleZh": null,
+      "titleZh": "透射与折反射一体化超广角镜头",
       "authors": [
         {
           "name": "Xiaoheng Wang"
@@ -7856,7 +7666,7 @@
       "url": "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/10841/2504902/Design-of-compact-panoramic-lens/10.1117/12.2504902.full",
       "patentNo": null,
       "title": "Design of compact panoramic lens",
-      "titleZh": null,
+      "titleZh": "紧凑型全景镜头设计",
       "authors": [
         {
           "name": "Ye Wenwei"
@@ -7866,24 +7676,6 @@
         },
         {
           "name": "Lin Feng"
-        },
-        {
-          "name": "Minghui Hong"
-        },
-        {
-          "name": "Xiong Li"
-        },
-        {
-          "name": "Xiangang Luo"
-        },
-        {
-          "name": "Changtao Wang"
-        },
-        {
-          "name": "Xiaoliang Ma"
-        },
-        {
-          "name": "Mingbo Pu"
         }
       ],
       "affiliations": [
@@ -8033,7 +7825,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=ao-59-19-5737",
       "patentNo": null,
       "title": "Design of a panoramic annular lens with ultrawide angle and small blind area",
-      "titleZh": null,
+      "titleZh": "超广角小盲区全景环带镜头设计",
       "authors": [
         {
           "name": "Kun Zhang"
@@ -8189,8 +7981,8 @@
           "en": "Addresses Central Blind Zone, Element Count & Cost in panoramic annular optical systems."
         },
         "innovation": {
-          "zh": "基于多块 / 胶合 PAL 块与消色差与复消色差策略。",
-          "en": "Applies Multi-Block / Cemented PAL with Achromatization & Broadband."
+          "zh": "使用两块反射镜构成环带头部。设计覆盖 22°–120° 的极角范围，报告的盲区比例低于 3.67%。",
+          "en": ""
         },
         "limitation": {
           "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
@@ -8245,7 +8037,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=ao-59-36-11246",
       "patentNo": null,
       "title": "Design and implementation of a high-performance panoramic annular lens",
-      "titleZh": null,
+      "titleZh": "高性能全景环带镜头的设计与实现",
       "authors": [
         {
           "name": "Qing Zhou"
@@ -8387,8 +8179,8 @@
           "en": "Addresses Distortion & Aberration in panoramic annular optical systems."
         },
         "innovation": {
-          "zh": "基于经典单块 PAL / FCP与经典结构与像差理论策略，主要光学指标：总长 98.0 mm。",
-          "en": "Applies Classic Monolithic PAL / FCP with Classic Architecture & Aberration Theory; key specs: TTL 98.0 mm."
+          "zh": "逐点设计结合变参数优化，使设计 f–θ 畸变低于 0.5%。样机实测畸变低于 0.8%，卵形面上存在机械损伤的区域除外。",
+          "en": ""
         },
         "limitation": {
           "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
@@ -8444,7 +8236,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=ao-60-11-3094",
       "patentNo": null,
       "title": "Design of a compact dual-channel panoramic annular lens with a large aperture and high resolution",
-      "titleZh": null,
+      "titleZh": "紧凑型大孔径高分辨率双通道全景环带镜头设计",
       "authors": [
         {
           "name": "Shaohua Gao",
@@ -9009,21 +8801,8 @@
         }
       },
       "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的体积重量大、色差 / 宽波段焦移、杂散光与鬼像问题。",
-          "en": "Addresses Size & Weight, Chromatic / Broadband Shift, Stray Light & Ghosting in panoramic annular optical systems."
-        },
         "innovation": {
-          "zh": "基于多块 / 胶合 PAL 块与公差与杂散光、小型化与轻量化策略，主要光学指标：视场 360°×(60.0°–120.0°)、总长 53.0 mm。",
-          "en": "Applies Multi-Block / Cemented PAL with Tolerance & Stray Light, Miniaturization & Lightweight; key specs: FOV 360°×(60.0°–120.0°), TTL 53.0 mm."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
+          "zh": "以小型化全景环带光学系统（360°×(40°–95°)、F/2.2）为对象，系统分析两反射面引起的杂散光来源并提出抑制方案。"
         }
       },
       "relations": [],
@@ -9047,7 +8826,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=ao-60-22-6448",
       "patentNo": null,
       "title": "Design of a compact varifocal panoramic system based on the mechanical zoom method",
-      "titleZh": null,
+      "titleZh": "基于机械变焦的紧凑型变焦全景系统设计",
       "authors": [
         {
           "name": "Jia Wang"
@@ -9242,7 +9021,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=oe-30-17-29940",
       "patentNo": null,
       "title": "Compact and lightweight panoramic annular lens for computer vision tasks",
-      "titleZh": null,
+      "titleZh": "面向计算机视觉任务的紧凑轻量化全景环带镜头",
       "authors": [
         {
           "name": "Shaohua Gao",
@@ -9420,8 +9199,8 @@
           "en": "Addresses Size & Weight, Tolerance & Manufacturability, Downstream Perception Gap in panoramic annular optical systems."
         },
         "innovation": {
-          "zh": "基于经典单块 PAL / FCP与公差与杂散光、小型化与轻量化策略，主要光学指标：视场 360°×(25.0°–100.0°)、F/5.5、总长 29.2 mm。",
-          "en": "Applies Classic Monolithic PAL / FCP with Tolerance & Stray Light, Miniaturization & Lightweight; key specs: FOV 360°×(25.0°–100.0°), F/5.5, TTL 29.2 mm."
+          "zh": "针对可穿戴设备的体积与重量约束设计紧凑型环带镜头，并使用 PAL-Restormer 增强图像，在多个全景感知任务中评价输出。",
+          "en": ""
         },
         "limitation": {
           "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
@@ -9482,7 +9261,7 @@
       "url": "https://ieeexplore.ieee.org/document/9927463/",
       "patentNo": null,
       "title": "Review on panoramic imaging and its applications in scene understanding",
-      "titleZh": null,
+      "titleZh": "全景成像及其在场景理解中的应用综述",
       "authors": [
         {
           "name": "Shaohua Gao",
@@ -9571,8 +9350,8 @@
           "en": "Addresses Central Blind Zone, Size & Weight, Distortion & Aberration in panoramic annular optical systems."
         },
         "innovation": {
-          "zh": "基于衍射 / 超表面混合 PAL与双通道与无盲区、自由曲面与 Q-type策略。",
-          "en": "Applies Diffractive / Meta-Hybrid PAL with Dual-Channel & Blind-Zone-Free, Freeform & Q-type Surfaces."
+          "zh": "综述全景成像器件与场景理解方法，讨论语义分割、深度估计和定位任务对光学系统提出的要求。",
+          "en": ""
         },
         "limitation": {
           "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
@@ -9604,22 +9383,13 @@
       "url": "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/12103/2618003/Multi-spectral-panoramic-annular-lens/10.1117/12.2618003.full",
       "patentNo": null,
       "title": "Multi-spectral panoramic annular lens",
-      "titleZh": null,
+      "titleZh": "多光谱全景环带镜头",
       "authors": [
         {
           "name": "James B. Johnson"
         },
         {
           "name": "Joshua Brown"
-        },
-        {
-          "name": "Peter L. Marasco"
-        },
-        {
-          "name": "Jasbinder S. Sanghera"
-        },
-        {
-          "name": "Jay N. Vizgaitis"
         }
       ],
       "affiliations": [
@@ -9801,7 +9571,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=oe-30-11-19017",
       "patentNo": null,
       "title": "Design of stereo imaging system with a panoramic annular lens and a convex mirror",
-      "titleZh": null,
+      "titleZh": "采用全景环带镜头和凸面镜的立体成像系统设计",
       "authors": [
         {
           "name": "Jia Wang"
@@ -10018,7 +9788,7 @@
       "url": "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/12315/2642220/Design-of-a-compact-infrared-panoramic-optical-system-for-unmanned/10.1117/12.2642220.full",
       "patentNo": null,
       "title": "Design of a compact infrared panoramic optical system for unmanned aerial vehicles",
-      "titleZh": null,
+      "titleZh": "面向无人机的紧凑型红外全景光学系统设计",
       "authors": [
         {
           "name": "Yingzhe Yang"
@@ -10032,15 +9802,6 @@
         {
           "name": "Jian Bai",
           "authorId": "bai-jian"
-        },
-        {
-          "name": "Rengmao Wu"
-        },
-        {
-          "name": "Yongtian Wang"
-        },
-        {
-          "name": "Tina E. Kidger"
         }
       ],
       "affiliations": [
@@ -10262,7 +10023,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=ao-61-25-7292",
       "patentNo": null,
       "title": "High-performance compact athermal panoramic annular lens design with separated radial optical power",
-      "titleZh": null,
+      "titleZh": "基于径向光焦度分离的高性能紧凑型无热化全景环带镜头设计",
       "authors": [
         {
           "name": "Chengxi Zhu"
@@ -10537,7 +10298,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=ao-62-24-6507",
       "patentNo": null,
       "title": "Ultra-wide angle panoramic imaging system based on a multiplexed reflective surface",
-      "titleZh": null,
+      "titleZh": "基于复用反射面的超广角全景成像系统",
       "authors": [
         {
           "name": "Fang Ke"
@@ -10774,7 +10535,7 @@
       "url": "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/12765/2688424/Comprehensive-stray-light-analysis-and-feature-rays-identification-for-a/10.1117/12.2688424.full",
       "patentNo": null,
       "title": "Comprehensive stray light analysis and feature rays identification for a panoramic annular lens",
-      "titleZh": null,
+      "titleZh": "全景环带镜头杂散光分析与特征光线识别",
       "authors": [
         {
           "name": "Yiqi Liao"
@@ -10782,15 +10543,6 @@
         {
           "name": "Jian Bai",
           "authorId": "bai-jian"
-        },
-        {
-          "name": "Rengmao Wu"
-        },
-        {
-          "name": "Yongtian Wang"
-        },
-        {
-          "name": "Tina E. Kidger"
         }
       ],
       "affiliations": [
@@ -10919,7 +10671,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=oe-31-14-23491",
       "patentNo": null,
       "title": "General design algorithm for stray light suppression of a panoramic annular system",
-      "titleZh": null,
+      "titleZh": "全景环带系统杂散光抑制的通用设计算法",
       "authors": [
         {
           "name": "Yiqi Liao"
@@ -11088,7 +10840,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=ao-62-35-9383",
       "patentNo": null,
       "title": "Athermal panoramic annular lens design with a thermal analysis method",
-      "titleZh": null,
+      "titleZh": "采用热分析方法的无热化全景环带镜头设计",
       "authors": [
         {
           "name": "Yiru Pan"
@@ -11340,7 +11092,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=oe-31-11-17731",
       "patentNo": null,
       "title": "Design of a compact triple-channel panoramic stereo imaging system",
-      "titleZh": null,
+      "titleZh": "紧凑型三通道全景立体成像系统设计",
       "authors": [
         {
           "name": "Ning Pan"
@@ -11566,7 +11318,9 @@
       "review": {
         "status": "ai-draft",
         "reviewedAt": "2026-12-02"
-      }
+      },
+      "designId": "pan2023-design-of-a",
+      "designGroupingStatus": "provisional"
     },
     {
       "id": "pan2023-design-of-a-2",
@@ -11575,7 +11329,7 @@
       "url": "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/12765/2688600/Design-of-a-single-sensor-gazing-panoramic-stereo-imaging-system/10.1117/12.2688600.full",
       "patentNo": null,
       "title": "Design of a single-sensor gazing panoramic stereo imaging system with no central blind area",
-      "titleZh": null,
+      "titleZh": "无中心盲区的单传感器凝视全景立体成像系统设计",
       "authors": [
         {
           "name": "Ning Pan"
@@ -11587,15 +11341,6 @@
         {
           "name": "Jian Bai",
           "authorId": "bai-jian"
-        },
-        {
-          "name": "Rengmao Wu"
-        },
-        {
-          "name": "Yongtian Wang"
-        },
-        {
-          "name": "Tina E. Kidger"
         }
       ],
       "affiliations": [
@@ -11793,7 +11538,9 @@
       "review": {
         "status": "ai-draft",
         "reviewedAt": "2026-12-02"
-      }
+      },
+      "designId": "pan2023-design-of-a",
+      "designGroupingStatus": "provisional"
     },
     {
       "id": "yang2023-design-of-a",
@@ -11802,7 +11549,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=ao-62-15-3941",
       "patentNo": null,
       "title": "Design of a panoramic annular lens system with an ultra-wide angle via an annular gaussian radial basis function freeform surface",
-      "titleZh": null,
+      "titleZh": "采用环形高斯径向基函数自由曲面的超广角全景环带镜头系统设计",
       "authors": [
         {
           "name": "Yingzhe Yang"
@@ -12007,22 +11754,25 @@
       "url": null,
       "patentNo": "US12066604B2",
       "title": "4K High-Resolution Panoramic Annular Optical system",
-      "titleZh": null,
+      "titleZh": "4K 高分辨率全景环带光学系统",
       "authors": [
         {
-          "name": "Unknown Author"
+          "name": "Jian Bai",
+          "authorId": "bai-jian"
+        },
+        {
+          "name": "Jia Wang"
+        },
+        {
+          "name": "Xiao Huang"
         }
       ],
       "affiliations": [
-        {
-          "name": "International Optical Inst.",
-          "normId": "intl-other",
-          "country": "US"
-        }
+        "Zhejiang University"
       ],
       "year": 2024,
-      "venue": "Patent",
-      "venueNorm": "Patent",
+      "venue": "United States Patent",
+      "venueNorm": "United States Patent",
       "venueType": "patent",
       "language": "en",
       "scope": "core",
@@ -12185,7 +11935,7 @@
       "url": "https://linkinghub.elsevier.com/retrieve/pii/S0030399224005772",
       "patentNo": null,
       "title": "Design, analysis, and manufacturing of a glass-plastic hybrid minimalist aspheric panoramic annular lens",
-      "titleZh": null,
+      "titleZh": "玻塑混合极简非球面全景环带镜头的设计、分析与制造",
       "authors": [
         {
           "name": "Shaohua Gao",
@@ -12445,7 +12195,7 @@
       "url": "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/13092/3020431/Opto-mechanical-design-of-a-bifocal-panoramic-lens-for-space/10.1117/12.3020431.full",
       "patentNo": null,
       "title": "Opto-mechanical design of a bifocal panoramic lens for space applications",
-      "titleZh": null,
+      "titleZh": "面向空间应用的双焦全景镜头光机设计",
       "authors": [
         {
           "name": "Davide Greggio"
@@ -12476,15 +12226,6 @@
         },
         {
           "name": "Claudio Pernechele"
-        },
-        {
-          "name": "Laura E. Coyle"
-        },
-        {
-          "name": "Marshall D. Perrin"
-        },
-        {
-          "name": "Shuji Matsuura"
         }
       ],
       "affiliations": [
@@ -12703,7 +12444,7 @@
       "url": "https://ieeexplore.ieee.org/document/10637965/",
       "patentNo": null,
       "title": "Minimalist and high-quality panoramic imaging with PSF-aware transformers",
-      "titleZh": null,
+      "titleZh": "采用点扩散函数感知 Transformer 的极简高质量全景成像",
       "authors": [
         {
           "name": "Qi Jiang"
@@ -12855,7 +12596,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=oe-32-13-22998",
       "patentNo": null,
       "title": "Real-time ghost image characterization for panoramic annular lenses",
-      "titleZh": null,
+      "titleZh": "全景环带镜头鬼像的实时表征",
       "authors": [
         {
           "name": "Yiqi Liao"
@@ -13019,7 +12760,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=josaa-41-3-444",
       "patentNo": null,
       "title": "Design methodology for catadioptric zoom panoramic optical systems based on image plane bending matched correction",
-      "titleZh": null,
+      "titleZh": "基于像面弯曲匹配校正的折反射变焦全景光学系统设计方法",
       "authors": [
         {
           "name": "ZhiYing Liu"
@@ -13236,7 +12977,7 @@
       "url": "https://linkinghub.elsevier.com/retrieve/pii/S0030401824005893",
       "patentNo": null,
       "title": "Mathematical modeling and implementation of a panoramic zoom system without central blind area",
-      "titleZh": null,
+      "titleZh": "无中心盲区全景变焦系统的数学建模与实现",
       "authors": [
         {
           "name": "Haining Liu"
@@ -13485,7 +13226,7 @@
       "titleZh": "折衍混合环带式全景光学系统设计",
       "authors": [
         {
-          "name": "李显杰显杰"
+          "name": "李显杰"
         }
       ],
       "affiliations": [
@@ -13944,7 +13685,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=jot-91-12-818",
       "patentNo": null,
       "title": "Development of methods for synthesizing panoramic optical systems based on panoramic annular lenses",
-      "titleZh": null,
+      "titleZh": "基于全景环带镜头的全景光学系统综合方法研究",
       "authors": [
         {
           "name": "Vladimir A. Solomatin"
@@ -13998,7 +13739,9 @@
         "fabrication-test"
       ],
       "spectrum": [
-        "vis"
+        "vis",
+        "lwir",
+        "multi"
       ],
       "applications": [
         "space"
@@ -14133,8 +13876,9 @@
         "02 全景架构与系统设计"
       ],
       "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
+        "status": "human-checked",
+        "reviewedAt": "2026-12-03",
+        "notes": "已对照 Zotero PDF 核实同时涵盖可见光紧凑型 PAL 与红外超广角 PAL"
       }
     },
     {
@@ -14144,7 +13888,7 @@
       "url": "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/13237/3038905/Investigation-and-design-of-car-panoramic-system-based-on-dual/10.1117/12.3038905.full",
       "patentNo": null,
       "title": "Investigation and design of car panoramic system based on dual-band",
-      "titleZh": null,
+      "titleZh": "双波段车载全景系统的研究与设计",
       "authors": [
         {
           "name": "Helen A. Tsyganok"
@@ -14154,15 +13898,6 @@
         },
         {
           "name": "Shan Gao"
-        },
-        {
-          "name": "Rengmao Wu"
-        },
-        {
-          "name": "Yongtian Wang"
-        },
-        {
-          "name": "Tina E. Kidger"
         }
       ],
       "affiliations": [
@@ -14340,7 +14075,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=ao-64-4-951",
       "patentNo": null,
       "title": "Design of a mid/long-wave infrared dual-band panoramic optical system",
-      "titleZh": null,
+      "titleZh": "中波与长波红外双波段全景光学系统设计",
       "authors": [
         {
           "name": "Honglei Chang"
@@ -14602,7 +14337,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=oe-33-14-29377",
       "patentNo": null,
       "title": "Design of a dual-channel panoramic annular lens for imaging and time-of-flight based on freeform surface prisms",
-      "titleZh": null,
+      "titleZh": "采用自由曲面棱镜的成像与飞行时间测量双通道全景环带镜头设计",
       "authors": [
         {
           "name": "Ning Pan"
@@ -14635,8 +14370,7 @@
       "scope": "core",
       "abstract": "We propose a dual-channel panoramic annular lens (PAL) utilizing freeform surface prisms, enabling visible light imaging and time-of-flight (TOF) dot matrix detection through a single lens, which solves the problems of relative position calibration and time consistency between TOF and the imaging lens. Based on freeform surface prisms, inspired by off-axis three mirror lenses and AR prisms, we replaced the relay lens group of PAL with two freeform surface prisms to achieve dual channel PAL with a large field of view (FoV) and small distortion. The imaging and TOF channels have the same FoV of 360° × (40° − 100°). The F-numbers of the imaging and TOF channels are 2.8 and 2.97, and the F − θ distortion of all channels is less than 3.6%. The imaging channel’s modulation transfer function (MTF) at 144 lp/mm is greater than 0.285, and the MTF of the TOF channel at 50 lp/mm is greater than 0.462. The structure of the above system provides what we believe to be a new idea for achieving a compact multi-channel imaging and TOF co-system optical system. It offers a promising approach for detecting positions in a large FoV.",
       "digest": {
-        "zh": "聚焦双通道与无盲区、自由曲面与 Q-type，采用双通道 / 无盲区 PAL架构，主要光学指标：F/2.8、总长 86.0 mm。",
-        "en": "We propose a dual-channel panoramic annular lens (PAL) utilizing freeform surface prisms, enabling visible light imaging and time-of-flight (TOF) dot matrix detection through a single lens, which solves the problems of relative position calibration and time co"
+        "zh": "提出基于自由曲面棱镜的双通道 PAL，单镜头实现可见光成像（F/2.8）与 ToF 点阵测距（F 数 2.97），双通道视场均为 360°×(40°–100°)，f-θ 畸变 <3.6%。"
       },
       "keywords": [
         "⭐⭐⭐⭐⭐"
@@ -14679,7 +14413,7 @@
         "thetaMin": 40,
         "thetaMax": 100,
         "azimuthFov": 360,
-        "fno": 2.977,
+        "fno": 2.8,
         "efl": 1.5,
         "ttl": 51.456,
         "palDiameter": 40,
@@ -14759,21 +14493,8 @@
         }
       },
       "summary": {
-        "problem": {
-          "zh": "针对全景环带系统中的中心盲区、体积重量大、畸变与像质下降问题。",
-          "en": "Addresses Central Blind Zone, Size & Weight, Distortion & Aberration in panoramic annular optical systems."
-        },
         "innovation": {
-          "zh": "基于双通道 / 无盲区 PAL与双通道与无盲区、自由曲面与 Q-type策略，主要光学指标：F/2.8、总长 86.0 mm。",
-          "en": "Applies Dual-Channel / Blind-Zone-Free PAL with Dual-Channel & Blind-Zone-Free, Freeform & Q-type Surfaces; key specs: F/2.8, TTL 86.0 mm."
-        },
-        "limitation": {
-          "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
-          "en": "Alignment tolerance and edge-field performance/cost trade-offs require application-specific validation."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
+          "zh": "用两片自由曲面棱镜替代传统中继镜组，构建可见光成像（F/2.8）与 ToF 测距（F 数 2.97）共孔径双通道 PAL，视场 360°×(40°–100°)。"
         }
       },
       "relations": [
@@ -14813,8 +14534,9 @@
         "07 PAL非球面与自由曲面"
       ],
       "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
+        "status": "human-checked",
+        "reviewedAt": "2026-12-03",
+        "notes": "已对照 Zotero PDF 核实（主成像通道 F/2.8，ToF 通道 F/2.97）"
       }
     },
     {
@@ -14824,7 +14546,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=ao-64-11-2958",
       "patentNo": null,
       "title": "Design of a multidimensional information perception panoramic imaging system without a central blind area and front lens group",
-      "titleZh": null,
+      "titleZh": "无中心盲区、无前置镜组的多维信息感知全景成像系统设计",
       "authors": [
         {
           "name": "Ruoyan Wei"
@@ -15065,7 +14787,7 @@
       "url": "https://opg.optica.org/abstract.cfm?URI=ao-64-17-4894",
       "patentNo": null,
       "title": "Design of a dual-channel panoramic annular lens with ultra-wide field of view",
-      "titleZh": null,
+      "titleZh": "超广视场双通道全景环带镜头设计",
       "authors": [
         {
           "name": "Xiangdong Zhou"
@@ -15093,8 +14815,8 @@
       "scope": "core",
       "abstract": "In the panoramic annular system, as the field of view (FOV) expands, the diameter of the panoramic annular head unit (PAHU) will experience a substantial increase. In order to deal with this issue, we propose a dual-channel panoramic annular optical system. It enlarges the maximum FOV of the panoramic annular optical lens without augmenting the size of PAHU. For this optical system, we present a design method for the dual-channel panoramic annular optical system founded on the secondary imaging relationship. Drawing on aberration theory, we present a method for correcting aberrations in this optical system. Finally, we design a dual-channel panoramic annular optical lens with F/5, increasing the angle of maximum half FOV to 155°.",
       "digest": {
-        "zh": "聚焦双通道与无盲区、超大视场与大孔径，采用双通道 / 无盲区 PAL架构，主要光学指标：视场 360°×(0.0°–77.5°)、F/5.0。",
-        "en": "In the panoramic annular system, as the field of view (FOV) expands, the diameter of the panoramic annular head unit (PAHU) will experience a substantial increase. In order to deal with this issue, we propose a dual-channel panoramic annular optical system."
+        "zh": "",
+        "en": ""
       },
       "keywords": [
         "Panoramic annular lens",
@@ -15231,8 +14953,8 @@
           "en": "Addresses Central Blind Zone in panoramic annular optical systems."
         },
         "innovation": {
-          "zh": "基于双通道 / 无盲区 PAL与双通道与无盲区、超大视场与大孔径策略，主要光学指标：视场 360°×(0.0°–77.5°)、F/5.0。",
-          "en": "Applies Dual-Channel / Blind-Zone-Free PAL with Dual-Channel & Blind-Zone-Free, Ultra-Wide FOV & Large Aperture; key specs: FOV 360°×(0.0°–77.5°), F/5.0."
+          "zh": "通过二次成像关系设计双通道，在控制环带头部尺寸的同时，将最大半视场角扩展至 155°，系统为 F/5。",
+          "en": ""
         },
         "limitation": {
           "zh": "工程化装调公差与大视场边缘像质/成本权衡仍需结合具体应用评估。",
@@ -15275,8 +14997,9 @@
         "03 多通道_立体与多维感知"
       ],
       "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02"
+        "status": "human-checked",
+        "reviewedAt": "2026-12-03",
+        "notes": "已对照 Zotero PDF 核实（F/5，最大半视场角 155°）"
       }
     },
     {
@@ -15286,7 +15009,7 @@
       "url": "https://scholar.google.com/scholar?q=Broadband panoramic annular lens design assisted by Q-adaptive particle swarm op",
       "patentNo": null,
       "title": "Broadband panoramic annular lens design assisted by Q-adaptive particle swarm optimization",
-      "titleZh": null,
+      "titleZh": "Q 自适应粒子群优化辅助的宽波段全景环带镜头设计",
       "authors": [
         {
           "name": "Xiaotong Zhang",
@@ -15462,9 +15185,9 @@
         "02 全景架构与系统设计"
       ],
       "review": {
-        "status": "ai-draft",
-        "reviewedAt": "2026-12-02",
-        "note": "Previously human-checked record. Front-channel removal and revised MTF provenance await confirmation."
+        "status": "human-checked",
+        "reviewedAt": "2026-12-03",
+        "notes": "本人工作，已核实"
       }
     }
   ]

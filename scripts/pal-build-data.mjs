@@ -39,9 +39,15 @@ const citationEdges = [];
 
 for (const p of activePapers) {
   const derivedSpecs = computeDerivedSpecs(p.specs || {});
+  const templateInnovation = /^(基于|围绕).*(策略|方案)/.test(p.summary?.innovation?.zh || "");
+  const templateDigest = /^围绕.*开展.*研究/.test(p.digest?.zh || "");
+  const innovation = templateInnovation ? null : p.summary?.innovation;
+  const digest = templateDigest || !p.digest?.zh ? p.abstract : p.digest;
   // Lightweight index record (no full abstract or long summary paragraphs)
   indexPapers.push({
     id: p.id,
+    designId: p.designId || p.id,
+    designGroupingStatus: p.designGroupingStatus || null,
     zoteroKey: p.zoteroKey,
     doi: p.doi || null,
     url: p.url || null,
@@ -71,8 +77,8 @@ for (const p of activePapers) {
     specsConfidence: Object.fromEntries(
       Object.entries(p.specsMeta || {}).map(([k, v]) => [k, v.confidence || "medium"]),
     ),
-    innovation: p.summary?.innovation || { zh: "", en: "" },
-    digest: p.digest || { zh: "", en: "" },
+    innovation: innovation || null,
+    digest: digest || null,
     relations: p.relations || [],
     isOwnWork: Boolean(p.isOwnWork),
     readingNoteId: p.readingNoteId || null,
@@ -82,9 +88,9 @@ for (const p of activePapers) {
 
   detailsMap[p.id] = {
     abstract: p.abstract || null,
-    digest: p.digest || { zh: "", en: "" },
+    digest: digest || null,
     specsMeta: p.specsMeta || {},
-    summary: p.summary || {},
+    summary: { ...(templateInnovation ? {} : p.summary), innovation },
     relations: p.relations || [],
     citesInternal: p.citesInternal || [],
     zoteroCollections: p.zoteroCollections || [],
@@ -135,6 +141,8 @@ const reviewLines = [
   `- Total papers: ${corpus.papers.length} (Core: ${coreCount}, Benchmark: ${benchCount})`,
   `- Pending review (\`ai-draft\`): ${drafts.length}`,
   `- Containing derived/low-confidence specs: ${lowConf.length}`,
+  ``,
+  ...warnings.map(w => `- [ ] ${w}`),
   ``,
   `## Priority Review (Derived / Medium-Low Confidence Specs)`,
   ``,

@@ -60,9 +60,11 @@ export function computePolarFovSectors(papers, maxTracks = 12) {
     title: p.title,
     year: p.year,
     architecture: p.architecture,
+    azimuthFov: p.specs.azimuthFov,
     thetaMin: p.specs.thetaMin,
     thetaMax: p.specs.thetaMax,
     blindZone: p.specs.blindZone ?? round2(2 * p.specs.thetaMin),
+    coverage: p.specs.coverage ?? [[p.specs.thetaMin, p.specs.thetaMax]],
     frontThetaMax: p.specs.frontChannel?.thetaMax ?? null,
     isOwnWork: p.isOwnWork,
   }));
@@ -81,10 +83,10 @@ export function computeSpearmanMatrix(papers, metrics, includeLowConfidence = fa
     for (let j = 0; j < metrics.length; j++) {
       if (i === j) {
         const n = vectors[i].filter((v) => v != null).length;
-        cells.push({ x: i, y: j, metricX: metrics[i], metricY: metrics[j], r: 1, n, reliable: n >= 10 });
+        cells.push({ x: i, y: j, metricX: metrics[i], metricY: metrics[j], r: 1, n, reliable: n >= 15 });
       } else {
         const { r, n } = spearman(vectors[i], vectors[j]);
-        cells.push({ x: i, y: j, metricX: metrics[i], metricY: metrics[j], r, n, reliable: n >= 10 });
+        cells.push({ x: i, y: j, metricX: metrics[i], metricY: metrics[j], r, n, reliable: n >= 15 });
       }
     }
   }
@@ -141,8 +143,8 @@ export function computeTechSankey(papers, eras) {
 
 /**
  * C3: Research Gap Matrix (Observed O vs Expected E = rowTotal * colTotal / grandTotal).
- * - O === 0 && E >= 2 -> status = "gap"
- * - O === 0 && E < 2  -> status = "insufficient"
+ * - O === 0 && E >= 5 and n >= 30 -> status = "gap"
+ * - O === 0 && E < 5 or n < 30  -> status = "insufficient"
  * - infeasible pair   -> status = "infeasible"
  * - O > 0             -> status = "present", residual = (O - E) / sqrt(E)
  */
@@ -189,7 +191,7 @@ export function computeResearchGapMatrix(papers, rowField, colField, rowIds, col
       if (infeasibleSet.has(`${rId}||${cId}`)) {
         status = "infeasible";
       } else if (observed === 0) {
-        status = expected >= 2 ? "gap" : "insufficient";
+        status = expected >= 5 && papers.length >= 30 ? "gap" : "insufficient";
         residual = expected > 0 ? round2(-Math.sqrt(expected)) : 0;
       } else {
         residual = expected > 0 ? round2((observed - expected) / Math.sqrt(expected)) : 0;

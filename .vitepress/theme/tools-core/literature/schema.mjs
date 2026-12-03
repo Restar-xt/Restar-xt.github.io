@@ -21,10 +21,11 @@ export const METRIC_DIRECTIONS = {
 
 /**
  * Compute derived optical metrics from raw specs (§4.1 & §4.2).
- * - blindZone = 2 * thetaMin (0 if dual-channel frontChannel covers >= thetaMin)
+ * - theta is measured from the forward axis (90° is horizontal).
+ * - blindZone is the full central blind angle. blindRingWidth is a radial width.
  * - verticalFov = thetaMax - thetaMin
  * - fullFov = 2 * thetaMax
- * - compactness = ttl / imageHeight (fallback ttl / efl)
+ * - compactness = ttl / imageHeight
  * - tempRange = tempMax - tempMin
  */
 export function computeDerivedSpecs(raw = {}) {
@@ -35,21 +36,27 @@ export function computeDerivedSpecs(raw = {}) {
 
   if (hasMin && hasMax && s.thetaMax > s.thetaMin) {
     const frontMax = s.frontChannel?.thetaMax;
-    const isDualOverlap = typeof frontMax === "number" && frontMax >= s.thetaMin;
-    s.blindZone = isDualOverlap ? 0 : round2(2 * s.thetaMin);
+    const hasFront = Number.isFinite(frontMax) && frontMax > 0;
+    s.coverage = hasFront ? [[0, frontMax], [s.thetaMin, s.thetaMax]] : [[s.thetaMin, s.thetaMax]];
+    s.blindZone = hasFront ? 0 : round2(2 * s.thetaMin);
+    s.blindRingWidth = hasFront ? round2(Math.max(0, s.thetaMin - frontMax)) : 0;
+    s.blindZoneFree = s.blindZone === 0 && s.blindRingWidth === 0;
     s.verticalFov = round2(s.thetaMax - s.thetaMin);
     s.fullFov = round2(2 * s.thetaMax);
   } else if (hasMax && !hasMin) {
     s.fullFov = round2(2 * s.thetaMax);
   }
 
-  if (typeof s.ttl === "number" && Number.isFinite(s.ttl) && s.ttl > 0) {
-    if (typeof s.imageHeight === "number" && s.imageHeight > 0) {
-      s.compactness = round2(s.ttl / s.imageHeight);
-      s.compactnessFormula = "ttl/imageHeight";
-    } else if (typeof s.efl === "number" && s.efl > 0) {
-      s.compactness = round2(s.ttl / s.efl);
-      s.compactnessFormula = "ttl/efl";
+  delete s.compactness;
+  delete s.compactnessFormula;
+  if (Number.isFinite(s.ttl) && s.ttl > 0 && Number.isFinite(s.imageHeight) && s.imageHeight > 0) {
+    s.compactness = round2(s.ttl / s.imageHeight);
+    s.compactnessFormula = "ttl/imageHeight";
+  }
+  if (Number.isFinite(s.pixelPitchUm) && s.pixelPitchUm > 0) {
+    s.nyquistLpMm = 500 / s.pixelPitchUm;
+    if (Number.isFinite(s.mtf?.freq) && Math.abs(s.mtf.freq - s.nyquistLpMm) <= 0.5 && s.mtf.field === "all") {
+      s.mtfAtNyquist = s.mtf.value;
     }
   }
 
@@ -71,6 +78,7 @@ export function computeDerivedSpecs(raw = {}) {
 export function getMetricValue(paper, metric, includeLowConfidence = false) {
   const sp = paper?.specs;
   if (!sp) return null;
+  if (metric === "distortion" && sp.distortionModel !== "f-theta") return null;
   let val = sp[metric];
   if (metric === "invFno") {
     val = typeof sp.fno === "number" && sp.fno > 0 ? round2(1 / sp.fno) : null;
@@ -90,7 +98,7 @@ export function getMetricConfidence(paper, metric) {
     fullFov: ["thetaMax"],
     blindZone: ["thetaMin", "frontChannel"],
     verticalFov: ["thetaMin", "thetaMax"],
-    compactness: ["ttl", "imageHeight", "efl"],
+    compactness: ["ttl", "imageHeight"],
     tempRange: ["tempMin", "tempMax"],
     invFno: ["fno"],
   };
@@ -121,6 +129,20 @@ export function isBetter(a, b, better) {
 
 export function round2(v) {
   return Math.round(v * 100) / 100;
+}
+
+export function uniqueDesigns(papers) {
+  const seen = new Set();
+  return papers.filter(p => {
+    const key = p.designId || p.id;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+export function designsInBand(papers, band = "vis") {
+  return uniqueDesigns(papers.filter(p => p.spectrum?.length === 1 && p.spectrum[0] === band));
 }
 
 export function getPaperEra(paper, eras = []) {

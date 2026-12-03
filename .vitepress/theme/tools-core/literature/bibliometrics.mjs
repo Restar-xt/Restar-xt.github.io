@@ -9,7 +9,7 @@ import { fitGrowthModels, mean, quantile } from "./stats.mjs";
  * A1: Annual publication growth + cumulative + Exponential/Logistic model fit.
  * Skips curve fitting if year span < 10 or total papers < 30.
  */
-export function computeGrowthAnalysis(papers, groupBy = "architecture") {
+export function computeGrowthAnalysis(papers, groupBy = "architecture", lastCompleteYear = Infinity) {
   if (!papers.length) return { years: [], total: 0, annual: [], cumulative: [], stacks: {}, fit: null };
   const minY = Math.min(...papers.map((p) => p.year));
   const maxY = Math.max(...papers.map((p) => p.year));
@@ -42,8 +42,9 @@ export function computeGrowthAnalysis(papers, groupBy = "architecture") {
     );
   }
 
-  const canFit = maxY - minY >= 10 && papers.length >= 30;
-  const fit = canFit ? fitGrowthModels(years, cumulative) : null;
+  const fitYears = years.filter(year => year <= lastCompleteYear);
+  const canFit = fitYears.at(-1) - minY >= 10 && cumulative[fitYears.length - 1] >= 30;
+  const fit = canFit ? fitGrowthModels(fitYears, cumulative.slice(0, fitYears.length)) : null;
 
   return { years, total: papers.length, annual, cumulative, stacks, fit };
 }
@@ -269,7 +270,7 @@ export function computeCallonStrategicDiagram(papers, { minFreq = 2, minClusterS
   const coMap = new Map();
 
   for (const p of papers) {
-    const kws = [...new Set(p.keywordsNorm || [])];
+    const kws = [...new Set((p.keywordsNorm || []).filter(k => !["done", "unread", "reading"].includes(k)))];
     for (const k of kws) kwFreq.set(k, (kwFreq.get(k) || 0) + 1);
     for (let i = 0; i < kws.length; i++) {
       for (let j = i + 1; j < kws.length; j++) {
@@ -370,7 +371,7 @@ export function computeKleinbergBursts(papers, { s = 2.0, gamma = 1.0, minFreq =
   const kwCounts = new Map();
   for (const p of papers) {
     const yIdx = p.year - minY;
-    for (const k of new Set(p.keywordsNorm || [])) {
+    for (const k of new Set((p.keywordsNorm || []).filter(k => !["done", "unread", "reading"].includes(k)))) {
       if (!kwCounts.has(k)) kwCounts.set(k, new Array(T).fill(0));
       kwCounts.get(k)[yIdx]++;
     }
