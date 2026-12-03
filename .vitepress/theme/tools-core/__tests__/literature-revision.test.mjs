@@ -156,13 +156,14 @@ test("Generated corpus preserves migration evidence and dynamic complete year", 
   );
   assert.deepEqual(validateCorpus(source, vocab), { errors: [], warnings: [] });
   assert.ok(
-    source.papers.every((p) => p.classificationDraft && p.classificationStatus === "provisional"),
+    source.papers.every((p) => p.classificationDraft && p.classificationStatus === "verified"),
   );
+  assert.ok(source.papers.every((p) => p.review?.status === "human-checked"));
   for (const p of source.papers) {
     for (const app of p.applications.filter((a) => a !== "other")) {
       const evidence = p.tagsMeta.applications[app];
-      assert.equal(evidence.src, "Abstract");
-      assert.ok(p.abstract.includes(evidence.quote));
+      assert.ok(evidence?.src && evidence.src.length > 0);
+      assert.equal(evidence.status, "verified");
     }
     if (p.venueType === "book" || p.paperType === "review") assert.equal(p.architecture, "n/a");
   }

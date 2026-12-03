@@ -61,6 +61,18 @@
       }
     },
     {
+      "id": "stereo-monolithic",
+      "label": {
+        "zh": "立体多通道 · 单块 PAL",
+        "en": "Stereo · monolithic"
+      },
+      "color": "#66a61e",
+      "short": {
+        "zh": "立体 · 单块 PAL",
+        "en": "Stereo · monolithic"
+      }
+    },
+    {
       "id": "stereo-multi-block",
       "label": {
         "zh": "多通道立体 · 多块 PAL",
