@@ -1,6 +1,6 @@
 <template>
   <ChartFrame
-    code="A1"
+    code="C4"
     :title="isEn ? 'Annual & cumulative collection counts' : '年度文献数与累计收录量'"
     :subtitle="
       isEn

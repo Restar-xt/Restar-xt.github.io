@@ -2,7 +2,7 @@
 <template>
   <ChartFrame
     interaction="drawer"
-    code="B3"
+    code="B1"
     :title="isEn ? 'Optical Metric Distribution by Architecture' : '各结构类型光学指标箱线图'"
     :subtitle="
       isEn

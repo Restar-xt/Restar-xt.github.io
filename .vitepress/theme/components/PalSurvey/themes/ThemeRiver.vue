@@ -2,7 +2,7 @@
 <template>
   <ChartFrame
     interaction="filter"
-    code="C2"
+    code="C1"
     :title="isEn ? 'Thread Evolution: ThemeRiver & Year Matrix' : '各技术脉络年度文献数'"
     :subtitle="
       isEn

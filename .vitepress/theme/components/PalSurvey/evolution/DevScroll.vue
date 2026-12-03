@@ -2,7 +2,7 @@
 <template>
   <ChartFrame
     interaction="mixed"
-    code="E1"
+    code="A1"
     :title="isEn ? 'PAL collection timeline' : 'PAL 文献库发展时间线'"
     :subtitle="
       isEn

@@ -2,7 +2,7 @@
 <template>
   <ChartFrame
     interaction="filter"
-    code="C1"
+    code="C3"
     :title="
       isEn ? '4-Stage Technology Route Sankey' : '阶段 → 结构类型 → 技术脉络 → 应用场景 桑基图'
     "

@@ -2,7 +2,7 @@
 <template>
   <ChartFrame
     interaction="drawer"
-    code="E6"
+    code="A3"
     :title="
       isEn
         ? 'Optical Metric Evolution & Record-Breaking Envelope'

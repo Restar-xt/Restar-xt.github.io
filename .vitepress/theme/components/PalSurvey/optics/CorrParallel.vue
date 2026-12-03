@@ -2,7 +2,7 @@
 <template>
   <ChartFrame
     :interaction="view === 'parallel' ? 'brush' : 'none'"
-    code="B5"
+    code="B2"
     :title="
       isEn ? 'Parameter Correlation Matrix & Parallel Coordinates' : '光学参数相关性与平行坐标'
     "

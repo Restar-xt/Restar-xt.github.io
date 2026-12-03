@@ -2,7 +2,7 @@
 <template>
   <ChartFrame
     interaction="filter"
-    code="C3"
+    code="C2"
     :title="
       isEn
         ? 'Research Gap Matrix (Observed vs Expected)'

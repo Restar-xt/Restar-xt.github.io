@@ -1,6 +1,6 @@
 <template>
   <ChartFrame
-    code="B1"
+    code="B3"
     interaction="drawer"
     :title="isEn ? 'Compare optical metrics' : '所选文献光学指标散点图'"
     :subtitle="subtitle"

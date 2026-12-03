@@ -2,7 +2,7 @@
 <template>
   <ChartFrame
     interaction="drawer"
-    code="C4"
+    code="A4"
     :title="isEn ? 'Technology Lineage DAG' : '文献继承关系图'"
     :subtitle="
       isEn

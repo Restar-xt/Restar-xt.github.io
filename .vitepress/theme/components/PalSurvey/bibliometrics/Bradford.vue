@@ -1,6 +1,6 @@
 <template>
   <ChartFrame
-    code="A2"
+    code="C5"
     :title="isEn ? 'Top 10 publication venues' : '发表渠道 Top 10'"
     :subtitle="
       isEn

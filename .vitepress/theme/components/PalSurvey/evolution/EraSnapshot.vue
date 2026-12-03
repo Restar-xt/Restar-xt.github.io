@@ -2,7 +2,7 @@
 <template>
   <ChartFrame
     interaction="filter"
-    code="E2"
+    code="A2"
     :title="isEn ? 'Era Generational Snapshot' : '各阶段指标对比'"
     :subtitle="
       isEn

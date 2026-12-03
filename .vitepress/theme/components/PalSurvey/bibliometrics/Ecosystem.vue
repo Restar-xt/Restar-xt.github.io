@@ -1,6 +1,6 @@
 <template>
   <ChartFrame
-    code="A3"
+    code="C6"
     :title="isEn ? 'Top 10 authors / institutions' : '作者 / 机构 Top 10'"
     :sample-count="filteredCorePapers.length"
     :sample-papers="filteredCorePapers"

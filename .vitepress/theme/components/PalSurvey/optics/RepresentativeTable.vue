@@ -1,6 +1,6 @@
 <template>
   <ChartFrame
-    code="B6"
+    code="B5"
     :title="isEn ? 'Representative design parameters' : '代表性设计参数总表'"
     :subtitle="
       isEn
