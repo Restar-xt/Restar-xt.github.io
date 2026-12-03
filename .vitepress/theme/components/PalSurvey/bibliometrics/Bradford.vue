@@ -2,7 +2,7 @@
 <template>
   <ChartFrame interaction="none"
     code="A2"
-    :title="isEn ? 'Venue Distribution & Bradford Law Zones' : '期刊 / 会议分布与布拉德福核心区'"
+    :title="isEn ? 'Venue Distribution & Bradford Law Zones' : '期刊 / 会议分布（Bradford 分区）'"
     :subtitle="zoneSummary"
     :sample-count="bradford.totalEligible"
     :table-data="tableData"
@@ -46,13 +46,13 @@ const option = computed(() => {
   if (!top.length) return null;
   return {
     tooltip: { trigger: "axis" },
-    grid: { top: 36, left: 48, right: 54, bottom: 92 },
-    xAxis: {
+    grid: { top: 42, left: 138, right: 42, bottom: 36 },
+    yAxis: { inverse: true,
       type: "category",
       data: top.map((v) => v.venue),
-      axisLabel: { rotate: 28, interval: 0, width: 120, overflow: "truncate" },
+      axisLabel: {  interval: 0, width: 120, overflow: "truncate" },
     },
-    yAxis: [
+    xAxis: [
       { type: "value", name: isEn.value ? "Papers" : "篇数" },
       { type: "value", name: "%", max: 100 },
     ],
@@ -65,7 +65,7 @@ const option = computed(() => {
       {
         name: isEn.value ? "Cumulative %" : "累计占比 %",
         type: "line",
-        yAxisIndex: 1,
+        xAxisIndex: 1,
         smooth: 0.2,
         itemStyle: { color: "#1b9e77" },
         data: top.map((v) => v.cumShare),

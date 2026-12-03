@@ -2,7 +2,7 @@
 <template>
   <ChartFrame interaction="filter"
     code="A4"
-    :title="isEn ? 'Callon Strategic Diagram & Kleinberg Burst Terms' : 'Callon 战略坐标图与 Kleinberg 突现词'"
+    :title="isEn ? 'Callon Strategic Diagram & Kleinberg Burst Terms' : '主题战略坐标图与突现关键词'"
     :subtitle="view === 'callon' ? (isEn ? 'Centrality × Density 4-quadrant theme map' : '向心度 × 密度四象限主题战略图') : (isEn ? '2-state Kleinberg burst detection (s=2, γ=1)' : 'Kleinberg 两状态突发检测（s=2, γ=1）')"
     :sample-count="filteredCorePapers.length"
     :table-data="tableData"
@@ -46,6 +46,11 @@ const bursts = computed(() => computeKleinbergBursts(filteredCorePapers.value, {
 
 const quadColors = { motor: "#1b9e77", niche: "#7570b3", emerging: "#d95f02", basic: "#1f5f9e" };
 
+function termLabel(term) {
+  if (isEn.value) return term;
+  return store.vocab?.keywordLabelsZh?.[term] ||
+    Object.entries(store.vocab?.keywordSynonyms || {}).find(([word, id]) => id === term && /[\u3400-\u9fff]/u.test(word))?.[0] || term;
+}
 const option = computed(() => {
   if (view.value === "callon") {
     const cls = callon.value.clusters;
@@ -54,17 +59,18 @@ const option = computed(() => {
       tooltip: {
         formatter: (p) => {
           const c = p.data.cluster;
-          return `<b>${c.label}</b> (${c.quadrant})<br/>Centrality: ${c.centrality} · Density: ${c.density}<br/>Keywords: ${c.keywords.slice(0, 6).join(", ")}`;
+          return `<b>${termLabel(c.label)}</b> (${c.quadrant})<br/>Centrality: ${c.centrality} · Density: ${c.density}<br/>Keywords: ${c.keywords.slice(0, 6).map(termLabel).join(", ")}`;
         },
       },
-      grid: { top: 36, left: 56, right: 32, bottom: 44 },
-      xAxis: { type: "value", name: isEn.value ? "Centrality" : "向心度 (Centrality)" },
-      yAxis: { type: "value", name: isEn.value ? "Density" : "密度 (Density)" },
+      grid: { top: 36, left: 56, right: 66, bottom: 44 },
+      xAxis: { type: "value", name: isEn.value ? "Centrality" : "向心度" },
+      yAxis: { type: "value", name: isEn.value ? "Density" : "密度" },
       series: [
         {
           type: "scatter",
           symbolSize: (d) => Math.max(22, Math.min(64, 16 + Math.sqrt(d[2]) * 6)),
-          label: { show: true, position: "top", formatter: (p) => p.data.cluster.label, fontSize: 11 },
+          label: { show: true, position: "top", formatter: (p) => termLabel(p.data.cluster.label), fontSize: 11 },
+          labelLayout: { hideOverlap: true },
           markLine: {
             silent: true,
             symbol: "none",
@@ -90,12 +96,12 @@ const option = computed(() => {
     tooltip: {
       formatter: (p) => {
         const b = p.data.burst;
-        return `<b>${b.keyword}</b><br/>Burst: ${b.startYear}–${b.endYear}<br/>Strength: ${b.strength} (freq=${b.totalFreq})`;
+        return `<b>${termLabel(b.keyword)}</b><br/>Burst: ${b.startYear}–${b.endYear}<br/>Strength: ${b.strength} (freq=${b.totalFreq})`;
       },
     },
     grid: { top: 20, left: 150, right: 24, bottom: 36 },
     xAxis: { type: "value", min: minY, max: maxY, axisLabel: { formatter: (v) => String(Math.round(v)) } },
-    yAxis: { type: "category", data: list.map((b) => b.keyword) },
+    yAxis: { type: "category", data: list.map((b) => termLabel(b.keyword)) },
     series: [
       {
         type: "custom",
@@ -120,11 +126,11 @@ const tableData = computed(() =>
   view.value === "callon"
     ? {
         headers: ["Cluster", "Quadrant", "Centrality", "Density", "Keywords"],
-        rows: callon.value.clusters.map((c) => [c.label, c.quadrant, c.centrality, c.density, c.keywords.join(", ")]),
+        rows: callon.value.clusters.map((c) => [termLabel(c.label), c.quadrant, c.centrality, c.density, c.keywords.map(termLabel).join(", ")]),
       }
     : {
         headers: ["Keyword", "Start", "End", "Strength", "Freq"],
-        rows: bursts.value.bursts.map((b) => [b.keyword, b.startYear, b.endYear, b.strength, b.totalFreq]),
+        rows: bursts.value.bursts.map((b) => [termLabel(b.keyword), b.startYear, b.endYear, b.strength, b.totalFreq]),
       },
 );
 

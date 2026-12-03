@@ -2,15 +2,10 @@
 <template>
   <ChartFrame interaction="drawer"
     code="E3"
-    :title="isEn ? 'First Appearance & Technology Adoption Curves' : '技术首现时间表与采纳曲线'"
-    :subtitle="isEn ? 'Select up to 5 threads to compare 3-yr moving average adoption share' : '最多叠加 5 条技术脉络对比 3 年滑动平均采纳率（当年 n < 3 断线）'"
+    :title="isEn ? 'First Appearance & Technology Adoption Curves' : '技术首次出现年份与文献占比'"
+    :subtitle="isEn ? 'Three-year share of papers · windows with fewer than 10 papers omitted' : '各脉络占三年窗口文献总数的比例；窗口少于 10 篇时断线'"
     :sample-count="filteredCorePapers.length"
     :table-data="tableData"
-    :method-note="
-      isEn
-        ? 'Adoption rate = papers containing thread / total papers in year (omitted when annual total < 3), smoothed with a 3-year moving average.'
-        : '采纳率 = 当年含该脉络论文数 / 当年总论文数（当年总数 < 3 时不画点），并计算 3 年滑动平均。'
-    "
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"
   >
@@ -27,7 +22,7 @@
             <span class="dot" :style="{ backgroundColor: row.color }" />
             <span class="fname">{{ tr(row.label) }}</span>
           </button>
-          <button type="button" class="year-link" @click="store.openDrawer(row.paperId)">
+          <button v-if="row.paperId" type="button" class="year-link" @click="store.openDrawer(row.paperId)">
             {{ row.year }} ↗
           </button>
         </div>
@@ -44,7 +39,7 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { isReviewedDesign, usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { computeAdoptionCurves, computeFirstAppearances } from "@/tools-core/literature/evolution.mjs";
 
 const { tr, isEn } = useI18n();
@@ -64,13 +59,11 @@ function toggleThread(tid) {
 }
 
 const threadFirstRows = computed(() => {
-  const evs = computeFirstAppearances(filteredCorePapers.value, vocab.value);
-  return evs
-    .filter((e) => e.kind === "thread")
-    .map((e) => ({
-      ...e,
-      color: vocab.value?.threads?.find((t) => t.id === e.key)?.color || "#1f5f9e",
-    }));
+  const evs = computeFirstAppearances(filteredCorePapers.value.filter(isReviewedDesign), vocab.value);
+  return (vocab.value?.threads || []).map(t => {
+    const event = evs.find(e => e.kind === "thread" && e.key === t.id);
+    return { ...event, key: t.id, label: t.label, color: t.color };
+  });
 });
 
 const curveData = computed(() => computeAdoptionCurves(filteredCorePapers.value, selectedThreads.value, 3));
@@ -94,7 +87,7 @@ const option = computed(() => {
     legend: { top: 4, type: "scroll" },
     grid: { top: 42, left: 48, right: 20, bottom: 36 },
     xAxis: { type: "category", data: curveData.value.years },
-    yAxis: { type: "value", name: isEn.value ? "Adoption (%)" : "采纳率 (%)", max: 100 },
+    yAxis: { type: "value", name: isEn.value ? "Paper share (%)" : "文献占比 (%)", max: 100 },
     series,
   };
 });

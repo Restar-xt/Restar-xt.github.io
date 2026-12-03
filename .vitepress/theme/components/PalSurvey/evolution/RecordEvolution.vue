@@ -2,7 +2,7 @@
 <template>
   <ChartFrame interaction="drawer"
     code="E6"
-    :title="isEn ? 'Optical Metric Evolution & Record-Breaking Envelope' : '光学指标年代演进与纪录突破包络'"
+    :title="isEn ? 'Optical Metric Evolution & Record-Breaking Envelope' : '光学指标随年份变化及历史最优值'"
     :subtitle="isEn ? 'Step line marks historical best; shaded band = 5-yr rolling IQR (n ≥ 5)' : '阶梯线标出历史最优纪录刷新轨迹，叠加 5 年滚动中位数与四分位带'"
     :sample-count="evo.points.length"
     :table-data="tableData"
@@ -15,6 +15,7 @@
     @export-png="(fn) => chartRef?.exportPng(fn)"
   >
     <template #controls>
+      <small>{{ isEn ? "Single-band designs" : "单波段设计" }} · {{ (filters.spectrum[0] || "vis").toUpperCase() }}</small>
       <select v-model="metric" class="metric-select">
         <option v-for="m in metricOptions" :key="m.id" :value="m.id">{{ m.label }}</option>
       </select>
@@ -36,14 +37,15 @@
         </button>
       </div>
     </div>
-    <EmptyState v-else />
+    <p v-else>{{ isEn ? "Fewer than two reviewed designs report this metric in the selected band." : "当前波段报告该指标且已人工核对的设计不足两项。" }}</p>
   </ChartFrame>
 </template>
 
 <script setup>
+import { designsInBand } from "@/tools-core/literature/schema.mjs";
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { isReviewedDesign, usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { computeMetricRecordEvolution } from "@/tools-core/literature/evolution.mjs";
 
 const { tr, isEn } = useI18n();
@@ -64,14 +66,12 @@ const unit = computed(() => vocab.value?.metrics?.[metric.value]?.unit || "");
 
 const evo = computed(() =>
   computeMetricRecordEvolution(
-    filteredCorePapers.value,
+    designsInBand(filteredCorePapers.value.filter(isReviewedDesign), filters.value.spectrum[0]),
     metric.value,
     vocab.value,
     filters.value.includeLowConfidence,
   ),
 );
-
-const archColor = (aid) => vocab.value?.architectures?.find((a) => a.id === aid)?.color || "#1f5f9e";
 
 const option = computed(() => {
   const pts = evo.value.points;
@@ -88,25 +88,26 @@ const option = computed(() => {
         return `${p.seriesName}: ${Array.isArray(p.value) ? p.value[1] : p.value}`;
       },
     },
-    legend: { top: 4 },
+    legend: { top: 4, type: "scroll" },
     grid: { top: 40, left: 54, right: 24, bottom: 36 },
     xAxis: { type: "value", min: "dataMin", max: "dataMax", axisLabel: { formatter: (v) => String(Math.round(v)) } },
     yAxis: { type: "value", name: `${metricOptions.value.find((m) => m.id === metric.value)?.label} ${unit.value ? `(${unit.value})` : ""}` },
     series: [
-      {
-        name: isEn.value ? "Papers" : "全部文献",
-        type: "scatter",
-        symbolSize: (d) => (d.isOwnWork ? 15 : 9),
-        symbol: (d) => (d.isOwnWork ? "star" : d.confidence === "low" ? "emptyCircle" : "circle"),
-        data: pts.map((pt) => ({
-          value: [pt.year, pt.value],
-          paperId: pt.paperId,
-          title: pt.title,
-          year: pt.year,
-          isOwnWork: pt.isOwnWork,
-          confidence: pt.confidence,
-          itemStyle: { color: pt.isOwnWork ? "#eab308" : archColor(pt.architecture) },
+      ...vocab.value.architectures.filter(a => pts.some(p => p.architecture === a.id)).map(a => ({
+        name: tr(a.short || a.label), type: "scatter", itemStyle: { color: a.color },
+        data: pts.filter(p => p.architecture === a.id).map(p => ({
+          ...p, value: [p.year, p.value], symbolSize: p.isOwnWork ? 15 : 9,
         })),
+      })),
+      {
+        type: "line", stack: "iqr", stackStrategy: "all", symbol: "none", silent: true,
+        lineStyle: { opacity: 0 }, data: roll.map(r => [r.year, r.q1]),
+      },
+      {
+        name: isEn.value ? "Interquartile range" : "四分位区间",
+        type: "line", stack: "iqr", stackStrategy: "all", symbol: "none",
+        lineStyle: { opacity: 0 }, areaStyle: { color: "#8bbfea", opacity: 0.3 },
+        data: roll.map(r => [r.year, r.q3 == null ? null : r.q3 - r.q1]),
       },
       {
         name: isEn.value ? "Record Frontier" : "历史纪录包络",
@@ -120,7 +121,7 @@ const option = computed(() => {
       {
         name: isEn.value ? "5-yr Rolling Median" : "5年滚动中位数",
         type: "line",
-        smooth: true,
+        itemStyle: { color: "#1f5f9e" },
         symbol: "none",
         connectNulls: false,
         lineStyle: { width: 2, type: "dashed", color: "#1f5f9e" },

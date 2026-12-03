@@ -19,9 +19,9 @@
       </div>
     </div>
 
-    <h3 class="paper-title">
+    <h3 class="paper-title" :title="paper.title">
       <button @click="store.openDrawer(paper.id)">
-        {{ paper.title }}
+        {{ paperTitle(paper, isEn, store.vocab) }}
       </button>
     </h3>
 
@@ -109,7 +109,7 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { paperTitle, usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { getPaperEra } from "@/tools-core/literature/schema.mjs";
 import { paperToBibtex } from "@/tools-core/literature/export.mjs";
 import readingNotes from "@/data/readingNotes.mjs";

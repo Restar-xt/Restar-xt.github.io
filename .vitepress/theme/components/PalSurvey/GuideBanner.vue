@@ -15,13 +15,13 @@
     <div v-if="activeThread" class="guide-block">
       <div class="guide-head">
         <span class="guide-badge" :style="{ backgroundColor: activeThread.color }">
-          {{ isEn ? "Thread Guide" : "脉络导读" }}
+          {{ isEn ? "Thread Guide" : "脉络说明" }}
         </span>
         <h4>{{ tr(activeThread.label) }}</h4>
       </div>
       <p class="guide-desc">{{ tr(activeThread.summary) }}</p>
       <p v-if="activeThread.keyQuestions" class="guide-question">
-        <strong>{{ isEn ? "Core Question:" : "核心问题：" }}</strong>
+        <strong>{{ isEn ? "Core Question:" : "关注问题：" }}</strong>
         {{ tr(activeThread.keyQuestions) }}
       </p>
 
@@ -35,7 +35,7 @@
           @click="store.openDrawer(node.paper.id)"
         >
           <span class="chain-tag">{{ node.tag }} · {{ node.paper.year }}</span>
-          <span class="chain-title">{{ node.paper.title }}</span>
+          <span class="chain-title" :title="node.paper.title">{{ paperTitle(node.paper, isEn, store.vocab) }}</span>
           <span v-if="idx < miniChain.length - 1" class="chain-arrow" aria-hidden="true">→</span>
         </button>
       </div>
@@ -46,7 +46,7 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { paperTitle, usePalSurveyStore } from "@/store/palSurvey.mjs";
 
 const { tr, isEn } = useI18n();
 const store = usePalSurveyStore();
@@ -70,7 +70,7 @@ const miniChain = computed(() => {
   const mid = sorted.length >= 3 ? sorted[Math.floor(sorted.length / 2)] : null;
   const res = [{ tag: isEn.value ? "First" : "首篇", paper: first }];
   if (mid && mid.id !== first.id && mid.id !== latest.id) {
-    res.push({ tag: isEn.value ? "Milestone" : "关键转折", paper: mid });
+    res.push({ tag: isEn.value ? "Mid-period paper" : "中期代表", paper: mid });
   }
   res.push({ tag: isEn.value ? "Latest" : "最新进展", paper: latest });
   return res;

@@ -1,20 +1,21 @@
-<!-- B3 结构流派光学指标分布箱线图 + 散点抖动 + Mann-Whitney U 检验 -->
+<!-- B3 各结构类型光学指标箱线图 + 散点抖动 + Mann-Whitney U 检验 -->
 <template>
   <ChartFrame interaction="drawer"
     code="B3"
-    :title="isEn ? 'Optical Metric Distribution by Architecture' : '结构流派光学指标分布箱线图'"
+    :title="isEn ? 'Optical Metric Distribution by Architecture' : '各结构类型光学指标箱线图'"
     :subtitle="isEn ? `Filtered: ${filteredPapers.length} papers · * n < 5, points only` : `当前筛选 ${filteredPapers.length} 篇 · * n < 5，仅绘散点`"
     :sample-count="totalN"
     :table-data="tableData"
     :method-note="
       isEn
         ? 'Displays median, Q1/Q3, and 1.5×IQR whiskers for architectures with n ≥ 5; smaller groups show raw jittered points only. Optional Mann-Whitney U p-value is exploratory.'
-        : '定量对比不同结构流派的指标分布；n < 5 的流派仅显示原始散点，避免伪箱线。'
+        : '定量对比不同结构类型的指标分布；n < 5 的结构类型仅显示原始散点，避免伪箱线。'
     "
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"
   >
     <template #controls>
+      <small>{{ isEn ? "Single-band designs" : "单波段设计" }} · {{ (filters.spectrum[0] || "vis").toUpperCase() }}</small>
       <select v-model="metric" class="mini-select">
         <option v-for="m in metricList" :key="m.id" :value="m.id">{{ m.label }}</option>
       </select>
@@ -26,9 +27,10 @@
 </template>
 
 <script setup>
+import { designsInBand } from "@/tools-core/literature/schema.mjs";
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { paperLabel, usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { computeArchitectureBoxplot } from "@/tools-core/literature/optics-analytics.mjs";
 
 const { tr, isEn } = useI18n();
@@ -46,7 +48,7 @@ const metricList = computed(() =>
 );
 
 const boxData = computed(() =>
-  computeArchitectureBoxplot(filteredPapers.value, metric.value, vocab.value, filters.value.includeLowConfidence),
+  computeArchitectureBoxplot(designsInBand(filteredPapers.value, filters.value.spectrum[0]), metric.value, vocab.value, filters.value.includeLowConfidence),
 );
 
 const totalN = computed(() => boxData.value.groups.reduce((s, g) => s + g.n, 0));
@@ -69,7 +71,6 @@ const option = computed(() => {
         title: pt.title,
         year: pt.year,
         symbolSize: selected ? 14 : 8,
-        label: selected ? { show: true, position: "top", formatter: paperLabel(selected) } : undefined,
         itemStyle: { color: g.color, opacity: 0.85, borderColor: "#b88619", borderWidth: selected ? 2 : 0 },
       });
     });
@@ -109,7 +110,7 @@ const option = computed(() => {
 });
 
 const tableData = computed(() => ({
-  headers: [isEn.value ? "Architecture" : "流派", "n", "Min", "Q1", "Median", "Q3", "Max"],
+  headers: [isEn.value ? "Architecture" : "结构类型", "n", "Min", "Q1", "Median", "Q3", "Max"],
   rows: boxData.value.groups.map((g) => [
     tr(g.short),
     g.n,

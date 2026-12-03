@@ -2,7 +2,7 @@
 <template>
   <ChartFrame interaction="none"
     code="A1"
-    :title="isEn ? 'Publication Growth & Price / Logistic Fit' : '领域生长趋势与普赖斯 / Logistic 拟合'"
+    :title="isEn ? 'Publication Growth & Price / Logistic Fit' : '年发文量及增长拟合（指数 / Logistic）'"
     :subtitle="fitSummary"
     :sample-count="growth.total"
     :table-data="tableData"
@@ -16,7 +16,7 @@
   >
     <template #controls>
       <select v-model="groupBy" class="mini-select">
-        <option value="architecture">{{ isEn ? "By Architecture" : "按结构流派" }}</option>
+        <option value="architecture">{{ isEn ? "By Architecture" : "按结构类型" }}</option>
         <option value="venueType">{{ isEn ? "By Venue Type" : "按文献类型" }}</option>
         <option value="paradigm">{{ isEn ? "By Paradigm" : "按研究范式" }}</option>
       </select>
@@ -45,7 +45,7 @@ const chartRef = ref(null);
 const groupBy = ref("architecture");
 const showJs = ref(false);
 
-const growth = computed(() => computeGrowthAnalysis(filteredCorePapers.value, groupBy.value));
+const growth = computed(() => computeGrowthAnalysis(filteredCorePapers.value, groupBy.value, store.meta.lastCompleteYear));
 const jsCurve = computed(() => computePeriodizationJsCurve(filteredCorePapers.value, 3));
 
 const fitSummary = computed(() => {
@@ -53,7 +53,7 @@ const fitSummary = computed(() => {
   if (!f) return isEn.value ? "Sample/span below fitting threshold" : "跨度或样本不足，暂不拟合";
   const pref = f[f.preferred];
   if (!pref) return "";
-  return `${f.preferred === "logistic" ? "Logistic S-curve" : "Exponential"} · R²=${pref.r2} · AIC=${pref.aic}`;
+  return `${isEn.value ? "Fit through" : "拟合截至"} ${store.meta.lastCompleteYear} · ${f.preferred === "logistic" ? "Logistic S-curve" : "Exponential"} · R²=${pref.r2} · AIC=${pref.aic}`;
 });
 
 function labelColor(k) {
@@ -98,7 +98,7 @@ const option = computed(() => {
       symbolSize: 5,
       lineStyle: { width: 2.2, color: "#111827" },
       itemStyle: { color: "#111827" },
-      data: growth.value.cumulative,
+      data: growth.value.cumulative.map((value, i) => ({ value, symbol: growth.value.years[i] > store.meta.lastCompleteYear ? "emptyCircle" : "circle" })),
     },
   ];
 
@@ -116,8 +116,8 @@ const option = computed(() => {
 
   return {
     tooltip: { trigger: "axis" },
-    legend: { top: 2, type: "scroll" },
-    grid: { top: 44, left: 46, right: 52, bottom: 36 },
+    legend: { bottom: 0, type: "scroll" },
+    grid: { top: 44, left: 46, right: 52, bottom: 62 },
     xAxis: { type: "category", data: growth.value.years },
     yAxis: [
       { type: "value", name: isEn.value ? "Annual" : "年发文" },

@@ -2,7 +2,7 @@
 <template>
   <ChartFrame interaction="none"
     code="A3"
-    :title="isEn ? 'Author & Institution Ecosystem' : '核心作者 / 机构生命周期与合作网络'"
+    :title="isEn ? 'Author & Institution Ecosystem' : '主要作者 / 机构活跃年份与合作网络'"
     :subtitle="view === 'lifecycle' ? (isEn ? 'Top 15 active timeline (bubble = annual papers)' : 'Top 15 活跃起止年份与年度发文气泡') : (isEn ? 'Co-authorship communities (Louvain)' : 'Louvain 合作社群聚类网络')"
     :sample-count="filteredCorePapers.length"
     :table-data="tableData"

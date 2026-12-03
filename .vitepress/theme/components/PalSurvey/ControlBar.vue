@@ -122,10 +122,10 @@
             {{ isEn ? "Export" : "导出" }} ▾
           </button>
           <div v-if="openMenu === 'export'" class="popover-panel right s-card" @click.stop>
-            <button type="button" class="pop-item" @click="exportFilteredCsv; openMenu = null">
+            <button type="button" class="pop-item" @click="exportFilteredCsv(); openMenu = null">
               ⬇ {{ t("pal.downloadCsv") }}
             </button>
-            <button type="button" class="pop-item" @click="exportFilteredBib; openMenu = null">
+            <button type="button" class="pop-item" @click="exportFilteredBib(); openMenu = null">
               ⬇ {{ t("pal.downloadBib") }}
             </button>
           </div>
@@ -133,14 +133,7 @@
       </Teleport>
     </div>
 
-    <!-- Active filter chips (only shown when filters are active) -->
-    <div v-if="activeChips.length" class="active-chips">
-      <span class="match-count">{{ isEn ? `${filteredPapers.length} matched` : `命中 ${filteredPapers.length} 篇` }}</span>
-      <span v-for="chip in activeChips" :key="chip.key" class="filter-chip">
-        {{ chip.label }}
-        <button type="button" class="chip-x" @click="chip.clear()">×</button>
-      </span>
-    </div>
+
   </div>
 </template>
 
@@ -148,7 +141,7 @@
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
 import { filterPapers } from "@/tools-core/literature/filters.mjs";
-import { filterFields, usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { buildCompareTableData, papersToBibtex, toCsv } from "@/tools-core/literature/export.mjs";
 
 const { t, tr, isEn } = useI18n();
@@ -185,26 +178,6 @@ const threadOptions = computed(() =>
 function onSingleArrayChange(field, val) {
   store.changeFilters({ [field]: val ? [val] : [] });
 }
-
-const activeChips = computed(() =>
-  Object.entries(filterFields).flatMap(([key, labels]) => {
-    const value = filters.value[key];
-    if (!value || (key !== "parallelBrushIds" && Array.isArray(value) && !value.length)) return [];
-    const items = key === "eraId" ? eras.value : vocab.value?.[key];
-    const display = (Array.isArray(value) ? value : [value]).map((id) => {
-      const item = Array.isArray(items) && items.find((x) => x.id === id);
-      return item ? tr(item.label || item.name) : id;
-    });
-    const detail = key === "parallelBrushIds" ? value.length : display.join(", ");
-    return [
-      {
-        key,
-        label: value === true ? labels[isEn.value ? 2 : 1] : `${labels[isEn.value ? 2 : 1]}: ${detail}`,
-        clear: () => store.clearFilter(key),
-      },
-    ];
-  }),
-);
 
 function downloadFile(content, filename, mime) {
   const blob = new Blob([content], { type: mime });
@@ -352,39 +325,4 @@ function exportFilteredBib() {
   }
 }
 
-.active-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  padding-top: 0.15rem;
-}
-
-.match-count {
-  font-size: var(--pal-fs-xs, 0.75rem);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--main-font-second-color);
-}
-
-.filter-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.14rem 0.55rem;
-  border-radius: 999px;
-  background: var(--main-color-bg);
-  color: var(--main-color);
-  font-size: var(--pal-fs-xs, 0.75rem);
-  font-weight: 600;
-  .chip-x {
-    border: none;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-    padding: 0;
-    font-size: 0.9rem;
-    line-height: 1;
-  }
-}
 </style>

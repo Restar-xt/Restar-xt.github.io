@@ -1,15 +1,15 @@
-<!-- E2 时代代际快照（并排对比表 + 变化率 + LaTeX / Markdown / CSV 导出） -->
+<!-- E2 阶段代际快照（并排对比表 + 变化率 + LaTeX / Markdown / CSV 导出） -->
 <template>
   <ChartFrame interaction="filter"
     code="E2"
-    :title="isEn ? 'Era Generational Snapshot' : '时代代际快照对比表'"
-    :subtitle="isEn ? 'Median & best optical metrics, dominant architectures & pain points per era' : '各时代主导流派、指标中位数/最优值、较上代变化率与核心痛点'"
+    :title="isEn ? 'Era Generational Snapshot' : '各阶段指标对比'"
+    :subtitle="isEn ? 'Median & best optical metrics, dominant architectures & pain points per era' : '各阶段主导结构类型、指标中位数/最优值、较上代变化率与关注问题'"
     :sample-count="filteredCorePapers.length"
     :can-export="false"
     :method-note="
       isEn
-        ? 'Every numeric cell displays sample size n. Era-over-era percentage change is computed only when both eras have n ≥ 3.'
-        : '每个统计格均标注样本量 n；当相邻两时代均有 n ≥ 3 时才计算代际变化率（↑↓ %），避免小样本误导。'
+        ? 'Every numeric cell displays sample size n. Era-over-era percentage change is computed only when both eras have n ≥ 5.'
+        : '每个统计格均标注样本量 n；当相邻两阶段均有 n ≥ 5 时才计算代际变化率（↑↓ %），避免小样本误导。'
     "
   >
     <template #controls>
@@ -39,7 +39,7 @@
             </td>
           </tr>
           <tr>
-            <td class="row-label">{{ isEn ? "Top Architectures" : "主导结构流派" }}</td>
+            <td class="row-label">{{ isEn ? "Top Architectures" : "主导结构类型" }}</td>
             <td v-for="s in snapshots" :key="s.era.id">
               <div v-for="a in s.topArchitectures" :key="a.id" class="cell-item" @click="store.toggleArrayFilter('architectures', a.id)">
                 {{ labelOf('architectures', a.id) }} <small>({{ a.share }}%)</small>
@@ -47,7 +47,7 @@
             </td>
           </tr>
           <tr>
-            <td class="row-label">{{ isEn ? "Top Pain Points" : "主要痛点驱动" }}</td>
+            <td class="row-label">{{ isEn ? "Top Pain Points" : "主要问题驱动" }}</td>
             <td v-for="s in snapshots" :key="s.era.id">
               <div v-for="p in s.topPainPoints" :key="p.id" class="cell-item" @click="store.toggleArrayFilter('painPoints', p.id)">
                 {{ labelOf('painPoints', p.id) }} <small>({{ p.count }})</small>
@@ -56,12 +56,12 @@
           </tr>
           <tr v-for="mk in metricKeys" :key="mk">
             <td class="row-label">{{ metricLabel(mk) }}</td>
-            <td v-for="s in snapshots" :key="s.era.id" :class="{ muted: s.metrics[mk].n < 3 }">
+            <td v-for="s in snapshots" :key="s.era.id" :class="{ muted: s.metrics[mk].n < 5 }">
               <template v-if="s.metrics[mk].n > 0">
                 <strong>{{ s.metrics[mk].median }}</strong>
                 <small> ({{ isEn ? "best" : "最优" }} {{ s.metrics[mk].best }}, n={{ s.metrics[mk].n }})</small>
-                <span v-if="s.metrics[mk].deltaPct != null" class="delta-badge">
-                  {{ s.metrics[mk].deltaPct > 0 ? "↑" : "↓" }}{{ Math.abs(s.metrics[mk].deltaPct) }}%
+                <span v-if="s.metrics[mk].deltaPct != null" :style="{ color: deltaColor(mk, s.metrics[mk].deltaPct) }" class="delta-badge">
+                  {{ s.metrics[mk].deltaPct > 0 ? "↑" : s.metrics[mk].deltaPct < 0 ? "↓" : "" }}{{ Math.abs(s.metrics[mk].deltaPct) }}%
                 </span>
               </template>
               <template v-else>—</template>
@@ -93,6 +93,12 @@ const store = usePalSurveyStore();
 const { filteredCorePapers, eras, vocab, filters } = storeToRefs(store);
 
 const metricKeys = ["fullFov", "blindZone", "fno", "compactness", "elementCount", "tempRange"];
+
+function deltaColor(metric, delta) {
+  const direction = vocab.value?.metrics?.[metric]?.better;
+  if (!delta || !["min", "max"].includes(direction)) return "inherit";
+  return (direction === "max") === (delta > 0) ? "#18835d" : "#bd4840";
+}
 
 const snapshots = computed(() =>
   computeEraSnapshots(filteredCorePapers.value, eras.value, vocab.value, filters.value.includeLowConfidence),

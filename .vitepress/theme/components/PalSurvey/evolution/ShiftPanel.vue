@@ -2,7 +2,7 @@
 <template>
   <ChartFrame interaction="none"
     code="E7"
-    :title="isEn ? 'Multi-Facet Share Shift Panel' : '多维变迁份额面板'"
+    :title="isEn ? 'Multi-Facet Share Shift Panel' : '分类占比变化（3 年窗口）'"
     :subtitle="isEn ? '3-year binned share or count evolution across 7 dimensions' : '按 3 年窗口聚合展示波段、应用、范式、工艺、地域与材料份额变迁'"
     :sample-count="filteredCorePapers.length"
     :method-note="

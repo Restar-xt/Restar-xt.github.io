@@ -2,13 +2,13 @@
 <template>
   <ChartFrame interaction="filter"
     code="E4"
-    :title="isEn ? 'Architecture Phylogeny' : '光学结构流派谱系图'"
-    :subtitle="isEn ? 'Node size = paper count; horizontal position = first appearance year' : '横轴为首现年份，节点大小为文献数，连线为跨流派演进关系'"
+    :title="isEn ? 'Architecture Phylogeny' : '结构类型演化关系'"
+    :subtitle="isEn ? 'Node size = paper count; horizontal position = first appearance year' : '横轴为首现年份，节点大小为文献数，连线为跨结构类型演进关系'"
     :sample-count="filteredCorePapers.length"
     :method-note="
       isEn
         ? 'Aggregates cross-architecture extends relations into a directed phylogeny ordered by each architecture first-appearance year.'
-        : '聚合跨结构流派的 extends 演进关系，按各流派首现年份排列；点击节点筛选该结构流派。'
+        : '聚合跨结构类型的 extends 演进关系，按各结构类型首现年份排列；点击节点筛选该结构类型。'
     "
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"

@@ -2,18 +2,19 @@
 <template>
   <ChartFrame :interaction="view === 'parallel' ? 'brush' : 'none'"
     code="B5"
-    :title="isEn ? 'Parameter Correlation Matrix & Parallel Coordinates' : '光学参数相关性矩阵与多维平行坐标'"
-    :subtitle="(isEn ? `Filtered: ${filteredPapers.length} papers · ` : `当前筛选 ${filteredPapers.length} 篇 · `) + (view === 'corr' ? (isEn ? 'Spearman rank correlation (n < 10 dimmed)' : 'Spearman 秩相关矩阵（成对删除缺失值，n < 10 灰显）') : (isEn ? 'Drag on any axis to brush-filter papers' : '在任意竖轴上拖动框选可实时联动筛选全页文献'))"
+    :title="isEn ? 'Parameter Correlation Matrix & Parallel Coordinates' : '光学参数相关性与平行坐标'"
+    :subtitle="(isEn ? `Filtered: ${filteredPapers.length} papers · ` : `当前筛选 ${filteredPapers.length} 篇 · `) + (view === 'corr' ? (isEn ? 'Spearman rank correlation (n < 15 dimmed)' : 'Spearman 秩相关矩阵（成对删除缺失值，n < 15 灰显）') : (isEn ? 'Drag on any axis to brush-filter papers' : '在任意竖轴上拖动框选可实时联动筛选全页文献'))"
     :sample-count="filteredPapers.length"
     :method-note="
       isEn
-        ? 'Spearman correlation handles monotonic non-linear optical trade-offs with pairwise deletion; cells with n < 10 are dimmed. Parallel coordinates let you brush multiple dimensions simultaneously.'
-        : '采用 Spearman 秩相关系数量化光学参数物理制约关系（成对删除缺失值，样本量 n < 10 不着色）；平行坐标支持多轴联合框选并写入全局筛选状态。'
+        ? 'Spearman correlation handles monotonic non-linear optical trade-offs with pairwise deletion; cells with n < 15 are dimmed. Parallel coordinates let you brush multiple dimensions simultaneously.'
+        : '采用 Spearman 秩相关系数量化光学参数物理制约关系（成对删除缺失值，样本量 n < 15 不着色）；平行坐标支持多轴联合框选并写入全局筛选状态。'
     "
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"
   >
     <template #controls>
+      <small>{{ isEn ? "Single-band designs" : "单波段设计" }} · {{ (filters.spectrum[0] || "vis").toUpperCase() }}</small>
       <button type="button" class="mini-btn" :class="{ active: view === 'corr' }" @click="view = 'corr'">
         {{ isEn ? "Spearman Matrix" : "相关性矩阵" }}
       </button>
@@ -28,6 +29,7 @@
 </template>
 
 <script setup>
+import { designsInBand } from "@/tools-core/literature/schema.mjs";
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
 import { usePalSurveyStore } from "@/store/palSurvey.mjs";
@@ -44,14 +46,14 @@ watch(() => filters.value.parallelBrushIds, (next, prev) => { if (next === null 
 const chartRef = ref(null);
 const view = ref("corr");
 
-const corrMetrics = ["year", "fullFov", "fno", "blindZone", "efl", "ttl", "elementCount", "distortion"];
+const corrMetrics = ["verticalFov", "fno", "blindZone", "compactness", "distortion"];
 const mLabel = (m) => {
   if (m === "year") return isEn.value ? "Year" : "年份";
   return vocab.value?.metrics?.[m] ? tr(vocab.value.metrics[m].label) : m;
 };
 
 const spearmanMat = computed(() =>
-  computeSpearmanMatrix(filteredPapers.value, corrMetrics, filters.value.includeLowConfidence),
+  computeSpearmanMatrix(designsInBand(filteredPapers.value, filters.value.spectrum[0]), corrMetrics, filters.value.includeLowConfidence),
 );
 
 const parallelRows = computed(previous => {
@@ -67,7 +69,7 @@ const option = computed(() => {
   if (view.value === "corr") {
     const labels = corrMetrics.map(mLabel);
     const data = spearmanMat.value.cells.map((c) => ({
-      value: [c.x, c.y, c.reliable && c.r != null ? c.r : null],
+      value: [c.x, c.y, c.r ?? 0],
       rawR: c.r,
       n: c.n,
       reliable: c.reliable,
@@ -78,7 +80,7 @@ const option = computed(() => {
       tooltip: {
         formatter: (p) => {
           const d = p.data;
-          return `${labels[d.value[0]]} × ${labels[d.value[1]]}<br/>r = <b>${d.rawR ?? "—"}</b> (n = ${d.n})${!d.reliable ? "<br/><i>n < 10 (low reliability)</i>" : ""}`;
+          return `${labels[d.value[0]]} × ${labels[d.value[1]]}<br/>r = <b>${d.rawR ?? "—"}</b> (n = ${d.n})${!d.reliable ? "<br/><i>n < 15 (low reliability)</i>" : ""}`;
         },
       },
       grid: { top: 20, left: 86, right: 64, bottom: 72 },

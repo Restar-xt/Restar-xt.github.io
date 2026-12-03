@@ -53,7 +53,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(row, ri) in tableData.rows.slice(0, 60)" :key="ri">
+            <tr v-for="(row, ri) in tableData.rows" :key="ri">
               <td v-for="(cell, ci) in row" :key="ci">{{ cell ?? "—" }}</td>
             </tr>
           </tbody>
@@ -90,7 +90,7 @@ const props = defineProps({
 
 const emit = defineEmits(["export-svg", "export-png"]);
 
-const hints = { filter: ["点击分类筛选全页", "Click a category to filter"], drawer: ["点击数据点查看详情 / 加入对比", "Click a point for details or compare"], mixed: ["点击阶段筛选，点击论文查看详情 / 加入对比", "Click an era to filter or a paper for details"], brush: ["拖动轴框选筛选", "Brush an axis to filter"] };
+const hints = { filter: ["点击可筛选", "Click a category to filter"], drawer: ["点击数据点查看详情 / 加入对比", "Click a point for details or compare"], mixed: ["点击阶段筛选，点击论文查看详情 / 加入对比", "Click an era to filter or a paper for details"], brush: ["拖动轴框选筛选", "Brush an axis to filter"] };
 const { t, isEn } = useI18n();
 const palStore = usePalSurveyStore();
 const { academicWhite, meta } = storeToRefs(palStore);

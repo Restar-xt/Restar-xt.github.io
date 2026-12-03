@@ -1,14 +1,14 @@
-<!-- C4 技术继承有向脉络图 (Technology Lineage DAG) -->
+<!-- C4 文献继承关系图 (Technology Lineage DAG) -->
 <template>
   <ChartFrame interaction="drawer"
     code="C4"
-    :title="isEn ? 'Technology Lineage DAG' : '技术继承有向脉络图'"
-    :subtitle="isEn ? 'Directed paper-to-paper extends / solves relations along publication years' : '按发表年份排列的文献间 extends / solves 继承关系有向图'"
+    :title="isEn ? 'Technology Lineage DAG' : '文献继承关系图'"
+    :subtitle="isEn ? 'Directed paper-to-paper extends / solves relations along publication years' : '按发表年份排列的文献间继承 / 解决关系有向图'"
     :sample-count="graphData.nodes.length"
     :method-note="
       isEn
         ? 'Displays explicit extends/solves lineage links among filtered papers. Click any node to open its deep knowledge drawer.'
-        : '基于论文间显式继承关系（extends / solves）绘制有向脉络图；悬停连线查看演进说明，点击节点打开右侧精读抽屉。'
+        : '基于论文间显式继承关系（继承 / 解决）绘制有向脉络图；悬停连线查看演进说明，点击节点打开右侧文献详情。'
     "
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"
@@ -21,7 +21,7 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { paperTitle, usePalSurveyStore } from "@/store/palSurvey.mjs";
 
 const { isEn } = useI18n();
 const store = usePalSurveyStore();
@@ -63,6 +63,7 @@ const option = computed(() => {
     series: [
       {
         type: "graph",
+        labelLayout: { hideOverlap: true },
         layout: "none",
         roam: true,
         edgeSymbol: ["none", "arrow"],
@@ -72,17 +73,18 @@ const option = computed(() => {
           id: p.id,
           name: `${p.authors?.[0]?.name || ""} (${p.year})`,
           x: ((p.year - minY) / (maxY - minY)) * 740 + 30,
-          y: (idx % 6) * 58 + 30,
+          y: nodes.slice(0, idx).filter(n => n.year === p.year).length * 58 + 30,
           symbolSize: p.isOwnWork ? 18 : 12,
           itemStyle: { color: p.isOwnWork ? "#eab308" : archColor(p.architecture) },
+          label: { show: p.isOwnWork || links.filter(l => l.target === p.id).length >= 3 },
           paperId: p.id,
-          title: p.title,
+          title: paperTitle(p, isEn.value, store.vocab),
           year: p.year,
         })),
         links: links.map((l) => ({
           source: l.source,
           target: l.target,
-          relType: l.type,
+          relType: isEn.value ? l.type : l.type === "solves" ? "解决" : "继承",
           note: l.note,
           lineStyle: {
             color: l.type === "solves" ? "#1b9e77" : "#94a3b8",

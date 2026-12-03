@@ -1,4 +1,4 @@
-<!-- D3 右侧深度知识抽屉（完整参数与出处、痛点/创新/局限、上下游关联文献、BibTeX） -->
+<!-- D3 右侧深度知识抽屉（完整参数与出处、问题/创新/局限、上下游关联文献、BibTeX） -->
 <template>
   <Teleport to="body">
     <dialog ref="dialog" v-if="drawerPaper" :aria-label="isEn ? 'Paper details' : '论文详情'" @cancel.prevent="store.closeDrawer()" class="drawer-backdrop" @click.self="store.closeDrawer()">
@@ -13,7 +13,8 @@
         </header>
 
         <div class="drawer-body">
-          <h2 class="drawer-title">{{ drawerPaper.title }}</h2>
+          <h2 class="drawer-title" :title="drawerPaper.title">{{ paperTitle(drawerPaper, isEn, store.vocab) }}</h2>
+          <small>{{ isReviewed(drawerPaper) ? (isEn ? "Human reviewed" : "已人工核对") : (isEn ? "AI draft · pending review" : "AI 草稿 · 待人工核对") }}</small>
           <p class="drawer-authors">
             {{ (drawerPaper.authors || []).map((a) => a.name).join(", ") }}
           </p>
@@ -37,11 +38,12 @@
             <button type="button" class="act-btn" @click="copyBib">BibTeX</button>
           </div>
 
+          <p v-if="drawerPaper.designGroupingStatus === 'provisional'">{{ isEn ? "Provisional design grouping for optical statistics" : "光学统计暂按同一设计归组，归属待复核" }} · {{ drawerPaper.designId }}</p>
           <!-- Structured Summary -->
-          <section class="drawer-sec">
+          <section v-if="tr(drawerDetail?.summary?.innovation)" class="drawer-sec">
             <h4>{{ isEn ? "Structured Synthesis" : "结构化精读" }}</h4>
             <div class="kv-box">
-              <div><strong>{{ isEn ? "Problem:" : "核心痛点：" }}</strong> {{ tr(drawerDetail?.summary?.problem || drawerPaper.digest) }}</div>
+              <div><strong>{{ isEn ? "Problem:" : "关注问题：" }}</strong> {{ tr(drawerDetail?.summary?.problem || drawerPaper.digest) }}</div>
               <div><strong>{{ isEn ? "Innovation:" : "核心创新：" }}</strong> {{ tr(drawerDetail?.summary?.innovation || drawerPaper.innovation) }}</div>
               <div v-if="tr(drawerDetail?.summary?.limitation)">
                 <strong>{{ isEn ? "Limitation:" : "局限性：" }}</strong> {{ tr(drawerDetail.summary.limitation) }}
@@ -53,8 +55,8 @@
           </section>
 
           <!-- Original Abstract (Dev preview only per §11 Q2) -->
-          <section v-if="isDev && drawerDetail?.abstract" class="drawer-sec">
-            <h4>{{ isEn ? "Original Abstract (Local Preview)" : "原文摘要（仅本地预览）" }}</h4>
+          <section v-if="drawerDetail?.abstract" class="drawer-sec">
+            <h4>{{ isEn ? "Original Abstract" : "原文摘要" }}</h4>
             <p class="abs-text">{{ drawerDetail.abstract }}</p>
           </section>
 
@@ -91,7 +93,7 @@
                 @click="store.openDrawer(item.paper.id)"
               >
                 <span class="rel-tag">{{ item.badge }} · {{ item.paper.year }}</span>
-                <span class="rel-title">{{ item.paper.title }}</span>
+                <span class="rel-title">{{ paperTitle(item.paper, isEn, store.vocab) }}</span>
               </button>
             </div>
           </section>
@@ -104,13 +106,13 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { isReviewed, paperTitle, usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { paperToBibtex } from "@/tools-core/literature/export.mjs";
 
 const { t, tr, isEn } = useI18n();
 const store = usePalSurveyStore();
 const { drawerPaper, drawerDetail, selectedIds, papers, vocab } = storeToRefs(store);
-const isDev = import.meta.env.DEV;
+
 
 const specRows = computed(() => {
   const sp = drawerPaper.value?.specs || {};
@@ -122,12 +124,29 @@ const specRows = computed(() => {
     const src = m ? `${m.src} (${m.method}, ${m.confidence})` : "derived";
     rows.push({ key, label, value: m?.operator ? m.operator + " " + value : value, src, note: (key === "theta" ? m : meta[key])?.note });
   };
+  add("wavebandNm", isEn.value ? "Design band" : "设计波段", sp.wavebandNm?.join("–") && sp.wavebandNm.join("–") + " nm");
+  add("blindRingWidth", isEn.value ? "Blind ring width" : "盲环宽度", sp.blindRingWidth != null ? sp.blindRingWidth + "°" : null);
   add("theta", "θmin – θmax", sp.thetaMin != null && sp.thetaMax != null ? `${sp.thetaMin}° – ${sp.thetaMax}°` : null, "thetaMax");
   add("azimuthFov", isEn.value ? "Azimuth span" : "水平视场跨度", sp.azimuthFov != null ? `${sp.azimuthFov}°` : null);
   add("verticalFov", isEn.value ? "Vertical span" : "垂直视场跨度", sp.verticalFov != null ? `${sp.verticalFov}°` : null, meta.verticalFov ? "verticalFov" : "thetaMax");
   add("frontChannel", isEn.value ? "Forward channel" : "前视通道", sp.frontChannel ? `0° – ${sp.frontChannel.thetaMax}°` : null);
   add("fullFov", "Full FOV", sp.fullFov != null ? `${sp.fullFov}°` : null, meta.fullFov ? "fullFov" : "thetaMax");
   add("blindZone", isEn.value ? "Blind Zone" : "中心盲区", sp.blindZone != null ? `${sp.blindZone}°` : null, "thetaMin");
+  const optionalSpecs = [
+    ["pixelPitchUm", "像元尺寸", "Pixel pitch", "µm"],
+    ["sensorWidthMm", "传感器宽度", "Sensor width", "mm"],
+    ["sensorHeightMm", "传感器高度", "Sensor height", "mm"],
+    ["angularResolutionPxPerDeg", "角分辨率", "Angular resolution", "px/°"],
+    ["annularAreaUtilizationPct", "环带像面利用率", "Sensor area utilization", "%"],
+    ["asphericSurfaceCount", "非球面数", "Aspheric surfaces", ""],
+    ["freeformSurfaceCount", "自由曲面数", "Freeform surfaces", ""],
+    ["mtfAtNyquist", "奈奎斯特频率处全视场 MTF", "Full-field MTF at Nyquist", ""],
+    ["toleranceMtfLossP90", "公差分析 MTF 损失第 90 百分位", "90th percentile tolerance MTF loss", ""],
+    ["thermalMtfRetentionPct", "工作温区 MTF 保持率", "Operating-range MTF retention", "%"],
+  ];
+  for (const [key, zh, en, unit] of optionalSpecs) {
+    if (Number.isFinite(sp[key])) add(key, isEn.value ? en : zh, `${sp[key]} ${unit}`.trim());
+  }
   add("fno", "F/#", sp.fno != null ? `F/${sp.fno}` : null);
   add("efl", "EFL", sp.efl != null ? `${sp.efl} mm` : null);
   add("eflRange", isEn.value ? "EFL range" : "变焦焦距范围", sp.eflRange ? sp.eflRange.join(" – ") + " mm" : null);

@@ -2,7 +2,7 @@
 <template>
   <ChartFrame interaction="drawer"
     code="E8"
-    :title="isEn ? 'Knowledge Main Path Analysis (SPC)' : '主发展路径分析（SPC 遍历权重）'"
+    :title="isEn ? 'Knowledge Main Path Analysis (SPC)' : '引用主路径（SPC）'"
     :subtitle="isEn ? 'Global knowledge backbone extracted from internal PDF citations' : '基于库内 PDF 参考文献互引 DAG 计算 SPC 权重并提取主干路径'"
     :sample-count="filteredCorePapers.length"
     :table-data="tableData"
@@ -25,7 +25,7 @@
           @click="store.openDrawer(pid)"
         >
           <span class="mp-step">#{{ idx + 1 }} · {{ paperMap.get(pid)?.year }}</span>
-          <span class="mp-title">{{ paperMap.get(pid)?.title }}</span>
+          <span class="mp-title">{{ paperTitle(paperMap.get(pid), isEn, store.vocab) }}</span>
         </button>
       </div>
       <EChartBox ref="chartRef" :option="option" height="320px" @chart-click="onClick" />
@@ -44,7 +44,7 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { paperTitle, usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { computeMainPathSpc } from "@/tools-core/literature/evolution.mjs";
 
 const { isEn } = useI18n();
@@ -80,12 +80,13 @@ const option = computed(() => {
   const data = nodesList.map((p, idx) => ({
     id: p.id,
     name: `${p.authors?.[0]?.name || ""} (${p.year})`,
-    x: ((p.year - minY) / (maxY - minY)) * 720 + 40,
+    x: mpSet.has(p.id) ? spcResult.value.mainPath.indexOf(p.id) * 55 : ((p.year - minY) / (maxY - minY)) * 720 + 40,
+    label: { show: mpSet.has(p.id), formatter: String(p.year) },
     y: mpSet.has(p.id) ? 140 : 40 + (idx % 4) * 65,
     symbolSize: mpSet.has(p.id) ? 22 : 11,
     itemStyle: { color: mpSet.has(p.id) ? "#ef4444" : "#1f5f9e" },
     paperId: p.id,
-    title: p.title,
+    title: paperTitle(p, isEn.value, store.vocab),
   }));
 
   const links = topEdges.map((e) => {
@@ -113,6 +114,7 @@ const option = computed(() => {
     series: [
       {
         type: "graph",
+        labelLayout: { hideOverlap: true },
         layout: "none",
         roam: true,
         edgeSymbol: ["none", "arrow"],

@@ -117,6 +117,7 @@ function buildThemedOption(raw) {
       ...(raw.tooltip || {}),
     },
     ...raw,
+    ...(Array.isArray(raw.series) ? { series: raw.series.map(series => ({ labelLayout: { hideOverlap: true }, ...series })) } : {}),
     // Keep axis label colors readable
     ...(raw.xAxis
       ? {

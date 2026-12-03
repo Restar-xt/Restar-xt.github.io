@@ -14,6 +14,7 @@
 </template>
 
 <script setup>
+import { pairedRoutes } from "@/assets/pairedRoutes.mjs";
 import { mainStore } from "@/store";
 import { useI18n } from "@/i18n";
 
@@ -23,31 +24,10 @@ const { frontmatter } = useData();
 const store = mainStore();
 const { t, isEn } = useI18n();
 
-// 英文(/) ⇄ 中文(/zh/) 精确映射表
-const enToZhMap = {
-  "/": "/zh/",
-  "/index": "/zh/",
-  "/publications": "/zh/publications",
-  "/reading-notes": "/zh/reading-notes",
-  "/tools": "/zh/tools",
-  "/tools/patent-to-zmx": "/zh/tools/patent-to-zmx",
-  "/blog": "/zh/blog",
-  "/blog/": "/zh/blog",
-  "/pages/about": "/zh/about",
-};
-
-const zhToEnMap = {
-  "/zh": "/",
-  "/zh/": "/",
-  "/zh/index": "/",
-  "/zh/publications": "/publications",
-  "/zh/reading-notes": "/reading-notes",
-  "/zh/tools": "/tools",
-  "/zh/tools/patent-to-zmx": "/tools/patent-to-zmx",
-  "/zh/blog": "/blog",
-  "/zh/blog/": "/blog",
-  "/zh/about": "/pages/about",
-};
+const enToZhMap = Object.fromEntries(pairedRoutes.map(p => [p.enPath, p.zhPath]));
+const zhToEnMap = Object.fromEntries(pairedRoutes.map(p => [p.zhPath, p.enPath]));
+Object.assign(enToZhMap, { "/index": "/zh/" });
+Object.assign(zhToEnMap, { "/zh": "/", "/zh/index": "/" });
 
 const normalizePath = (p) => {
   const clean = decodeURIComponent(p || "/").replace(/\.html$/, "");
@@ -74,25 +54,11 @@ const switchLanguage = () => {
     return;
   }
 
-  if (targetLang === "zh-CN") {
-    const mapped = enToZhMap[current] || enToZhMap[current + "/"];
-    if (mapped) {
-      router.go(mapped);
-    } else if (current.startsWith("/blog/page/")) {
-      router.go(`/zh${current}`);
-    } else {
-      router.go("/zh/");
-    }
-  } else {
-    const mapped = zhToEnMap[current] || zhToEnMap[current + "/"];
-    if (mapped) {
-      router.go(mapped);
-    } else if (current.startsWith("/zh/")) {
-      router.go(current.replace(/^\/zh/, "") || "/");
-    } else {
-      router.go("/");
-    }
-  }
+  const suffix = window.location.search + window.location.hash;
+  const mapped = targetLang === "zh-CN"
+    ? enToZhMap[current] || `/zh${current}`
+    : zhToEnMap[current] || current.replace(/^\/zh(?=\/|$)/, "") || "/";
+  router.go(mapped + suffix);
 };
 </script>
 

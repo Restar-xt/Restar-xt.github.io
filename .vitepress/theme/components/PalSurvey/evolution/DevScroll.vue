@@ -1,15 +1,15 @@
-<!-- E1 发展长卷时间轴（按时代分段、首现事件锚点、代表作卡片、移动端纵向降级） -->
+<!-- E1 发展长卷时间轴（按阶段分段、首现事件锚点、代表作卡片、移动端纵向降级） -->
 <template>
   <ChartFrame interaction="mixed"
     code="E1"
-    :title="isEn ? 'PAL Development Scroll Timeline' : '全景环带发展长卷时间轴'"
-    :subtitle="isEn ? 'Click an era to filter, or click any milestone/paper to inspect' : '点击时代段全页筛选，点击首现事件或代表作打开精读抽屉'"
+    :title="isEn ? 'PAL Development Scroll Timeline' : 'PAL 发展时间线'"
+    :subtitle="isEn ? 'Click an era to filter, or click any milestone/paper to inspect' : '点击阶段可筛选；点击事件或论文查看文献详情'"
     :sample-count="filteredCorePapers.length"
     :can-export="false"
     :method-note="
       isEn
         ? 'Horizontal era-segmented timeline combining curated eras (meta.eras), auto-computed First Appearance events (architectures, threads, record thresholds), and representative landmark papers.'
-        : '基于时代分期（meta.eras）自动叠加结构流派、技术脉络与光学纪录阈值的首现事件，以及各阶段代表作。移动端自动转为纵向时间线。'
+        : '基于阶段分期（meta.eras）自动叠加结构类型、技术脉络与光学纪录阈值的首现事件，以及各阶段代表作。移动端自动转为纵向时间线。'
     "
   >
     <div v-if="eraBlocks.length" class="dev-scroll-track">
@@ -30,7 +30,7 @@
 
         <!-- First Appearance Anchors -->
         <div v-if="block.events.length" class="era-events">
-          <div class="sub-heading">{{ isEn ? "First Appearances & Records" : "首现与里程碑事件" }}</div>
+          <div class="sub-heading">{{ isEn ? "First Appearances & Records" : "首次出现" }}</div>
           <button
             v-for="ev in block.events.slice(0, 6)"
             :key="`${ev.kind}-${ev.key}`"
@@ -56,11 +56,11 @@
           >
             <div class="rep-top">
               <span class="rep-year">{{ p.year }}</span>
-              <span v-if="p.isOwnWork" class="own-tag">★ Own</span>
+              <span v-if="p.isOwnWork" class="own-tag">★ {{ isEn ? "Own" : "本人" }}</span>
               <span class="rep-venue">{{ p.venueNorm || p.venue }}</span>
             </div>
-            <div class="rep-title">{{ p.title }}</div>
-            <div class="rep-innov">{{ tr(p.innovation) }}</div>
+            <div class="rep-title" :title="p.title">{{ paperTitle(p, isEn, store.vocab) }}</div>
+            <div class="rep-innov">{{ tr(p.innovation) || tr(p.digest) }}</div>
           </button>
         </div>
       </article>
@@ -72,7 +72,7 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { paperTitle, isReviewedDesign, usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { computeFirstAppearances } from "@/tools-core/literature/evolution.mjs";
 
 const { tr, isEn } = useI18n();
@@ -80,7 +80,7 @@ const store = usePalSurveyStore();
 const { filteredCorePapers, eras, vocab, filters, papers } = storeToRefs(store);
 
 const allEvents = computed(() =>
-  computeFirstAppearances(filteredCorePapers.value, vocab.value, store.meta?.recordThresholds),
+  computeFirstAppearances(filteredCorePapers.value.filter(isReviewedDesign), vocab.value, store.meta?.recordThresholds),
 );
 
 const paperById = computed(() => new Map(papers.value.map((p) => [p.id, p])));
@@ -91,7 +91,7 @@ const eraBlocks = computed(() =>
     const events = allEvents.value.filter((e) => e.year >= era.start && e.year <= era.end);
     const reps = (era.representativePapers || [])
       .map((id) => paperById.value.get(id))
-      .filter((p) => p && (filters.value.timeReplayYear == null || p.year <= filters.value.timeReplayYear));
+      .filter((p) => p && (filters.value.timeReplayYear == null || p.year <= filters.value.timeReplayYear)).sort((a, b) => a.year - b.year);
     return { era, count: inEra.length, events, reps };
   }),
 );

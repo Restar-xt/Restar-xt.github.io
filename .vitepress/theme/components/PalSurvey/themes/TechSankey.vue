@@ -2,8 +2,8 @@
 <template>
   <ChartFrame interaction="filter"
     code="C1"
-    :title="isEn ? '4-Stage Technology Route Sankey' : '四维技术路线演化桑基图'"
-    :subtitle="isEn ? 'Era → Architecture → Tech Thread → Application (equal weight per paper)' : '时代 → 结构流派 → 核心技术脉络 → 应用场景（点击节点联动筛选）'"
+    :title="isEn ? '4-Stage Technology Route Sankey' : '阶段 → 结构类型 → 技术脉络 → 应用场景 桑基图'"
+    :subtitle="isEn ? 'Era → Architecture → Tech Thread → Application (equal weight per paper)' : '阶段 → 结构类型 → 技术脉络 → 应用场景（每篇文献总权重为 1；点击节点可筛选）'"
     :sample-count="filteredCorePapers.length"
     :method-note="
       isEn
@@ -13,7 +13,7 @@
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"
   >
-    <EChartBox v-if="option" ref="chartRef" :option="option" height="440px" @chart-click="onClick" />
+    <EChartBox v-if="option" ref="chartRef" :option="option" height="590px" @chart-click="onClick" />
     <EmptyState v-else />
   </ChartFrame>
 </template>
@@ -52,19 +52,21 @@ const option = computed(() => {
           ? `${nodeMeta(p.data.source).label} → ${nodeMeta(p.data.target).label}: <b>${p.data.value}</b>`
           : `${nodeMeta(p.name).label}: <b>${Math.round((p.value || 0) * 10) / 10}</b>`,
     },
+    media: [{ query: { maxWidth: 440 }, option: { series: [{ right: 16, label: { show: false } }] } }],
     series: [
       {
         type: "sankey",
+        labelLayout: { hideOverlap: true },
         left: 14,
-        right: 110,
+        right: 130,
         top: 12,
         bottom: 12,
-        nodeGap: 9,
+        nodeGap: 12,
         emphasis: { focus: "adjacency" },
         lineStyle: { color: "gradient", curveness: 0.45, opacity: 0.42 },
         data: sankey.value.nodes.map((id) => {
           const m = nodeMeta(id);
-          return { name: id, itemStyle: { color: m.color }, label: { formatter: m.label, fontSize: 11 } };
+          return { name: id, itemStyle: { color: m.color }, label: { formatter: m.label, fontSize: 10 } };
         }),
         links: sankey.value.links,
       },

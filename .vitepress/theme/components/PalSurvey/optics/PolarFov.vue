@@ -2,7 +2,7 @@
 <template>
   <ChartFrame interaction="drawer"
     code="B4"
-    :title="isEn ? 'PAL Polar Annular FOV Coverage & Blind Zone' : 'PAL 极坐标环带视场覆盖与盲区对比图'"
+    :title="isEn ? 'PAL Polar Annular FOV Coverage & Blind Zone' : '环带视场范围与中心盲区（极坐标）'"
     :subtitle="subtitle"
     :sample-count="polar.tracks.length"
     :table-data="tableData"
@@ -15,6 +15,12 @@
     @export-png="(fn) => chartRef?.exportPng(fn)"
   >
     <EChartBox v-if="polar.tracks.length" ref="chartRef" :option="option" height="420px" @chart-click="onClick" />
+    <ul v-if="polar.tracks.length" class="track-key">
+      <li v-for="(track, i) in polar.tracks" :key="track.paperId">
+        <span :style="{ color: track.isOwnWork ? '#eab308' : palette[i % palette.length] }">●</span>
+        {{ track.label }} · {{ track.coverage.map(([lo, hi]) => lo + '°–' + hi + '°').join(' / ') }}
+      </li>
+    </ul>
     <p v-else>{{ isEn ? "No papers in this source report both field angles." : "此范围内没有同时报告 θmin 和 θmax 的文献。" }}</p>
   </ChartFrame>
 </template>
@@ -59,7 +65,8 @@ const option = computed(() => {
       formatter: (p) => {
         const t = tracks[p.dataIndex];
         if (!t) return "";
-        return `<b>${t.label}</b><br/>${t.title}<br/>Annular: ${t.thetaMin}°–${t.thetaMax}° · ${t.thetaMin === 0 ? (isEn.value ? "No blind zone" : "无盲区") : `Blind Zone: ${t.blindZone}°`}${t.frontThetaMax ? `<br/>Front channel: 0°–${t.frontThetaMax}°` : ""}`;
+        return `<b>${t.label}</b><br/>${t.azimuthFov ?? "?"}° × (${t.thetaMin}°–${t.thetaMax}°)<br/>${isEn.value ? "Central blind zone" : "中心盲区"}: ${t.blindZone}°`;
+
       },
     },
     polar: { radius: ["16%", "70%"] },
@@ -103,11 +110,11 @@ const option = computed(() => {
           const color = t.isOwnWork ? "#eab308" : palette.value[idx % palette.value.length];
           const fill = { fill: color, opacity: 0.8 };
           const children = [sector(t.thetaMin, t.thetaMax, fill), sector(-t.thetaMax, -t.thetaMin, fill)];
-          if (t.thetaMin > 0) children.push(sector(-t.thetaMin, t.thetaMin, {
+          if (t.blindZone > 0) children.push(sector(-t.blindZone / 2, t.blindZone / 2, {
             fill: "rgba(148,163,184,.12)", stroke: "#94a3b8", lineDash: [2, 2],
           }));
           if (t.frontThetaMax) children.push(sector(-t.frontThetaMax, t.frontThetaMax, {
-            fill: color, opacity: 0.35, stroke: color, lineDash: [3, 2],
+            fill: "#34b6b0", opacity: 0.65, stroke: "#168480", lineDash: [3, 2],
           }));
           return { type: "group", children };
         },
@@ -128,3 +135,5 @@ function onClick(params) {
   if (t?.paperId) store.openDrawer(t.paperId);
 }
 </script>
+
+<style scoped>.track-key { display: flex; flex-wrap: wrap; gap: .3rem 1rem; list-style: none; padding: 0; font-size: .8rem; }</style>

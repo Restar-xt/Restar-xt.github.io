@@ -1,6 +1,6 @@
 <template>
   <ChartFrame code="B1" interaction="drawer"
-    :title="isEn ? 'Compare optical metrics' : '对比篮光学指标散点'"
+    :title="isEn ? 'Compare optical metrics' : '所选文献光学指标散点图'"
     :subtitle="subtitle"
     :sample-count="plottedCount" :table-data="tableData"
     @export-svg="fn => chartRef?.exportSvg(fn)" @export-png="fn => chartRef?.exportPng(fn)">
@@ -16,6 +16,7 @@
       </label>
       <label><input v-model="background" type="checkbox" /> {{ isEn ? "Background" : "背景" }}</label>
     </template>
+    <div class="band-key"><span v-for="band in store.vocab.spectrum" :key="band.id" :style="{ color: band.color }">● {{ tr(band.label) }} </span></div>
     <div class="scatter-wrap">
       <EChartBox ref="chartRef" :option="option" height="360px" @chart-click="p => p?.data?.id && store.openDrawer(p.data.id)" />
       <p v-if="!store.selectedIds.length && previewActive" class="guide preview-tip">
@@ -54,6 +55,7 @@ function metricName(key) {
 function point(paper) {
   return {
     id: paper.id, name: paperLabel(paper),
+    itemStyle: { color: store.vocab?.spectrum.find(b => b.id === (paper.spectrum?.length === 1 ? paper.spectrum[0] : "multi"))?.color },
     value: [axes.x, axes.y].map(m => getMetricValue(paper, m, store.filters.includeLowConfidence)),
   };
 }
@@ -71,10 +73,10 @@ const subtitle = computed(() => {
 });
 const selected = computed(() => activePapers.value.map(p => ({
   ...point(p), symbol: p.isOwnWork ? "path://M0,-10 L2.4,-3.2 L9.5,-3.1 L3.8,1.2 L5.9,8.1 L0,4 L-5.9,8.1 L-3.8,1.2 L-9.5,-3.1 L-2.4,-3.2 Z" : "circle",
-  itemStyle: {color: store.vocab?.architectures.find(a => a.id === p.architecture)?.color},
+
 })));
 const complete = p => p.value.every(Number.isFinite);
-const reference = computed(() => background.value ? store.filteredPapers.filter(p => !store.selectedIds.includes(p.id)).map(point).filter(complete) : []);
+const reference = computed(() => background.value ? store.filteredPapers.filter(p => !activePapers.value.some(selected => selected.id === p.id)).map(point).filter(complete) : []);
 const plotted = computed(() => selected.value.filter(complete));
 const plottedCount = computed(() => reference.value.length + plotted.value.length);
 const missing = computed(() => [...new Set([axes.x, axes.y])].map(metric => ({
@@ -98,7 +100,7 @@ const option = computed(() => ({
 
 <style lang="scss" scoped>
 .scatter-wrap { position: relative; }
-.guide { position: absolute; top: 45%; left: 0; right: 0; text-align: center; pointer-events: none; }
+.guide { margin: .4rem 0; text-align: center; pointer-events: none; }
 .mini-select,
 .mini-btn {
   height: 28px;
