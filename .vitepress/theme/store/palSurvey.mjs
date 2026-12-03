@@ -6,6 +6,7 @@ import { defineStore } from "pinia";
 import { withBase } from "vitepress";
 import {
   createDefaultFilterState,
+  resolveSurveyTabs,
   filterPapers,
   hasActiveFilters,
 } from "@/tools-core/literature/filters.mjs";
@@ -19,7 +20,7 @@ export function paperTitle(paper, isEn, vocab) {
   if (!paper) return "";
   if (isEn || paper.titleZh) return isEn ? paper.title : paper.titleZh;
   if (/[\u3400-\u9fff]/u.test(paper.title)) return paper.title;
-  const arch = vocab?.architectures?.find(item => item.id === paper.architecture);
+  const arch = vocab?.architectures?.find((item) => item.id === paper.architecture);
   return [paperLabel(paper), arch?.label?.zh].filter(Boolean).join(" · ");
 }
 
@@ -28,7 +29,7 @@ export function isReviewed(paper) {
 }
 
 export function isReviewedDesign(paper) {
-  return isReviewed(paper) && paper.paperType !== "review";
+  return isReviewed(paper) && paper.paperType !== "review" && paper.venueType !== "book";
 }
 
 export const MAX_SELECTED = 8;
@@ -39,12 +40,14 @@ export const filterFields = {
   timeReplayYear: ["replay", "回放年份", "Replay year"],
   athermalMethods: ["athermal", "无热化方法", "Athermal method"],
   spectrum: ["spec", "波段", "Band"],
+  surfaces: ["surface", "关键面型", "Surface"],
   threads: ["threads", "脉络", "Thread"],
   applications: ["app", "应用场景", "Application"],
   venueTypes: ["type", "类型", "Type"],
   painPoints: ["pain", "问题", "Pain point"],
   keyword: ["q", "搜索", "Search"],
   keywordNorm: ["kw", "关键词", "Keyword"],
+  onlyReviewed: ["reviewed", "仅已核对", "Reviewed only"],
   onlyOwnWork: ["own", "本人工作", "Own work"],
   includeLowConfidence: ["low", "含低置信度", "Include low confidence"],
   parallelBrushIds: ["brush", "框选", "Brush"],
@@ -72,8 +75,8 @@ export const usePalSurveyStore = defineStore("palSurvey", {
     lastFilterChange: null,
     notice: "",
     academicWhite: false, // G4
-    activeWorkbenchTab: "evolution", // "bibliometrics" | "optics" | "themes"
-    activeEvolutionTab: "scroll", // "scroll" | "snapshot" | "adoption" | "phylogeny" | "painpoints" | "records" | "shifts" | "mainpath"
+    activeWorkbenchTab: "evolution", // "evolution" | "optics" | "themes" | "papers"
+    activeEvolutionTab: "scroll", // "scroll" | "snapshot" | "records"
     sortBy: "year-desc", // "year-desc" | "year-asc" | "fov-desc" | "fno-asc"
     selectedIds: [], // Selection order is also the comparison order.
     compareOpen: false,
@@ -113,16 +116,18 @@ export const usePalSurveyStore = defineStore("palSurvey", {
       }
     },
     selectedOpticsPapers() {
-      const visible = new Set(this.filteredPapers.map(p => p.id));
-      return this.selectedPapers.filter(p => visible.has(p.id));
+      const visible = new Set(this.filteredPapers.map((p) => p.id));
+      return this.selectedPapers.filter((p) => visible.has(p.id));
     },
     previewOpticsPapers() {
       const list = this.filteredPapers;
-      const eligible = list.filter(p => p.specs?.thetaMin != null && p.specs?.thetaMax != null)
+      const eligible = list
+        .filter((p) => p.specs?.thetaMin != null && p.specs?.thetaMax != null)
         .sort((a, b) => b.year - a.year);
-      const groups = [...this.eras].reverse().map(era =>
-        eligible.filter(p => era.representativePapers?.includes(p.id)));
-      const picks = [0, 1].flatMap(rank => groups.map(group => group[rank]).filter(Boolean));
+      const groups = [...this.eras]
+        .reverse()
+        .map((era) => eligible.filter((p) => era.representativePapers?.includes(p.id)));
+      const picks = [0, 1].flatMap((rank) => groups.map((group) => group[rank]).filter(Boolean));
       return [...new Set([...picks, ...eligible])].slice(0, 6);
     },
     comparePapers() {
@@ -202,7 +207,11 @@ export const usePalSurveyStore = defineStore("palSurvey", {
       if (JSON.stringify(previous) === JSON.stringify(next)) return;
       this.notice = "";
       this.filters = next;
-      this.lastFilterChange = { previous, sources: { ...this.filterSources }, fields: Object.keys(patch) };
+      this.lastFilterChange = {
+        previous,
+        sources: { ...this.filterSources },
+        fields: Object.keys(patch),
+      };
       for (const key of Object.keys(patch)) this.filterSources[key] = source;
       this.syncToUrl();
     },
@@ -251,8 +260,8 @@ export const usePalSurveyStore = defineStore("palSurvey", {
     },
 
     validSelection(ids) {
-      const known = new Set(this.papers.map(p => p.id));
-      return [...new Set(ids)].filter(id => known.has(id)).slice(0, MAX_SELECTED);
+      const known = new Set(this.papers.map((p) => p.id));
+      return [...new Set(ids)].filter((id) => known.has(id)).slice(0, MAX_SELECTED);
     },
     fillRepresentativeSelection() {
       this.setSelected(this.previewOpticsPapers.map((p) => p.id));
@@ -320,25 +329,13 @@ export const usePalSurveyStore = defineStore("palSurvey", {
       const restoreChoice = (key, field, choices) => {
         if (choices.includes(params.get(key))) this[field] = params.get(key);
       };
-      restoreChoice("tab", "activeWorkbenchTab", [
-        "evolution",
-        "optics",
-        "themes",
-        "bibliometrics",
-        "papers",
-      ]);
-      restoreChoice("evo", "activeEvolutionTab", [
-        "scroll",
-        "snapshot",
-        "mainpath",
-        "adoption",
-        "phylogeny",
-        "painpoints",
-        "records",
-        "shifts",
-      ]);
+      const tabs = resolveSurveyTabs(params.get("tab"), params.get("evo"));
+      this.activeWorkbenchTab = tabs.workbench;
+      this.activeEvolutionTab = tabs.evolution;
       restoreChoice("sort", "sortBy", ["year-desc", "year-asc", "fov-desc", "fno-asc"]);
-      this.selectedIds = this.validSelection((params.get("sel") ?? params.get("cmp") ?? "").split(","));
+      this.selectedIds = this.validSelection(
+        (params.get("sel") ?? params.get("cmp") ?? "").split(","),
+      );
     },
   },
 });

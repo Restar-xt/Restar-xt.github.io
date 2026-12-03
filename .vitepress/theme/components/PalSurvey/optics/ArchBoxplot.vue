@@ -1,10 +1,16 @@
 <!-- B3 各结构类型光学指标箱线图 + 散点抖动 + Mann-Whitney U 检验 -->
 <template>
-  <ChartFrame interaction="drawer"
+  <ChartFrame
+    interaction="drawer"
     code="B3"
     :title="isEn ? 'Optical Metric Distribution by Architecture' : '各结构类型光学指标箱线图'"
-    :subtitle="isEn ? `Filtered: ${filteredPapers.length} papers · * n < 5, points only` : `当前筛选 ${filteredPapers.length} 篇 · * n < 5，仅绘散点`"
+    :subtitle="
+      isEn
+        ? `Filtered: ${filteredPapers.length} papers · * n < 5, points only`
+        : `当前筛选 ${filteredPapers.length} 篇 · * n < 5，仅绘散点`
+    "
     :sample-count="totalN"
+    :sample-papers="samplePapers"
     :table-data="tableData"
     :method-note="
       isEn
@@ -15,13 +21,22 @@
     @export-png="(fn) => chartRef?.exportPng(fn)"
   >
     <template #controls>
-      <small>{{ isEn ? "Single-band designs" : "单波段设计" }} · {{ (filters.spectrum[0] || "vis").toUpperCase() }}</small>
+      <small
+        >{{ isEn ? "Single-band designs" : "单波段设计" }} ·
+        {{ (filters.spectrum[0] || "vis").toUpperCase() }}</small
+      >
       <select v-model="metric" class="mini-select">
         <option v-for="m in metricList" :key="m.id" :value="m.id">{{ m.label }}</option>
       </select>
     </template>
 
-    <EChartBox v-if="boxData.groups.length" ref="chartRef" :option="option" height="360px" @chart-click="onClick" />
+    <EChartBox
+      v-if="boxData.groups.length"
+      ref="chartRef"
+      :option="option"
+      height="360px"
+      @chart-click="onClick"
+    />
     <EmptyState v-else />
   </ChartFrame>
 </template>
@@ -48,9 +63,19 @@ const metricList = computed(() =>
 );
 
 const boxData = computed(() =>
-  computeArchitectureBoxplot(designsInBand(filteredPapers.value, filters.value.spectrum[0]), metric.value, vocab.value, filters.value.includeLowConfidence),
+  computeArchitectureBoxplot(
+    designsInBand(filteredPapers.value, filters.value.spectrum[0]),
+    metric.value,
+    vocab.value,
+    filters.value.includeLowConfidence,
+  ),
 );
 
+const samplePapers = computed(() =>
+  filteredPapers.value.filter((p) =>
+    boxData.value.groups.some((g) => g.points.some((point) => point.paperId === p.id)),
+  ),
+);
 const totalN = computed(() => boxData.value.groups.reduce((s, g) => s + g.n, 0));
 
 const option = computed(() => {
@@ -64,14 +89,19 @@ const option = computed(() => {
   gs.forEach((g, idx) => {
     g.points.forEach((pt, pi) => {
       const offset = ((pi % 5) - 2) * 0.08;
-      const selected = store.selectedOpticsPapers.find(p => p.id === pt.paperId);
+      const selected = store.selectedOpticsPapers.find((p) => p.id === pt.paperId);
       jitterData.push({
         value: [idx + offset, pt.value],
         paperId: pt.paperId,
         title: pt.title,
         year: pt.year,
         symbolSize: selected ? 14 : 8,
-        itemStyle: { color: g.color, opacity: 0.85, borderColor: "#b88619", borderWidth: selected ? 2 : 0 },
+        itemStyle: {
+          color: g.color,
+          opacity: 0.85,
+          borderColor: "#b88619",
+          borderWidth: selected ? 2 : 0,
+        },
       });
     });
   });
@@ -85,12 +115,22 @@ const option = computed(() => {
           : `${p.name}: ${Array.isArray(p.value) ? `Med ${p.value[3]}` : p.value}`,
     },
     grid: { top: 28, left: 54, right: 20, bottom: 56 },
-    xAxis: [{
-      type: "category",
-      data: gs.map(g => ({ value: `${tr(g.short)} (n=${g.n})${g.scatterOnly ? "*" : ""}`, textStyle: g.scatterOnly ? {color: "#8491a1"} : undefined })),
-      axisLabel: { rotate: 18, interval: 0 },
-    }, {type: "value", min: -0.5, max: gs.length - 0.5, show: false}],
-    yAxis: { scale: true, type: "value", name: metricList.value.find((m) => m.id === metric.value)?.label },
+    xAxis: [
+      {
+        type: "category",
+        data: gs.map((g) => ({
+          value: `${tr(g.short)} (n=${g.n})${g.scatterOnly ? "*" : ""}`,
+          textStyle: g.scatterOnly ? { color: "#8491a1" } : undefined,
+        })),
+        axisLabel: { rotate: 18, interval: 0 },
+      },
+      { type: "value", min: -0.5, max: gs.length - 0.5, show: false },
+    ],
+    yAxis: {
+      scale: true,
+      type: "value",
+      name: metricList.value.find((m) => m.id === metric.value)?.label,
+    },
     series: [
       {
         name: "Boxplot",

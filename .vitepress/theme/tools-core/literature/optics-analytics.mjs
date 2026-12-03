@@ -6,12 +6,42 @@ import { getMetricValue, round2 } from "./schema.mjs";
 import { fiveNumberSummary, mannWhitneyU, spearman } from "./stats.mjs";
 
 export const SCATTER_PRESETS = [
-  { id: "fov-fno", x: "fullFov", y: "fno", label: { zh: "全视场角 vs F/#", en: "Full FOV vs F/#" } },
-  { id: "vfov-blind", x: "verticalFov", y: "blindZone", label: { zh: "垂直视场 vs 盲区角", en: "Vertical FOV vs Blind Zone" } },
-  { id: "fov-compact", x: "fullFov", y: "compactness", label: { zh: "全视场角 vs 紧凑度", en: "Full FOV vs Compactness" } },
-  { id: "elem-invfno", x: "elementCount", y: "invFno", label: { zh: "镜片数 vs 相对孔径 (1/F#)", en: "Elements vs 1/F#" } },
-  { id: "dist-fov", x: "distortion", y: "fullFov", label: { zh: "最大畸变 vs 全视场角", en: "Distortion vs Full FOV" } },
-  { id: "temp-fno", x: "tempRange", y: "fno", label: { zh: "无热化温宽 ΔT vs F/#", en: "Temp. Range ΔT vs F/#" } },
+  {
+    id: "fov-fno",
+    x: "fullFov",
+    y: "fno",
+    label: { zh: "全视场角 vs F/#", en: "Full FOV vs F/#" },
+  },
+  {
+    id: "vfov-blind",
+    x: "verticalFov",
+    y: "blindZone",
+    label: { zh: "垂直视场 vs 盲区角", en: "Vertical FOV vs Blind Zone" },
+  },
+  {
+    id: "fov-compact",
+    x: "fullFov",
+    y: "compactness",
+    label: { zh: "全视场角 vs 紧凑度", en: "Full FOV vs Compactness" },
+  },
+  {
+    id: "elem-invfno",
+    x: "elementCount",
+    y: "invFno",
+    label: { zh: "镜片数 vs 相对孔径 (1/F#)", en: "Elements vs 1/F#" },
+  },
+  {
+    id: "dist-fov",
+    x: "distortion",
+    y: "fullFov",
+    label: { zh: "最大畸变 vs 全视场角", en: "Distortion vs Full FOV" },
+  },
+  {
+    id: "temp-fno",
+    x: "tempRange",
+    y: "fno",
+    label: { zh: "无热化温宽 ΔT vs F/#", en: "Temp. Range ΔT vs F/#" },
+  },
 ];
 
 /**
@@ -19,7 +49,7 @@ export const SCATTER_PRESETS = [
  */
 export function computeArchitectureBoxplot(papers, metric, vocab, includeLowConfidence = false) {
   const groups = [];
-  for (const arch of vocab?.architectures || []) {
+  for (const arch of (vocab?.architectures || []).filter((a) => a.id !== "n/a")) {
     const pts = [];
     for (const p of papers) {
       if (p.architecture !== arch.id) continue;
@@ -39,11 +69,15 @@ export function computeArchitectureBoxplot(papers, metric, vocab, includeLowConf
       points: pts,
     });
   }
-  return { metric, groups, compare: (idA, idB) => {
-    const a = groups.find((g) => g.id === idA)?.points.map((x) => x.value) || [];
-    const b = groups.find((g) => g.id === idB)?.points.map((x) => x.value) || [];
-    return mannWhitneyU(a, b);
-  } };
+  return {
+    metric,
+    groups,
+    compare: (idA, idB) => {
+      const a = groups.find((g) => g.id === idA)?.points.map((x) => x.value) || [];
+      const b = groups.find((g) => g.id === idB)?.points.map((x) => x.value) || [];
+      return mannWhitneyU(a, b);
+    },
+  };
 }
 
 /**
@@ -72,7 +106,7 @@ export function computePolarFovSectors(papers, maxTracks = 12) {
 }
 
 /**
- * B5: Spearman correlation matrix (pairwise deletion, n < 10 dimmed).
+ * B5: Spearman correlation matrix (pairwise deletion, n < 20 dimmed).
  */
 export function computeSpearmanMatrix(papers, metrics, includeLowConfidence = false) {
   const vectors = metrics.map((m) =>
@@ -83,10 +117,26 @@ export function computeSpearmanMatrix(papers, metrics, includeLowConfidence = fa
     for (let j = 0; j < metrics.length; j++) {
       if (i === j) {
         const n = vectors[i].filter((v) => v != null).length;
-        cells.push({ x: i, y: j, metricX: metrics[i], metricY: metrics[j], r: 1, n, reliable: n >= 15 });
+        cells.push({
+          x: i,
+          y: j,
+          metricX: metrics[i],
+          metricY: metrics[j],
+          r: 1,
+          n,
+          reliable: n >= 20,
+        });
       } else {
         const { r, n } = spearman(vectors[i], vectors[j]);
-        cells.push({ x: i, y: j, metricX: metrics[i], metricY: metrics[j], r, n, reliable: n >= 15 });
+        cells.push({
+          x: i,
+          y: j,
+          metricX: metrics[i],
+          metricY: metrics[j],
+          r,
+          n,
+          reliable: n >= 20,
+        });
       }
     }
   }
@@ -105,8 +155,9 @@ export function computeTechSankey(papers, eras) {
   for (const p of papers) {
     const era = eras.find((e) => p.year >= e.start && p.year <= e.end);
     if (!era) continue;
+    if (p.architecture === "n/a") continue;
     const arch = p.architecture;
-    const threads = p.threads?.length ? p.threads : ["classic-theory"];
+    const threads = p.threads?.length ? p.threads : ["unspecified"];
     const apps = p.applications?.length ? p.applications : ["other"];
 
     const k12 = `era:${era.id}||arch:${arch}`;
@@ -148,7 +199,14 @@ export function computeTechSankey(papers, eras) {
  * - infeasible pair   -> status = "infeasible"
  * - O > 0             -> status = "present", residual = (O - E) / sqrt(E)
  */
-export function computeResearchGapMatrix(papers, rowField, colField, rowIds, colIds, infeasibleList = []) {
+export function computeResearchGapMatrix(
+  papers,
+  rowField,
+  colField,
+  rowIds,
+  colIds,
+  infeasibleList = [],
+) {
   const infeasibleSet = new Set(infeasibleList.map(([r, c]) => `${r}||${c}`));
   const counts = Array.from({ length: rowIds.length }, () => new Array(colIds.length).fill(0));
   const paperIds = Array.from({ length: rowIds.length }, () =>

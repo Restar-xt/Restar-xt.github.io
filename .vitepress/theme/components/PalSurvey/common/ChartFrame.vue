@@ -4,8 +4,12 @@
     <header class="frame-header">
       <div class="frame-title-group">
         <div class="frame-title-row">
-          <h3 class="frame-title"><small v-if="code" class="chart-code">{{ code }}</small> {{ title }}</h3>
-          <span v-if="interaction !== 'none' && !showTable" class="interaction-hint">{{ hints[interaction][isEn ? 1 : 0] }}</span>
+          <h3 class="frame-title">
+            <small v-if="code" class="chart-code">{{ code }}</small> {{ title }}
+          </h3>
+          <span v-if="interaction !== 'none' && !showTable" class="interaction-hint">{{
+            hints[interaction][isEn ? 1 : 0]
+          }}</span>
         </div>
         <span v-if="subtitle" class="frame-subtitle">{{ subtitle }}</span>
       </div>
@@ -30,12 +34,35 @@
           ⓘ {{ t("pal.methodInfo") }}
         </button>
         <div v-if="canExport && !showTable" class="export-pop-wrap">
-          <button type="button" class="frame-btn" :class="{ active: showExport }" @click.stop="showExport = !showExport">
+          <button
+            type="button"
+            class="frame-btn"
+            :class="{ active: showExport }"
+            @click.stop="showExport = !showExport"
+          >
             {{ isEn ? "Export" : "导出" }} ▾
           </button>
           <div v-if="showExport" class="export-pop s-card" @click.stop>
-            <button type="button" class="export-item" @click="onExportSvg(); showExport = false">SVG</button>
-            <button type="button" class="export-item" @click="onExportPng(); showExport = false">3× PNG</button>
+            <button
+              type="button"
+              class="export-item"
+              @click="
+                onExportSvg();
+                showExport = false;
+              "
+            >
+              SVG
+            </button>
+            <button
+              type="button"
+              class="export-item"
+              @click="
+                onExportPng();
+                showExport = false;
+              "
+            >
+              3× PNG
+            </button>
           </div>
         </div>
       </div>
@@ -68,6 +95,10 @@
         <strong>n = {{ sampleCount }}</strong>
         <template v-if="updatedAt"> · {{ t("pal.updatedAt") }} {{ updatedAt }}</template>
       </span>
+      <span v-if="samplePapers"
+        >{{ isEn ? "Reviewed" : "已核对" }} {{ reviewedCount }} /
+        {{ isEn ? "AI drafts" : "AI 草稿" }} {{ samplePapers.length - reviewedCount }}</span
+      >
       <slot name="footer-extra" />
     </footer>
   </section>
@@ -76,13 +107,14 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { isReviewed, usePalSurveyStore } from "@/store/palSurvey.mjs";
 
 const props = defineProps({
   interaction: { type: String, default: "none" },
   code: { type: String, default: "" },
   title: { type: String, required: true },
   subtitle: { type: String, default: "" },
+  samplePapers: { type: Array, default: null },
   sampleCount: { type: Number, default: 0 },
   methodNote: { type: String, default: "" },
   tableData: { type: Object, default: null },
@@ -91,20 +123,33 @@ const props = defineProps({
 
 const emit = defineEmits(["export-svg", "export-png"]);
 
-const hints = { filter: ["点击可筛选", "Click a category to filter"], drawer: ["点击数据点查看详情 / 加入对比", "Click a point for details or compare"], mixed: ["点击阶段筛选，点击论文查看详情 / 加入对比", "Click an era to filter or a paper for details"], brush: ["拖动轴框选筛选", "Brush an axis to filter"] };
+const hints = {
+  filter: ["点击可筛选", "Click a category to filter"],
+  drawer: ["点击数据点查看详情 / 加入对比", "Click a point for details or compare"],
+  mixed: [
+    "点击阶段筛选，点击论文查看详情 / 加入对比",
+    "Click an era to filter or a paper for details",
+  ],
+  brush: ["拖动轴框选筛选", "Brush an axis to filter"],
+};
 const { t, isEn } = useI18n();
 const palStore = usePalSurveyStore();
 const { academicWhite, meta } = storeToRefs(palStore);
 
+const reviewedCount = computed(() => (props.samplePapers || []).filter(isReviewed).length);
 const showTable = ref(false);
 const showMethod = ref(false);
 const showExport = ref(false);
-function closeExport() { showExport.value = false; }
+function closeExport() {
+  showExport.value = false;
+}
 onMounted(() => document.addEventListener("click", closeExport));
 onBeforeUnmount(() => document.removeEventListener("click", closeExport));
 const updatedAt = computed(() => meta.value?.updatedAt || "");
 
-const dateStamp = computed(() => (updatedAt.value || new Date().toISOString().slice(0, 10)).replace(/[^0-9-]/g, ""));
+const dateStamp = computed(() =>
+  (updatedAt.value || new Date().toISOString().slice(0, 10)).replace(/[^0-9-]/g, ""),
+);
 const slug = computed(() => (props.code || "chart").toLowerCase().replace(/[^a-z0-9]+/g, "-"));
 
 function onExportSvg() {
@@ -116,7 +161,9 @@ function onExportPng() {
 </script>
 
 <style lang="scss" scoped>
-.export-pop-wrap { position: relative; }
+.export-pop-wrap {
+  position: relative;
+}
 .export-pop {
   position: absolute;
   top: calc(100% + 4px);
@@ -138,10 +185,15 @@ function onExportPng() {
   border-radius: 5px;
   text-align: left;
   cursor: pointer;
-  &:hover { background: var(--main-color-bg); color: var(--main-color); }
+  &:hover {
+    background: var(--main-color-bg);
+    color: var(--main-color);
+  }
 }
 
 .chart-frame {
+  min-width: 0;
+  box-sizing: border-box;
   padding: 1.25rem 1.35rem 1.1rem;
   display: flex;
   flex-direction: column;
@@ -149,7 +201,9 @@ function onExportPng() {
   gap: 0.85rem;
   cursor: default;
   user-select: text;
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 
   &:hover {
     box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);

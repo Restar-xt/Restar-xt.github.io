@@ -43,6 +43,13 @@
         </option>
       </select>
 
+      <label class="pop-check"
+        ><input
+          type="checkbox"
+          :checked="filters.onlyReviewed"
+          @change="store.changeFilters({ onlyReviewed: $event.target.checked })"
+        />{{ isEn ? "Reviewed only" : "仅已核对" }}</label
+      >
       <div class="popover-wrap">
         <button
           type="button"
@@ -50,9 +57,23 @@
           :class="{ active: openMenu === 'more' || moreFilterCount > 0 }"
           @click.stop="toggleMenu('more')"
         >
-          {{ isEn ? "More filters" : "更多筛选" }}<span v-if="moreFilterCount"> ({{ moreFilterCount }})</span> ▾
+          {{ isEn ? "More filters" : "更多筛选"
+          }}<span v-if="moreFilterCount"> ({{ moreFilterCount }})</span> ▾
         </button>
         <div v-if="openMenu === 'more'" class="popover-panel s-card" @click.stop>
+          <label class="pop-field">
+            <span>{{ isEn ? "Surface" : "关键面型" }}</span>
+            <select
+              :value="filters.surfaces[0] || ''"
+              class="pal-select"
+              @change="onSingleArrayChange('surfaces', $event.target.value)"
+            >
+              <option value="">{{ isEn ? "All surfaces" : "全部面型" }}</option>
+              <option v-for="v in vocab?.surfaces || []" :key="v.id" :value="v.id">
+                {{ tr(v.label) }}
+              </option>
+            </select>
+          </label>
           <label class="pop-field">
             <span>{{ t("pal.allSpectrum") }}</span>
             <select
@@ -90,7 +111,12 @@
         </div>
       </div>
 
-      <button v-if="store.lastFilterChange" type="button" class="ctrl-btn" @click="store.undoFilter()">
+      <button
+        v-if="store.lastFilterChange"
+        type="button"
+        class="ctrl-btn"
+        @click="store.undoFilter()"
+      >
         ↺ {{ isEn ? "Undo" : "撤销" }}
       </button>
       <button v-if="hasFilters" type="button" class="ctrl-btn danger" @click="store.resetFilters()">
@@ -99,7 +125,12 @@
 
       <Teleport to="#pal-header-actions">
         <div class="popover-wrap">
-          <button type="button" class="ctrl-btn" :class="{ active: openMenu === 'view' }" @click.stop="toggleMenu('view')">
+          <button
+            type="button"
+            class="ctrl-btn"
+            :class="{ active: openMenu === 'view' }"
+            @click.stop="toggleMenu('view')"
+          >
             {{ isEn ? "View" : "视图" }} ▾
           </button>
           <div v-if="openMenu === 'view'" class="popover-panel right s-card" @click.stop>
@@ -118,22 +149,39 @@
           </div>
         </div>
         <div class="popover-wrap">
-          <button type="button" class="ctrl-btn" :class="{ active: openMenu === 'export' }" @click.stop="toggleMenu('export')">
+          <button
+            type="button"
+            class="ctrl-btn"
+            :class="{ active: openMenu === 'export' }"
+            @click.stop="toggleMenu('export')"
+          >
             {{ isEn ? "Export" : "导出" }} ▾
           </button>
           <div v-if="openMenu === 'export'" class="popover-panel right s-card" @click.stop>
-            <button type="button" class="pop-item" @click="exportFilteredCsv(); openMenu = null">
+            <button
+              type="button"
+              class="pop-item"
+              @click="
+                exportFilteredCsv();
+                openMenu = null;
+              "
+            >
               ⬇ {{ t("pal.downloadCsv") }}
             </button>
-            <button type="button" class="pop-item" @click="exportFilteredBib(); openMenu = null">
+            <button
+              type="button"
+              class="pop-item"
+              @click="
+                exportFilteredBib();
+                openMenu = null;
+              "
+            >
               ⬇ {{ t("pal.downloadBib") }}
             </button>
           </div>
         </div>
       </Teleport>
     </div>
-
-
   </div>
 </template>
 
@@ -160,14 +208,20 @@ function onDocClick() {
 onMounted(() => document.addEventListener("click", onDocClick));
 onBeforeUnmount(() => document.removeEventListener("click", onDocClick));
 
-const hasLowConfidence = computed(() => store.papers.some((p) => Object.values(p.specsConfidence || {}).includes("low")));
-const moreFilterCount = computed(() =>
-  (filters.value.spectrum.length ? 1 : 0) +
-  (filters.value.applications.length ? 1 : 0) +
-  (filters.value.onlyOwnWork ? 1 : 0),
+const hasLowConfidence = computed(() =>
+  store.papers.some((p) => Object.values(p.specsConfidence || {}).includes("low")),
+);
+const moreFilterCount = computed(
+  () =>
+    (filters.value.surfaces.length ? 1 : 0) +
+    (filters.value.spectrum.length ? 1 : 0) +
+    (filters.value.applications.length ? 1 : 0) +
+    (filters.value.onlyOwnWork ? 1 : 0),
 );
 
-const threadPool = computed(() => filterPapers(store.papers, { ...filters.value, threads: [] }, eras.value));
+const threadPool = computed(() =>
+  filterPapers(store.papers, { ...filters.value, threads: [] }, eras.value),
+);
 const threadOptions = computed(() =>
   (vocab.value?.threads || []).map((thread) => ({
     ...thread,
@@ -195,12 +249,18 @@ function exportFilteredCsv() {
 }
 
 function exportFilteredBib() {
-  downloadFile(papersToBibtex(filteredPapers.value), "pal-survey-filtered.bib", "text/plain;charset=utf-8;");
+  downloadFile(
+    papersToBibtex(filteredPapers.value),
+    "pal-survey-filtered.bib",
+    "text/plain;charset=utf-8;",
+  );
 }
 </script>
 
 <style lang="scss" scoped>
 .control-bar {
+  min-width: 0;
+  box-sizing: border-box;
   padding: 0.7rem 0.95rem;
   display: flex;
   flex-direction: column;
@@ -235,6 +295,8 @@ function exportFilteredBib() {
 }
 
 .pal-select {
+  min-width: 0;
+  max-width: 100%;
   height: 34px;
   padding: 0 0.55rem;
   border-radius: 8px;
@@ -256,7 +318,9 @@ function exportFilteredBib() {
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 0.16s, color 0.16s;
+  transition:
+    border-color 0.16s,
+    color 0.16s;
   &:hover,
   &.active {
     border-color: var(--main-color);
@@ -324,5 +388,4 @@ function exportFilteredBib() {
     color: var(--main-color);
   }
 }
-
 </style>

@@ -1,7 +1,14 @@
 <!-- D3 右侧深度知识抽屉（完整参数与出处、问题/创新/局限、上下游关联文献、BibTeX） -->
 <template>
   <Teleport to="body">
-    <dialog ref="dialog" v-if="drawerPaper" :aria-label="isEn ? 'Paper details' : '论文详情'" @cancel.prevent="store.closeDrawer()" class="drawer-backdrop" @click.self="store.closeDrawer()">
+    <dialog
+      ref="dialog"
+      v-if="drawerPaper"
+      :aria-label="isEn ? 'Paper details' : '论文详情'"
+      @cancel.prevent="store.closeDrawer()"
+      class="drawer-backdrop"
+      @click.self="store.closeDrawer()"
+    >
       <aside class="paper-drawer s-card">
         <span v-if="store.notice" role="status">{{ store.notice }}</span>
         <header class="drawer-head">
@@ -13,8 +20,18 @@
         </header>
 
         <div class="drawer-body">
-          <h2 class="drawer-title" :title="drawerPaper.title">{{ paperTitle(drawerPaper, isEn, store.vocab) }}</h2>
-          <small>{{ isReviewed(drawerPaper) ? (isEn ? "Human reviewed" : "已人工核对") : (isEn ? "AI draft · pending review" : "AI 草稿 · 待人工核对") }}</small>
+          <h2 class="drawer-title" :title="drawerPaper.title">
+            {{ paperTitle(drawerPaper, isEn, store.vocab) }}
+          </h2>
+          <small>{{
+            isReviewed(drawerPaper)
+              ? isEn
+                ? "Human reviewed"
+                : "已人工核对"
+              : isEn
+                ? "AI draft · pending review"
+                : "AI 草稿 · 待人工核对"
+          }}</small>
           <p class="drawer-authors">
             {{ (drawerPaper.authors || []).map((a) => a.name).join(", ") }}
           </p>
@@ -32,24 +49,53 @@
             >
               {{ drawerPaper.doi ? `DOI: ${drawerPaper.doi}` : "Source" }} ↗
             </a>
-            <button type="button" class="act-btn" :disabled="selectedIds.length >= 8 && !selectedIds.includes(drawerPaper.id)" :aria-pressed="selectedIds.includes(drawerPaper.id)" @click="store.toggleSelected(drawerPaper.id)">
-              {{ selectedIds.includes(drawerPaper.id) ? (isEn ? "✓ In compare" : "✓ 已在对比") : (isEn ? "+ Compare" : "+ 加入对比") }}
+            <button
+              type="button"
+              class="act-btn"
+              :disabled="selectedIds.length >= 8 && !selectedIds.includes(drawerPaper.id)"
+              :aria-pressed="selectedIds.includes(drawerPaper.id)"
+              @click="store.toggleSelected(drawerPaper.id)"
+            >
+              {{
+                selectedIds.includes(drawerPaper.id)
+                  ? isEn
+                    ? "✓ In compare"
+                    : "✓ 已在对比"
+                  : isEn
+                    ? "+ Compare"
+                    : "+ 加入对比"
+              }}
             </button>
             <button type="button" class="act-btn" @click="copyBib">BibTeX</button>
           </div>
 
-          <p v-if="drawerPaper.designGroupingStatus === 'provisional'">{{ isEn ? "Provisional design grouping for optical statistics" : "光学统计暂按同一设计归组，归属待复核" }} · {{ drawerPaper.designId }}</p>
+          <p v-if="drawerPaper.designGroupingStatus === 'provisional'">
+            {{
+              isEn
+                ? "Provisional design grouping for optical statistics"
+                : "光学统计暂按同一设计归组，归属待复核"
+            }}
+            · {{ drawerPaper.designId }}
+          </p>
           <!-- Structured Summary -->
           <section v-if="tr(drawerDetail?.summary?.innovation)" class="drawer-sec">
             <h4>{{ isEn ? "Structured Synthesis" : "结构化精读" }}</h4>
             <div class="kv-box">
-              <div><strong>{{ isEn ? "Problem:" : "关注问题：" }}</strong> {{ tr(drawerDetail?.summary?.problem || drawerPaper.digest) }}</div>
-              <div><strong>{{ isEn ? "Innovation:" : "核心创新：" }}</strong> {{ tr(drawerDetail?.summary?.innovation || drawerPaper.innovation) }}</div>
+              <div v-if="tr(drawerDetail?.summary?.problem)">
+                <strong>{{ isEn ? "Problem:" : "关注问题：" }}</strong>
+                {{ tr(drawerDetail.summary.problem) }}
+              </div>
+              <div>
+                <strong>{{ isEn ? "Innovation:" : "核心创新：" }}</strong>
+                {{ tr(drawerDetail?.summary?.innovation || drawerPaper.innovation) }}
+              </div>
               <div v-if="tr(drawerDetail?.summary?.limitation)">
-                <strong>{{ isEn ? "Limitation:" : "局限性：" }}</strong> {{ tr(drawerDetail.summary.limitation) }}
+                <strong>{{ isEn ? "Limitation:" : "局限性：" }}</strong>
+                {{ tr(drawerDetail.summary.limitation) }}
               </div>
               <div v-if="tr(drawerDetail?.summary?.notes)">
-                <strong>{{ isEn ? "Notes:" : "批注：" }}</strong> {{ tr(drawerDetail.summary.notes) }}
+                <strong>{{ isEn ? "Notes:" : "批注：" }}</strong>
+                {{ tr(drawerDetail.summary.notes) }}
               </div>
             </div>
           </section>
@@ -57,9 +103,57 @@
           <!-- Original Abstract (Dev preview only per §11 Q2) -->
           <section v-if="drawerDetail?.abstract" class="drawer-sec">
             <h4>{{ isEn ? "Original Abstract" : "原文摘要" }}</h4>
-            <p class="abs-text">{{ drawerDetail.abstract }}</p>
+            <p class="abs-text">
+              {{
+                typeof drawerDetail.abstract === "string"
+                  ? drawerDetail.abstract
+                  : tr(drawerDetail.abstract)
+              }}
+            </p>
           </section>
 
+          <section class="drawer-sec">
+            <h4>{{ isEn ? "Classification & sources" : "分类标签与出处" }}</h4>
+            <p>
+              {{ isEn ? "Structure" : "结构组合" }}:
+              {{ labelOf("architectures", drawerPaper.architecture) }} ·
+              {{ isEn ? "Migrated classification pending source review" : "迁移分类，待原文核对" }}
+            </p>
+            <p>
+              {{ isEn ? "Surfaces" : "面型" }}:
+              {{
+                (drawerPaper.surfaces || []).map((id) => labelOf("surfaces", id)).join(" / ") ||
+                (isEn ? "Unspecified" : "未说明")
+              }}
+            </p>
+            <p>
+              {{ isEn ? "Threads" : "技术脉络" }}:
+              {{
+                (drawerPaper.threads || []).map((id) => labelOf("threads", id)).join(" / ") || "—"
+              }}
+            </p>
+            <p v-if="localizedKeywords.length">
+              {{ isEn ? "Keywords" : "关键词" }}: {{ localizedKeywords.join(" · ") }}
+            </p>
+            <div v-for="app in drawerPaper.applications || []" :key="app" class="kv-box">
+              <strong>{{ labelOf("applications", app) }}</strong>
+              <small
+                >{{ applicationSource(app) }} ·
+                {{ isEn ? "Pending original-source review" : "待原文核对" }}</small
+              >
+              <p v-if="drawerDetail?.tagsMeta?.applications?.[app]?.quote">
+                {{ drawerDetail.tagsMeta.applications[app].quote }}
+              </p>
+            </div>
+            <p>
+              {{ isEn ? "Pain points" : "关注问题" }}:
+              {{
+                (drawerPaper.painPoints || []).map((id) => labelOf("painPoints", id)).join(" / ") ||
+                "—"
+              }}
+              · {{ isEn ? "Source pending" : "出处待核" }}
+            </p>
+          </section>
           <!-- Full Optical Specs Table with Provenance -->
           <section v-if="specRows.length" class="drawer-sec">
             <h4>{{ isEn ? "Optical Specifications & Provenance" : "光学参数与出处追溯" }}</h4>
@@ -74,8 +168,13 @@
               <tbody>
                 <tr v-for="r in specRows" :key="r.key">
                   <td>{{ r.label }}</td>
-                  <td><strong>{{ r.value }}</strong></td>
-                  <td class="src-cell">{{ r.src }}<div v-if="r.note">{{ r.note }}</div></td>
+                  <td>
+                    <strong>{{ r.value }}</strong>
+                  </td>
+                  <td class="src-cell">
+                    {{ r.src }}
+                    <div v-if="r.note">{{ r.note }}</div>
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -113,7 +212,21 @@ const { t, tr, isEn } = useI18n();
 const store = usePalSurveyStore();
 const { drawerPaper, drawerDetail, selectedIds, papers, vocab } = storeToRefs(store);
 
-
+function labelOf(group, id) {
+  return tr(vocab.value?.[group]?.find((item) => item.id === id)?.label) || id;
+}
+function applicationSource(id) {
+  const source = drawerDetail.value?.tagsMeta?.applications?.[id]?.src;
+  if (source === "Abstract") return isEn.value ? "Abstract excerpt" : "摘要摘录";
+  return isEn.value
+    ? "Application unspecified in available abstract"
+    : "现有摘要未明确说明应用场景";
+}
+const localizedKeywords = computed(() =>
+  (drawerPaper.value?.keywordsNorm || [])
+    .map((id) => (isEn.value ? id.replaceAll("-", " ") : vocab.value?.keywordLabelsZh?.[id]))
+    .filter(Boolean),
+);
 const specRows = computed(() => {
   const sp = drawerPaper.value?.specs || {};
   const meta = drawerDetail.value?.specsMeta || {};
@@ -122,16 +235,58 @@ const specRows = computed(() => {
     if (value == null || value === "") return;
     const m = meta[metaKey];
     const src = m ? `${m.src} (${m.method}, ${m.confidence})` : "derived";
-    rows.push({ key, label, value: m?.operator ? m.operator + " " + value : value, src, note: (key === "theta" ? m : meta[key])?.note });
+    rows.push({
+      key,
+      label,
+      value: m?.operator ? m.operator + " " + value : value,
+      src,
+      note: (key === "theta" ? m : meta[key])?.note,
+    });
   };
-  add("wavebandNm", isEn.value ? "Design band" : "设计波段", sp.wavebandNm?.join("–") && sp.wavebandNm.join("–") + " nm");
-  add("blindRingWidth", isEn.value ? "Blind ring width" : "盲环宽度", sp.blindRingWidth != null ? sp.blindRingWidth + "°" : null);
-  add("theta", "θmin – θmax", sp.thetaMin != null && sp.thetaMax != null ? `${sp.thetaMin}° – ${sp.thetaMax}°` : null, "thetaMax");
-  add("azimuthFov", isEn.value ? "Azimuth span" : "水平视场跨度", sp.azimuthFov != null ? `${sp.azimuthFov}°` : null);
-  add("verticalFov", isEn.value ? "Vertical span" : "垂直视场跨度", sp.verticalFov != null ? `${sp.verticalFov}°` : null, meta.verticalFov ? "verticalFov" : "thetaMax");
-  add("frontChannel", isEn.value ? "Forward channel" : "前视通道", sp.frontChannel ? `0° – ${sp.frontChannel.thetaMax}°` : null);
-  add("fullFov", "Full FOV", sp.fullFov != null ? `${sp.fullFov}°` : null, meta.fullFov ? "fullFov" : "thetaMax");
-  add("blindZone", isEn.value ? "Blind Zone" : "中心盲区", sp.blindZone != null ? `${sp.blindZone}°` : null, "thetaMin");
+  add(
+    "wavebandNm",
+    isEn.value ? "Design band" : "设计波段",
+    sp.wavebandNm?.join("–") && sp.wavebandNm.join("–") + " nm",
+  );
+  add(
+    "blindRingWidth",
+    isEn.value ? "Blind ring width" : "盲环宽度",
+    sp.blindRingWidth != null ? sp.blindRingWidth + "°" : null,
+  );
+  add(
+    "theta",
+    "θmin – θmax",
+    sp.thetaMin != null && sp.thetaMax != null ? `${sp.thetaMin}° – ${sp.thetaMax}°` : null,
+    "thetaMax",
+  );
+  add(
+    "azimuthFov",
+    isEn.value ? "Azimuth span" : "水平视场跨度",
+    sp.azimuthFov != null ? `${sp.azimuthFov}°` : null,
+  );
+  add(
+    "verticalFov",
+    isEn.value ? "Vertical span" : "垂直视场跨度",
+    sp.verticalFov != null ? `${sp.verticalFov}°` : null,
+    meta.verticalFov ? "verticalFov" : "thetaMax",
+  );
+  add(
+    "frontChannel",
+    isEn.value ? "Forward channel" : "前视通道",
+    sp.frontChannel ? `0° – ${sp.frontChannel.thetaMax}°` : null,
+  );
+  add(
+    "fullFov",
+    "Full FOV",
+    sp.fullFov != null ? `${sp.fullFov}°` : null,
+    meta.fullFov ? "fullFov" : "thetaMax",
+  );
+  add(
+    "blindZone",
+    isEn.value ? "Blind Zone" : "中心盲区",
+    sp.blindZone != null ? `${sp.blindZone}°` : null,
+    "thetaMin",
+  );
   const optionalSpecs = [
     ["pixelPitchUm", "像元尺寸", "Pixel pitch", "µm"],
     ["sensorWidthMm", "传感器宽度", "Sensor width", "mm"],
@@ -141,7 +296,12 @@ const specRows = computed(() => {
     ["asphericSurfaceCount", "非球面数", "Aspheric surfaces", ""],
     ["freeformSurfaceCount", "自由曲面数", "Freeform surfaces", ""],
     ["mtfAtNyquist", "奈奎斯特频率处全视场 MTF", "Full-field MTF at Nyquist", ""],
-    ["toleranceMtfLossP90", "公差分析 MTF 损失第 90 百分位", "90th percentile tolerance MTF loss", ""],
+    [
+      "toleranceMtfLossP90",
+      "公差分析 MTF 损失第 90 百分位",
+      "90th percentile tolerance MTF loss",
+      "",
+    ],
     ["thermalMtfRetentionPct", "工作温区 MTF 保持率", "Operating-range MTF retention", "%"],
   ];
   for (const [key, zh, en, unit] of optionalSpecs) {
@@ -149,24 +309,74 @@ const specRows = computed(() => {
   }
   add("fno", "F/#", sp.fno != null ? `F/${sp.fno}` : null);
   add("efl", "EFL", sp.efl != null ? `${sp.efl} mm` : null);
-  add("eflRange", isEn.value ? "EFL range" : "变焦焦距范围", sp.eflRange ? sp.eflRange.join(" – ") + " mm" : null);
-  add("fnoRange", isEn.value ? "F-number range" : "变焦光圈范围", sp.fnoRange ? sp.fnoRange.join(" – ") : null);
-  add("zoomRatios", isEn.value ? "Zoom designs" : "各设计变焦比", sp.zoomRatios?.map(v => v + "×").join(" / "));
-  add("meanSpotRadius", isEn.value ? "Mean geometric spot radius" : "平均几何弥散斑半径", sp.meanSpotRadius != null ? `${sp.meanSpotRadius} µm` : null);
-  add("palDiameter", isEn.value ? "PAL diameter" : "PAL 直径", sp.palDiameter != null ? `${sp.palDiameter} mm` : null);
-  add("imageHeight", isEn.value ? "Image height" : "像高", sp.imageHeight != null ? `${sp.imageHeight} mm` : null);
-  add("relIllumination", isEn.value ? "Relative illumination" : "相对照度", sp.relIllumination != null ? `${sp.relIllumination}%` : null);
+  add(
+    "eflRange",
+    isEn.value ? "EFL range" : "变焦焦距范围",
+    sp.eflRange ? sp.eflRange.join(" – ") + " mm" : null,
+  );
+  add(
+    "fnoRange",
+    isEn.value ? "F-number range" : "变焦光圈范围",
+    sp.fnoRange ? sp.fnoRange.join(" – ") : null,
+  );
+  add(
+    "zoomRatios",
+    isEn.value ? "Zoom designs" : "各设计变焦比",
+    sp.zoomRatios?.map((v) => v + "×").join(" / "),
+  );
+  add(
+    "meanSpotRadius",
+    isEn.value ? "Mean geometric spot radius" : "平均几何弥散斑半径",
+    sp.meanSpotRadius != null ? `${sp.meanSpotRadius} µm` : null,
+  );
+  add(
+    "palDiameter",
+    isEn.value ? "PAL diameter" : "PAL 直径",
+    sp.palDiameter != null ? `${sp.palDiameter} mm` : null,
+  );
+  add(
+    "imageHeight",
+    isEn.value ? "Image height" : "像高",
+    sp.imageHeight != null ? `${sp.imageHeight} mm` : null,
+  );
+  add(
+    "relIllumination",
+    isEn.value ? "Relative illumination" : "相对照度",
+    sp.relIllumination != null ? `${sp.relIllumination}%` : null,
+  );
   add("ttl", "TTL", sp.ttl != null ? `${sp.ttl} mm` : null);
-  add("compactness", isEn.value ? "Compactness" : "紧凑度", sp.compactness != null ? `${sp.compactness} (${sp.compactnessFormula || ""})` : null, "ttl");
+  add(
+    "compactness",
+    isEn.value ? "Compactness" : "紧凑度",
+    sp.compactness != null ? `${sp.compactness} (${sp.compactnessFormula || ""})` : null,
+    "ttl",
+  );
   add("elementCount", isEn.value ? "Elements" : "镜片数", sp.elementCount);
-  add("distortion", isEn.value ? "Distortion" : "最大畸变", sp.distortion != null ? `${sp.distortion}% (${sp.distortionModel || ""})` : null);
-  add("tempRange", isEn.value ? "Temp Range" : "工作温宽", sp.tempRange != null ? `${sp.tempMin}~${sp.tempMax} °C (ΔT=${sp.tempRange} °C)` : null, "tempMin");
-  add("coldShieldEff", isEn.value ? "Cold Shield" : "冷光阑效率", sp.coldShieldEff != null ? `${sp.coldShieldEff}%` : null);
+  add(
+    "distortion",
+    isEn.value ? "Distortion" : "最大畸变",
+    sp.distortion != null ? `${sp.distortion}% (${sp.distortionModel || ""})` : null,
+  );
+  add(
+    "tempRange",
+    isEn.value ? "Temp Range" : "工作温宽",
+    sp.tempRange != null ? `${sp.tempMin}~${sp.tempMax} °C (ΔT=${sp.tempRange} °C)` : null,
+    "tempMin",
+  );
+  add(
+    "coldShieldEff",
+    isEn.value ? "Cold Shield" : "冷光阑效率",
+    sp.coldShieldEff != null ? `${sp.coldShieldEff}%` : null,
+  );
   if (sp.mtf?.value != null) {
     add("mtf", "MTF", `${sp.mtf.value} @ ${sp.mtf.freq} lp/mm ${sp.mtf.condition || ""}`);
   }
   if (sp.materials?.length) {
-    add("materials", isEn.value ? "Materials" : "光学材料", sp.materials.map((m) => m.name).join(", "));
+    add(
+      "materials",
+      isEn.value ? "Materials" : "光学材料",
+      sp.materials.map((m) => m.name).join(", "),
+    );
   }
   return rows;
 });
@@ -204,13 +414,26 @@ async function copyBib() {
   }
 }
 const dialog = ref(null);
-watch(dialog, el => { if (el && !el.open) el.showModal(); }, { flush: "post" });
+watch(
+  dialog,
+  (el) => {
+    if (el && !el.open) el.showModal();
+  },
+  { flush: "post" },
+);
 </script>
 
 <style lang="scss" scoped>
 .drawer-backdrop {
   position: fixed;
-  inset: 0; margin: 0; width: 100%; max-width: none; height: 100%; max-height: none; border: 0; color: inherit;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border: 0;
+  color: inherit;
   z-index: 910;
   background: rgba(15, 23, 42, 0.5);
   display: flex;

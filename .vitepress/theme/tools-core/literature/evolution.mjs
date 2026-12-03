@@ -17,12 +17,18 @@ function stablePaperSort(a, b) {
 function evalThreshold(val, op, target) {
   if (val == null) return false;
   switch (op) {
-    case ">": return val > target;
-    case ">=": return val >= target;
-    case "<": return val < target;
-    case "<=": return val <= target;
-    case "==": return val === target;
-    default: return false;
+    case ">":
+      return val > target;
+    case ">=":
+      return val >= target;
+    case "<":
+      return val < target;
+    case "<=":
+      return val <= target;
+    case "==":
+      return val === target;
+    default:
+      return false;
   }
 }
 
@@ -34,11 +40,28 @@ export function computeFirstAppearances(papers, vocab, recordThresholds = null) 
   const sorted = [...papers].sort(stablePaperSort);
   const events = [];
   const seenArch = new Set();
+  const seenBlock = new Set();
   const seenThread = new Set();
   const seenSpec = new Set();
 
   for (const p of sorted) {
-    if (p.architecture && !seenArch.has(p.architecture)) {
+    if (p.blockType && !["unknown", "n/a"].includes(p.blockType) && !seenBlock.has(p.blockType)) {
+      seenBlock.add(p.blockType);
+      const item = vocab?.blockTypes?.find((b) => b.id === p.blockType);
+      events.push({
+        kind: "blockType",
+        key: p.blockType,
+        label: item?.label || { zh: p.blockType, en: p.blockType },
+        year: p.year,
+        paperId: p.id,
+        paperTitle: p.title,
+      });
+    }
+    if (
+      p.architecture &&
+      !["n/a", "unverified"].includes(p.architecture) &&
+      !seenArch.has(p.architecture)
+    ) {
       seenArch.add(p.architecture);
       const item = vocab?.architectures?.find((a) => a.id === p.architecture);
       events.push({
@@ -83,7 +106,8 @@ export function computeFirstAppearances(papers, vocab, recordThresholds = null) 
   const thresholds = recordThresholds || vocab?.recordThresholds || [];
   for (const th of thresholds) {
     const match = sorted.find((p) => {
-      if (th.metric === "blindZone" && th.value === 0 && p.specs?.blindZoneFree === false) return false;
+      if (th.metric === "blindZone" && th.value === 0 && p.specs?.blindZoneFree === false)
+        return false;
       const val = getMetricValue(p, th.metric, false);
       return evalThreshold(val, th.op, th.value);
     });
@@ -100,7 +124,9 @@ export function computeFirstAppearances(papers, vocab, recordThresholds = null) 
     }
   }
 
-  return events.sort((a, b) => a.year - b.year || a.kind.localeCompare(b.kind) || a.key.localeCompare(b.key));
+  return events.sort(
+    (a, b) => a.year - b.year || a.kind.localeCompare(b.kind) || a.key.localeCompare(b.key),
+  );
 }
 
 /**
@@ -147,7 +173,10 @@ export function computeEraSnapshots(papers, eras, vocab, includeLowConfidence = 
       era,
       count: n,
       annualAvg: round2(n / span),
-      topArchitectures: countBy((p) => [p.architecture]).slice(0, 3),
+      topArchitectures: countBy((p) => (p.architecture === "n/a" ? [] : [p.architecture])).slice(
+        0,
+        3,
+      ),
       topSpectrum: countBy((p) => p.spectrum || []).slice(0, 3),
       topApplications: countBy((p) => p.applications || []).slice(0, 3),
       topAffiliations: countBy((p) => (p.affiliations || []).map((a) => a.name)).slice(0, 3),
@@ -206,7 +235,7 @@ export function computeAdoptionCurves(papers, threadIds, minYearTotal = 3) {
     const ma3 = years.map((year, i) => {
       const total = [year - 1, year, year + 1].reduce((n, y) => n + (totalByYear.get(y) || 0), 0);
       const hits = (counts[i - 1] || 0) + counts[i] + (counts[i + 1] || 0);
-      return total >= 10 ? round2(100 * hits / total) : null;
+      return total >= 10 ? round2((100 * hits) / total) : null;
     });
 
     return { id: tid, counts, cumulative, rawShare, ma3 };
@@ -222,7 +251,14 @@ export function computeArchitecturePhylogeny(papers, vocab) {
   const byId = new Map(papers.map((p) => [p.id, p]));
   const archStats = new Map();
   for (const a of vocab?.architectures || []) {
-    archStats.set(a.id, { id: a.id, label: a.label, color: a.color, count: 0, firstYear: null, papers: [] });
+    archStats.set(a.id, {
+      id: a.id,
+      label: a.label,
+      color: a.color,
+      count: 0,
+      firstYear: null,
+      papers: [],
+    });
   }
   for (const p of papers) {
     const st = archStats.get(p.architecture);
@@ -240,7 +276,12 @@ export function computeArchitecturePhylogeny(papers, vocab) {
       if (!target || target.architecture === p.architecture) continue;
       const key = `${target.architecture}->${p.architecture}`;
       if (!edgeMap.has(key)) {
-        edgeMap.set(key, { source: target.architecture, target: p.architecture, weight: 0, notes: [] });
+        edgeMap.set(key, {
+          source: target.architecture,
+          target: p.architecture,
+          weight: 0,
+          notes: [],
+        });
       }
       const e = edgeMap.get(key);
       e.weight++;
@@ -379,30 +420,36 @@ export function computeFacetShifts(papers, field, vocabItems = []) {
 
   const catIds = vocabItems.length
     ? vocabItems.map((v) => v.id)
-    : [...new Set(papers.flatMap((p) => {
-        const v = p[field];
-        if (field === "country") return (p.affiliations || []).map((a) => a.country);
-        if (field === "materialClass") return (p.specs?.materials || []).map((m) => m.class);
-        return Array.isArray(v) ? v : v ? [v] : [];
-      }))];
+    : [
+        ...new Set(
+          papers.flatMap((p) => {
+            const v = p[field];
+            if (field === "country") return (p.affiliations || []).map((a) => a.country);
+            if (field === "materialClass") return (p.specs?.materials || []).map((m) => m.class);
+            return Array.isArray(v) ? v : v ? [v] : [];
+          }),
+        ),
+      ];
 
-  const categories = catIds.map((cid) => {
-    const counts = [];
-    const shares = [];
-    for (const b of bins) {
-      let c = 0;
-      for (const p of b.papers) {
-        let vals = [];
-        if (field === "country") vals = (p.affiliations || []).map((a) => a.country);
-        else if (field === "materialClass") vals = (p.specs?.materials || []).map((m) => m.class);
-        else vals = Array.isArray(p[field]) ? p[field] : p[field] ? [p[field]] : [];
-        if (vals.includes(cid)) c += 1 / Math.max(1, vals.length);
+  const categories = catIds
+    .map((cid) => {
+      const counts = [];
+      const shares = [];
+      for (const b of bins) {
+        let c = 0;
+        for (const p of b.papers) {
+          let vals = [];
+          if (field === "country") vals = (p.affiliations || []).map((a) => a.country);
+          else if (field === "materialClass") vals = (p.specs?.materials || []).map((m) => m.class);
+          else vals = Array.isArray(p[field]) ? p[field] : p[field] ? [p[field]] : [];
+          if (vals.includes(cid)) c += 1 / Math.max(1, vals.length);
+        }
+        counts.push(round2(c));
+        shares.push(b.total ? round2((c / b.total) * 100) : 0);
       }
-      counts.push(round2(c));
-      shares.push(b.total ? round2((c / b.total) * 100) : 0);
-    }
-    return { id: cid, counts, shares, total: round2(counts.reduce((s, v) => s + v, 0)) };
-  }).filter((c) => c.total > 0);
+      return { id: cid, counts, shares, total: round2(counts.reduce((s, v) => s + v, 0)) };
+    })
+    .filter((c) => c.total > 0);
 
   return {
     bins: bins.map((b) => ({ label: b.label, start: b.start, end: b.end, total: b.total })),
@@ -521,7 +568,11 @@ export function computeMainPathSpc(nodes, citationEdges, { minEdges = 30 } = {})
   for (const u of topo) {
     const preds = dagRev.get(u);
     if (!preds.length) nMinus.set(u, 1);
-    else nMinus.set(u, preds.reduce((s, p) => s + (nMinus.get(p) || 0), 0));
+    else
+      nMinus.set(
+        u,
+        preds.reduce((s, p) => s + (nMinus.get(p) || 0), 0),
+      );
   }
 
   const nPlus = new Map();
@@ -529,7 +580,11 @@ export function computeMainPathSpc(nodes, citationEdges, { minEdges = 30 } = {})
     const u = topo[i];
     const succs = dagFwd.get(u);
     if (!succs.length) nPlus.set(u, 1);
-    else nPlus.set(u, succs.reduce((s, v) => s + (nPlus.get(v) || 0), 0));
+    else
+      nPlus.set(
+        u,
+        succs.reduce((s, v) => s + (nPlus.get(v) || 0), 0),
+      );
   }
 
   const spcEdges = [];

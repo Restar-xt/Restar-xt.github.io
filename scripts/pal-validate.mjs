@@ -40,6 +40,12 @@ export function validateCorpus(corpus, vocab) {
   const byId = new Map();
   const seenKeys = new Set();
   const seenDois = new Set();
+  const authorNames = new Map();
+  const normalizedName = (name) =>
+    name
+      .normalize("NFKD")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]/gu, "");
 
   for (const p of corpus.papers) {
     const tag = `[${p.id || "NO_ID"}]`;
@@ -67,27 +73,86 @@ export function validateCorpus(corpus, vocab) {
     }
 
     // Controlled vocab checks
-    if (!sets.architecture.has(p.architecture)) errors.push(`${tag} Invalid architecture: ${p.architecture}`);
+    if (!sets.architecture.has(p.architecture))
+      errors.push(`${tag} Invalid architecture: ${p.architecture}`);
     if (!sets.paperType.has(p.paperType)) errors.push(`${tag} Invalid paperType: ${p.paperType}`);
     if (!sets.paradigm.has(p.paradigm)) errors.push(`${tag} Invalid paradigm: ${p.paradigm}`);
     if (!sets.venueType.has(p.venueType)) errors.push(`${tag} Invalid venueType: ${p.venueType}`);
 
-    for (const field of ["threads", "spectrum", "applications", "painPoints", "manufacturing", "designTools"]) {
+    for (const field of [
+      "threads",
+      "spectrum",
+      "applications",
+      "painPoints",
+      "manufacturing",
+      "designTools",
+    ]) {
       const arr = p[field] || [];
       for (const v of arr) {
         if (!sets[field].has(v)) errors.push(`${tag} Invalid ${field} value: ${v}`);
       }
     }
 
+    if (
+      ["journal", "conference"].includes(p.venueType) &&
+      (/spie/i.test(p.venueNorm || "") ||
+        vocab.venueNormMap?.[(p.venue || "").toLowerCase()] === "Proceedings of SPIE") &&
+      p.venueNorm !== "Proceedings of SPIE"
+    )
+      errors.push(`${tag} SPIE proceedings must normalize to Proceedings of SPIE`);
+    if ((p.paperType === "review" || p.venueType === "book") && p.architecture !== "n/a")
+      errors.push(`${tag} Review/book architecture must be n/a`);
+    if (p.architecture !== "n/a") {
+      for (const [field, group] of [
+        ["blockType", "blockTypes"],
+        ["channel", "channels"],
+      ])
+        if (!vocab[group]?.some((item) => item.id === p[field]))
+          errors.push(`${tag} Invalid ${field}: ${p[field]}`);
+      for (const surface of p.surfaces || [])
+        if (!vocab.surfaces?.some((item) => item.id === surface))
+          errors.push(`${tag} Invalid surface: ${surface}`);
+      const combo = `${p.channel}-${p.blockType}`;
+      const expected = sets.architecture.has(combo) ? combo : "unverified";
+      if (p.architecture !== expected)
+        errors.push(`${tag} Architecture must match channel × blockType (${expected})`);
+    }
+    if (p.architecture === "fcp-classic" && p.year >= 2020)
+      warnings.push(`${tag} Recent classic PAL classification requires source review`);
+    for (const author of p.authors || []) {
+      const key = normalizedName(author.name);
+      const previous = authorNames.get(key);
+      if (previous && previous !== (author.authorId || author.name))
+        warnings.push(`${tag} Normalized author name has different authorIds: ${author.name}`);
+      authorNames.set(key, author.authorId || author.name);
+    }
+    for (const value of [p.digest, ...Object.values(p.summary || {})]) {
+      for (const text of typeof value === "string" ? [value] : Object.values(value || {})) {
+        if (typeof text === "string" && /(.{8,}?)\1/u.test(text))
+          warnings.push(`${tag} Repeated consecutive phrase in narrative`);
+      }
+    }
+    for (const app of p.applications || []) {
+      if (app !== "other" && !p.tagsMeta?.applications?.[app]?.src)
+        warnings.push(`${tag} Application ${app} has no source provenance`);
+    }
+
     // Physical sanity checks
     const sp = p.specs || {};
     const narrative = [p.digest?.zh, p.summary?.innovation?.zh].filter(Boolean).join(" ");
     const conflicts = new Set();
-    for (const match of narrative.matchAll(/360\s*°\s*[×x]\s*[（(]\s*(\d+(?:\.\d+)?)°?\s*[-–~～]\s*(\d+(?:\.\d+)?)/g)) {
+    for (const match of narrative.matchAll(
+      /360\s*°\s*[×x]\s*[（(]\s*(\d+(?:\.\d+)?)°?\s*[-–~～]\s*(\d+(?:\.\d+)?)/g,
+    )) {
       const range = [Number(match[1]), Number(match[2])];
-      if (sp.thetaMin != null && sp.thetaMax != null &&
-          ![[sp.thetaMin, sp.thetaMax], ...(sp.frontChannel ? [[0, sp.frontChannel.thetaMax]] : [])]
-            .some(pair => pair.every((value, i) => Math.abs(value - range[i]) < 0.1))) {
+      if (
+        sp.thetaMin != null &&
+        sp.thetaMax != null &&
+        ![
+          [sp.thetaMin, sp.thetaMax],
+          ...(sp.frontChannel ? [[0, sp.frontChannel.thetaMax]] : []),
+        ].some((pair) => pair.every((value, i) => Math.abs(value - range[i]) < 0.1))
+      ) {
         conflicts.add(`text FOV ${range.join("–")}° differs from channel specifications`);
       }
     }
@@ -121,6 +186,12 @@ export function validateCorpus(corpus, vocab) {
     }
   }
 
+  const tripleApplications = corpus.papers.filter((p) => p.applications?.length >= 3).length;
+  if (tripleApplications > corpus.papers.length / 2)
+    warnings.push(
+      `Application label inflation: ${tripleApplications}/${corpus.papers.length} papers carry at least three tags`,
+    );
+
   // Referential & chronological integrity
   for (const p of corpus.papers) {
     const tag = `[${p.id}]`;
@@ -129,7 +200,9 @@ export function validateCorpus(corpus, vocab) {
       if (!target) {
         errors.push(`${tag} relation targetId not found: ${rel.targetId}`);
       } else if (p.year < target.year) {
-        warnings.push(`${tag} relation (${p.year}) points to newer paper ${target.id} (${target.year})`);
+        warnings.push(
+          `${tag} relation (${p.year}) points to newer paper ${target.id} (${target.year})`,
+        );
       }
     }
     for (const cid of p.citesInternal || []) {
@@ -137,7 +210,9 @@ export function validateCorpus(corpus, vocab) {
       if (!target) {
         errors.push(`${tag} citesInternal target not found: ${cid}`);
       } else if (p.year < target.year) {
-        errors.push(`${tag} citesInternal (${p.year}) cites newer paper ${target.id} (${target.year})`);
+        errors.push(
+          `${tag} citesInternal (${p.year}) cites newer paper ${target.id} (${target.year})`,
+        );
       }
     }
   }
@@ -149,7 +224,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const vocab = JSON.parse(fs.readFileSync(vocabPath, "utf-8"));
   const corpus = JSON.parse(fs.readFileSync(srcPath, "utf-8"));
   const { errors, warnings } = validateCorpus(corpus, vocab);
-  console.log(`[pal-validate] Papers: ${corpus.papers.length}, Errors: ${errors.length}, Warnings: ${warnings.length}`);
+  console.log(
+    `[pal-validate] Papers: ${corpus.papers.length}, Errors: ${errors.length}, Warnings: ${warnings.length}`,
+  );
   if (warnings.length) {
     console.warn("Warnings (first 10):");
     warnings.slice(0, 10).forEach((w) => console.warn("  -", w));

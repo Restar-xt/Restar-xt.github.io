@@ -1,10 +1,16 @@
 <!-- E2 阶段代际快照（并排对比表 + 变化率 + LaTeX / Markdown / CSV 导出） -->
 <template>
-  <ChartFrame interaction="filter"
+  <ChartFrame
+    interaction="filter"
     code="E2"
     :title="isEn ? 'Era Generational Snapshot' : '各阶段指标对比'"
-    :subtitle="isEn ? 'Median & best optical metrics, dominant architectures & pain points per era' : '各阶段主导结构类型、指标中位数/最优值、较上代变化率与关注问题'"
+    :subtitle="
+      isEn
+        ? 'Median & best optical metrics, dominant architectures & pain points per era'
+        : '各阶段主导结构类型、指标中位数/最优值、较上代变化率与关注问题'
+    "
     :sample-count="filteredCorePapers.length"
+    :sample-papers="filteredCorePapers"
     :can-export="false"
     :method-note="
       isEn
@@ -18,12 +24,25 @@
       <button type="button" class="mini-btn" @click="copyExport('csv')">CSV</button>
     </template>
 
+    <p v-if="backgroundEra">
+      {{ tr(backgroundEra.name) }} ({{ backgroundEra.start }}–{{ backgroundEra.end }}):
+      {{ tr(backgroundEra.summary) }}
+      {{
+        isEn
+          ? "Qualitative background only; excluded from quantitative comparison."
+          : "仅作定性背景，不参与定量比较。"
+      }}
+    </p>
     <div class="snapshot-wrap">
       <table class="snapshot-table">
         <thead>
           <tr>
             <th>{{ isEn ? "Dimension" : "对比维度" }}</th>
-            <th v-for="s in snapshots" :key="s.era.id" :style="{ borderTop: `3px solid ${s.era.color}` }">
+            <th
+              v-for="s in comparisonSnapshots"
+              :key="s.era.id"
+              :style="{ borderTop: `3px solid ${s.era.color}` }"
+            >
               <div class="th-era" @click="store.setEra(s.era.id)">
                 <span>{{ tr(s.era.name) }}</span>
                 <small>{{ s.era.start }}–{{ s.era.end }} (n={{ s.count }})</small>
@@ -34,34 +53,57 @@
         <tbody>
           <tr>
             <td class="row-label">{{ isEn ? "Annual Output" : "发文量 / 年均" }}</td>
-            <td v-for="s in snapshots" :key="s.era.id">
+            <td v-for="s in comparisonSnapshots" :key="s.era.id">
               <strong>{{ s.count }}</strong> ({{ s.annualAvg }}/yr)
             </td>
           </tr>
           <tr>
             <td class="row-label">{{ isEn ? "Top Architectures" : "主导结构类型" }}</td>
-            <td v-for="s in snapshots" :key="s.era.id">
-              <div v-for="a in s.topArchitectures" :key="a.id" class="cell-item" @click="store.toggleArrayFilter('architectures', a.id)">
-                {{ labelOf('architectures', a.id) }} <small>({{ a.share }}%)</small>
+            <td v-for="s in comparisonSnapshots" :key="s.era.id">
+              <div
+                v-for="a in s.topArchitectures"
+                :key="a.id"
+                class="cell-item"
+                @click="store.toggleArrayFilter('architectures', a.id)"
+              >
+                {{ labelOf("architectures", a.id) }} <small>({{ a.share }}%)</small>
               </div>
             </td>
           </tr>
           <tr>
             <td class="row-label">{{ isEn ? "Top Pain Points" : "主要问题驱动" }}</td>
-            <td v-for="s in snapshots" :key="s.era.id">
-              <div v-for="p in s.topPainPoints" :key="p.id" class="cell-item" @click="store.toggleArrayFilter('painPoints', p.id)">
-                {{ labelOf('painPoints', p.id) }} <small>({{ p.count }})</small>
+            <td v-for="s in comparisonSnapshots" :key="s.era.id">
+              <div
+                v-for="p in s.topPainPoints"
+                :key="p.id"
+                class="cell-item"
+                @click="store.toggleArrayFilter('painPoints', p.id)"
+              >
+                {{ labelOf("painPoints", p.id) }} <small>({{ p.count }})</small>
               </div>
             </td>
           </tr>
           <tr v-for="mk in metricKeys" :key="mk">
             <td class="row-label">{{ metricLabel(mk) }}</td>
-            <td v-for="s in snapshots" :key="s.era.id" :class="{ muted: s.metrics[mk].n < 5 }">
+            <td
+              v-for="s in comparisonSnapshots"
+              :key="s.era.id"
+              :class="{ muted: s.metrics[mk].n < 5 }"
+            >
               <template v-if="s.metrics[mk].n > 0">
                 <strong>{{ s.metrics[mk].median }}</strong>
-                <small> ({{ isEn ? "best" : "最优" }} {{ s.metrics[mk].best }}, n={{ s.metrics[mk].n }})</small>
-                <span v-if="s.metrics[mk].deltaPct != null" :style="{ color: deltaColor(mk, s.metrics[mk].deltaPct) }" class="delta-badge">
-                  {{ s.metrics[mk].deltaPct > 0 ? "↑" : s.metrics[mk].deltaPct < 0 ? "↓" : "" }}{{ Math.abs(s.metrics[mk].deltaPct) }}%
+                <small>
+                  ({{ isEn ? "best" : "最优" }} {{ s.metrics[mk].best }}, n={{
+                    s.metrics[mk].n
+                  }})</small
+                >
+                <span
+                  v-if="s.metrics[mk].deltaPct != null"
+                  :style="{ color: deltaColor(mk, s.metrics[mk].deltaPct) }"
+                  class="delta-badge"
+                >
+                  {{ s.metrics[mk].deltaPct > 0 ? "↑" : s.metrics[mk].deltaPct < 0 ? "↓" : ""
+                  }}{{ Math.abs(s.metrics[mk].deltaPct) }}%
                 </span>
               </template>
               <template v-else>—</template>
@@ -69,7 +111,7 @@
           </tr>
           <tr>
             <td class="row-label">{{ isEn ? "Active Institutions" : "活跃机构 Top 3" }}</td>
-            <td v-for="s in snapshots" :key="s.era.id">
+            <td v-for="s in comparisonSnapshots" :key="s.era.id">
               <div v-for="a in s.topAffiliations" :key="a.id" class="cell-plain">
                 {{ a.id }} <small>({{ a.count }})</small>
               </div>
@@ -97,13 +139,22 @@ const metricKeys = ["fullFov", "blindZone", "fno", "compactness", "elementCount"
 function deltaColor(metric, delta) {
   const direction = vocab.value?.metrics?.[metric]?.better;
   if (!delta || !["min", "max"].includes(direction)) return "inherit";
-  return (direction === "max") === (delta > 0) ? "#18835d" : "#bd4840";
+  return (direction === "max") === delta > 0 ? "#18835d" : "#bd4840";
 }
 
 const snapshots = computed(() =>
-  computeEraSnapshots(filteredCorePapers.value, eras.value, vocab.value, filters.value.includeLowConfidence),
+  computeEraSnapshots(
+    filteredCorePapers.value,
+    eras.value,
+    vocab.value,
+    filters.value.includeLowConfidence,
+  ),
 );
 
+const backgroundEra = computed(() => eras.value.find((e) => e.id === "era-origin"));
+const comparisonSnapshots = computed(() =>
+  snapshots.value.filter((s) => s.era.id !== "era-origin"),
+);
 function labelOf(group, id) {
   const item = vocab.value?.[group]?.find((x) => x.id === id);
   return item ? tr(item.short || item.label) : id;
@@ -115,18 +166,33 @@ function metricLabel(mk) {
   return `${tr(m.label)}${m.unit ? ` (${m.unit})` : ""}`;
 }
 
-
 async function copyExport(fmt) {
-  const headers = [isEn.value ? "Dimension" : "维度", ...snapshots.value.map((s) => `${tr(s.era.name)} (${s.era.start}-${s.era.end})`)];
+  const headers = [
+    isEn.value ? "Dimension" : "维度",
+    ...comparisonSnapshots.value.map((s) => `${tr(s.era.name)} (${s.era.start}-${s.era.end})`),
+  ];
   const rows = [
-    [isEn.value ? "Papers (n)" : "文献数", ...snapshots.value.map((s) => String(s.count))],
+    [
+      isEn.value ? "Papers (n)" : "文献数",
+      ...comparisonSnapshots.value.map((s) => String(s.count)),
+    ],
     ...metricKeys.map((mk) => [
       metricLabel(mk),
-      ...snapshots.value.map((s) => (s.metrics[mk].n ? `${s.metrics[mk].median} (best ${s.metrics[mk].best}, n=${s.metrics[mk].n})` : "—")),
+      ...comparisonSnapshots.value.map((s) =>
+        s.metrics[mk].n
+          ? `${s.metrics[mk].median} (best ${s.metrics[mk].best}, n=${s.metrics[mk].n})`
+          : "—",
+      ),
     ]),
   ];
   let out = "";
-  if (fmt === "latex") out = toLatexTable({ headers, rows, caption: "PAL Era Generational Snapshot", label: "tab:pal-eras" });
+  if (fmt === "latex")
+    out = toLatexTable({
+      headers,
+      rows,
+      caption: "PAL Era Generational Snapshot",
+      label: "tab:pal-eras",
+    });
   else if (fmt === "markdown") out = toMarkdownTable({ headers, rows });
   else out = toCsv({ headers, rows });
   try {

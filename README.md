@@ -64,6 +64,16 @@ pnpm build
 
 通常在未修改配置文件的情况下，打包后的文件会处于根目录下的 `.vitepress\dist` 目录中，您可以将其中的文件上传至任意服务器以访问。
 
+## PAL 文献分析数据维护
+
+数据源为 `data-src/pal-literature.json`，词表为 `public/data/pal-vocab.json`。修改后运行 `npm run pal:data`，再运行 `npm run pal:validate`、`npm run test:literature` 和 `npm run build`。发布端只读取生成的 index/details/citations 文件，最后完整年份由数据构建脚本动态计算。
+
+结构字段分为单值 `blockType`、单值 `channel` 和多值 `surfaces`；`architecture` 为通道与块体组合。证据不足时使用 `unknown` / `unverified`，综述和书使用 `n/a`。`classificationDraft` 保留迁移前标签，`classificationStatus: provisional` 表示尚未完成原文核对。不能仅凭旧标签将记录改为已核实。
+
+应用标签目前根据已有摘要中的明确表述收敛，出处与摘录保存在 `tagsMeta.applications`。这些摘录仍待全文核对，未命中的场景暂记为“通用 / 其他”，不表示已证实论文没有该应用。跨语言作者身份也须对照作者或机构资料确认，不能仅凭拼音合并。
+
+页面默认含 AI 草稿；“仅已核对”为全局筛选，图表页脚标出实际样本的核对构成。结构标签核对状态与论文原有核对状态分别保存。代表性设计参数总表按竖直视场选取各结构组合至多两项，可导出 CSV，不表示综合性能排名。构建时生成的 `data-src/review-todo.md` 包含参数和分类的原文复核队列。
+
 ## 更多
 
 更多信息请参考：[主题文档](https://blog.imsyy.top/pages/categories/%E4%B8%BB%E9%A2%98%E6%96%87%E6%A1%A3)

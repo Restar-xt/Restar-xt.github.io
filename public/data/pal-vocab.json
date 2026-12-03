@@ -13,135 +13,91 @@
   ],
   "architectures": [
     {
-      "id": "fcp-classic",
+      "id": "single-monolithic",
       "label": {
-        "zh": "经典单块 PAL / FCP",
-        "en": "Classic Monolithic PAL / FCP"
-      },
-      "short": {
-        "zh": "经典单块",
-        "en": "Classic PAL"
+        "zh": "单通道 · 单块 PAL",
+        "en": "Single · monolithic"
       },
       "color": "#1f5f9e",
-      "description": {
-        "zh": "单个 PAL 块（两次折射 + 两次反射）+ 中继组，球面为主",
-        "en": "Single monolithic PAL block (2 refractions + 2 reflections) + relay group, mainly spherical"
+      "short": {
+        "zh": "单通道 · 单块 PAL",
+        "en": "Single · monolithic"
       }
     },
     {
-      "id": "pal-aspheric",
+      "id": "dual-monolithic",
       "label": {
-        "zh": "非球面 PAL",
-        "en": "Aspheric PAL"
-      },
-      "short": {
-        "zh": "非球面",
-        "en": "Aspheric"
-      },
-      "color": "#1b9e77",
-      "description": {
-        "zh": "PAL 块或中继组引入偶次/高次非球面以校正大视场像差与畸变",
-        "en": "Even/odd aspheric surfaces on PAL block or relay lenses for wide-FOV aberration control"
-      }
-    },
-    {
-      "id": "pal-freeform",
-      "label": {
-        "zh": "自由曲面 / Q-type PAL",
-        "en": "Freeform / Q-type PAL"
-      },
-      "short": {
-        "zh": "自由曲面",
-        "en": "Freeform"
-      },
-      "color": "#d95f02",
-      "description": {
-        "zh": "采用 Q-type 非球面、自由曲面或 XY 多项式等高自由度面型",
-        "en": "Q-type aspheres, freeform or XY-polynomial surfaces for compact high-performance imaging"
-      }
-    },
-    {
-      "id": "pal-dual-channel",
-      "label": {
-        "zh": "双通道 / 无盲区 PAL",
-        "en": "Dual-Channel / Blind-Zone-Free PAL"
-      },
-      "short": {
-        "zh": "双通道无盲区",
-        "en": "Dual-Channel"
+        "zh": "双通道 · 单块 PAL",
+        "en": "Dual · monolithic"
       },
       "color": "#7570b3",
-      "description": {
-        "zh": "增加前视通道或分视场复用，消除或显著减小中心盲区",
-        "en": "Adds a frontal channel or multiplexed FOV to eliminate or minimize the central blind zone"
+      "short": {
+        "zh": "双通道 · 单块 PAL",
+        "en": "Dual · monolithic"
       }
     },
     {
-      "id": "pal-multi-block",
+      "id": "single-multi-block",
       "label": {
-        "zh": "多块 / 胶合 PAL 块",
-        "en": "Multi-Block / Cemented PAL"
-      },
-      "short": {
-        "zh": "多块/胶合",
-        "en": "Multi-Block"
+        "zh": "单通道 · 多块 PAL",
+        "en": "Single · multi-block"
       },
       "color": "#e7298a",
-      "description": {
-        "zh": "两块及以上 PAL 块、胶合 PAL 块或双折反头，用于消色差、立体或扩视场",
-        "en": "Cemented or multiple PAL blocks for achromatization, stereo vision, or ultra-wide FOV"
+      "short": {
+        "zh": "单通道 · 多块 PAL",
+        "en": "Single · multi-block"
       }
     },
     {
-      "id": "pal-diffractive-meta",
+      "id": "dual-multi-block",
       "label": {
-        "zh": "衍射 / 超表面混合 PAL",
-        "en": "Diffractive / Meta-Hybrid PAL"
+        "zh": "双通道 · 多块 PAL",
+        "en": "Dual · multi-block"
       },
+      "color": "#1b9e77",
       "short": {
-        "zh": "衍射/超表面",
-        "en": "DOE / Meta"
-      },
-      "color": "#66a61e",
-      "description": {
-        "zh": "引入二元衍射面（DOE）或超表面元件实现消色差、无热化或轻量化",
-        "en": "Incorporates diffractive optical elements (DOEs) or metalenses for athermal/achromatic compact systems"
+        "zh": "双通道 · 多块 PAL",
+        "en": "Dual · multi-block"
       }
     },
     {
-      "id": "pal-minimalist",
+      "id": "stereo-multi-block",
       "label": {
-        "zh": "极简 / 少片 PAL（计算成像）",
-        "en": "Minimalist / Computational PAL"
+        "zh": "多通道立体 · 多块 PAL",
+        "en": "Stereo · multi-block"
+      },
+      "color": "#d95f02",
+      "short": {
+        "zh": "多通道立体 · 多块 PAL",
+        "en": "Stereo · multi-block"
+      }
+    },
+    {
+      "id": "unverified",
+      "label": {
+        "zh": "结构组合待核",
+        "en": "Structure unverified"
+      },
+      "color": "#666666",
+      "short": {
+        "zh": "结构组合待核",
+        "en": "Structure unverified"
+      }
+    },
+    {
+      "id": "n/a",
+      "label": {
+        "zh": "不适用（综述 / 书）",
+        "en": "Not applicable (review / book)"
       },
       "short": {
-        "zh": "极简计算",
-        "en": "Minimalist"
+        "zh": "不适用",
+        "en": "N/A"
       },
-      "color": "#e6ab02",
-      "description": {
-        "zh": "光学端大幅精简镜片数，结合深度学习或端到端算法恢复像质",
-        "en": "Drastically simplified optics paired with deep restoration or end-to-end co-design"
-      }
+      "color": "#999999"
     }
   ],
   "threads": [
-    {
-      "id": "classic-theory",
-      "label": {
-        "zh": "经典结构与像差理论",
-        "en": "Classic Architecture & Aberration Theory"
-      },
-      "color": "#1f5f9e",
-      "summary": {
-        "zh": "围绕平面圆柱投影（FCP）、PAL 块光焦度分配、匹兹瓦尔和校正、入瞳位置与像差分析展开的理论奠基脉络。",
-        "en": "Foundational theory covering Flat Cylinder Perspective (FCP), PAL block power distribution, Petzval sum correction, and pupil/aberration analysis."
-      },
-      "keyQuestions": {
-        "zh": "如何建立 PAL 折反结构的近轴/像差模型并系统化求解初始结构？",
-        "en": "How to formulate paraxial/aberration models and systematic starting points for monolithic PAL blocks?"
-      }
-    },
     {
       "id": "athermal",
       "label": {
@@ -159,51 +115,27 @@
       }
     },
     {
-      "id": "achromat",
-      "label": {
-        "zh": "消色差与复消色差",
-        "en": "Achromatization & Broadband"
-      },
-      "color": "#1b9e77",
-      "summary": {
-        "zh": "通过胶合 PAL 块、低色散玻璃组合、折衍混合与宽波段共焦优化抑制轴向与倍率色差。",
-        "en": "Suppressing axial and lateral chromatic aberration via cemented PAL blocks, anomalous dispersion glass, DOE hybrids, and VIS-NIR broadband design."
-      },
-      "keyQuestions": {
-        "zh": "单块 PAL 块固有色散强，如何在宽波段（如 VIS+NIR）内实现共焦消色差？",
-        "en": "How to correct strong intrinsic dispersion of monolithic PAL blocks over broadband (e.g., VIS+NIR) spectra?"
-      }
-    },
-    {
       "id": "no-blind-zone",
       "label": {
-        "zh": "双通道与无盲区",
-        "en": "Dual-Channel & Blind-Zone-Free"
+        "zh": "无盲区与多通道",
+        "en": "Blind-zone-free & multichannel"
       },
       "color": "#7570b3",
       "summary": {
-        "zh": "利用 PAL 块中心区域透射/偏振复用或前视子系统，实现 360°×(0°–θmax) 全向无盲区成像。",
-        "en": "Exploiting the central PAL aperture via transmission, polarization, or dual-channel relays to achieve 0°–θmax blind-zone-free coverage."
-      },
-      "keyQuestions": {
-        "zh": "如何在单一传感器或紧凑体积内无缝拼接中心前视视场与外环全景视场？",
-        "en": "How to seamlessly merge frontal and annular channels within a single sensor or compact footprint?"
+        "zh": "无盲区与多通道",
+        "en": "Blind-zone-free & multichannel"
       }
     },
     {
       "id": "freeform",
       "label": {
-        "zh": "自由曲面与 Q-type",
-        "en": "Freeform & Q-type Surfaces"
+        "zh": "非球面与自由曲面",
+        "en": "Aspheric & freeform"
       },
       "color": "#e7298a",
       "summary": {
-        "zh": "将偶次非球面、Q-type 正交多项式及自由曲面引入 PAL 块与中继组，突破大视场/大孔径与小型化瓶颈。",
-        "en": "Introducing Q-type polynomials and freeform surfaces into PAL blocks and relays to push FOV, speed, and compactness."
-      },
-      "keyQuestions": {
-        "zh": "如何在提升像质与紧凑度的同时控制非球面/自由曲面的公差敏感度与加工成本？",
-        "en": "How to balance aberration correction gains of freeform/Q-type surfaces against tolerance sensitivity and manufacturability?"
+        "zh": "非球面与自由曲面",
+        "en": "Aspheric & freeform"
       }
     },
     {
@@ -225,65 +157,37 @@
     {
       "id": "infrared-multispectral",
       "label": {
-        "zh": "红外与多光谱",
-        "en": "Infrared & Multispectral"
+        "zh": "红外与宽波段",
+        "en": "Infrared & broadband"
       },
       "color": "#e6ab02",
       "summary": {
-        "zh": "向 SWIR、MWIR、LWIR 及双波段共口径拓展，兼顾 100% 冷光阑匹配、硫系玻璃应用与宽温成像。",
-        "en": "Extending PAL to SWIR, MWIR, LWIR, and dual-band imaging with 100% cold-shield efficiency and chalcogenide optics."
-      },
-      "keyQuestions": {
-        "zh": "红外材料选择受限且热差显著，如何兼顾冷光阑效率、Narcissus 抑制与无热化？",
-        "en": "How to achieve 100% cold-shield efficiency, Narcissus control, and athermalization with limited IR materials?"
+        "zh": "红外与宽波段",
+        "en": "Infrared & broadband"
       }
     },
     {
       "id": "computational",
       "label": {
-        "zh": "计算成像与端到端",
-        "en": "Computational Imaging & Co-Design"
+        "zh": "计算成像与新型光学元件",
+        "en": "Computational imaging & novel optics"
       },
       "color": "#a6761d",
       "summary": {
-        "zh": "通过极简 PAL 光学端 + 深度复原网络（如 PAL-Restormer）、可微光线追迹与智能优化（RL/PSO）实现光学-算法联合设计。",
-        "en": "Joint optical-algorithm co-design combining minimalist PAL optics, deep restoration (e.g., PAL-Restormer), differentiable ray tracing, and RL/PSO."
-      },
-      "keyQuestions": {
-        "zh": "如何将像差校正负担合理分配给光学端与神经网络端，实现体积与任务性能的联合最优？",
-        "en": "How to partition aberration correction between simplified PAL optics and neural reconstruction for optimal task performance?"
-      }
-    },
-    {
-      "id": "meta-doe",
-      "label": {
-        "zh": "超表面与衍射混合",
-        "en": "Metasurface & DOE Hybrid"
-      },
-      "color": "#2b8cbe",
-      "summary": {
-        "zh": "将二元衍射面或超表面引入全景成像链路，以负色散与相位自由度替代多片折射元件。",
-        "en": "Integrating diffractive elements or metasurfaces to exploit negative dispersion and phase control for ultra-compact panoramic optics."
-      },
-      "keyQuestions": {
-        "zh": "如何在宽视场大入射角下保持衍射效率并抑制多级衍射杂散光？",
-        "en": "How to maintain high diffraction efficiency and suppress multi-order stray light at steep panoramic incidence angles?"
+        "zh": "计算成像与新型光学元件",
+        "en": "Computational imaging & novel optics"
       }
     },
     {
       "id": "tolerance-stray",
       "label": {
-        "zh": "公差与杂散光",
-        "en": "Tolerance & Stray Light"
+        "zh": "杂散光与鬼像",
+        "en": "Stray light & ghosts"
       },
       "color": "#c51b7d",
       "summary": {
-        "zh": "针对 PAL 块内部多次反射鬼像、直通杂散光、遮光罩/挡光环设计及加工装调敏感度开展的系统工程分析。",
-        "en": "Ghost analysis, direct stray-light baffling, coating/aperture stops, and tolerance sensitivity engineering in monolithic PAL systems."
-      },
-      "keyQuestions": {
-        "zh": "PAL 块内反射路径复杂，如何定量定位关键鬼像通道并通过结构/镀膜彻底抑制？",
-        "en": "How to trace and suppress ghost paths and direct stray light inside catadioptric PAL blocks?"
+        "zh": "杂散光与鬼像",
+        "en": "Stray light & ghosts"
       }
     },
     {
@@ -300,38 +204,6 @@
       "keyQuestions": {
         "zh": "在极短总长与有限片数约束下如何控制大视场边缘相对照度与主光线入射角（CRA）？",
         "en": "How to maintain relative illumination and chief ray angle (CRA) under strict TTL and element-count budgets?"
-      }
-    },
-    {
-      "id": "stereo-3d",
-      "label": {
-        "zh": "立体全景与三维测量",
-        "en": "Stereo Panoramic & 3D Metrology"
-      },
-      "color": "#56b4e9",
-      "summary": {
-        "zh": "通过双 PAL 块同轴堆叠、双通道视差或单镜头双视场实现 360° 全向立体测距与三维重建。",
-        "en": "Single-sensor or coaxial dual-PAL stereo omnidirectional depth estimation and 3D measurement."
-      },
-      "keyQuestions": {
-        "zh": "如何在紧凑基线下兼顾 360° 全向视差精度与双视图配准一致性？",
-        "en": "How to balance baseline depth accuracy and epipolar registration across 360° stereo annular views?"
-      }
-    },
-    {
-      "id": "polarization",
-      "label": {
-        "zh": "偏振全景",
-        "en": "Polarization Panoramic"
-      },
-      "color": "#cc79a7",
-      "summary": {
-        "zh": "结合偏振分束、偏振复用通道或偏振敏感探测器，实现全向偏振成像或无盲区双通道复用。",
-        "en": "Polarization-multiplexed dual-channel PAL and omnidirectional polarization imaging."
-      },
-      "keyQuestions": {
-        "zh": "大入射角折反射界面的偏振态退偏效应如何建模与补偿？",
-        "en": "How to model and compensate polarization aberrations at steep catadioptric PAL interfaces?"
       }
     },
     {
@@ -353,33 +225,25 @@
     {
       "id": "fabrication-test",
       "label": {
-        "zh": "加工、装调与检测",
-        "en": "Fabrication, Alignment & Testing"
+        "zh": "公差、加工与检测",
+        "en": "Tolerance, fabrication & testing"
       },
       "color": "#8c510a",
       "summary": {
-        "zh": "PAL 块双面同轴加工、单点金刚石车削、注塑成型、干涉检测与全景镜头标定验证。",
-        "en": "Coaxial PAL block manufacturing, diamond turning, molding, interferometric testing, and prototype calibration."
-      },
-      "keyQuestions": {
-        "zh": "多曲面一体 PAL 块的偏心/倾斜装调误差如何高效检测与补偿？",
-        "en": "How to inspect and compensate coaxial decenter/tilt errors in multi-surface monolithic PAL blocks?"
+        "zh": "公差、加工与检测",
+        "en": "Tolerance, fabrication & testing"
       }
     },
     {
       "id": "perception",
       "label": {
-        "zh": "全景感知与图像处理",
-        "en": "Panoramic Perception & Unwrapping"
+        "zh": "全景感知与立体测量",
+        "en": "Panoramic perception & stereo metrology"
       },
       "color": "#0173b2",
       "summary": {
-        "zh": "面向全景展开、标定、语义分割、深度估计、SLAM 与目标检测的算法与硬件协同研究。",
-        "en": "Annular image unwrapping, calibration, semantic segmentation, depth estimation, SLAM, and object detection."
-      },
-      "keyQuestions": {
-        "zh": "如何克服环形畸变与视角先验差异，让视觉模型直接在 PAL 图像上高效泛化？",
-        "en": "How to bridge annular distortion and viewpoint gaps for direct high-accuracy panoramic scene understanding?"
+        "zh": "全景感知与立体测量",
+        "en": "Panoramic perception & stereo metrology"
       }
     }
   ],
@@ -552,7 +416,7 @@
       "id": "test",
       "label": {
         "zh": "测试评价",
-        "en": "Testing & Stray Light"
+        "en": "Testing & Evaluation"
       },
       "color": "#e6ab02"
     },
@@ -579,14 +443,6 @@
         "en": "Review"
       },
       "color": "#e7298a"
-    },
-    {
-      "id": "patent",
-      "label": {
-        "zh": "专利",
-        "en": "Patent"
-      },
-      "color": "#666666"
     }
   ],
   "paradigms": [
@@ -1095,19 +951,43 @@
     "optical-design"
   ],
   "keywordLabelsZh": {
-    "fabrication-alignment": "加工与装调", "fabrication-alignment-testing": "加工、装调与检测",
-    "theory": "理论", "optical-instruments": "光学仪器", "systems-design": "系统设计",
-    "q-type-asphere": "Q 型非球面", "panoramic-perception": "全景感知", "ultra-wide-fov": "超广视场",
-    "long-focus": "长焦距", "cemented-lenses": "胶合透镜", "star-tracker": "星敏感器",
-    "panoramic-lenses": "全景镜头", "panoramic-lens": "全景镜头", "free-form-surface": "自由曲面",
-    "free-form-surfaces": "自由曲面", "multi-spectral": "多光谱", "horizontal-symmetric-fov": "水平对称视场",
-    "ultra-wide-fov-large-aperture": "超广视场与大孔径", "lens-design": "镜头设计",
-    "tolerancing": "公差分析", "bifocal-lens": "双焦镜头", "panoramic-system": "全景系统",
-    "rectangular-image": "矩形像场", "panoramic-imager": "全景成像仪", "panoramic-shooting": "全景拍摄",
-    "fish-eye-lens": "鱼眼镜头", "virtual-reality": "虚拟现实", "hyper-hemispheric": "超半球视场",
-    "uav-detection": "无人机探测", "lens-system-design": "镜头系统设计", "panoramic-photography": "全景摄影",
-    "ultra-wide-angle-lens": "超广角镜头", "ghost-anal": "鬼像分析", "panoramic-perception-unwrapping": "全景感知与展开",
-    "dual-range-system": "双范围系统", "optical-systems-design": "光学系统设计", "initial-structure-search": "初始结构搜索",
+    "fabrication-alignment": "加工与装调",
+    "fabrication-alignment-testing": "加工、装调与检测",
+    "theory": "理论",
+    "optical-instruments": "光学仪器",
+    "systems-design": "系统设计",
+    "q-type-asphere": "Q 型非球面",
+    "panoramic-perception": "全景感知",
+    "ultra-wide-fov": "超广视场",
+    "long-focus": "长焦距",
+    "cemented-lenses": "胶合透镜",
+    "star-tracker": "星敏感器",
+    "panoramic-lenses": "全景镜头",
+    "panoramic-lens": "全景镜头",
+    "free-form-surface": "自由曲面",
+    "free-form-surfaces": "自由曲面",
+    "multi-spectral": "多光谱",
+    "horizontal-symmetric-fov": "水平对称视场",
+    "ultra-wide-fov-large-aperture": "超广视场与大孔径",
+    "lens-design": "镜头设计",
+    "tolerancing": "公差分析",
+    "bifocal-lens": "双焦镜头",
+    "panoramic-system": "全景系统",
+    "rectangular-image": "矩形像场",
+    "panoramic-imager": "全景成像仪",
+    "panoramic-shooting": "全景拍摄",
+    "fish-eye-lens": "鱼眼镜头",
+    "virtual-reality": "虚拟现实",
+    "hyper-hemispheric": "超半球视场",
+    "uav-detection": "无人机探测",
+    "lens-system-design": "镜头系统设计",
+    "panoramic-photography": "全景摄影",
+    "ultra-wide-angle-lens": "超广角镜头",
+    "ghost-anal": "鬼像分析",
+    "panoramic-perception-unwrapping": "全景感知与展开",
+    "dual-range-system": "双范围系统",
+    "optical-systems-design": "光学系统设计",
+    "initial-structure-search": "初始结构搜索",
     "particle-swarm-optimization": "粒子群优化"
   },
   "keywordSynonyms": {
@@ -1220,7 +1100,23 @@
     "应用光学": "应用光学 (Journal of Applied Optics)",
     "中国光学": "中国光学 (Chinese Optics)",
     "光电工程": "光电工程 (Opto-Electronic Engineering)",
-    "光学精密工程": "光学精密工程 (Optics and Precision Engineering)"
+    "光学精密工程": "光学精密工程 (Optics and Precision Engineering)",
+    "proc. of spie": "Proceedings of SPIE",
+    "proceedings of spie": "Proceedings of SPIE",
+    "proc. of spie vol. 6834": "Proceedings of SPIE",
+    "proc. of spie vol. 8417": "Proceedings of SPIE",
+    "proc. of spie vol. 9272": "Proceedings of SPIE",
+    "proc. of spie vol. 9618": "Proceedings of SPIE",
+    "proc. of spie vol. 9904": "Proceedings of SPIE",
+    "proc. of spie vol. 10021": "Proceedings of SPIE",
+    "aopc 2019: optical sensing and imaging technology": "Proceedings of SPIE",
+    "9th international symposium on advanced optical manufacturing and testing technologies: meta-surface-wave and planar optics": "Proceedings of SPIE",
+    "advanced optics for imaging applications: uv through lwir vii": "Proceedings of SPIE",
+    "optical design and testing xii": "Proceedings of SPIE",
+    "optical design and testing xiii": "Proceedings of SPIE",
+    "space telescopes and instrumentation 2024: optical, infrared, and millimeter wave": "Proceedings of SPIE",
+    "optical design and testing xiv": "Proceedings of SPIE",
+    "spie/cos photonics asia": "Proceedings of SPIE"
   },
   "infeasiblePairs": {
     "athermalMethod:spectrum": [
@@ -1230,5 +1126,105 @@
       ]
     ],
     "architecture:spectrum": []
+  },
+  "blockTypes": [
+    {
+      "id": "monolithic",
+      "label": {
+        "zh": "单块 PAL",
+        "en": "Monolithic PAL"
+      }
+    },
+    {
+      "id": "multi-block",
+      "label": {
+        "zh": "多块 / 胶合 PAL",
+        "en": "Multi-block / cemented PAL"
+      }
+    },
+    {
+      "id": "unknown",
+      "label": {
+        "zh": "块体待核",
+        "en": "Block unverified"
+      }
+    }
+  ],
+  "channels": [
+    {
+      "id": "single",
+      "label": {
+        "zh": "单通道",
+        "en": "Single channel"
+      }
+    },
+    {
+      "id": "dual",
+      "label": {
+        "zh": "双通道",
+        "en": "Dual channel"
+      }
+    },
+    {
+      "id": "stereo",
+      "label": {
+        "zh": "多通道立体",
+        "en": "Multichannel stereo"
+      }
+    },
+    {
+      "id": "unknown",
+      "label": {
+        "zh": "通道待核",
+        "en": "Channel unverified"
+      }
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "spherical",
+      "label": {
+        "zh": "球面",
+        "en": "Spherical"
+      }
+    },
+    {
+      "id": "aspheric",
+      "label": {
+        "zh": "非球面（型式待核）",
+        "en": "Aspheric (type unverified)"
+      }
+    },
+    {
+      "id": "q-type",
+      "label": {
+        "zh": "Q-type",
+        "en": "Q-type"
+      }
+    },
+    {
+      "id": "freeform",
+      "label": {
+        "zh": "自由曲面",
+        "en": "Freeform"
+      }
+    },
+    {
+      "id": "diffractive",
+      "label": {
+        "zh": "衍射",
+        "en": "Diffractive"
+      }
+    },
+    {
+      "id": "metasurface",
+      "label": {
+        "zh": "超表面",
+        "en": "Metasurface"
+      }
+    }
+  ],
+  "architectureRule": {
+    "description": "Architecture is channel × blockType; unknown combinations remain unverified; review/book = n/a. Migrated legacy labels remain provisional until original-source review. Surface types are independent and multi-valued."
   }
 }

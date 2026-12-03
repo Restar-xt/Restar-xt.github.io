@@ -1,10 +1,20 @@
 <!-- E6 指标纪录变迁（散点 + 纪录阶梯线 + 5年滚动中位数/IQR 带 + 纪录刷新表） -->
 <template>
-  <ChartFrame interaction="drawer"
+  <ChartFrame
+    interaction="drawer"
     code="E6"
-    :title="isEn ? 'Optical Metric Evolution & Record-Breaking Envelope' : '光学指标随年份变化及历史最优值'"
-    :subtitle="isEn ? 'Step line marks historical best; shaded band = 5-yr rolling IQR (n ≥ 5)' : '阶梯线标出历史最优纪录刷新轨迹，叠加 5 年滚动中位数与四分位带'"
+    :title="
+      isEn
+        ? 'Optical Metric Evolution & Record-Breaking Envelope'
+        : '光学指标随年份变化及历史最优值'
+    "
+    :subtitle="
+      isEn
+        ? 'Step line marks historical best; shaded band = 5-yr rolling IQR (n ≥ 5)'
+        : '阶梯线标出历史最优纪录刷新轨迹，叠加 5 年滚动中位数与四分位带'
+    "
     :sample-count="evo.points.length"
+    :sample-papers="samplePapers"
     :table-data="tableData"
     :method-note="
       isEn
@@ -15,7 +25,10 @@
     @export-png="(fn) => chartRef?.exportPng(fn)"
   >
     <template #controls>
-      <small>{{ isEn ? "Single-band designs" : "单波段设计" }} · {{ (filters.spectrum[0] || "vis").toUpperCase() }}</small>
+      <small
+        >{{ isEn ? "Single-band designs" : "单波段设计" }} ·
+        {{ (filters.spectrum[0] || "vis").toUpperCase() }}</small
+      >
       <select v-model="metric" class="metric-select">
         <option v-for="m in metricOptions" :key="m.id" :value="m.id">{{ m.label }}</option>
       </select>
@@ -37,7 +50,13 @@
         </button>
       </div>
     </div>
-    <p v-else>{{ isEn ? "Fewer than two reviewed designs report this metric in the selected band." : "当前波段报告该指标且已人工核对的设计不足两项。" }}</p>
+    <p v-else>
+      {{
+        isEn
+          ? "Fewer than two designs report this metric in the selected band."
+          : "当前波段报告该指标的设计不足两项。"
+      }}
+    </p>
   </ChartFrame>
 </template>
 
@@ -45,7 +64,7 @@
 import { designsInBand } from "@/tools-core/literature/schema.mjs";
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { isReviewedDesign, usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { computeMetricRecordEvolution } from "@/tools-core/literature/evolution.mjs";
 
 const { tr, isEn } = useI18n();
@@ -55,7 +74,16 @@ const { filteredCorePapers, vocab, filters } = storeToRefs(store);
 const chartRef = ref(null);
 const metric = ref("fullFov");
 
-const metricKeys = ["fullFov", "fno", "blindZone", "ttl", "compactness", "elementCount", "distortion", "tempRange"];
+const metricKeys = [
+  "fullFov",
+  "fno",
+  "blindZone",
+  "ttl",
+  "compactness",
+  "elementCount",
+  "distortion",
+  "tempRange",
+];
 const metricOptions = computed(() =>
   metricKeys.map((id) => ({
     id,
@@ -66,13 +94,19 @@ const unit = computed(() => vocab.value?.metrics?.[metric.value]?.unit || "");
 
 const evo = computed(() =>
   computeMetricRecordEvolution(
-    designsInBand(filteredCorePapers.value.filter(isReviewedDesign), filters.value.spectrum[0]),
+    designsInBand(
+      filteredCorePapers.value.filter((p) => p.paperType !== "review" && p.venueType !== "book"),
+      filters.value.spectrum[0],
+    ),
     metric.value,
     vocab.value,
     filters.value.includeLowConfidence,
   ),
 );
 
+const samplePapers = computed(() =>
+  filteredCorePapers.value.filter((p) => evo.value.points.some((point) => point.paperId === p.id)),
+);
 const option = computed(() => {
   const pts = evo.value.points;
   const recs = evo.value.records;
@@ -90,24 +124,49 @@ const option = computed(() => {
     },
     legend: { top: 4, type: "scroll" },
     grid: { top: 40, left: 54, right: 24, bottom: 36 },
-    xAxis: { type: "value", min: "dataMin", max: "dataMax", axisLabel: { formatter: (v) => String(Math.round(v)) } },
-    yAxis: { type: "value", name: `${metricOptions.value.find((m) => m.id === metric.value)?.label} ${unit.value ? `(${unit.value})` : ""}` },
+    xAxis: {
+      type: "value",
+      min: "dataMin",
+      max: "dataMax",
+      axisLabel: { formatter: (v) => String(Math.round(v)) },
+    },
+    yAxis: {
+      type: "value",
+      name: `${metricOptions.value.find((m) => m.id === metric.value)?.label} ${unit.value ? `(${unit.value})` : ""}`,
+    },
     series: [
-      ...vocab.value.architectures.filter(a => pts.some(p => p.architecture === a.id)).map(a => ({
-        name: tr(a.short || a.label), type: "scatter", itemStyle: { color: a.color },
-        data: pts.filter(p => p.architecture === a.id).map(p => ({
-          ...p, value: [p.year, p.value], symbolSize: p.isOwnWork ? 15 : 9,
+      ...vocab.value.architectures
+        .filter((a) => pts.some((p) => p.architecture === a.id))
+        .map((a) => ({
+          name: tr(a.short || a.label),
+          type: "scatter",
+          itemStyle: { color: a.color },
+          data: pts
+            .filter((p) => p.architecture === a.id)
+            .map((p) => ({
+              ...p,
+              value: [p.year, p.value],
+              symbolSize: p.isOwnWork ? 15 : 9,
+            })),
         })),
-      })),
       {
-        type: "line", stack: "iqr", stackStrategy: "all", symbol: "none", silent: true,
-        lineStyle: { opacity: 0 }, data: roll.map(r => [r.year, r.q1]),
+        type: "line",
+        stack: "iqr",
+        stackStrategy: "all",
+        symbol: "none",
+        silent: true,
+        lineStyle: { opacity: 0 },
+        data: roll.map((r) => [r.year, r.q1]),
       },
       {
         name: isEn.value ? "Interquartile range" : "四分位区间",
-        type: "line", stack: "iqr", stackStrategy: "all", symbol: "none",
-        lineStyle: { opacity: 0 }, areaStyle: { color: "#8bbfea", opacity: 0.3 },
-        data: roll.map(r => [r.year, r.q3 == null ? null : r.q3 - r.q1]),
+        type: "line",
+        stack: "iqr",
+        stackStrategy: "all",
+        symbol: "none",
+        lineStyle: { opacity: 0 },
+        areaStyle: { color: "#8bbfea", opacity: 0.3 },
+        data: roll.map((r) => [r.year, r.q3 == null ? null : r.q3 - r.q1]),
       },
       {
         name: isEn.value ? "Record Frontier" : "历史纪录包络",
@@ -116,7 +175,12 @@ const option = computed(() => {
         symbolSize: 8,
         lineStyle: { width: 2.5, color: "#ef4444" },
         itemStyle: { color: "#ef4444" },
-        data: recs.map((r) => ({ value: [r.year, r.newValue], paperId: r.paperId, title: r.title, year: r.year })),
+        data: recs.map((r) => ({
+          value: [r.year, r.newValue],
+          paperId: r.paperId,
+          title: r.title,
+          year: r.year,
+        })),
       },
       {
         name: isEn.value ? "5-yr Rolling Median" : "5年滚动中位数",
@@ -132,8 +196,18 @@ const option = computed(() => {
 });
 
 const tableData = computed(() => ({
-  headers: [isEn.value ? "Year" : "年份", isEn.value ? "Old" : "旧纪录", isEn.value ? "New Record" : "新纪录", isEn.value ? "Paper" : "刷新论文"],
-  rows: evo.value.records.map((r) => [r.year, r.oldValue ?? "—", `${r.newValue}${unit.value}`, r.title]),
+  headers: [
+    isEn.value ? "Year" : "年份",
+    isEn.value ? "Old" : "旧纪录",
+    isEn.value ? "New Record" : "新纪录",
+    isEn.value ? "Paper" : "刷新论文",
+  ],
+  rows: evo.value.records.map((r) => [
+    r.year,
+    r.oldValue ?? "—",
+    `${r.newValue}${unit.value}`,
+    r.title,
+  ]),
 }));
 
 function onClick(params) {

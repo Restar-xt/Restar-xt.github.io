@@ -1,10 +1,16 @@
 <!-- E1 发展长卷时间轴（按阶段分段、首现事件锚点、代表作卡片、移动端纵向降级） -->
 <template>
-  <ChartFrame interaction="mixed"
+  <ChartFrame
+    interaction="mixed"
     code="E1"
-    :title="isEn ? 'PAL Development Scroll Timeline' : 'PAL 发展时间线'"
-    :subtitle="isEn ? 'Click an era to filter, or click any milestone/paper to inspect' : '点击阶段可筛选；点击事件或论文查看文献详情'"
+    :title="isEn ? 'PAL collection timeline' : 'PAL 文献库发展时间线'"
+    :subtitle="
+      isEn
+        ? 'Click an era to filter, or click any milestone/paper to inspect'
+        : '点击阶段可筛选；点击事件或论文查看文献详情'
+    "
     :sample-count="filteredCorePapers.length"
+    :sample-papers="filteredCorePapers"
     :can-export="false"
     :method-note="
       isEn
@@ -30,7 +36,7 @@
 
         <!-- First Appearance Anchors -->
         <div v-if="block.events.length" class="era-events">
-          <div class="sub-heading">{{ isEn ? "First Appearances & Records" : "首次出现" }}</div>
+          <div class="sub-heading">{{ isEn ? "First in this collection" : "库内首次出现" }}</div>
           <button
             v-for="ev in block.events.slice(0, 6)"
             :key="`${ev.kind}-${ev.key}`"
@@ -40,7 +46,10 @@
           >
             <span class="ev-icon">{{ kindIcon(ev.kind) }}</span>
             <span class="ev-year">{{ ev.year }}</span>
-            <span class="ev-label">{{ tr(ev.label) }}</span>
+            <span class="ev-label">{{ tr(ev.label) }}</span><small
+              v-if="!isReviewed(paperById.get(ev.paperId) || {})"
+              >{{ isEn ? "Pending" : "待核" }}</small
+            >
           </button>
         </div>
 
@@ -72,7 +81,7 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { paperTitle, isReviewedDesign, usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { paperTitle, isReviewed, usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { computeFirstAppearances } from "@/tools-core/literature/evolution.mjs";
 
 const { tr, isEn } = useI18n();
@@ -80,7 +89,7 @@ const store = usePalSurveyStore();
 const { filteredCorePapers, eras, vocab, filters, papers } = storeToRefs(store);
 
 const allEvents = computed(() =>
-  computeFirstAppearances(filteredCorePapers.value.filter(isReviewedDesign), vocab.value, store.meta?.recordThresholds),
+  computeFirstAppearances(filteredCorePapers.value, vocab.value, store.meta?.recordThresholds),
 );
 
 const paperById = computed(() => new Map(papers.value.map((p) => [p.id, p])));
@@ -91,7 +100,8 @@ const eraBlocks = computed(() =>
     const events = allEvents.value.filter((e) => e.year >= era.start && e.year <= era.end);
     const reps = (era.representativePapers || [])
       .map((id) => paperById.value.get(id))
-      .filter((p) => p && (filters.value.timeReplayYear == null || p.year <= filters.value.timeReplayYear)).sort((a, b) => a.year - b.year);
+      .filter((p) => p && inEra.some((item) => item.id === p.id))
+      .sort((a, b) => a.year - b.year);
     return { era, count: inEra.length, events, reps };
   }),
 );
@@ -113,12 +123,15 @@ function kindIcon(kind) {
   padding-bottom: 0.35rem;
 
   @media (max-width: 768px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     overflow-x: visible;
   }
 }
 
 .era-column {
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
@@ -127,7 +140,9 @@ function kindIcon(kind) {
   border: 1px solid var(--main-card-border);
   border-top: 4px solid var(--era-color);
   background: var(--main-card-second-background);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 
   &.active {
     border-color: var(--era-color);

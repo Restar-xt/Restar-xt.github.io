@@ -30,7 +30,9 @@ if (errors.length) {
 
 const strictChecked = process.argv.includes("--strict-checked");
 const activePapers = strictChecked
-  ? corpus.papers.filter((p) => p.review?.status === "human-checked" || p.review?.status === "human-verified")
+  ? corpus.papers.filter(
+      (p) => p.review?.status === "human-checked" || p.review?.status === "human-verified",
+    )
   : corpus.papers;
 
 const indexPapers = [];
@@ -42,7 +44,14 @@ for (const p of activePapers) {
   const templateInnovation = /^(基于|围绕).*(策略|方案)/.test(p.summary?.innovation?.zh || "");
   const templateDigest = /^围绕.*开展.*研究/.test(p.digest?.zh || "");
   const innovation = templateInnovation ? null : p.summary?.innovation;
-  const digest = templateDigest || !p.digest?.zh ? p.abstract : p.digest;
+  const summary = Object.fromEntries(
+    Object.entries(p.summary || {}).filter(([, value]) => {
+      const text = value?.zh || "";
+      return !/^(针对全景环带系统中的|工程化装调公差|围绕《)/u.test(text);
+    }),
+  );
+  const reviewed = ["human-checked", "human-verified"].includes(p.review?.status);
+  const digest = reviewed && !templateDigest ? p.digest : null;
   // Lightweight index record (no full abstract or long summary paragraphs)
   indexPapers.push({
     id: p.id,
@@ -65,6 +74,10 @@ for (const p of activePapers) {
     keywords: p.keywords || [],
     keywordsNorm: p.keywordsNorm || [],
     architecture: p.architecture,
+    blockType: p.blockType,
+    channel: p.channel,
+    surfaces: p.surfaces || [],
+    classificationStatus: p.classificationStatus,
     threads: p.threads || [],
     spectrum: p.spectrum || [],
     applications: p.applications || [],
@@ -90,7 +103,9 @@ for (const p of activePapers) {
     abstract: p.abstract || null,
     digest: digest || null,
     specsMeta: p.specsMeta || {},
-    summary: { ...(templateInnovation ? {} : p.summary), innovation },
+    tagsMeta: p.tagsMeta || {},
+    classificationDraft: p.classificationDraft || {},
+    summary: { ...summary, innovation },
     relations: p.relations || [],
     citesInternal: p.citesInternal || [],
     zoteroCollections: p.zoteroCollections || [],
@@ -109,6 +124,7 @@ const years = indexPapers.map((p) => p.year);
 const indexPayload = {
   meta: {
     ...corpus.meta,
+    lastCompleteYear: new Date().getFullYear() - 1,
     counts: {
       total: indexPapers.length,
       core: coreCount,
@@ -142,7 +158,18 @@ const reviewLines = [
   `- Pending review (\`ai-draft\`): ${drafts.length}`,
   `- Containing derived/low-confidence specs: ${lowConf.length}`,
   ``,
-  ...warnings.map(w => `- [ ] ${w}`),
+  ...warnings.map((w) => `- [ ] ${w}`),
+  ``,
+  `## Classification source review`,
+  ``,
+  `Migrated structure labels are provisional. Abstract application matches are candidates, not a completed full-text audit. Preserve classificationDraft when revising labels.`,
+  ``,
+  ...corpus.papers
+    .filter((p) => p.classificationStatus === "provisional")
+    .map(
+      (p) =>
+        `- [ ] **${p.year}** \`${p.id}\` — ${p.architecture}; verify blockType/channel/surfaces and application evidence against original text`,
+    ),
   ``,
   `## Priority Review (Derived / Medium-Low Confidence Specs)`,
   ``,

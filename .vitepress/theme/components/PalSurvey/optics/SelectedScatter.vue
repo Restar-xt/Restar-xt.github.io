@@ -1,31 +1,67 @@
 <template>
-  <ChartFrame code="B1" interaction="drawer"
+  <ChartFrame
+    code="B1"
+    interaction="drawer"
     :title="isEn ? 'Compare optical metrics' : '所选文献光学指标散点图'"
     :subtitle="subtitle"
-    :sample-count="plottedCount" :table-data="tableData"
-    @export-svg="fn => chartRef?.exportSvg(fn)" @export-png="fn => chartRef?.exportPng(fn)">
+    :sample-count="plottedCount"
+    :sample-papers="samplePapers"
+    :table-data="tableData"
+    @export-svg="(fn) => chartRef?.exportSvg(fn)"
+    @export-png="(fn) => chartRef?.exportPng(fn)"
+  >
     <template #controls>
-      <select class="mini-select" :aria-label="isEn ? 'Preset' : '指标组合'" :value="presetId" @change="setPreset($event.target.value)">
+      <select
+        class="mini-select"
+        :aria-label="isEn ? 'Preset' : '指标组合'"
+        :value="presetId"
+        @change="setPreset($event.target.value)"
+      >
         <option disabled value="">{{ isEn ? "Custom" : "自定义" }}</option>
-        <option v-for="preset in SCATTER_PRESETS" :key="preset.id" :value="preset.id">{{ tr(preset.label) }}</option>
+        <option v-for="preset in SCATTER_PRESETS" :key="preset.id" :value="preset.id">
+          {{ tr(preset.label) }}
+        </option>
       </select>
-      <label v-for="axis in ['x','y']" :key="axis">{{ axis.toUpperCase() }}
+      <label v-for="axis in ['x', 'y']" :key="axis"
+        >{{ axis.toUpperCase() }}
         <select v-model="axes[axis]" class="mini-select">
           <option v-for="key in metrics" :key="key" :value="key">{{ metricName(key) }}</option>
         </select>
       </label>
-      <label><input v-model="background" type="checkbox" /> {{ isEn ? "Background" : "背景" }}</label>
+      <label
+        ><input v-model="background" type="checkbox" /> {{ isEn ? "Background" : "背景" }}</label
+      >
     </template>
-    <div class="band-key"><span v-for="band in store.vocab.spectrum" :key="band.id" :style="{ color: band.color }">● {{ tr(band.label) }} </span></div>
+    <div class="band-key">
+      <span v-for="band in store.vocab.spectrum" :key="band.id" :style="{ color: band.color }"
+        >● {{ tr(band.label) }}
+      </span>
+    </div>
     <div class="scatter-wrap">
-      <EChartBox ref="chartRef" :option="option" height="360px" @chart-click="p => p?.data?.id && store.openDrawer(p.data.id)" />
+      <EChartBox
+        ref="chartRef"
+        :option="option"
+        height="360px"
+        @chart-click="(p) => p?.data?.id && store.openDrawer(p.data.id)"
+      />
       <p v-if="!store.selectedIds.length && previewActive" class="guide preview-tip">
-        {{ isEn ? "Previewing representative PALs · add papers above or click '+ Compare' on any card." : "当前展示代表作预览 · 可在上方快速添加论文，或在任意卡片点「+ 加入对比」自定义" }}
+        {{
+          isEn
+            ? "Previewing representative PALs · add papers above or click '+ Compare' on any card."
+            : "当前展示代表作预览 · 可在上方快速添加论文，或在任意卡片点「+ 加入对比」自定义"
+        }}
       </p>
-      <p v-else-if="store.selectedIds.length && !selected.length" class="guide">{{ isEn ? "No papers in compare basket match current filters." : "当前筛选范围内没有对比篮中的文献" }}</p>
+      <p v-else-if="store.selectedIds.length && !selected.length" class="guide">
+        {{
+          isEn
+            ? "No papers in compare basket match current filters."
+            : "当前筛选范围内没有对比篮中的文献"
+        }}
+      </p>
     </div>
     <p v-for="entry in missing" :key="entry.metric">
-      {{ isEn ? 'Missing' : '缺少' }} {{ metricName(entry.metric) }} ({{ entry.names.length }}) · {{ entry.names.join('、') }}
+      {{ isEn ? "Missing" : "缺少" }} {{ metricName(entry.metric) }} ({{ entry.names.length }}) ·
+      {{ entry.names.join("、") }}
     </p>
   </ChartFrame>
 </template>
@@ -41,9 +77,11 @@ const store = usePalSurveyStore();
 const chartRef = ref(null);
 const background = ref(true);
 const axes = reactive({ x: SCATTER_PRESETS[0].x, y: SCATTER_PRESETS[0].y });
-const presetId = computed(() => SCATTER_PRESETS.find(p => p.x === axes.x && p.y === axes.y)?.id || "");
+const presetId = computed(
+  () => SCATTER_PRESETS.find((p) => p.x === axes.x && p.y === axes.y)?.id || "",
+);
 function setPreset(id) {
-  const { x, y } = SCATTER_PRESETS.find(p => p.id === id);
+  const { x, y } = SCATTER_PRESETS.find((p) => p.id === id);
   Object.assign(axes, { x, y });
 }
 const metrics = computed(() => [...Object.keys(store.vocab?.metrics || {}), "invFno"]);
@@ -54,13 +92,24 @@ function metricName(key) {
 }
 function point(paper) {
   return {
-    id: paper.id, name: paperLabel(paper),
-    itemStyle: { color: store.vocab?.spectrum.find(b => b.id === (paper.spectrum?.length === 1 ? paper.spectrum[0] : "multi"))?.color },
-    value: [axes.x, axes.y].map(m => getMetricValue(paper, m, store.filters.includeLowConfidence)),
+    id: paper.id,
+    name: paperLabel(paper),
+    itemStyle: {
+      color: store.vocab?.spectrum.find(
+        (b) => b.id === (paper.spectrum?.length === 1 ? paper.spectrum[0] : "multi"),
+      )?.color,
+    },
+    value: [axes.x, axes.y].map((m) =>
+      getMetricValue(paper, m, store.filters.includeLowConfidence),
+    ),
   };
 }
-const previewActive = computed(() => !store.selectedIds.length && store.previewOpticsPapers.length > 0);
-const activePapers = computed(() => store.selectedIds.length ? store.selectedOpticsPapers : store.previewOpticsPapers);
+const previewActive = computed(
+  () => !store.selectedIds.length && store.previewOpticsPapers.length > 0,
+);
+const activePapers = computed(() =>
+  store.selectedIds.length ? store.selectedOpticsPapers : store.previewOpticsPapers,
+);
 const subtitle = computed(() => {
   if (store.selectedIds.length) {
     return isEn.value
@@ -71,36 +120,77 @@ const subtitle = computed(() => {
     ? `Representative preview (${activePapers.value.length}) · Filtered: ${store.filteredPapers.length}`
     : `代表作预览 (${activePapers.value.length} 篇) · 当前筛选 ${store.filteredPapers.length} 篇`;
 });
-const selected = computed(() => activePapers.value.map(p => ({
-  ...point(p), symbol: p.isOwnWork ? "path://M0,-10 L2.4,-3.2 L9.5,-3.1 L3.8,1.2 L5.9,8.1 L0,4 L-5.9,8.1 L-3.8,1.2 L-9.5,-3.1 L-2.4,-3.2 Z" : "circle",
-
-})));
-const complete = p => p.value.every(Number.isFinite);
-const reference = computed(() => background.value ? store.filteredPapers.filter(p => !activePapers.value.some(selected => selected.id === p.id)).map(point).filter(complete) : []);
+const selected = computed(() =>
+  activePapers.value.map((p) => ({
+    ...point(p),
+    symbol: p.isOwnWork
+      ? "path://M0,-10 L2.4,-3.2 L9.5,-3.1 L3.8,1.2 L5.9,8.1 L0,4 L-5.9,8.1 L-3.8,1.2 L-9.5,-3.1 L-2.4,-3.2 Z"
+      : "circle",
+  })),
+);
+const complete = (p) => p.value.every(Number.isFinite);
+const reference = computed(() =>
+  background.value
+    ? store.filteredPapers
+        .filter((p) => !activePapers.value.some((selected) => selected.id === p.id))
+        .map(point)
+        .filter(complete)
+    : [],
+);
 const plotted = computed(() => selected.value.filter(complete));
+const samplePapers = computed(() =>
+  store.filteredPapers.filter((p) =>
+    [...reference.value, ...plotted.value].some((point) => point.id === p.id),
+  ),
+);
 const plottedCount = computed(() => reference.value.length + plotted.value.length);
-const missing = computed(() => [...new Set([axes.x, axes.y])].map(metric => ({
-  metric, names: selected.value.filter(p => p.value[metric === axes.x ? 0 : 1] == null).map(p => p.name),
-})).filter(group => group.names.length));
+const missing = computed(() =>
+  [...new Set([axes.x, axes.y])]
+    .map((metric) => ({
+      metric,
+      names: selected.value
+        .filter((p) => p.value[metric === axes.x ? 0 : 1] == null)
+        .map((p) => p.name),
+    }))
+    .filter((group) => group.names.length),
+);
 const tableData = computed(() => ({
   headers: [isEn.value ? "Paper" : "文献", metricName(axes.x), metricName(axes.y)],
-  rows: selected.value.map(p => [p.name, ...p.value.map(v => v ?? "—")]),
+  rows: selected.value.map((p) => [p.name, ...p.value.map((v) => v ?? "—")]),
 }));
 const option = computed(() => ({
   tooltip: { trigger: "item" },
   grid: { top: 40, left: 55, right: 30, bottom: 48 },
-  xAxis: { type: "value", scale: true, name: metricName(axes.x), nameLocation: "middle", nameGap: 28 },
+  xAxis: {
+    type: "value",
+    scale: true,
+    name: metricName(axes.x),
+    nameLocation: "middle",
+    nameGap: 28,
+  },
   yAxis: { type: "value", scale: true, name: metricName(axes.y) },
   series: [
-    { type: "scatter", symbolSize: 7, itemStyle: {color: "#a2aab5"}, data: reference.value },
-    { type: "scatter", symbolSize: 15, data: plotted.value, label: {show: true, position: "top", formatter: "{b}"}, labelLayout: {hideOverlap: true} },
+    { type: "scatter", symbolSize: 7, itemStyle: { color: "#a2aab5" }, data: reference.value },
+    {
+      type: "scatter",
+      symbolSize: 15,
+      data: plotted.value,
+      label: { show: true, position: "top", formatter: "{b}" },
+      labelLayout: { hideOverlap: true },
+    },
   ],
 }));
 </script>
 
 <style lang="scss" scoped>
-.scatter-wrap { position: relative; }
-.guide { margin: .4rem 0; text-align: center; pointer-events: none; }
+.scatter-wrap {
+  position: relative;
+}
+.guide {
+  margin: 0.4rem 0;
+  text-align: center;
+  pointer-events: none;
+}
 .mini-select,
 .mini-btn {
   height: 28px;

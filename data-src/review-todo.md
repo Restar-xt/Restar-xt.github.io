@@ -6,6 +6,87 @@
 - Containing derived/low-confidence specs: 28
 
 
+## Classification source review
+
+Migrated structure labels are provisional. Abstract application matches are candidates, not a completed full-text audit. Preserve classificationDraft when revising labels.
+
+- [ ] **1985** `greguss1985-the-tube-peeper` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **1991** `matthys1991-endoscopic-measurement-using` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **1994** `ian1994-panoramic-lens` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2006** `paper2006-5ypvw232` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2007** `niu2007-design-of-a` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2007** `niu2007-improvement-in-design` — single-multi-block; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2008** `paper2008-2qft6438` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2010** `paper2010-nric2523` — single-multi-block; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2010** `paper2010-qj3adfxk` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2011** `ma2011-design-of-a` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2012** `huang2012-design-of-panoramic` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2012** `paper2012-7lifj2n4` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2012** `yao2012-design-of-a` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2013** `huang2013-stray-light-analysis` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2014** `paper2014-l676kv5u` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2014** `paper2014-pal` — single-multi-block; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2014** `paper2014-ui6wg88a` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2014** `wang2014-design-of-vari` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2014** `wang2014-distortion-control-for` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2015** `ma2015-master-report-review` — n/a; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2015** `wang2015-design-of-a` — dual-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2015** `wang2015-design-of-panoramic` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2015** `xiangdong2015-small-distortion-panoramic` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2016** `cheng2016-design-of-an` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2016** `liu2016-design-of-high` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2016** `luo2016-non-blind-area` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2016** `macewen2016-a-novel-design` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2016** `paper2016-paejehz6` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2016** `wang2016-a-design-of` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2016** `wang2016-optical-design-of` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2016** `yao2016-design-of-a` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2016** `zhou2016-comparison-of-two` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2017** `huang2017-design-of-a` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2016** `paper2017-y6gdz7ub` — single-multi-block; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2018** `pernechele2018-introduction-to-panoramic` — n/a; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2019** `liu2019-design-of-cemented` — single-multi-block; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2018** `paper2019-6qr9a7zn` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2018** `paper2019-fd5qh2hd` — single-multi-block; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2019** `wang2019-design-of-high` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2019** `wang2019-extremely-wide-angle` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2019** `wenwei2019-design-of-compact` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2020** `zhang2020-design-of-a` — single-multi-block; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2020** `zhou2020-design-and-implementation` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2021** `gao2021-design-of-a` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2021** `paper2021-66zichht` — single-multi-block; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2020** `paper2021-amchdknx` — single-multi-block; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2021** `wang2021-design-of-a` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2022** `gao2022-compact-and-lightweight` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2022** `gao2022-review-on-panoramic` — n/a; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2022** `johnson2022-multi-spectral-panoramic` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2022** `wang2022-design-of-stereo` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2022** `yang2022-design-of-a` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2022** `zhu2022-high-performance-compact` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2023** `ke2023-ultra-wide-angle` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2023** `liao2023-comprehensive-stray-light` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2023** `liao2023-general-design-algorithm` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2023** `pan2023-athermal-panoramic-annular` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2023** `pan2023-design-of-a` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2023** `pan2023-design-of-a-2` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2023** `yang2023-design-of-a` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2024** `author2024-4k-high-resolution` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2024** `gao2024-design-analysis-and` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2024** `greggio2024-opto-mechanical-design` — dual-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2024** `jiang2024-minimalist-and-high` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2024** `liao2024-real-time-ghost` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2024** `liu2024-design-methodology-for` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2024** `liu2024-mathematical-modeling-and` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2019** `paper2024-68dlc5qn` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2023** `paper2024-vladlcix` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2024** `solomatin2024-development-of-methods` — single-monolithic; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2024** `tsyganok2024-investigation-and-design` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2025** `chang2025-design-of-a` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2025** `pan2025-design-of-a` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2025** `wei2025-design-of-a` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2025** `zhou2025-design-of-a` — unverified; verify blockType/channel/surfaces and application evidence against original text
+- [ ] **2026** `zhang2024-broadband-panoramic-annular` — unverified; verify blockType/channel/surfaces and application evidence against original text
+
 ## Priority Review (Derived / Medium-Low Confidence Specs)
 
 - [ ] **2007** `niu2007-design-of-a` — Design of a panoramic annular lens with a long focal length

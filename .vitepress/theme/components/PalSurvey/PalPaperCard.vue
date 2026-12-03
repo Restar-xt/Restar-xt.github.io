@@ -12,9 +12,6 @@
           ● {{ tr(era.name) }}
         </span>
         <span class="venue-pill">{{ paper.venueNorm || paper.venue }}</span>
-        <span class="arch-pill" :style="{ borderColor: archMeta?.color, color: archMeta?.color }">
-          {{ archMeta ? tr(archMeta.short || archMeta.label) : paper.architecture }}
-        </span>
         <span v-if="paper.isOwnWork" class="own-badge">★ {{ isEn ? "Own Work" : "本人工作" }}</span>
       </div>
     </div>
@@ -36,7 +33,7 @@
     </blockquote>
 
     <!-- Digest (3-line collapsible) -->
-    <div v-if="tr(paper.digest)" class="digest-wrap">
+    <div v-if="isReviewed(paper) && tr(paper.digest)" class="digest-wrap">
       <p class="digest-text" :class="{ collapsed: !expanded }">{{ tr(paper.digest) }}</p>
       <button type="button" class="text-toggle" @click="expanded = !expanded">
         {{ expanded ? t("pal.collapseAbstract") : t("pal.expandAbstract") }}
@@ -50,31 +47,9 @@
       </span>
     </div>
 
-    <!-- Threads & Keywords (display-only badges to prevent accidental filter changes) -->
-    <div class="tags-row">
-      <span
-        v-for="tid in paper.threads || []"
-        :key="tid"
-        class="thread-tag"
-      >
-        {{ threadLabel(tid) }}
-      </span>
-      <span
-        v-for="kw in (paper.keywordsNorm || []).slice(0, 4)"
-        :key="kw"
-        class="kw-tag"
-      >
-        #{{ kw }}
-      </span>
-    </div>
-
     <!-- Actions Row (clean 3-action bar) -->
     <div class="card-actions">
-      <button
-        type="button"
-        class="pill-btn"
-        @click="store.openDrawer(paper.id)"
-      >
+      <button type="button" class="pill-btn" @click="store.openDrawer(paper.id)">
         {{ isEn ? "Details" : "查看详情" }}
       </button>
       <button
@@ -87,10 +62,16 @@
       >
         {{
           isSelected
-            ? (isEn ? "✓ In compare" : "✓ 已在对比")
+            ? isEn
+              ? "✓ In compare"
+              : "✓ 已在对比"
             : selectedIds.length >= 8
-              ? (isEn ? "Compare full (8)" : "对比篮已满 (8)")
-              : (isEn ? "+ Compare" : "+ 加入对比")
+              ? isEn
+                ? "Compare full (8)"
+                : "对比篮已满 (8)"
+              : isEn
+                ? "+ Compare"
+                : "+ 加入对比"
         }}
       </button>
       <a
@@ -109,10 +90,8 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { paperTitle, usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { isReviewed, paperTitle, usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { getPaperEra } from "@/tools-core/literature/schema.mjs";
-import { paperToBibtex } from "@/tools-core/literature/export.mjs";
-import readingNotes from "@/data/readingNotes.mjs";
 
 const props = defineProps({
   paper: { type: Object, required: true },
@@ -120,17 +99,12 @@ const props = defineProps({
 
 const { t, tr, isEn } = useI18n();
 const store = usePalSurveyStore();
-const { vocab, eras, selectedIds } = storeToRefs(store);
+const { eras, selectedIds } = storeToRefs(store);
 
 const expanded = ref(false);
-const isDev = import.meta.env.DEV;
 
 const isSelected = computed(() => selectedIds.value.includes(props.paper.id));
 const era = computed(() => getPaperEra(props.paper, eras.value));
-const archMeta = computed(() =>
-  vocab.value?.architectures?.find((a) => a.id === props.paper.architecture),
-);
-
 const authorDisplay = computed(() => {
   const list = (props.paper.authors || []).map((a) => a.name);
   if (list.length <= 3) return list.join(", ");
@@ -147,11 +121,6 @@ const affDisplay = computed(() =>
 const doiHref = computed(() => {
   if (props.paper.doi) return `https://doi.org/${props.paper.doi}`;
   return props.paper.url || "";
-});
-
-const readingNotePost = computed(() => {
-  if (!props.paper.readingNoteId) return "";
-  return readingNotes.find((n) => n.id === props.paper.readingNoteId)?.post || "";
 });
 
 const specBadges = computed(() => {
@@ -182,62 +151,8 @@ const specBadges = computed(() => {
       tooltip: `Confidence: ${conf.fno || "high"}`,
     });
   }
-  if (sp.efl != null) {
-    out.push({
-      key: "efl",
-      label: "EFL",
-      value: `${sp.efl} mm`,
-      tooltip: `Confidence: ${conf.efl || "high"}`,
-    });
-  }
-  if (sp.ttl != null) {
-    out.push({
-      key: "ttl",
-      label: "TTL",
-      value: `${sp.ttl} mm`,
-      tooltip: `Confidence: ${conf.ttl || "high"}`,
-    });
-  }
-  if (sp.elementCount != null) {
-    out.push({
-      key: "el",
-      label: isEn.value ? "Elem" : "镜片",
-      value: `${sp.elementCount}`,
-      tooltip: `Confidence: ${conf.elementCount || "high"}`,
-    });
-  }
-  if (sp.distortion != null) {
-    out.push({
-      key: "dist",
-      label: isEn.value ? "Dist" : "畸变",
-      value: `${sp.distortion}%`,
-      tooltip: `${sp.distortionModel || "f-theta"}`,
-    });
-  }
-  if (sp.tempRange != null) {
-    out.push({
-      key: "dt",
-      label: "ΔT",
-      value: `${sp.tempMin}~${sp.tempMax}°C`,
-      tooltip: `Range ${sp.tempRange} °C`,
-    });
-  }
   return out;
 });
-
-function threadLabel(tid) {
-  const item = vocab.value?.threads?.find((x) => x.id === tid);
-  return item ? tr(item.label) : tid;
-}
-
-async function copyBib() {
-  try {
-    await navigator.clipboard.writeText(paperToBibtex(props.paper));
-    store.notice = t("msg.bibCopied");
-  } catch {
-    store.notice = isEn.value ? "Copy failed" : "复制失败";
-  }
-}
 </script>
 
 <style lang="scss" scoped>
