@@ -1,7 +1,7 @@
 # PAL Literature Human Review Queue
 
 - Generated: 2026-12-03
-- Total papers: 76 (Core: 76, Benchmark: 0)
+- Total papers: 75 (Core: 75, Benchmark: 0)
 - Pending review (`ai-draft`): 0
 - Containing derived/low-confidence specs: 0
 
