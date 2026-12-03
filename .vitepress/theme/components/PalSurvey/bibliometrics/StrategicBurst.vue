@@ -95,9 +95,25 @@ const QUAD_LABEL = {
   emerging: { zh: "新兴/边缘 (Emerging)", en: "Emerging" },
 };
 
+const KW_ZH_FALLBACK = {
+  infrared: "红外",
+  "freeform-surface": "自由曲面",
+  "blind-zone-free": "无盲区",
+  "aberration-theory": "像差理论",
+  "compact-lightweight": "紧凑轻量化",
+  "stray-light": "杂散光",
+  athermalization: "无热化",
+  "dual-channel": "双通道",
+  "stereo-3d": "立体全景",
+  "ultra-wide-fov": "超大视场",
+  "fabrication-alignment": "加工装调",
+  "zoom-varifocal": "变焦",
+  "computational-imaging": "计算成像",
+};
+
 function kwLabel(k) {
   if (isEn.value) return k;
-  return vocab.value?.keywordLabelsZh?.[k] || k;
+  return vocab.value?.keywordLabelsZh?.[k] || KW_ZH_FALLBACK[k] || k;
 }
 
 const subtitleText = computed(() => {
@@ -130,7 +146,7 @@ const option = computed(() => {
           return `<strong>${kwLabel(c.label)}</strong> (${q})<br/>${isEn.value ? "Centrality" : "向心度"}: ${c.centrality} · ${isEn.value ? "Density" : "密度"}: ${c.density}<br/>${isEn.value ? "Keywords" : "包含词"} (${c.size}): ${c.keywords.slice(0, 6).map(kwLabel).join("、")}`;
         },
       },
-      grid: { top: 36, left: 56, right: 32, bottom: 48 },
+      grid: { top: 36, left: 56, right: 54, bottom: 48 },
       xAxis: {
         type: "value",
         name: isEn.value ? "Centrality (External Links)" : "向心度（外部联系强度）",
@@ -162,7 +178,7 @@ const option = computed(() => {
             color: isDark.value ? "#e2e8f0" : "#1e293b",
             formatter: (p) => kwLabel(p.data.raw.label),
           },
-          labelLayout: { hideOverlap: true },
+          labelLayout: { hideOverlap: true, moveOverlap: "shiftY" },
           data: cs.map((c) => ({
             value: [c.centrality, c.density],
             symbolSize: Math.max(16, Math.min(48, 12 + Math.sqrt(c.totalFreq) * 5.2)),

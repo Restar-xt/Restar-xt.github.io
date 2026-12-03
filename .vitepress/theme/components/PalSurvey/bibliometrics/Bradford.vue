@@ -142,9 +142,16 @@ const option = computed(() => {
     };
   }
 
-  const topVenues = bradford.value.venues.slice(0, 12);
+  const topVenues = bradford.value.venues.slice(0, 10);
   if (!topVenues.length) return null;
   const lineColor = isDark.value ? "#f59e0b" : "#d95f02";
+  const shortVenue = (v) => {
+    const clean = v
+      .replace(/^Proceedings of SPIE$/i, "Proc. SPIE")
+      .replace(/\s*\([^)]*\)\s*/g, "")
+      .trim();
+    return clean.length > 16 ? clean.slice(0, 15) + "…" : clean;
+  };
 
   return {
     tooltip: {
@@ -159,16 +166,16 @@ const option = computed(() => {
       },
     },
     legend: { bottom: 0 },
-    grid: { top: 36, left: 46, right: 50, bottom: 92 },
+    grid: { top: 36, left: 64, right: 50, bottom: 106 },
     xAxis: {
       type: "category",
-      data: topVenues.map((v) => v.venue),
+      data: topVenues.map((v) => shortVenue(v.venue)),
       axisLabel: {
-        rotate: 28,
+        rotate: 36,
         interval: 0,
-        width: 110,
-        overflow: "truncate",
-        fontSize: 11,
+        margin: 10,
+        align: "right",
+        fontSize: 10.5,
       },
     },
     yAxis: [

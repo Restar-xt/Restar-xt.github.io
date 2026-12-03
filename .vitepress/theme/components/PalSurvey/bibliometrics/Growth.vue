@@ -183,9 +183,11 @@ const option = computed(() => {
               silent: true,
               label: {
                 show: true,
-                position: "insideTop",
-                fontSize: 10,
-                color: isDark.value ? "rgba(226,232,240,0.62)" : "rgba(30,41,59,0.55)",
+                position: "top",
+                distance: 6,
+                fontSize: 10.5,
+                fontWeight: 500,
+                color: isDark.value ? "rgba(226,232,240,0.72)" : "rgba(30,41,59,0.68)",
               },
               data: eras.value
                 .map((era, ei) => {
@@ -226,6 +228,10 @@ const option = computed(() => {
               label: {
                 show: true,
                 position: "insideEndTop",
+                distance: 4,
+                padding: [2, 4, 2, 4],
+                borderRadius: 3,
+                backgroundColor: isDark.value ? "rgba(15,23,42,0.75)" : "rgba(255,255,255,0.82)",
                 fontSize: 10,
                 color: isDark.value ? "#cbd5e1" : "#334155",
                 formatter: "{b}",
@@ -279,7 +285,7 @@ const option = computed(() => {
   return {
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
     legend: { type: "scroll", bottom: 0 },
-    grid: { top: 44, left: 48, right: 50, bottom: 56 },
+    grid: { top: 58, left: 48, right: 50, bottom: 56 },
     xAxis: { type: "category", data: yearsStr },
     yAxis: [
       { type: "value", name: isEn.value ? "Annual" : "年度篇数", minInterval: 1 },

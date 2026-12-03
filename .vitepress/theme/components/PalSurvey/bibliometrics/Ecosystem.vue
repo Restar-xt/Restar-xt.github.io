@@ -245,7 +245,7 @@ const option = computed(() => {
         return `<strong>${r.name}</strong><br/>${isEn.value ? "Full count" : "全计数"}: ${r.total}<br/>${isEn.value ? "Fractional" : "分数计数"}: ${r.fractional}<br/>${isEn.value ? "Active span" : "活跃年份"}: ${r.startYear}–${r.endYear}`;
       },
     },
-    grid: { top: 24, left: 150, right: 86, bottom: 32 },
+    grid: { top: 34, left: 150, right: 86, bottom: 32 },
     xAxis: { type: "value", minInterval: isFull ? 1 : 0.5 },
     yAxis: {
       type: "category",
@@ -283,9 +283,11 @@ const option = computed(() => {
                 symbol: "none",
                 lineStyle: { type: "dashed", color: "#ef4444", width: 1.4 },
                 label: {
-                  position: "insideEndTop",
+                  position: "end",
+                  distance: 6,
                   formatter: `m=${threshold}`,
-                  fontSize: 10,
+                  fontSize: 10.5,
+                  fontWeight: 600,
                   color: "#ef4444",
                 },
                 data: [{ xAxis: threshold }],
