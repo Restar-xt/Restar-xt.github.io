@@ -38,11 +38,15 @@
 import { filterPapers } from "@/tools-core/literature/filters.mjs";
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
+import { mainStore } from "@/store";
 import { usePalSurveyStore } from "@/store/palSurvey.mjs";
 
 const { tr, isEn } = useI18n();
+const siteStore = mainStore();
 const store = usePalSurveyStore();
-const { vocab } = storeToRefs(store);
+const { themeValue } = storeToRefs(siteStore);
+const { vocab, academicWhite } = storeToRefs(store);
+const isDark = computed(() => !academicWhite.value && themeValue.value === "dark");
 const filteredCorePapers = computed(() => filterPapers(store.papers, { ...store.filters, threads: [] }, store.eras));
 
 const chartRef = ref(null);
@@ -102,9 +106,9 @@ const option = computed(() => {
           year: yr,
           itemStyle: {
             color: th.color,
-            borderColor: "rgba(255,255,255,0.85)",
-            borderWidth: 1,
-            opacity: !store.filters.threads.length || store.filters.threads.includes(th.id) ? 0.88 : 0.16,
+            borderColor: isDark.value ? "rgba(22, 27, 34, 0.9)" : "rgba(255, 255, 255, 0.85)",
+            borderWidth: 1.2,
+            opacity: !store.filters.threads.length || store.filters.threads.includes(th.id) ? 0.9 : 0.18,
           },
         });
       }

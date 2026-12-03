@@ -174,7 +174,7 @@
           <ChartWithGuide
             side="left"
             code="C2"
-            accent="#1f5f9e"
+            accent="var(--badge-journal)"
             :lead="isEn ? 'Track how each research thread rises and shifts over time.' : '看各条技术脉络在不同年份的活跃度与兴衰迁移。'"
             :points="isEn ? [
               'Bubble size encodes annual paper count; multi-thread papers count in each.',
@@ -193,7 +193,7 @@
           <ChartWithGuide
             side="right"
             code="C3"
-            accent="#d95f02"
+            accent="var(--accent-color)"
             :lead="isEn ? 'Spot under-explored combinations via Observed vs Expected counts.' : '通过观测值 O 与期望值 E 的残差识别潜在研究空白。'"
             :points="isEn ? [
               'Numbers show papers matching both row and column criteria.',
@@ -212,7 +212,7 @@
           <ChartWithGuide
             side="left"
             code="C1"
-            accent="#1b9e77"
+            accent="var(--badge-conference)"
             :lead="isEn ? 'Trace macro flow from Era → Architecture → Thread → Application.' : '从宏观视角追踪阶段、结构、脉络到应用场景的演化流向。'"
             :points="isEn ? [
               'Every paper carries total weight 1 across each column (no over-counting).',
@@ -231,7 +231,7 @@
           <ChartWithGuide
             side="right"
             code="C4"
-            accent="#7570b3"
+            accent="var(--badge-patent)"
             :lead="isEn ? 'Follow explicit extends / solves technical lineage across years.' : '沿时间轴查看文献间显式的继承（extends）与解决（solves）脉络。'"
             :points="isEn ? [
               'Horizontal position follows publication year; colors encode architecture.',
@@ -257,7 +257,7 @@
           <ChartWithGuide
             side="left"
             code="A1"
-            accent="#1f5f9e"
+            accent="var(--badge-journal)"
             :lead="isEn ? 'Measure field maturity via annual output & cumulative growth fits.' : '从年度发文柱状与累计生长曲线判断 PAL 领域的发展阶段。'"
             :points="isEn ? [
               'Switch grouping by Architecture, Venue Type, or Research Paradigm.',
@@ -276,7 +276,7 @@
           <ChartWithGuide
             side="right"
             code="A2"
-            accent="#d95f02"
+            accent="var(--accent-color)"
             :lead="isEn ? 'Identify core journals and conferences via Bradford’s Law.' : '依据布拉德福定律定位 PAL 领域的核心发表期刊与会议。'"
             :points="isEn ? [
               'Ranks normalized journals/proceedings by article count (theses excluded).',
@@ -295,7 +295,7 @@
           <ChartWithGuide
             side="left"
             code="A3"
-            accent="#1b9e77"
+            accent="var(--badge-conference)"
             :lead="isEn ? 'Explore key research groups, active spans, and collaboration clusters.' : '观察核心作者与机构的活跃时间跨度及团队合作社群。'"
             :points="isEn ? [
               'Toggle between Authors and Institutions for macro vs micro views.',
@@ -314,7 +314,7 @@
           <ChartWithGuide
             side="right"
             code="A4"
-            accent="#7570b3"
+            accent="var(--badge-patent)"
             :lead="isEn ? 'Map theme maturity (Callon) and emerging hot-spots (Kleinberg).' : '识别成熟核心主题（战略坐标）与阶段性突现热点（突现词）。'"
             :points="isEn ? [
               'Callon X-axis = Centrality (external links); Y-axis = Density (internal cohesion).',
@@ -659,10 +659,10 @@ onMounted(() => {
   &.active {
     border-color: var(--main-color);
     background: var(--main-color);
-    color: #ffffff;
+    color: var(--badge-text);
     .tab-badge {
       background: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
+      color: var(--badge-text);
     }
   }
 }
@@ -754,10 +754,10 @@ onMounted(() => {
   &.primary {
     background: var(--main-color);
     border-color: var(--main-color);
-    color: #ffffff;
+    color: var(--badge-text);
     &:hover {
       opacity: 0.9;
-      color: #ffffff;
+      color: var(--badge-text);
     }
   }
 }
@@ -903,7 +903,7 @@ onMounted(() => {
   cursor: pointer;
   &:hover {
     background: var(--main-color);
-    color: #ffffff;
+    color: var(--badge-text);
   }
 }
 
@@ -954,7 +954,7 @@ onMounted(() => {
     &.primary {
       background: var(--main-color);
       border-color: var(--main-color);
-      color: #ffffff;
+      color: var(--badge-text);
       &:disabled {
         opacity: 0.5;
         cursor: not-allowed;

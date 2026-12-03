@@ -94,14 +94,58 @@ function resolveChartFont(white) {
   return getComputedStyle(document.body).fontFamily || 'Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
 }
 
+function mergeAxis(ax, subColor, splitColor) {
+  if (!ax) return ax;
+  const applyOne = (one) => ({
+    ...one,
+    nameTextStyle: { color: subColor, ...(one.nameTextStyle || {}) },
+    axisLabel: { color: subColor, ...(one.axisLabel || {}) },
+    axisLine: {
+      ...(one.axisLine || {}),
+      lineStyle: { color: splitColor, ...(one.axisLine?.lineStyle || {}) },
+    },
+    axisTick: {
+      ...(one.axisTick || {}),
+      lineStyle: { color: splitColor, ...(one.axisTick?.lineStyle || {}) },
+    },
+    splitLine: one.splitLine
+      ? {
+          ...one.splitLine,
+          lineStyle: { color: splitColor, ...(one.splitLine.lineStyle || {}) },
+        }
+      : { lineStyle: { color: splitColor } },
+  });
+  return Array.isArray(ax) ? ax.map(applyOne) : applyOne(ax);
+}
+
 function buildThemedOption(raw) {
   const dark = isDark.value;
   const white = academicWhite.value;
-  const textColor = white ? "#111827" : dark ? "#d8dee9" : "#2c3e50";
-  const subColor = white ? "#4b5563" : dark ? "#9aa5b1" : "#64748b";
-  const splitColor = white ? "#e5e7eb" : dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
+  const textColor = white ? "#111827" : dark ? "#e6edf3" : "#1f2328";
+  const subColor = white ? "#4b5563" : dark ? "#9aa5b4" : "#59636e";
+  const splitColor = white ? "#e5e7eb" : dark ? "rgba(148, 163, 184, 0.16)" : "rgba(15, 23, 42, 0.08)";
   const bg = white ? "#ffffff" : "transparent";
   const fontFamily = resolveChartFont(white);
+
+  const mergedLegend = raw.legend
+    ? Array.isArray(raw.legend)
+      ? raw.legend.map((l) => ({
+          ...l,
+          textStyle: { color: subColor, ...(l.textStyle || {}) },
+          pageTextStyle: { color: subColor, ...(l.pageTextStyle || {}) },
+        }))
+      : {
+          ...raw.legend,
+          textStyle: { color: subColor, ...(raw.legend.textStyle || {}) },
+          pageTextStyle: { color: subColor, ...(raw.legend.pageTextStyle || {}) },
+        }
+    : undefined;
+
+  const mergedVisualMap = raw.visualMap
+    ? Array.isArray(raw.visualMap)
+      ? raw.visualMap.map((v) => ({ ...v, textStyle: { color: subColor, ...(v.textStyle || {}) } }))
+      : { ...raw.visualMap, textStyle: { color: subColor, ...(raw.visualMap.textStyle || {}) } }
+    : undefined;
 
   return {
     backgroundColor: bg,
@@ -110,47 +154,34 @@ function buildThemedOption(raw) {
       fontFamily,
       fontSize: 12,
     },
+    ...raw,
     tooltip: {
-      backgroundColor: dark ? "#1e2430" : "#ffffff",
-      borderColor: dark ? "#334155" : "#e2e8f0",
-      textStyle: { color: dark ? "#e2e8f0" : "#1e293b", fontSize: 12, fontFamily },
+      backgroundColor: dark ? "rgba(22, 27, 34, 0.96)" : "#ffffff",
+      borderColor: dark ? "#303a4b" : "#e2e8f0",
+      borderWidth: 1,
+      textStyle: { color: dark ? "#e6edf3" : "#1e293b", fontSize: 12, fontFamily },
+      extraCssText: dark
+        ? "box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); backdrop-filter: blur(8px);"
+        : "box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);",
       ...(raw.tooltip || {}),
     },
-    ...raw,
-    ...(Array.isArray(raw.series) ? { series: raw.series.map(series => ({ labelLayout: { hideOverlap: true }, ...series })) } : {}),
-    // Keep axis label colors readable
-    ...(raw.xAxis
+    ...(mergedLegend ? { legend: mergedLegend } : {}),
+    ...(mergedVisualMap ? { visualMap: mergedVisualMap } : {}),
+    ...(raw.singleAxis ? { singleAxis: mergeAxis(raw.singleAxis, subColor, splitColor) } : {}),
+    ...(raw.angleAxis ? { angleAxis: mergeAxis(raw.angleAxis, subColor, splitColor) } : {}),
+    ...(raw.radiusAxis ? { radiusAxis: mergeAxis(raw.radiusAxis, subColor, splitColor) } : {}),
+    ...(raw.parallelAxis ? { parallelAxis: mergeAxis(raw.parallelAxis, subColor, splitColor) } : {}),
+    ...(raw.xAxis ? { xAxis: mergeAxis(raw.xAxis, subColor, splitColor) } : {}),
+    ...(raw.yAxis ? { yAxis: mergeAxis(raw.yAxis, subColor, splitColor) } : {}),
+    ...(Array.isArray(raw.series)
       ? {
-          xAxis: Array.isArray(raw.xAxis)
-            ? raw.xAxis.map((ax) => ({
-                axisLabel: { color: subColor },
-                axisLine: { lineStyle: { color: splitColor } },
-                splitLine: { lineStyle: { color: splitColor } },
-                ...ax,
-              }))
-            : {
-                axisLabel: { color: subColor },
-                axisLine: { lineStyle: { color: splitColor } },
-                splitLine: { lineStyle: { color: splitColor } },
-                ...raw.xAxis,
-              },
-        }
-      : {}),
-    ...(raw.yAxis
-      ? {
-          yAxis: Array.isArray(raw.yAxis)
-            ? raw.yAxis.map((ax) => ({
-                axisLabel: { color: subColor },
-                axisLine: { lineStyle: { color: splitColor } },
-                splitLine: { lineStyle: { color: splitColor } },
-                ...ax,
-              }))
-            : {
-                axisLabel: { color: subColor },
-                axisLine: { lineStyle: { color: splitColor } },
-                splitLine: { lineStyle: { color: splitColor } },
-                ...raw.yAxis,
-              },
+          series: raw.series.map((series) => {
+            const next = { labelLayout: { hideOverlap: true }, ...series };
+            if (dark && ["sankey", "graph"].includes(series.type)) {
+              next.label = { color: textColor, ...(series.label || {}) };
+            }
+            return next;
+          }),
         }
       : {}),
   };

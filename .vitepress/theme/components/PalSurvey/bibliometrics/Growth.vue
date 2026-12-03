@@ -33,13 +33,17 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
+import { mainStore } from "@/store";
 import { usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { computeGrowthAnalysis } from "@/tools-core/literature/bibliometrics.mjs";
 import { computePeriodizationJsCurve } from "@/tools-core/literature/evolution.mjs";
 
 const { tr, isEn } = useI18n();
+const siteStore = mainStore();
 const store = usePalSurveyStore();
-const { filteredCorePapers, vocab } = storeToRefs(store);
+const { themeValue } = storeToRefs(siteStore);
+const { filteredCorePapers, vocab, academicWhite } = storeToRefs(store);
+const isDark = computed(() => !academicWhite.value && themeValue.value === "dark");
 
 const chartRef = ref(null);
 const groupBy = ref("architecture");
@@ -96,8 +100,8 @@ const option = computed(() => {
       yAxisIndex: 1,
       smooth: 0.2,
       symbolSize: 5,
-      lineStyle: { width: 2.2, color: "#111827" },
-      itemStyle: { color: "#111827" },
+      lineStyle: { width: 2.2, color: isDark.value ? "#e6edf3" : "#111827" },
+      itemStyle: { color: isDark.value ? "#e6edf3" : "#111827" },
       data: growth.value.cumulative.map((value, i) => ({ value, symbol: growth.value.years[i] > store.meta.lastCompleteYear ? "emptyCircle" : "circle" })),
     },
   ];

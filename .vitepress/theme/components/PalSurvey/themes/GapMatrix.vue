@@ -39,12 +39,16 @@
 import { filterPapers } from "@/tools-core/literature/filters.mjs";
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
+import { mainStore } from "@/store";
 import { usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { computeResearchGapMatrix } from "@/tools-core/literature/optics-analytics.mjs";
 
 const { tr, isEn } = useI18n();
+const siteStore = mainStore();
 const store = usePalSurveyStore();
-const { vocab } = storeToRefs(store);
+const { themeValue } = storeToRefs(siteStore);
+const { vocab, academicWhite } = storeToRefs(store);
+const isDark = computed(() => !academicWhite.value && themeValue.value === "dark");
 
 const chartRef = ref(null);
 const presetKey = ref("arch-spec");
@@ -97,18 +101,39 @@ const option = computed(() => {
   const rLabels = rowItems.value.map((x) => tr(x.short || x.label));
   const cLabels = colItems.value.map((x) => tr(x.short || x.label));
 
+  const dark = isDark.value;
+  const seamColor = dark ? "#161b22" : "rgba(255,255,255,0.75)";
   const data = gapMat.value.cells.map((c) => {
-    let itemStyle = { borderColor: "rgba(255,255,255,0.7)", borderWidth: 2, borderRadius: 4 };
+    let itemStyle = { borderColor: seamColor, borderWidth: 2, borderRadius: 4 };
+    let labelColor;
     if (c.status === "gap") {
-      itemStyle = { color: "rgba(239,68,68,0.14)", borderColor: "#ef4444", borderWidth: 1.8, borderType: "dashed", borderRadius: 4 };
+      itemStyle = {
+        color: dark ? "rgba(248, 113, 113, 0.16)" : "rgba(239, 68, 68, 0.14)",
+        borderColor: dark ? "#f87171" : "#ef4444",
+        borderWidth: 1.8,
+        borderType: "dashed",
+        borderRadius: 4,
+      };
+      labelColor = dark ? "#fca5a5" : "#dc2626";
     } else if (c.status === "insufficient" || c.status === "infeasible") {
-      itemStyle = { color: "rgba(148,163,184,0.12)", borderColor: "rgba(255,255,255,0.65)", borderWidth: 2, borderRadius: 4 };
+      itemStyle = {
+        color: dark ? "rgba(148, 163, 184, 0.08)" : "rgba(148, 163, 184, 0.12)",
+        borderColor: seamColor,
+        borderWidth: 2,
+        borderRadius: 4,
+      };
+      labelColor = dark ? "#64748b" : "#94a3b8";
+    } else if (dark) {
+      labelColor = "#e6edf3";
     }
-    if (isSelected(c)) itemStyle = { ...itemStyle, borderWidth: 2.5, borderColor: "#111827", borderType: "solid" };
+    if (isSelected(c)) {
+      itemStyle = { ...itemStyle, borderWidth: 2.5, borderColor: dark ? "#f0b94a" : "#111827", borderType: "solid" };
+    }
     return {
       value: [c.colIndex, c.rowIndex, c.residual ?? 0],
       cell: c,
       itemStyle,
+      ...(labelColor ? { label: { color: labelColor } } : {}),
     };
   });
 
@@ -143,7 +168,7 @@ const option = computed(() => {
       itemHeight: 110,
       right: 4,
       top: "center",
-      inRange: { color: ["#dbeafe", "#60a5fa", "#1f5f9e"] },
+      inRange: { color: dark ? ["#1e3a5f", "#2f6ea8", "#6ea8e8"] : ["#dbeafe", "#60a5fa", "#1f5f9e"] },
     },
     series: [
       {

@@ -141,6 +141,15 @@ onMounted(() => {
   &:hover {
     box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
   }
+
+  :global(html.dark) & {
+    background: linear-gradient(180deg, rgba(28, 34, 43, 0.78) 0%, #161b22 100%);
+    border-color: #2c3543;
+    &:hover {
+      border-color: rgba(110, 168, 232, 0.34);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+    }
+  }
 }
 
 .wing-head {

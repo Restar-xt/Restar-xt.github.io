@@ -21,11 +21,15 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
+import { mainStore } from "@/store";
 import { paperTitle, usePalSurveyStore } from "@/store/palSurvey.mjs";
 
 const { isEn } = useI18n();
+const siteStore = mainStore();
 const store = usePalSurveyStore();
-const { filteredCorePapers, vocab } = storeToRefs(store);
+const { themeValue } = storeToRefs(siteStore);
+const { filteredCorePapers, vocab, academicWhite } = storeToRefs(store);
+const isDark = computed(() => !academicWhite.value && themeValue.value === "dark");
 const chartRef = ref(null);
 
 const graphData = computed(() => {
@@ -76,11 +80,11 @@ const option = computed(() => {
           y: nodes.slice(0, idx).filter(n => n.year === p.year).length * 64 + 36,
           symbolSize: p.isOwnWork ? 20 : 13,
           itemStyle: {
-            color: p.isOwnWork ? "#eab308" : archColor(p.architecture),
-            borderColor: "#ffffff",
-            borderWidth: 1.5,
-            shadowBlur: 6,
-            shadowColor: "rgba(15, 23, 42, 0.14)",
+            color: p.isOwnWork ? (isDark.value ? "#f0b94a" : "#eab308") : archColor(p.architecture),
+            borderColor: isDark.value ? "#161b22" : "#ffffff",
+            borderWidth: 1.6,
+            shadowBlur: isDark.value ? 8 : 6,
+            shadowColor: isDark.value ? "rgba(0, 0, 0, 0.45)" : "rgba(15, 23, 42, 0.14)",
           },
           label: { show: p.isOwnWork || links.filter(l => l.target === p.id).length >= 3 },
           paperId: p.id,
@@ -93,7 +97,7 @@ const option = computed(() => {
           relType: isEn.value ? l.type : l.type === "solves" ? "解决" : "继承",
           note: l.note,
           lineStyle: {
-            color: l.type === "solves" ? "#1b9e77" : "#94a3b8",
+            color: l.type === "solves" ? (isDark.value ? "#3fb8a4" : "#1b9e77") : isDark.value ? "#64748b" : "#94a3b8",
             width: l.type === "solves" ? 2 : 1.3,
             curveness: 0.14,
           },

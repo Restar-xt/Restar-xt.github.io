@@ -155,6 +155,15 @@ function onExportPng() {
     box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
   }
 
+  :global(html.dark) &:not(.academic-mode) {
+    background: linear-gradient(180deg, rgba(28, 34, 43, 0.72) 0%, #161b22 100%);
+    border-color: #2c3543;
+    &:hover {
+      border-color: rgba(110, 168, 232, 0.36);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+    }
+  }
+
   &.academic-mode {
     background: #ffffff !important;
     color: #111827 !important;
