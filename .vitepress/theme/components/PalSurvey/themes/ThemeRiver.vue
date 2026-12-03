@@ -42,7 +42,6 @@ const { vocab } = storeToRefs(store);
 const filteredCorePapers = computed(() => filterPapers(store.papers, { ...store.filters, threads: [] }, store.eras));
 
 const wide = ref(false);
-onMounted(() => { wide.value = window.matchMedia("(min-width: 900px)").matches; });
 const chartRef = ref(null);
 const view = ref("matrix");
 
@@ -130,18 +129,19 @@ function onClick(params) {
 
 <style lang="scss" scoped>
 .guide-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(180px, 24%);
-  gap: 1rem;
-  align-items: start;
-  aside { grid-column: 2; grid-row: 1; background: var(--main-card-second-background); padding: .8rem; border-radius: 8px; }
-  summary { font-weight: 600; cursor: pointer; }
-  > div { min-width: 0; grid-column: 1; grid-row: 1; }
-  @media (max-width: 899px) {
-    display: flex;
-    flex-direction: column;
-    > * { width: 100%; box-sizing: border-box; }
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  aside {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--main-card-second-background);
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
   }
+  summary { font-weight: 600; cursor: pointer; }
+  > div { min-width: 0; width: 100%; }
 }
 .mini-btn {
   height: 28px;

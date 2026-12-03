@@ -511,7 +511,6 @@ onMounted(() => {
   color: var(--main-color);
 }
 
-.themes-grid.charts-grid { grid-template-columns: minmax(0, 1fr); }
 .full-width { grid-column: 1 / -1; }
 .charts-grid {
   display: grid;
