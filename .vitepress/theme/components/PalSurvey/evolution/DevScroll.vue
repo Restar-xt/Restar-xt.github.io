@@ -177,6 +177,16 @@ function kindIcon(kind) {
     font-size: 0.78rem;
     line-height: 1.55;
     color: var(--main-font-second-color);
+    min-height: 6.2em;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+
+    @media (max-width: 768px) {
+      min-height: 0;
+      -webkit-line-clamp: unset;
+    }
   }
 
   .sub-heading {
@@ -195,26 +205,39 @@ function kindIcon(kind) {
   }
 
   .event-chip {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1.15rem 2.45rem minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.25rem 0.45rem;
+    gap: 0.3rem;
+    padding: 0.28rem 0.48rem;
     border-radius: 7px;
     border: 1px solid var(--main-card-border);
     background: var(--main-card-background);
     color: var(--main-font-color);
     font-size: 0.74rem;
+    line-height: 1.3;
     text-align: left;
+    width: 100%;
+    box-sizing: border-box;
     cursor: pointer;
     &:hover {
       border-color: var(--era-color);
     }
+    .ev-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.15rem;
+      font-size: 0.78rem;
+    }
     .ev-year {
       font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
       font-weight: 700;
       color: var(--era-color);
     }
     .ev-label {
+      min-width: 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;

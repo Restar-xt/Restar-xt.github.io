@@ -81,10 +81,7 @@
         <DevScroll v-if="activeEvolutionTab === 'scroll'" />
         <EraSnapshot v-else-if="activeEvolutionTab === 'snapshot'" />
         <RecordEvolution v-else-if="activeEvolutionTab === 'records'" />
-        <details class="relations-panel">
-          <summary>{{ isEn ? "Literature relations" : "文献关系图" }}</summary>
-          <Lineage />
-        </details>
+        <Lineage />
       </section>
 
       <!-- 板块 B / C / D -->
@@ -103,25 +100,13 @@
             <CorrParallel />
           </div>
 
-          <div class="picker-presets">
-            <button type="button" class="mini-action" @click="store.fillRepresentativeSelection()">
-              {{ isEn ? "Fill representative works" : "一键填入代表作" }}
-            </button>
-            <button type="button" class="mini-action" @click="store.fillTopFovSelection()">
-              {{ isEn ? "Top 5 FOV" : "视场 Top 5" }}
-            </button>
-          </div>
+          <OpticsComparePicker />
 
           <div class="charts-grid">
             <SelectedScatter />
             <PolarFov />
           </div>
-          <details class="sources-panel">
-            <summary>
-              {{ isEn ? "Representative design parameters" : "代表性设计参数总表" }}
-            </summary>
-            <RepresentativeTable />
-          </details>
+          <RepresentativeTable />
         </div>
 
         <div v-else-if="activeWorkbenchTab === 'themes'" class="section-block">
@@ -133,14 +118,7 @@
         </div>
 
         <div v-else-if="activeWorkbenchTab === 'bibliometrics'" class="section-block">
-          <div class="charts-grid">
-            <Growth class="full-width" />
-            <Bradford />
-            <Ecosystem />
-            <StrategicBurst class="full-width" />
-            <CitationMetrics />
-            <CorpusProfile />
-          </div>
+          <BibliometricsDeck />
         </div>
       </section>
 
