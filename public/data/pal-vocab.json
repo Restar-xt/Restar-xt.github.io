@@ -1253,8 +1253,7 @@
       "id": "ao",
       "match": ["Applied Optics"],
       "abbr": "Appl. Opt.",
-      "bg": "#16245c",
-      "pad": false,
+      "bg": "#1a1f5c",
       "image": "/images/venues/ao.webp",
       "assetStatus": "official-art"
     },
@@ -1262,8 +1261,7 @@
       "id": "oe",
       "match": ["Optics Express"],
       "abbr": "Opt. Express",
-      "bg": "#c52026",
-      "pad": false,
+      "bg": "#b61f24",
       "image": "/images/venues/oe.webp",
       "assetStatus": "official-art"
     },
@@ -1271,8 +1269,7 @@
       "id": "josaa",
       "match": ["Journal of the Optical Society of America A"],
       "abbr": "JOSA A",
-      "bg": "#38184c",
-      "pad": false,
+      "bg": "#4b1f5c",
       "image": "/images/venues/josaa.webp",
       "assetStatus": "official-art"
     },
@@ -1407,8 +1404,7 @@
       "id": "jot",
       "match": ["Journal of Optical Technology"],
       "abbr": "J. Opt. Technol.",
-      "bg": "#268a4d",
-      "pad": false,
+      "bg": "#1fa281",
       "image": "/images/venues/jot.webp",
       "assetStatus": "official-art"
     }
