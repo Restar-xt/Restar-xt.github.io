@@ -1,67 +1,83 @@
-<!-- E6 指标纪录变迁（散点 + 纪录阶梯线 + 5年滚动中位数/IQR 带 + 纪录刷新表） -->
+<!-- A3 光学指标逐篇演进图（展示全部文献散点 + 可选波段筛选 + 5年滚动中位数/IQR + 完整逐篇数据表） -->
 <template>
   <ChartFrame
     interaction="drawer"
     code="A3"
     :title="
-      isEn
-        ? 'Optical Metric Evolution & Record-Breaking Envelope'
-        : '光学指标随年份变化及历史最优值'
+      isEn ? 'Optical Metric Distribution Across All Papers' : '各文献光学指标随年份演进'
     "
     :subtitle="
       isEn
-        ? 'Step line marks historical best; shaded band = 5-yr rolling IQR (n ≥ 5)'
-        : '阶梯线标出历史最优纪录刷新轨迹，叠加 5 年滚动中位数与四分位带'
+        ? 'Every dot is a paper (click for details) · dashed line = 5-yr rolling median'
+        : '每个点代表一篇文献（点击查看详情）· 虚线 = 5 年滚动中位数，阴影 = 四分位带'
     "
     :sample-count="evo.points.length"
     :sample-papers="samplePapers"
     :table-data="tableData"
     :method-note="
       isEn
-        ? 'Tracks historical record-breaking step frontier respecting metric optimization direction (max for FOV/ΔT, min for F/#, blindZone, TTL, distortion). Rolling median/IQR requires n ≥ 5 in a 5-year window.'
-        : '按指标优劣方向绘制单调纪录阶梯线；同年多篇取最优者；5 年滚动窗口内样本 < 5 时中位线自动断开。'
+        ? 'Plots every paper reporting the selected metric (excluding reviews/books). Defaults to all wavebands so broadband/IR designs are included; use the band selector to isolate a single band. Rolling median/IQR requires n ≥ 5 in a 5-year window.'
+        : '逐篇绘制报告该指标的全部文献（排除综述/专著）。默认包含全部波段（含宽波段/红外设计），也可通过右上角波段下拉切换单波段对比；5 年滚动窗口内样本 < 5 时中位线自动断开。'
     "
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"
   >
     <template #controls>
-      <small
-        >{{ isEn ? "Single-band designs" : "单波段设计" }} ·
-        {{ (filters.spectrum[0] || "vis").toUpperCase() }}</small
-      >
-      <select v-model="metric" class="metric-select">
+      <select v-model="bandScope" class="metric-select" :aria-label="isEn ? 'Waveband' : '波段范围'">
+        <option value="all">{{ isEn ? "All bands" : "全部波段" }}</option>
+        <option v-for="s in vocab?.spectrum || []" :key="s.id" :value="s.id">
+          {{ tr(s.label) }}
+        </option>
+      </select>
+      <select v-model="metric" class="metric-select" :aria-label="isEn ? 'Metric' : '光学指标'">
         <option v-for="m in metricOptions" :key="m.id" :value="m.id">{{ m.label }}</option>
       </select>
+      <label class="frontier-check">
+        <input v-model="showFrontier" type="checkbox" />
+        <span>{{ isEn ? "Best envelope" : "最优包络" }}</span>
+      </label>
     </template>
 
     <div v-if="evo.points.length >= 2">
-      <EChartBox ref="chartRef" :option="option" height="380px" @chart-click="onClick" />
+      <EChartBox ref="chartRef" :option="option" height="400px" @chart-click="onClick" />
 
-      <div v-if="evo.records.length" class="record-strip">
-        <span class="strip-label">{{ isEn ? "Record Breakers:" : "纪录刷新序列：" }}</span>
-        <button
-          v-for="r in evo.records"
-          :key="`${r.year}-${r.paperId}`"
-          type="button"
-          class="rec-pill"
-          @click="store.openDrawer(r.paperId)"
-        >
-          <strong>{{ r.year }}</strong> · {{ r.newValue }}{{ unit }}
-        </button>
+      <div class="paper-index-wrap">
+        <div class="index-head">
+          <span class="strip-label">
+            {{
+              isEn
+                ? `All ${evo.points.length} papers with this metric (newest first):`
+                : `全部 ${evo.points.length} 篇含该指标的文献（按年份倒序，点击看详情）：`
+            }}
+          </span>
+        </div>
+        <div class="paper-pills">
+          <button
+            v-for="pt in orderedPoints"
+            :key="pt.paperId"
+            type="button"
+            class="rec-pill"
+            :class="{ 'is-own': pt.isOwnWork }"
+            :title="pt.title"
+            @click="store.openDrawer(pt.paperId)"
+          >
+            <strong>{{ pt.year }}</strong> · {{ pt.value }}{{ unit }}
+            <span class="pill-author">{{ pt.author }}</span>
+          </button>
+        </div>
       </div>
     </div>
     <p v-else>
       {{
         isEn
-          ? "Fewer than two designs report this metric in the selected band."
-          : "当前波段报告该指标的设计不足两项。"
+          ? "Fewer than two papers report this metric in the selected scope."
+          : "当前范围内报告该指标的文献不足两篇。"
       }}
     </p>
   </ChartFrame>
 </template>
 
 <script setup>
-import { designsInBand } from "@/tools-core/literature/schema.mjs";
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
 import { usePalSurveyStore } from "@/store/palSurvey.mjs";
@@ -73,6 +89,17 @@ const { filteredCorePapers, vocab, filters } = storeToRefs(store);
 
 const chartRef = ref(null);
 const metric = ref("fullFov");
+const bandScope = ref("all");
+const showFrontier = ref(false);
+
+// Sync band selector if user picks a global spectrum filter
+watch(
+  () => filters.value.spectrum[0],
+  (spec) => {
+    bandScope.value = spec || "all";
+  },
+  { immediate: true },
+);
 
 const metricKeys = [
   "fullFov",
@@ -92,32 +119,116 @@ const metricOptions = computed(() =>
 );
 const unit = computed(() => vocab.value?.metrics?.[metric.value]?.unit || "");
 
+const scopedPapers = computed(() => {
+  const base = filteredCorePapers.value.filter(
+    (p) => p.paperType !== "review" && p.venueType !== "book",
+  );
+  if (bandScope.value === "all") return base;
+  return base.filter((p) => p.spectrum?.includes(bandScope.value));
+});
+
 const evo = computed(() =>
-  computeMetricRecordEvolution(
-    designsInBand(
-      filteredCorePapers.value.filter((p) => p.paperType !== "review" && p.venueType !== "book"),
-      filters.value.spectrum[0],
-    ),
-    metric.value,
-    vocab.value,
-    filters.value.includeLowConfidence,
-  ),
+  computeMetricRecordEvolution(scopedPapers.value, metric.value, vocab.value, false),
+);
+
+const paperMap = computed(() => new Map(scopedPapers.value.map((p) => [p.id, p])));
+
+const orderedPoints = computed(() =>
+  [...evo.value.points]
+    .sort((a, b) => b.year - a.year || b.value - a.value)
+    .map((pt) => {
+      const p = paperMap.value.get(pt.paperId);
+      return {
+        ...pt,
+        author: p?.authors?.[0]?.name || "",
+        bands: (p?.spectrum || []).map((s) => s.toUpperCase()).join("/"),
+      };
+    }),
 );
 
 const samplePapers = computed(() =>
-  filteredCorePapers.value.filter((p) => evo.value.points.some((point) => point.paperId === p.id)),
+  scopedPapers.value.filter((p) => evo.value.points.some((point) => point.paperId === p.id)),
 );
+
 const option = computed(() => {
   const pts = evo.value.points;
   const recs = evo.value.records;
   const roll = evo.value.rolling;
+
+  const series = [
+    ...vocab.value.architectures
+      .filter((a) => pts.some((p) => p.architecture === a.id))
+      .map((a) => ({
+        name: tr(a.short || a.label),
+        type: "scatter",
+        itemStyle: { color: a.color },
+        data: pts
+          .filter((p) => p.architecture === a.id)
+          .map((p) => {
+            const raw = paperMap.value.get(p.paperId);
+            return {
+              ...p,
+              author: raw?.authors?.[0]?.name || "",
+              bands: (raw?.spectrum || []).map((s) => s.toUpperCase()).join("/"),
+              value: [p.year, p.value],
+              symbolSize: p.isOwnWork ? 15 : 9,
+            };
+          }),
+      })),
+    {
+      type: "line",
+      stack: "iqr",
+      stackStrategy: "all",
+      symbol: "none",
+      silent: true,
+      lineStyle: { opacity: 0 },
+      data: roll.map((r) => [r.year, r.q1]),
+    },
+    {
+      name: isEn.value ? "Interquartile range" : "四分位区间",
+      type: "line",
+      stack: "iqr",
+      stackStrategy: "all",
+      symbol: "none",
+      lineStyle: { opacity: 0 },
+      areaStyle: { color: "#8bbfea", opacity: 0.28 },
+      data: roll.map((r) => [r.year, r.q3 == null ? null : r.q3 - r.q1]),
+    },
+    {
+      name: isEn.value ? "5-yr Rolling Median" : "5年滚动中位数",
+      type: "line",
+      itemStyle: { color: "#1f5f9e" },
+      symbol: "none",
+      connectNulls: false,
+      lineStyle: { width: 2, type: "dashed", color: "#1f5f9e" },
+      data: roll.map((r) => [r.year, r.median]),
+    },
+  ];
+
+  if (showFrontier.value) {
+    series.push({
+      name: isEn.value ? "Record Frontier" : "历史最优包络",
+      type: "line",
+      step: "end",
+      symbolSize: 8,
+      lineStyle: { width: 2.2, color: "#ef4444" },
+      itemStyle: { color: "#ef4444" },
+      data: recs.map((r) => ({
+        value: [r.year, r.newValue],
+        paperId: r.paperId,
+        title: r.title,
+        year: r.year,
+      })),
+    });
+  }
 
   return {
     tooltip: {
       trigger: "item",
       formatter: (p) => {
         if (p.data?.paperId) {
-          return `<b>${p.data.year}</b> · ${p.data.value[1]}${unit.value}<br/>${p.data.title}`;
+          const meta = [p.data.author, p.data.bands].filter(Boolean).join(" · ");
+          return `<b>${p.data.year}</b> · <b>${p.data.value[1]}${unit.value}</b>${meta ? `<br/>${meta}` : ""}<br/>${p.data.title}`;
         }
         return `${p.seriesName}: ${Array.isArray(p.value) ? p.value[1] : p.value}`;
       },
@@ -134,79 +245,24 @@ const option = computed(() => {
       type: "value",
       name: `${metricOptions.value.find((m) => m.id === metric.value)?.label} ${unit.value ? `(${unit.value})` : ""}`,
     },
-    series: [
-      ...vocab.value.architectures
-        .filter((a) => pts.some((p) => p.architecture === a.id))
-        .map((a) => ({
-          name: tr(a.short || a.label),
-          type: "scatter",
-          itemStyle: { color: a.color },
-          data: pts
-            .filter((p) => p.architecture === a.id)
-            .map((p) => ({
-              ...p,
-              value: [p.year, p.value],
-              symbolSize: p.isOwnWork ? 15 : 9,
-            })),
-        })),
-      {
-        type: "line",
-        stack: "iqr",
-        stackStrategy: "all",
-        symbol: "none",
-        silent: true,
-        lineStyle: { opacity: 0 },
-        data: roll.map((r) => [r.year, r.q1]),
-      },
-      {
-        name: isEn.value ? "Interquartile range" : "四分位区间",
-        type: "line",
-        stack: "iqr",
-        stackStrategy: "all",
-        symbol: "none",
-        lineStyle: { opacity: 0 },
-        areaStyle: { color: "#8bbfea", opacity: 0.3 },
-        data: roll.map((r) => [r.year, r.q3 == null ? null : r.q3 - r.q1]),
-      },
-      {
-        name: isEn.value ? "Record Frontier" : "历史纪录包络",
-        type: "line",
-        step: "end",
-        symbolSize: 8,
-        lineStyle: { width: 2.5, color: "#ef4444" },
-        itemStyle: { color: "#ef4444" },
-        data: recs.map((r) => ({
-          value: [r.year, r.newValue],
-          paperId: r.paperId,
-          title: r.title,
-          year: r.year,
-        })),
-      },
-      {
-        name: isEn.value ? "5-yr Rolling Median" : "5年滚动中位数",
-        type: "line",
-        itemStyle: { color: "#1f5f9e" },
-        symbol: "none",
-        connectNulls: false,
-        lineStyle: { width: 2, type: "dashed", color: "#1f5f9e" },
-        data: roll.map((r) => [r.year, r.median]),
-      },
-    ],
+    series,
   };
 });
 
 const tableData = computed(() => ({
   headers: [
     isEn.value ? "Year" : "年份",
-    isEn.value ? "Old" : "旧纪录",
-    isEn.value ? "New Record" : "新纪录",
-    isEn.value ? "Paper" : "刷新论文",
+    isEn.value ? "First Author" : "第一作者",
+    `${metricOptions.value.find((m) => m.id === metric.value)?.label || metric.value}${unit.value ? ` (${unit.value})` : ""}`,
+    isEn.value ? "Band" : "波段",
+    isEn.value ? "Paper" : "文献标题",
   ],
-  rows: evo.value.records.map((r) => [
-    r.year,
-    r.oldValue ?? "—",
-    `${r.newValue}${unit.value}`,
-    r.title,
+  rows: orderedPoints.value.map((pt) => [
+    pt.year,
+    pt.author || "—",
+    `${pt.value}${unit.value}`,
+    pt.bands || "—",
+    pt.title,
   ]),
 }));
 
@@ -226,32 +282,67 @@ function onClick(params) {
   font-size: 0.76rem;
 }
 
-.record-strip {
-  margin-top: 0.6rem;
+.frontier-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.74rem;
+  color: var(--main-font-second-color);
+  cursor: pointer;
+}
+
+.paper-index-wrap {
+  margin-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.index-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.strip-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--main-font-second-color);
+}
+
+.paper-pills {
   display: flex;
   flex-wrap: wrap;
+  gap: 0.35rem;
+  max-height: 150px;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+}
+
+.rec-pill {
+  display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-
-  .strip-label {
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--main-font-second-color);
+  gap: 0.28rem;
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
+  border: 1px solid var(--main-card-border);
+  background: var(--main-card-second-background);
+  color: var(--main-font-color);
+  font-size: 0.73rem;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  &:hover {
+    border-color: var(--main-color);
+    color: var(--main-color);
   }
-
-  .rec-pill {
-    padding: 0.16rem 0.52rem;
-    border-radius: 999px;
-    border: 1px solid var(--main-card-border);
-    background: var(--main-card-second-background);
-    color: var(--main-font-color);
-    font-size: 0.74rem;
-    font-family: var(--font-mono);
-    cursor: pointer;
-    &:hover {
-      border-color: #ef4444;
-      color: #ef4444;
-    }
+  &.is-own {
+    border-color: #eab308;
+    background: rgba(234, 179, 8, 0.12);
+  }
+  .pill-author {
+    font-family: var(--main-font-family);
+    color: var(--main-font-second-color);
+    font-size: 0.7rem;
   }
 }
 </style>

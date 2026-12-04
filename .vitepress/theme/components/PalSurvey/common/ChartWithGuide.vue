@@ -15,7 +15,7 @@
         :aria-expanded="!collapsed"
         @click="toggleCollapsed"
       >
-        <span class="wing-dot" aria-hidden="true" />
+        <span class="wing-badge">{{ code }}</span>
         <span class="wing-title">
           {{ isEn ? "Guide & Takeaways" : "读图指南与结论" }}
         </span>
@@ -209,11 +209,14 @@ onMounted(() => {
   cursor: pointer;
   text-align: left;
 
-  .wing-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
+  .wing-badge {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.1rem 0.4rem;
+    border-radius: 5px;
     background: var(--wing-accent);
+    color: #fff;
     flex: 0 0 auto;
   }
 
