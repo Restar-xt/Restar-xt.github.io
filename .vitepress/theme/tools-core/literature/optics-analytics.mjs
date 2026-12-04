@@ -144,13 +144,12 @@ export function computeSpearmanMatrix(papers, metrics, includeLowConfidence = fa
 }
 
 /**
- * C1: 4-Stage Technology Route Sankey (Era -> Architecture -> Thread -> Application)
- * Equal weight per paper: 1 / (|threads| * |applications|)
+ * C5: 3-Stage Technology Route Sankey (Era -> Architecture -> Thread)
+ * Equal weight per paper: 1 / |threads|
  */
 export function computeTechSankey(papers, eras) {
   const l12 = new Map();
   const l23 = new Map();
-  const l34 = new Map();
 
   for (const p of papers) {
     const era = eras.find((e) => p.year >= e.start && p.year <= e.end);
@@ -158,7 +157,6 @@ export function computeTechSankey(papers, eras) {
     if (p.architecture === "n/a") continue;
     const arch = p.architecture;
     const threads = p.threads?.length ? p.threads : ["unspecified"];
-    const apps = p.applications?.length ? p.applications : ["other"];
 
     const k12 = `era:${era.id}||arch:${arch}`;
     l12.set(k12, (l12.get(k12) || 0) + 1);
@@ -167,18 +165,12 @@ export function computeTechSankey(papers, eras) {
     for (const t of threads) {
       const k23 = `arch:${arch}||thread:${t}`;
       l23.set(k23, (l23.get(k23) || 0) + wT);
-
-      const wTA = 1 / (threads.length * apps.length);
-      for (const a of apps) {
-        const k34 = `thread:${t}||app:${a}`;
-        l34.set(k34, (l34.get(k34) || 0) + wTA);
-      }
     }
   }
 
   const links = [];
   const nodeSet = new Set();
-  for (const map of [l12, l23, l34]) {
+  for (const map of [l12, l23]) {
     for (const [k, v] of map.entries()) {
       const [source, target] = k.split("||");
       const val = round2(v);

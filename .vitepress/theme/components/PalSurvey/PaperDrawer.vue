@@ -139,16 +139,6 @@
             <p v-if="localizedKeywords.length">
               {{ isEn ? "Keywords" : "关键词" }}: {{ localizedKeywords.join(" · ") }}
             </p>
-            <div v-for="app in drawerPaper.applications || []" :key="app" class="kv-box">
-              <strong>{{ labelOf("applications", app) }}</strong>
-              <small
-                >{{ applicationSource(app) }} ·
-                {{ isEn ? "Pending original-source review" : "待原文核对" }}</small
-              >
-              <p v-if="drawerDetail?.tagsMeta?.applications?.[app]?.quote">
-                {{ drawerDetail.tagsMeta.applications[app].quote }}
-              </p>
-            </div>
             <p>
               {{ isEn ? "Pain points" : "关注问题" }}:
               {{
@@ -226,13 +216,6 @@ const drawerHref = computed(() => paperHref(drawerPaper.value));
 
 function labelOf(group, id) {
   return tr(vocab.value?.[group]?.find((item) => item.id === id)?.label) || id;
-}
-function applicationSource(id) {
-  const source = drawerDetail.value?.tagsMeta?.applications?.[id]?.src;
-  if (source === "Abstract") return isEn.value ? "Abstract excerpt" : "摘要摘录";
-  return isEn.value
-    ? "Application unspecified in available abstract"
-    : "现有摘要未明确说明应用场景";
 }
 const localizedKeywords = computed(() =>
   (drawerPaper.value?.keywordsNorm || [])

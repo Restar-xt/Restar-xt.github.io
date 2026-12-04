@@ -1,15 +1,15 @@
-<!-- C5 四列技术路线演化桑基图 (Era -> Architecture -> Thread -> Application) -->
+<!-- C5 三列技术路线演化桑基图 (Era -> Architecture -> Thread) -->
 <template>
   <ChartFrame
     interaction="filter"
     code="C5"
     :title="
-      isEn ? '4-Stage Technology Route Sankey' : '阶段 → 结构类型 → 技术脉络 → 应用场景 桑基图'
+      isEn ? '3-Stage Technology Route Sankey' : '阶段 → 结构类型 → 技术脉络 桑基图'
     "
     :subtitle="
       isEn
-        ? 'Era → Architecture → Tech Thread → Application (equal weight per paper)'
-        : '阶段 → 结构类型 → 技术脉络 → 应用场景（每篇文献总权重为 1；点击节点可筛选）'
+        ? 'Era → Architecture → Tech Thread (equal weight per paper)'
+        : '阶段 → 结构类型 → 技术脉络（每篇文献总权重为 1；点击节点可筛选）'
     "
     :sample-count="samplePapers.length"
     :sample-papers="samplePapers"
@@ -54,7 +54,7 @@ function nodeMeta(raw) {
     const e = eras.value.find((x) => x.id === id);
     return { label: e ? tr(e.name) : id, color: e?.color || "#1f5f9e" };
   }
-  const map = { arch: "architectures", thread: "threads", app: "applications" };
+  const map = { arch: "architectures", thread: "threads" };
   if (kind === "thread" && id === "unspecified")
     return { label: isEn.value ? "Unspecified" : "未标注脉络", color: "#94a3b8" };
   const item = vocab.value?.[map[kind]]?.find((x) => x.id === id);
@@ -106,6 +106,5 @@ function onClick(params) {
   if (kind === "era") store.setEra(id, "C5");
   else if (kind === "arch") store.toggleArrayFilter("architectures", id, "C5");
   else if (kind === "thread" && id !== "unspecified") store.setSingleThread(id, "C5");
-  else if (kind === "app") store.toggleArrayFilter("applications", id, "C5");
 }
 </script>

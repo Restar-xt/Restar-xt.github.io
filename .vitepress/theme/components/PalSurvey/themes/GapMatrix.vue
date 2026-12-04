@@ -18,8 +18,8 @@
     :table-data="tableData"
     :method-note="
       isEn
-        ? 'Includes provisional AI labels and abstract-derived applications pending review. Exploratory multi-label heuristic. E = row total × column total / total assignments. GAP requires O = 0, E ≥ 5 and n ≥ 30.'
-        : '分类含 AI 草稿标签，应用场景仅按现有摘要摘录待核；结果为探索性线索。多标签启发式指标。E = 行合计 × 列合计 / 标签组合总数。潜在空白须满足 O = 0、E ≥ 5 且 n ≥ 30。'
+        ? 'Exploratory multi-label heuristic. E = row total × column total / total assignments. GAP requires O = 0, E ≥ 5 and n ≥ 30.'
+        : '多标签启发式指标，结果为探索性线索。E = 行合计 × 列合计 / 标签组合总数。潜在空白须满足 O = 0、E ≥ 5 且 n ≥ 30。'
     "
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"
@@ -28,9 +28,6 @@
       <select v-model="presetKey" class="mini-select">
         <option value="arch-spec">
           {{ isEn ? "Architecture × Spectrum" : "结构类型 × 工作波段" }}
-        </option>
-        <option value="thread-app">
-          {{ isEn ? "Thread × Application" : "技术脉络 × 应用场景" }}
         </option>
         <option value="thread-pain">
           {{ isEn ? "Thread × Design Challenge" : "技术脉络 × 设计难点" }}
@@ -106,12 +103,6 @@ const presets = {
     rowVocab: "architectures",
     colField: "spectrum",
     colVocab: "spectrum",
-  },
-  "thread-app": {
-    rowField: "threads",
-    rowVocab: "threads",
-    colField: "applications",
-    colVocab: "applications",
   },
   "thread-pain": {
     rowField: "threads",

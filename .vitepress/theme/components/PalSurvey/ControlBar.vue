@@ -94,19 +94,6 @@
               </option>
             </select>
           </label>
-          <label class="pop-field">
-            <span>{{ isEn ? "Application" : "应用场景" }}</span>
-            <select
-              :value="filters.applications[0] || ''"
-              class="pal-select"
-              @change="onSingleArrayChange('applications', $event.target.value)"
-            >
-              <option value="">{{ isEn ? "All applications" : "全部应用" }}</option>
-              <option v-for="v in vocab?.applications || []" :key="v.id" :value="v.id">
-                {{ tr(v.label) }}
-              </option>
-            </select>
-          </label>
           <label class="pop-check">
             <input
               :checked="filters.onlyOwnWork"
@@ -199,7 +186,6 @@ const moreFilterCount = computed(
   () =>
     (filters.value.surfaces.length ? 1 : 0) +
     (filters.value.spectrum.length ? 1 : 0) +
-    (filters.value.applications.length ? 1 : 0) +
     (filters.value.onlyOwnWork ? 1 : 0),
 );
 
