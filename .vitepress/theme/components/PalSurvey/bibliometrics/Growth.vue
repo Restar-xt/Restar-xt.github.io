@@ -141,17 +141,23 @@ const option = computed(() => {
     const jsYears = jsCurve.value.map((d) => String(d.year));
     const eraLines = eras.value
       .slice(1)
-      .map((era) => ({
+      .map((era, ei) => ({
         xAxis: String(era.start),
         name: tr(era.name),
         lineStyle: { color: era.color || "#64748b", type: "dashed", width: 1.5 },
-        label: { formatter: `${era.start} ${tr(era.name)}`, fontSize: 10, color: isDark.value ? "#cbd5e1" : "#334155" },
+        label: {
+          formatter: isEn.value ? `${era.start}` : `${era.start} ${tr(era.name)}`,
+          position: "insideEndTop",
+          distance: ei % 2 === 0 ? 4 : 20,
+          fontSize: 10,
+          color: isDark.value ? "#cbd5e1" : "#334155",
+        },
       }))
       .filter((l) => jsYears.includes(l.xAxis));
 
     return {
       tooltip: { trigger: "axis" },
-      grid: { top: 44, left: 56, right: 28, bottom: 42 },
+      grid: { top: 48, left: 56, right: 28, bottom: 42 },
       xAxis: { type: "category", data: jsYears },
       yAxis: { type: "value", name: "JS Divergence (bits)", max: 1 },
       series: [
@@ -184,8 +190,11 @@ const option = computed(() => {
               label: {
                 show: true,
                 position: "top",
-                distance: 6,
-                fontSize: 10.5,
+                distance: 8,
+                fontSize: isEn.value ? 9.5 : 10.5,
+                lineHeight: 12,
+                width: isEn.value ? 105 : 110,
+                overflow: "break",
                 fontWeight: 500,
                 color: isDark.value ? "rgba(226,232,240,0.72)" : "rgba(30,41,59,0.68)",
               },
@@ -236,10 +245,15 @@ const option = computed(() => {
                 color: isDark.value ? "#cbd5e1" : "#334155",
                 formatter: "{b}",
               },
-              data: MILESTONES.filter((ms) => growth.value.years.includes(ms.year)).map((ms) => ({
-                name: isEn.value ? ms.en : ms.zh,
-                xAxis: ms.year > lastComplete.value ? `${ms.year}*` : String(ms.year),
-              })),
+              data: MILESTONES.filter((ms) => growth.value.years.includes(ms.year)).map(
+                (ms, mi) => ({
+                  name: isEn.value ? ms.en : ms.zh,
+                  xAxis: ms.year > lastComplete.value ? `${ms.year}*` : String(ms.year),
+                  label: {
+                    distance: mi % 2 === 0 ? 4 : 24,
+                  },
+                }),
+              ),
             }
           : undefined,
     };
@@ -285,11 +299,21 @@ const option = computed(() => {
   return {
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
     legend: { type: "scroll", bottom: 0 },
-    grid: { top: 58, left: 48, right: 50, bottom: 56 },
+    grid: { top: isEn.value ? 80 : 64, left: 52, right: 54, bottom: 56 },
     xAxis: { type: "category", data: yearsStr },
     yAxis: [
-      { type: "value", name: isEn.value ? "Annual" : "年度篇数", minInterval: 1 },
-      { type: "value", name: isEn.value ? "Cumulative" : "累计篇数", minInterval: 1 },
+      {
+        type: "value",
+        name: isEn.value ? "Annual" : "年度篇数",
+        nameGap: 14,
+        minInterval: 1,
+      },
+      {
+        type: "value",
+        name: isEn.value ? "Cumul." : "累计篇数",
+        nameGap: 14,
+        minInterval: 1,
+      },
     ],
     series,
   };
