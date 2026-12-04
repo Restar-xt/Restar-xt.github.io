@@ -16,12 +16,15 @@ export function paperLabel(paper) {
   return [paper.authors?.[0]?.name || paper.id, paper.year].join(" ");
 }
 
-export function paperTitle(paper, isEn, vocab) {
+export function paperTitle(paper, isEn) {
   if (!paper) return "";
-  if (isEn || paper.titleZh) return isEn ? paper.title : paper.titleZh;
-  if (/[\u3400-\u9fff]/u.test(paper.title)) return paper.title;
-  const arch = vocab?.architectures?.find((item) => item.id === paper.architecture);
-  return [paperLabel(paper), arch?.label?.zh].filter(Boolean).join(" · ");
+  if (isEn) return paper.title || paper.titleZh || "";
+  return paper.titleZh || paper.title || "";
+}
+
+export function hasChineseTitle(paper) {
+  if (!paper) return false;
+  return Boolean(paper.titleZh || /[\u3400-\u9fff]/u.test(paper.title || ""));
 }
 
 export function isReviewed(paper) {
@@ -37,21 +40,30 @@ export const MAX_SELECTED = 8;
 export const filterFields = {
   eraId: ["era", "阶段", "Era"],
   architectures: ["arch", "结构类型", "Architecture"],
-  timeReplayYear: ["replay", "回放年份", "Replay year"],
   athermalMethods: ["athermal", "无热化方法", "Athermal method"],
   spectrum: ["spec", "波段", "Band"],
   surfaces: ["surface", "关键面型", "Surface"],
-  threads: ["threads", "脉络", "Thread"],
+  threads: ["threads", "技术脉络", "Thread"],
+  threadPair: ["tp", "技术脉络组合", "Thread pair"],
   applications: ["app", "应用场景", "Application"],
-  venueTypes: ["type", "类型", "Type"],
-  painPoints: ["pain", "问题", "Pain point"],
+  venueTypes: ["type", "载体类型", "Venue type"],
+  painPoints: ["pain", "设计难点", "Pain point"],
   keyword: ["q", "搜索", "Search"],
   keywordNorm: ["kw", "关键词", "Keyword"],
   onlyReviewed: ["reviewed", "仅已核对", "Reviewed only"],
   onlyOwnWork: ["own", "本人工作", "Own work"],
-  includeLowConfidence: ["low", "含低置信度", "Include low confidence"],
-  parallelBrushIds: ["brush", "框选", "Brush"],
+  parallelBrushIds: ["brush", "平行坐标框选", "Parallel brush"],
   yearRange: ["range", "年份", "Years"],
+};
+
+export const FILTER_SOURCE_LABELS = {
+  parallel: { zh: "平行坐标", en: "Parallel Coords" },
+  C1: { zh: "技术脉络年度图", en: "Thread Timeline" },
+  C2: { zh: "活跃年份区间", en: "Thread Lifespan" },
+  C3: { zh: "脉络共现矩阵", en: "Thread Co-occurrence" },
+  C4: { zh: "交叉组合矩阵", en: "Gap Matrix" },
+  C5: { zh: "技术路线桑基图", en: "Tech Sankey" },
+  sankey: { zh: "技术路线桑基图", en: "Tech Sankey" },
 };
 
 export const usePalSurveyStore = defineStore("palSurvey", {
@@ -70,15 +82,21 @@ export const usePalSurveyStore = defineStore("palSurvey", {
     // Unified filter state (G2)
     filters: createDefaultFilterState(),
 
+    // Local optics brush (scoped to Optics tab unless explicitly applied globally)
+    opticsBrushIds: null,
+
     // Global UI state
     filterSources: {},
     lastFilterChange: null,
     notice: "",
     academicWhite: false, // G4
-    activeWorkbenchTab: "evolution", // "evolution" | "optics" | "themes" | "papers"
+    activeWorkbenchTab: "evolution", // "evolution" | "optics" | "themes" | "bibliometrics" | "papers"
     activeEvolutionTab: "scroll", // "scroll" | "snapshot" | "records"
-    sortBy: "year-desc", // "year-desc" | "year-asc" | "fov-desc" | "fno-asc"
+    sortBy: "year-desc", // "year-desc" | "year-asc" | "fov-desc" | "fno-asc" | "venue"
     selectedIds: [], // Selection order is also the comparison order.
+    previousSelectedIds: null,
+    selectionNotice: "",
+    pickerOpen: false,
     compareOpen: false,
     drawerPaperId: null, // D3
   }),
@@ -86,19 +104,48 @@ export const usePalSurveyStore = defineStore("palSurvey", {
   getters: {
     eras: (state) => state.meta?.eras || [],
     hasFilters: (state) => hasActiveFilters(state.filters),
+    allReviewed: (state) => state.papers.length > 0 && state.papers.every(isReviewed),
 
-    // Core + optional benchmark papers matching current filters
+    // Decoupled full corpus for compare basket selection (all 75 papers, including reviews/books)
+    comparablePapers(state) {
+      return [...state.papers].sort((a, b) => b.year - a.year || a.id.localeCompare(b.id));
+    },
+
+    // Core papers matching global filters
     filteredPapers(state) {
       return filterPapers(state.papers, state.filters, state.meta?.eras || []);
     },
 
-    // Pure PAL corpus: filteredCorePapers & filteredBenchmarkablePapers alias filteredPapers
+    // Optics tab subset: applies local parallel-coord brush on top of global filters
+    opticsFilteredPapers() {
+      const list = this.filteredPapers;
+      if (!Array.isArray(this.opticsBrushIds) || !this.opticsBrushIds.length) return list;
+      const set = new Set(this.opticsBrushIds);
+      return list.filter((p) => set.has(p.id));
+    },
+
+    // Pure PAL corpus aliases
     filteredCorePapers() {
       return this.filteredPapers;
     },
 
     filteredBenchmarkablePapers() {
       return this.filteredPapers;
+    },
+
+    venueOf(state) {
+      return (paper) => {
+        const raw = paper?.venueNorm || paper?.venue || "";
+        const list = state.vocab?.venues || [];
+        const hit = list.find((v) => v.match?.includes(raw));
+        if (hit) return hit;
+        return {
+          id: "other",
+          abbr: raw || "—",
+          bg: "#475569",
+          image: null,
+        };
+      };
     },
 
     sortedPapers() {
@@ -110,17 +157,25 @@ export const usePalSurveyStore = defineStore("palSurvey", {
           return arr.sort((a, b) => (b.specs?.fullFov ?? -1) - (a.specs?.fullFov ?? -1));
         case "fno-asc":
           return arr.sort((a, b) => (a.specs?.fno ?? 99) - (b.specs?.fno ?? 99));
+        case "venue":
+          return arr.sort((a, b) => {
+            const va = this.venueOf(a).abbr || "";
+            const vb = this.venueOf(b).abbr || "";
+            return va.localeCompare(vb, "zh-Hans-CN") || b.year - a.year || a.id.localeCompare(b.id);
+          });
         case "year-desc":
         default:
           return arr.sort((a, b) => b.year - a.year || a.id.localeCompare(b.id));
       }
     },
+
+    // All selected papers remain visible in Optics charts (out-of-filter ones rendered with dashed style)
     selectedOpticsPapers() {
-      const visible = new Set(this.filteredPapers.map((p) => p.id));
-      return this.selectedPapers.filter((p) => visible.has(p.id));
+      return this.selectedPapers;
     },
+
     previewOpticsPapers() {
-      const list = this.filteredPapers;
+      const list = this.opticsFilteredPapers;
       const eligible = list
         .filter((p) => p.specs?.thetaMin != null && p.specs?.thetaMax != null)
         .sort((a, b) => b.year - a.year);
@@ -223,39 +278,97 @@ export const usePalSurveyStore = defineStore("palSurvey", {
       this.syncToUrl();
     },
     resetFilters() {
+      this.opticsBrushIds = null;
       this.changeFilters(createDefaultFilterState());
     },
     clearFilter(field) {
+      if (field === "parallelBrushIds") this.opticsBrushIds = null;
       this.changeFilters({ [field]: createDefaultFilterState()[field] });
     },
-    toggleArrayFilter(field, value) {
-      this.changeFilters({ [field]: this.filters[field].includes(value) ? [] : [value] });
+    toggleArrayFilter(field, value, source = "") {
+      this.changeFilters({ [field]: this.filters[field].includes(value) ? [] : [value] }, source);
     },
     setSingleThread(id, source = "") {
-      this.changeFilters({ threads: this.filters.threads.includes(id) ? [] : [id] }, source);
+      this.changeFilters(
+        { threads: this.filters.threads.includes(id) ? [] : [id], threadPair: null },
+        source,
+      );
     },
-    setEra(id) {
-      this.changeFilters({ eraId: this.filters.eraId === id ? null : id });
+    setThreadPair(a, b, source = "C3") {
+      if (!a || !b) return;
+      if (a === b) {
+        this.setSingleThread(a, source);
+        return;
+      }
+      const cur = this.filters.threadPair;
+      const same =
+        Array.isArray(cur) &&
+        cur.length === 2 &&
+        ((cur[0] === a && cur[1] === b) || (cur[0] === b && cur[1] === a));
+      this.changeFilters({ threadPair: same ? null : [a, b], threads: [] }, source);
     },
-    setTimeReplayYear(year) {
-      this.changeFilters({ timeReplayYear: year });
+    setEra(id, source = "") {
+      this.changeFilters({ eraId: this.filters.eraId === id ? null : id }, source);
     },
     toggleKeyword(word) {
       this.changeFilters({ keywordNorm: this.filters.keywordNorm === word ? null : word });
+    },
+    setOpticsBrush(ids) {
+      this.opticsBrushIds = Array.isArray(ids) && ids.length ? [...new Set(ids)] : null;
+    },
+    applyOpticsBrushToGlobal() {
+      if (!this.opticsBrushIds?.length) return;
+      const ids = [...this.opticsBrushIds];
+      this.opticsBrushIds = null;
+      this.changeFilters({ parallelBrushIds: ids }, "parallel");
+    },
+    clearOpticsBrush() {
+      this.opticsBrushIds = null;
+      if (this.filters.parallelBrushIds != null) {
+        this.clearFilter("parallelBrushIds");
+      }
     },
 
     toggleSelected(paperId) {
       const idx = this.selectedIds.indexOf(paperId);
       if (idx >= 0) {
         this.selectedIds.splice(idx, 1);
+        this.selectionNotice = "";
       } else if (this.selectedIds.length < MAX_SELECTED) {
         this.selectedIds.push(paperId);
+        this.selectionNotice = "";
+      } else {
+        this.notice = `对比篮已满（${MAX_SELECTED}/${MAX_SELECTED}），请先移除一篇 / Compare basket full (${MAX_SELECTED}/${MAX_SELECTED})`;
+        return false;
       }
+      this.syncToUrl();
+      return true;
+    },
+
+    setSelected(ids, { recordUndo = false, notice = "" } = {}) {
+      if (recordUndo) {
+        this.previousSelectedIds = [...this.selectedIds];
+        this.selectionNotice = notice;
+      } else {
+        this.previousSelectedIds = null;
+        this.selectionNotice = "";
+      }
+      this.selectedIds = this.validSelection(ids);
       this.syncToUrl();
     },
 
-    setSelected(ids) {
-      this.selectedIds = this.validSelection(ids);
+    appendSelected(ids) {
+      this.previousSelectedIds = [...this.selectedIds];
+      this.selectedIds = this.validSelection([...this.selectedIds, ...ids]);
+      this.selectionNotice = "appended";
+      this.syncToUrl();
+    },
+
+    undoSelected() {
+      if (!this.previousSelectedIds) return;
+      this.selectedIds = this.validSelection(this.previousSelectedIds);
+      this.previousSelectedIds = null;
+      this.selectionNotice = "";
       this.syncToUrl();
     },
 
@@ -263,19 +376,22 @@ export const usePalSurveyStore = defineStore("palSurvey", {
       const known = new Set(this.papers.map((p) => p.id));
       return [...new Set(ids)].filter((id) => known.has(id)).slice(0, MAX_SELECTED);
     },
-    fillRepresentativeSelection() {
-      this.setSelected(this.previewOpticsPapers.map((p) => p.id));
+    fillRepresentativeSelection(mode = "replace") {
+      const ids = this.previewOpticsPapers.map((p) => p.id);
+      if (mode === "append") this.appendSelected(ids);
+      else this.setSelected(ids, { recordUndo: this.selectedIds.length > 0, notice: "replaced" });
     },
-    fillTopFovSelection() {
-      const top = [...this.filteredPapers]
+    fillTopFovSelection(mode = "replace") {
+      const top = [...this.opticsFilteredPapers]
         .filter((p) => p.specs?.fullFov != null)
         .sort((a, b) => (b.specs.fullFov ?? 0) - (a.specs.fullFov ?? 0))
         .slice(0, 5)
         .map((p) => p.id);
-      this.setSelected(top);
+      if (mode === "append") this.appendSelected(top);
+      else this.setSelected(top, { recordUndo: this.selectedIds.length > 0, notice: "replaced" });
     },
     clearSelected() {
-      this.setSelected([]);
+      this.setSelected([], { recordUndo: this.selectedIds.length > 0, notice: "cleared" });
     },
     async openDrawer(paperId) {
       this.drawerPaperId = paperId;
@@ -287,24 +403,43 @@ export const usePalSurveyStore = defineStore("palSurvey", {
     },
 
     // G3: URL state synchronization
-    syncToUrl() {
+    syncToUrl({ push = false } = {}) {
       if (typeof window === "undefined") return;
       const url = new URL(window.location.href);
       const params = url.searchParams;
       for (const [field, [key]] of Object.entries(filterFields)) {
         const value = this.filters[field];
-        if (field === "parallelBrushIds" && value?.length === 0) params.set(key, "[]");
-        else if (value == null || value === false || value === "" || value.length === 0)
+        if (field === "parallelBrushIds") {
+          if (Array.isArray(value) && value.length) params.set(key, value.join(","));
+          else params.delete(key);
+          continue;
+        }
+        if (field === "threadPair") {
+          if (Array.isArray(value) && value.length === 2) params.set(key, value.join(","));
+          else params.delete(key);
+          continue;
+        }
+        if (value == null || value === false || value === "" || value.length === 0)
           params.delete(key);
         else params.set(key, Array.isArray(value) ? value.join(",") : String(value));
       }
-      params.set("tab", this.activeWorkbenchTab);
-      params.set("evo", this.activeEvolutionTab);
-      params.set("sort", this.sortBy);
+      // Clean up retired URL params
+      params.delete("replay");
+      params.delete("low");
       params.delete("cmp");
+      // Omit defaults to keep shared URLs concise
+      if (this.activeWorkbenchTab && this.activeWorkbenchTab !== "evolution")
+        params.set("tab", this.activeWorkbenchTab);
+      else params.delete("tab");
+      if (this.activeEvolutionTab && this.activeEvolutionTab !== "scroll")
+        params.set("evo", this.activeEvolutionTab);
+      else params.delete("evo");
+      if (this.sortBy && this.sortBy !== "year-desc") params.set("sort", this.sortBy);
+      else params.delete("sort");
       if (this.selectedIds.length) params.set("sel", this.selectedIds.join(","));
       else params.delete("sel");
-      window.history.replaceState(window.history.state, "", url);
+      if (push) window.history.pushState(window.history.state, "", url);
+      else window.history.replaceState(window.history.state, "", url);
     },
 
     restoreFromUrl() {
@@ -314,25 +449,38 @@ export const usePalSurveyStore = defineStore("palSurvey", {
       for (const [field, [key]] of Object.entries(filterFields)) {
         const raw = params.get(key);
         if (!raw) continue;
+        // Single-select array fields intentionally take only the first value,
+        // matching toggleArrayFilter's single-selection behavior.
         if (Array.isArray(next[field])) next[field] = [raw.split(",")[0]];
         else if (typeof next[field] === "boolean") next[field] = raw === "true";
-        else if (field === "parallelBrushIds")
-          next[field] = raw === "[]" ? [] : raw.split(",").filter(Boolean);
-        else if (field === "yearRange") {
+        else if (field === "parallelBrushIds") {
+          if (raw === "[]") next[field] = null;
+          else {
+            const ids = raw.split(",").filter(Boolean);
+            next[field] = ids.length ? ids : null;
+          }
+        } else if (field === "threadPair") {
+          const pair = raw.split(",").filter(Boolean);
+          if (pair.length === 2) next[field] = pair;
+        } else if (field === "yearRange") {
           const years = raw.split(",").map(Number);
           if (years.length === 2 && years.every(Number.isInteger)) next[field] = years;
-        } else if (field === "timeReplayYear") {
-          if (Number.isInteger(Number(raw))) next[field] = Number(raw);
         } else next[field] = raw;
       }
       this.filters = next;
-      const restoreChoice = (key, field, choices) => {
-        if (choices.includes(params.get(key))) this[field] = params.get(key);
+      const restoreChoice = (key, field, choices, fallback) => {
+        const v = params.get(key);
+        this[field] = choices.includes(v) ? v : fallback;
       };
       const tabs = resolveSurveyTabs(params.get("tab"), params.get("evo"));
       this.activeWorkbenchTab = tabs.workbench;
       this.activeEvolutionTab = tabs.evolution;
-      restoreChoice("sort", "sortBy", ["year-desc", "year-asc", "fov-desc", "fno-asc"]);
+      restoreChoice(
+        "sort",
+        "sortBy",
+        ["year-desc", "year-asc", "fov-desc", "fno-asc", "venue"],
+        "year-desc",
+      );
       this.selectedIds = this.validSelection(
         (params.get("sel") ?? params.get("cmp") ?? "").split(","),
       );

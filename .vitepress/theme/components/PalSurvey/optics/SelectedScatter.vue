@@ -7,6 +7,11 @@
     :sample-count="plottedCount"
     :sample-papers="samplePapers"
     :table-data="tableData"
+    :method-note="
+      isEn
+        ? 'Plots selected papers (or representative preview) over the filtered background. Dashed outline marks selected papers outside the current filter.'
+        : '在当前筛选背景上叠加对比篮文献（未选时显示代表作预览）；虚线描边 = 不在当前筛选中的已选文献。'
+    "
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"
   >
@@ -35,6 +40,9 @@
     <div class="band-key">
       <span v-for="band in store.vocab.spectrum" :key="band.id" :style="{ color: band.color }"
         >● {{ tr(band.label) }}
+      </span>
+      <span v-if="hasOutsideSelected" class="outside-legend">
+        ◌ {{ isEn ? "Dashed = outside current filter" : "虚线 = 不在当前筛选中" }}
       </span>
     </div>
     <div class="scatter-wrap">
@@ -90,18 +98,25 @@ function metricName(key) {
   const metric = store.vocab?.metrics?.[key];
   return metric ? [tr(metric.label), metric.unit].filter(Boolean).join(" ") : key;
 }
-function point(paper) {
+const filteredIdSet = computed(() => new Set(store.opticsFilteredPapers.map((p) => p.id)));
+const hasOutsideSelected = computed(
+  () =>
+    store.selectedIds.length > 0 &&
+    store.selectedOpticsPapers.some((p) => !filteredIdSet.value.has(p.id)),
+);
+function point(paper, checkOutside = false) {
+  const color = store.vocab?.spectrum.find(
+    (b) => b.id === (paper.spectrum?.length === 1 ? paper.spectrum[0] : "multi"),
+  )?.color;
+  const outside = checkOutside && store.selectedIds.length > 0 && !filteredIdSet.value.has(paper.id);
   return {
     id: paper.id,
     name: paperLabel(paper),
-    itemStyle: {
-      color: store.vocab?.spectrum.find(
-        (b) => b.id === (paper.spectrum?.length === 1 ? paper.spectrum[0] : "multi"),
-      )?.color,
-    },
-    value: [axes.x, axes.y].map((m) =>
-      getMetricValue(paper, m, store.filters.includeLowConfidence),
-    ),
+    outside,
+    itemStyle: outside
+      ? { color, opacity: 0.45, borderColor: color || "#1f5f9e", borderWidth: 2, borderType: "dashed" }
+      : { color },
+    value: [axes.x, axes.y].map((m) => getMetricValue(paper, m, false)),
   };
 }
 const previewActive = computed(
@@ -112,17 +127,22 @@ const activePapers = computed(() =>
 );
 const subtitle = computed(() => {
   if (store.selectedIds.length) {
+    const outHint = hasOutsideSelected.value
+      ? isEn.value
+        ? " · dashed = outside filter"
+        : " · 虚线 = 不在当前筛选中"
+      : "";
     return isEn.value
-      ? `In compare basket: ${activePapers.value.length} · Filtered: ${store.filteredPapers.length}`
-      : `对比篮内 ${activePapers.value.length} 篇 · 当前筛选 ${store.filteredPapers.length} 篇`;
+      ? `In compare basket: ${activePapers.value.length} · Optics scope: ${store.opticsFilteredPapers.length}${outHint}`
+      : `对比篮内 ${activePapers.value.length} 篇 · 光学视图 ${store.opticsFilteredPapers.length} 篇${outHint}`;
   }
   return isEn.value
-    ? `Representative preview (${activePapers.value.length}) · Filtered: ${store.filteredPapers.length}`
-    : `代表作预览 (${activePapers.value.length} 篇) · 当前筛选 ${store.filteredPapers.length} 篇`;
+    ? `Representative preview (${activePapers.value.length}) · Optics scope: ${store.opticsFilteredPapers.length}`
+    : `代表作预览 (${activePapers.value.length} 篇) · 光学视图 ${store.opticsFilteredPapers.length} 篇`;
 });
 const selected = computed(() =>
   activePapers.value.map((p) => ({
-    ...point(p),
+    ...point(p, true),
     symbol: p.isOwnWork
       ? "path://M0,-10 L2.4,-3.2 L9.5,-3.1 L3.8,1.2 L5.9,8.1 L0,4 L-5.9,8.1 L-3.8,1.2 L-9.5,-3.1 L-2.4,-3.2 Z"
       : "circle",
@@ -131,16 +151,16 @@ const selected = computed(() =>
 const complete = (p) => p.value.every(Number.isFinite);
 const reference = computed(() =>
   background.value
-    ? store.filteredPapers
-        .filter((p) => !activePapers.value.some((selected) => selected.id === p.id))
-        .map(point)
+    ? store.opticsFilteredPapers
+        .filter((p) => !activePapers.value.some((sel) => sel.id === p.id))
+        .map((p) => point(p, false))
         .filter(complete)
     : [],
 );
 const plotted = computed(() => selected.value.filter(complete));
 const samplePapers = computed(() =>
-  store.filteredPapers.filter((p) =>
-    [...reference.value, ...plotted.value].some((point) => point.id === p.id),
+  store.papers.filter((p) =>
+    [...reference.value, ...plotted.value].some((pt) => pt.id === p.id),
   ),
 );
 const plottedCount = computed(() => reference.value.length + plotted.value.length);
@@ -183,6 +203,17 @@ const option = computed(() => ({
 </script>
 
 <style lang="scss" scoped>
+.band-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+  font-size: 0.76rem;
+}
+.outside-legend {
+  color: var(--main-font-second-color);
+  font-style: italic;
+}
 .scatter-wrap {
   position: relative;
 }

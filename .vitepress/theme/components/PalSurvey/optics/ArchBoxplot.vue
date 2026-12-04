@@ -6,8 +6,8 @@
     :title="isEn ? 'Optical Metric Distribution by Architecture' : '各结构类型光学指标箱线图'"
     :subtitle="
       isEn
-        ? `Filtered: ${filteredPapers.length} papers · * n < 5, points only`
-        : `当前筛选 ${filteredPapers.length} 篇 · * n < 5，仅绘散点`
+        ? `Optics scope: ${opticsFilteredPapers.length} papers · * n < 5, points only`
+        : `当前光学视图 ${opticsFilteredPapers.length} 篇 · * n < 5，仅绘散点`
     "
     :sample-count="totalN"
     :sample-papers="samplePapers"
@@ -50,7 +50,7 @@ import { computeArchitectureBoxplot } from "@/tools-core/literature/optics-analy
 
 const { tr, isEn } = useI18n();
 const store = usePalSurveyStore();
-const { filteredPapers, vocab, filters } = storeToRefs(store);
+const { opticsFilteredPapers, vocab, filters } = storeToRefs(store);
 
 const chartRef = ref(null);
 const metric = ref("fullFov");
@@ -64,15 +64,15 @@ const metricList = computed(() =>
 
 const boxData = computed(() =>
   computeArchitectureBoxplot(
-    designsInBand(filteredPapers.value, filters.value.spectrum[0]),
+    designsInBand(opticsFilteredPapers.value, filters.value.spectrum[0]),
     metric.value,
     vocab.value,
-    filters.value.includeLowConfidence,
+    false,
   ),
 );
 
 const samplePapers = computed(() =>
-  filteredPapers.value.filter((p) =>
+  opticsFilteredPapers.value.filter((p) =>
     boxData.value.groups.some((g) => g.points.some((point) => point.paperId === p.id)),
   ),
 );

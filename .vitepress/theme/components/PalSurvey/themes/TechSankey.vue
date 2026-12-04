@@ -1,8 +1,8 @@
-<!-- C1 四列技术路线演化桑基图 (Era -> Architecture -> Thread -> Application) -->
+<!-- C5 四列技术路线演化桑基图 (Era -> Architecture -> Thread -> Application) -->
 <template>
   <ChartFrame
     interaction="filter"
-    code="C3"
+    code="C5"
     :title="
       isEn ? '4-Stage Technology Route Sankey' : '阶段 → 结构类型 → 技术脉络 → 应用场景 桑基图'
     "
@@ -103,9 +103,9 @@ const option = computed(() => {
 function onClick(params) {
   if (params.dataType !== "node") return;
   const [kind, id] = String(params.name || "").split(":");
-  if (kind === "era") store.setEra(id);
-  else if (kind === "arch") store.toggleArrayFilter("architectures", id);
-  else if (kind === "thread" && id !== "unspecified") store.setSingleThread(id);
-  else if (kind === "app") store.toggleArrayFilter("applications", id);
+  if (kind === "era") store.setEra(id, "C5");
+  else if (kind === "arch") store.toggleArrayFilter("architectures", id, "C5");
+  else if (kind === "thread" && id !== "unspecified") store.setSingleThread(id, "C5");
+  else if (kind === "app") store.toggleArrayFilter("applications", id, "C5");
 }
 </script>

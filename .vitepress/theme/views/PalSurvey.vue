@@ -1,6 +1,6 @@
 <!-- 全景环带（PAL）文献分析独立主视图 (PAL Scientific Survey) -->
 <template>
-  <div class="pal-survey-page">
+  <div class="pal-survey-page" :class="{ 'has-compare-bar': selectedIds.length > 0 }">
     <!-- [1] 紧凑顶部栏头 -->
     <header class="survey-header s-card">
       <div class="header-main">
@@ -11,8 +11,13 @@
             · {{ t("pal.updatedAt") }} {{ meta.updatedAt }}
           </span>
           <span v-if="meta" class="review-pill">
-            {{ isEn ? "Verified" : "已核对" }} {{ store.papers.filter(isReviewed).length }} /
-            {{ store.papers.length }}
+            <template v-if="store.allReviewed">
+              {{ isEn ? "All entries human-verified" : "全部条目已人工核对" }}
+            </template>
+            <template v-else>
+              {{ isEn ? "Verified" : "已核对" }} {{ store.papers.filter(isReviewed).length }} /
+              {{ store.papers.length }}
+            </template>
           </span>
         </p>
         <details v-if="meta?.corpusQuery" class="corpus-note">
@@ -78,10 +83,12 @@
             {{ isEn ? tab.en : tab.zh }}
           </button>
         </div>
-        <DevScroll v-if="activeEvolutionTab === 'scroll'" />
+        <template v-if="activeEvolutionTab === 'scroll'">
+          <DevScroll />
+          <Lineage />
+        </template>
         <EraSnapshot v-else-if="activeEvolutionTab === 'snapshot'" />
         <RecordEvolution v-else-if="activeEvolutionTab === 'records'" />
-        <Lineage />
       </section>
 
       <!-- 板块 B / C / D -->
@@ -93,14 +100,16 @@
         <div v-if="activeWorkbenchTab === 'optics'" class="section-block">
           <h2 class="section-title">
             {{ isEn ? "Overall Distribution" : "总体分布" }}
-            <span class="count-pill">{{ filteredPapers.length }}</span>
+            <span class="count-pill">{{ opticsFilteredPapers.length }}</span>
           </h2>
           <div class="charts-grid">
             <ArchBoxplot />
             <CorrParallel />
           </div>
 
-          <OpticsComparePicker />
+          <div ref="pickerAnchor">
+            <OpticsComparePicker />
+          </div>
 
           <div class="charts-grid">
             <SelectedScatter />
@@ -110,11 +119,7 @@
         </div>
 
         <div v-else-if="activeWorkbenchTab === 'themes'" class="section-block">
-          <div class="charts-grid">
-            <ThemeRiver />
-            <GapMatrix />
-            <TechSankey class="full-width" />
-          </div>
+          <ThemesDeck />
         </div>
 
         <div v-else-if="activeWorkbenchTab === 'bibliometrics'" class="section-block">
@@ -130,17 +135,14 @@
             <span class="count-pill">{{ sortedPapers.length }}</span>
           </h2>
           <div class="wall-controls">
-            <button
-              v-if="store.filters.threads.length && sortBy !== 'year-asc'"
-              type="button"
-              class="mini-action"
-              @click="sortBy = 'year-asc'"
-            >
-              {{ isEn ? "Read chronologically" : "按时间正序阅读" }}
-            </button>
             <select v-model="sortBy" class="sort-select">
               <option value="year-desc">{{ t("pal.sortYearDesc") }}</option>
-              <option value="year-asc">{{ t("pal.sortYearAsc") }}</option>
+              <option value="year-asc">
+                {{ isEn ? "Chronological (oldest first)" : "按时间正序阅读（由早到晚）" }}
+              </option>
+              <option value="venue">
+                {{ isEn ? "Group by venue" : "按来源（期刊/会议）分组" }}
+              </option>
               <option value="fov-desc">{{ t("pal.sortFovDesc") }}</option>
               <option value="fno-asc">{{ t("pal.sortFnoAsc") }}</option>
             </select>
@@ -163,41 +165,37 @@
         </div>
       </section>
 
-      <!-- 底部唯一悬浮条：对比篮 (D1) -->
+      <!-- 全局提示 toast -->
+      <div v-if="store.notice" class="pal-toast s-card" role="status">
+        <span>{{ store.notice }}</span>
+        <button type="button" class="toast-x" @click="store.notice = ''">✕</button>
+      </div>
+
+      <!-- 底部唯一悬浮条：对比篮 -->
       <div v-if="selectedIds.length" class="floating-compare s-card">
-        <strong class="cmp-title"
-          >{{ isEn ? "Compare" : "对比篮" }} {{ selectedIds.length }}/8</strong
-        >
-        <div class="selection-chips">
-          <button
-            v-for="p in store.selectedPapers"
-            :key="p.id"
-            type="button"
-            :title="p.title"
-            class="cmp-btn"
-            @click="store.toggleSelected(p.id)"
-          >
-            {{ paperLabel(p) }} ×
-          </button>
-        </div>
-        <button
-          v-if="activeWorkbenchTab !== 'optics'"
-          type="button"
-          class="cmp-btn"
-          @click="viewOptics"
-        >
-          {{ isEn ? "View in Optics" : "在光学图中对比" }}
-        </button>
+        <strong class="cmp-title">
+          {{ isEn ? "Compare" : "对比篮" }} {{ selectedIds.length }}/{{ MAX_SELECTED }}
+        </strong>
         <button
           type="button"
           class="cmp-btn primary"
           :disabled="selectedIds.length < 2"
+          :title="
+            selectedIds.length < 2
+              ? isEn
+                ? 'Select at least 2 papers'
+                : '至少选择 2 篇'
+              : ''
+          "
           @click="compareOpen = true"
         >
           {{ isEn ? "Compare table" : "参数对照表" }}
+          <small v-if="selectedIds.length < 2" class="cmp-min-hint">
+            ({{ isEn ? "≥2" : "至少 2 篇" }})
+          </small>
         </button>
-        <button type="button" class="cmp-btn" @click="store.clearSelected()">
-          {{ t("pal.compareClear") }}
+        <button type="button" class="cmp-btn" @click="openCompareManager">
+          {{ isEn ? "Manage basket" : "展开管理" }}
         </button>
       </div>
 
@@ -211,7 +209,7 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { paperLabel, isReviewed, usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { isReviewed, MAX_SELECTED, usePalSurveyStore } from "@/store/palSurvey.mjs";
 
 const { t, tr, isEn } = useI18n();
 const store = usePalSurveyStore();
@@ -221,6 +219,7 @@ const {
   error,
   meta,
   filteredPapers,
+  opticsFilteredPapers,
   activeWorkbenchTab,
   activeEvolutionTab,
   sortBy,
@@ -230,6 +229,7 @@ const {
 } = storeToRefs(store);
 
 const visibleCount = ref(24);
+const pickerAnchor = ref(null);
 const evoTabs = [
   { id: "scroll", zh: "发展时间线", en: "Timeline" },
   { id: "snapshot", zh: "阶段对比", en: "Era Comparison" },
@@ -247,13 +247,37 @@ const sections = [
 const visiblePapers = computed(() => sortedPapers.value.slice(0, visibleCount.value));
 
 function setWbTab(id) {
+  if (activeWorkbenchTab.value === id) return;
   activeWorkbenchTab.value = id;
-  store.syncToUrl();
+  store.syncToUrl({ push: true });
 }
 
-function viewOptics() {
-  setWbTab("optics");
+function openCompareManager() {
+  if (activeWorkbenchTab.value !== "optics") {
+    setWbTab("optics");
+  }
+  store.pickerOpen = true;
+  nextTick(() => {
+    pickerAnchor.value?.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
 }
+
+function onPopState() {
+  if (loaded.value) store.restoreFromUrl();
+}
+
+let noticeTimer = null;
+watch(
+  () => store.notice,
+  (val) => {
+    if (noticeTimer) clearTimeout(noticeTimer);
+    if (val) {
+      noticeTimer = setTimeout(() => {
+        store.notice = "";
+      }, 3600);
+    }
+  },
+);
 
 watch(
   () => [activeEvolutionTab.value, sortBy.value],
@@ -268,6 +292,12 @@ watch(filteredPapers, () => {
 
 onMounted(() => {
   store.init();
+  window.addEventListener("popstate", onPopState);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("popstate", onPopState);
+  if (noticeTimer) clearTimeout(noticeTimer);
 });
 </script>
 
@@ -292,6 +322,39 @@ onMounted(() => {
   :deep(:is(button, input, select, summary, table)) {
     font-family: inherit;
   }
+
+  &.has-compare-bar {
+    padding-bottom: 4.5rem;
+  }
+}
+
+.pal-toast {
+  position: fixed;
+  bottom: 4.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 850;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--main-color);
+  font-size: 0.78rem;
+  font-weight: 600;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+
+  .toast-x {
+    border: none;
+    background: transparent;
+    color: var(--main-font-second-color);
+    cursor: pointer;
+    padding: 0;
+  }
+}
+
+.cmp-min-hint {
+  font-weight: 500;
+  opacity: 0.85;
 }
 
 .survey-header {

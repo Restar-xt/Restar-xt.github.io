@@ -20,9 +20,13 @@
         </header>
 
         <div class="drawer-body">
+          <PalVenueCover :paper="drawerPaper" class="drawer-cover" />
           <h2 class="drawer-title" :title="drawerPaper.title">
-            {{ paperTitle(drawerPaper, isEn, store.vocab) }}
+            {{ paperTitle(drawerPaper, isEn) }}
           </h2>
+          <small v-if="!isEn && !hasChineseTitle(drawerPaper)" class="no-zh-note">
+            暂无中文译名
+          </small>
           <small>{{
             isReviewed(drawerPaper)
               ? isEn
@@ -41,18 +45,18 @@
 
           <div class="drawer-actions">
             <a
-              v-if="drawerPaper.doi || drawerPaper.url"
-              :href="drawerPaper.doi ? `https://doi.org/${drawerPaper.doi}` : drawerPaper.url"
+              v-if="drawerHref"
+              :href="drawerHref"
               target="_blank"
               rel="noopener noreferrer"
               class="act-btn primary"
             >
-              {{ drawerPaper.doi ? `DOI: ${drawerPaper.doi}` : "Source" }} ↗
+              {{ drawerPaper.doi ? `DOI: ${drawerPaper.doi}` : drawerPaper.patentNo ? drawerPaper.patentNo : isEn ? "Source" : "原文" }} ↗
             </a>
             <button
               type="button"
               class="act-btn"
-              :disabled="selectedIds.length >= 8 && !selectedIds.includes(drawerPaper.id)"
+              :disabled="selectedIds.length >= MAX_SELECTED && !selectedIds.includes(drawerPaper.id)"
               :aria-pressed="selectedIds.includes(drawerPaper.id)"
               @click="store.toggleSelected(drawerPaper.id)"
             >
@@ -205,12 +209,20 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { isReviewed, paperTitle, usePalSurveyStore } from "@/store/palSurvey.mjs";
+import {
+  hasChineseTitle,
+  isReviewed,
+  MAX_SELECTED,
+  paperTitle,
+  usePalSurveyStore,
+} from "@/store/palSurvey.mjs";
 import { paperToBibtex } from "@/tools-core/literature/export.mjs";
+import { paperHref } from "@/tools-core/literature/venues.mjs";
 
 const { t, tr, isEn } = useI18n();
 const store = usePalSurveyStore();
 const { drawerPaper, drawerDetail, selectedIds, papers, vocab } = storeToRefs(store);
+const drawerHref = computed(() => paperHref(drawerPaper.value));
 
 function labelOf(group, id) {
   return tr(vocab.value?.[group]?.find((item) => item.id === id)?.label) || id;
@@ -488,6 +500,16 @@ watch(
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+.drawer-cover {
+  max-height: 120px;
+}
+
+.no-zh-note {
+  margin-top: -0.65rem;
+  font-size: 0.72rem;
+  color: var(--main-font-second-color);
 }
 
 .drawer-title {

@@ -62,7 +62,7 @@
         v-if="option"
         ref="chartRef"
         :option="option"
-        :height="view === 'river' ? '460px' : Math.max(460, 86 + activeThreads.length * 26) + 'px'"
+        height="440px"
         @chart-click="onClick"
       />
       <EmptyState v-else />
@@ -224,7 +224,7 @@ function onClick(params) {
       (t) =>
         tr(t.label) === ((Array.isArray(params?.data) ? params.data[2] : null) || params?.name),
     )?.id;
-  if (tid) store.setSingleThread(tid, "C2");
+  if (tid) store.setSingleThread(tid, "C1");
 }
 </script>
 

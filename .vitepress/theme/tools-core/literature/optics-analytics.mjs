@@ -271,3 +271,133 @@ export function computeResearchGapMatrix(
 
   return { rowIds, colIds, grandTotal, cells };
 }
+
+/**
+ * C2: Thread active year span (first, median, last year & recent 5 complete years share).
+ * Multi-label papers count once per thread; incomplete years (> lastCompleteYear) are excluded from recent 5y.
+ */
+export function computeThreadLifespan(papers, threadIds, lastCompleteYear) {
+  const recentStart = lastCompleteYear - 4;
+  const rows = [];
+
+  for (const id of threadIds) {
+    const years = papers
+      .filter((p) => p.threads?.includes(id) && Number.isFinite(p.year))
+      .map((p) => p.year)
+      .sort((a, b) => a - b);
+    const n = years.length;
+    if (!n) {
+      rows.push({
+        id,
+        n: 0,
+        firstYear: null,
+        medianYear: null,
+        lastYear: null,
+        recentCount: 0,
+        recentShare: 0,
+      });
+      continue;
+    }
+    const mid = Math.floor(n / 2);
+    const medianYear = n % 2 === 1 ? years[mid] : round2((years[mid - 1] + years[mid]) / 2);
+    const recentCount = years.filter((y) => y >= recentStart && y <= lastCompleteYear).length;
+    rows.push({
+      id,
+      n,
+      firstYear: years[0],
+      medianYear,
+      lastYear: years[n - 1],
+      recentCount,
+      recentShare: round2((recentCount / n) * 100),
+    });
+  }
+
+  // Sort by median year ascending (missing at end), then firstYear, then id
+  rows.sort((a, b) => {
+    if (a.medianYear == null && b.medianYear == null) return a.id.localeCompare(b.id);
+    if (a.medianYear == null) return 1;
+    if (b.medianYear == null) return -1;
+    return a.medianYear - b.medianYear || a.firstYear - b.firstYear || a.id.localeCompare(b.id);
+  });
+
+  const allYears = papers.map((p) => p.year).filter(Number.isFinite);
+  return {
+    rows,
+    minYear: allYears.length ? Math.min(...allYears) : 1985,
+    maxYear: allYears.length ? Math.max(...allYears) : lastCompleteYear,
+    recentWindow: [recentStart, lastCompleteYear],
+  };
+}
+
+/**
+ * C3: Thread co-occurrence matrix (lower triangle + diagonal, Jaccard & raw counts).
+ */
+export function computeThreadCooccurrence(papers, threadIds) {
+  const n = threadIds.length;
+  const paperSets = threadIds.map(
+    (id) => new Set(papers.filter((p) => p.threads?.includes(id)).map((p) => p.id)),
+  );
+  const counts = paperSets.map((s) => s.size);
+  const cells = [];
+  let topCooccur = null;
+  let topJaccard = null;
+  const jaccardSums = new Array(n).fill(0);
+  const jaccardPeers = new Array(n).fill(0);
+
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c <= r; c++) {
+      if (r === c) {
+        cells.push({
+          rowIndex: r,
+          colIndex: c,
+          rowId: threadIds[r],
+          colId: threadIds[c],
+          isDiag: true,
+          count: counts[r],
+          jaccard: counts[r] > 0 ? 1 : 0,
+        });
+      } else {
+        let both = 0;
+        for (const pid of paperSets[r]) {
+          if (paperSets[c].has(pid)) both++;
+        }
+        const union = counts[r] + counts[c] - both;
+        const jaccard = union > 0 ? round2(both / union) : 0;
+        const cell = {
+          rowIndex: r,
+          colIndex: c,
+          rowId: threadIds[r],
+          colId: threadIds[c],
+          isDiag: false,
+          count: both,
+          jaccard,
+        };
+        cells.push(cell);
+
+        if (counts[r] > 0 && counts[c] > 0) {
+          jaccardSums[r] += jaccard;
+          jaccardPeers[r]++;
+          jaccardSums[c] += jaccard;
+          jaccardPeers[c]++;
+        }
+        if (both > 0 && (!topCooccur || both > topCooccur.count)) {
+          topCooccur = cell;
+        }
+        if (both >= 2 && (!topJaccard || jaccard > topJaccard.jaccard)) {
+          topJaccard = cell;
+        }
+      }
+    }
+  }
+
+  let mostIsolated = null;
+  for (let i = 0; i < n; i++) {
+    if (counts[i] === 0 || jaccardPeers[i] === 0) continue;
+    const avg = round2(jaccardSums[i] / jaccardPeers[i]);
+    if (!mostIsolated || avg < mostIsolated.avgJaccard) {
+      mostIsolated = { id: threadIds[i], count: counts[i], avgJaccard: avg };
+    }
+  }
+
+  return { threadIds, counts, cells, topCooccur, topJaccard, mostIsolated };
+}

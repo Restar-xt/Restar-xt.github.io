@@ -4,9 +4,7 @@
     <header class="frame-header">
       <div class="frame-title-group">
         <div class="frame-title-row">
-          <h3 class="frame-title">
-            <small v-if="code" class="chart-code">{{ code }}</small> {{ title }}
-          </h3>
+          <h3 class="frame-title">{{ title }}</h3>
           <span v-if="hints[interaction] && !showTable" class="interaction-hint">{{
             hints[interaction][isEn ? 1 : 0]
           }}</span>

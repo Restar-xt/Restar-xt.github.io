@@ -55,10 +55,10 @@ import { toCsv } from "@/tools-core/literature/export.mjs";
 
 const { tr, isEn } = useI18n();
 const store = usePalSurveyStore();
-const value = (p, metric) => getMetricValue(p, metric, store.filters.includeLowConfidence);
+const value = (p, metric) => getMetricValue(p, metric, false);
 const representatives = computed(() => {
   const eligible = uniqueDesigns(
-    store.filteredPapers.filter(
+    store.opticsFilteredPapers.filter(
       (p) => p.paperType !== "review" && p.venueType !== "book" && value(p, "verticalFov") != null,
     ),
   );

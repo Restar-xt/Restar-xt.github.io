@@ -15,9 +15,9 @@
         class="pal-select"
         @change="store.changeFilters({ eraId: $event.target.value || null })"
       >
-        <option value="">{{ t("pal.allEras") }}</option>
-        <option v-for="e in eras" :key="e.id" :value="e.id">
-          {{ tr(e.name) }} ({{ e.start }}–{{ e.end }})
+        <option value="">{{ t("pal.allEras") }} ({{ eraPool.length }})</option>
+        <option v-for="e in eraOptions" :key="e.id" :value="e.id" :disabled="e.count === 0">
+          {{ tr(e.name) }} ({{ e.count }})
         </option>
       </select>
 
@@ -26,9 +26,9 @@
         class="pal-select"
         @change="onSingleArrayChange('architectures', $event.target.value)"
       >
-        <option value="">{{ t("pal.allArchs") }}</option>
-        <option v-for="a in vocab?.architectures || []" :key="a.id" :value="a.id">
-          {{ tr(a.label) }}
+        <option value="">{{ t("pal.allArchs") }} ({{ archPool.length }})</option>
+        <option v-for="a in archOptions" :key="a.id" :value="a.id" :disabled="a.count === 0">
+          {{ tr(a.label) }} ({{ a.count }})
         </option>
       </select>
 
@@ -37,13 +37,20 @@
         class="pal-select"
         @change="onSingleArrayChange('threads', $event.target.value)"
       >
-        <option value="">{{ isEn ? "All threads" : "全部脉络" }} ({{ threadPool.length }})</option>
-        <option v-for="thread in threadOptions" :key="thread.id" :value="thread.id">
+        <option value="">
+          {{ isEn ? "All threads" : "全部技术脉络" }} ({{ threadPool.length }})
+        </option>
+        <option
+          v-for="thread in threadOptions"
+          :key="thread.id"
+          :value="thread.id"
+          :disabled="thread.count === 0"
+        >
           {{ tr(thread.label) }} ({{ thread.count }})
         </option>
       </select>
 
-      <label class="pop-check"
+      <label v-if="!allReviewed" class="pop-check"
         ><input
           type="checkbox"
           :checked="filters.onlyReviewed"
@@ -111,18 +118,6 @@
         </div>
       </div>
 
-      <button
-        v-if="store.lastFilterChange"
-        type="button"
-        class="ctrl-btn"
-        @click="store.undoFilter()"
-      >
-        ↺ {{ isEn ? "Undo" : "撤销" }}
-      </button>
-      <button v-if="hasFilters" type="button" class="ctrl-btn danger" @click="store.resetFilters()">
-        ✕ {{ t("pal.resetFilters") }}
-      </button>
-
       <Teleport to="#pal-header-actions">
         <div class="popover-wrap">
           <button
@@ -137,14 +132,6 @@
             <label class="pop-check">
               <input v-model="academicWhite" type="checkbox" />
               <span>📄 {{ t("pal.academicWhite") }}</span>
-            </label>
-            <label v-if="hasLowConfidence" class="pop-check">
-              <input
-                :checked="filters.includeLowConfidence"
-                type="checkbox"
-                @change="store.changeFilters({ includeLowConfidence: $event.target.checked })"
-              />
-              <span>◐ {{ t("pal.includeLowConf") }}</span>
             </label>
           </div>
         </div>
@@ -194,7 +181,7 @@ import { buildCompareTableData, papersToBibtex, toCsv } from "@/tools-core/liter
 
 const { t, tr, isEn } = useI18n();
 const store = usePalSurveyStore();
-const { filters, academicWhite, eras, vocab, hasFilters, filteredPapers } = storeToRefs(store);
+const { filters, academicWhite, eras, vocab, filteredPapers, allReviewed } = storeToRefs(store);
 
 const rootEl = ref(null);
 const openMenu = ref(null);
@@ -208,9 +195,6 @@ function onDocClick() {
 onMounted(() => document.addEventListener("click", onDocClick));
 onBeforeUnmount(() => document.removeEventListener("click", onDocClick));
 
-const hasLowConfidence = computed(() =>
-  store.papers.some((p) => Object.values(p.specsConfidence || {}).includes("low")),
-);
 const moreFilterCount = computed(
   () =>
     (filters.value.surfaces.length ? 1 : 0) +
@@ -219,8 +203,28 @@ const moreFilterCount = computed(
     (filters.value.onlyOwnWork ? 1 : 0),
 );
 
+const eraPool = computed(() =>
+  filterPapers(store.papers, { ...filters.value, eraId: null }, eras.value),
+);
+const eraOptions = computed(() =>
+  eras.value.map((e) => ({
+    ...e,
+    count: eraPool.value.filter((p) => p.year >= e.start && p.year <= e.end).length,
+  })),
+);
+
+const archPool = computed(() =>
+  filterPapers(store.papers, { ...filters.value, architectures: [] }, eras.value),
+);
+const archOptions = computed(() =>
+  (vocab.value?.architectures || []).map((a) => ({
+    ...a,
+    count: archPool.value.filter((p) => p.architecture === a.id).length,
+  })),
+);
+
 const threadPool = computed(() =>
-  filterPapers(store.papers, { ...filters.value, threads: [] }, eras.value),
+  filterPapers(store.papers, { ...filters.value, threads: [], threadPair: null }, eras.value),
 );
 const threadOptions = computed(() =>
   (vocab.value?.threads || []).map((thread) => ({

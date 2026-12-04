@@ -12,8 +12,8 @@
     :table-data="tableData"
     :method-note="
       isEn
-        ? '0° is forward optical axis, 90° is horizon, 180° is rear. Colored annular arcs show θmin–θmax; dashed center cone shows blind zone; dual-channel systems display frontal channel coverage. Shows up to 12 papers.'
-        : '以光轴前向为 0°、水平为 90°、后向为 180° 建立极坐标，实心扇环表示环带视场 θmin–θmax，前向虚线区表示中心盲区，双通道无盲区系统叠加前视通道扇区（最多 12 条）。'
+        ? '0° is forward optical axis, 90° is horizon, 180° is rear. Colored annular arcs show θmin–θmax; dashed center cone shows blind zone; dual-channel systems display frontal channel coverage. Dashed outline = selected paper outside current filter. Shows up to 12 papers.'
+        : '以光轴前向为 0°、水平为 90°、后向为 180° 建立极坐标，实心扇环表示环带视场 θmin–θmax，前向虚线区表示中心盲区，双通道无盲区系统叠加前视通道扇区；虚线描边 = 不在当前筛选中的已选文献（最多 12 条）。'
     "
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"
@@ -26,12 +26,23 @@
       @chart-click="onClick"
     />
     <ul v-if="polar.tracks.length" class="track-key">
-      <li v-for="(track, i) in polar.tracks" :key="track.paperId">
+      <li
+        v-for="(track, i) in polar.tracks"
+        :key="track.paperId"
+        :class="{ 'is-outside': isOutsideFilter(track.paperId) }"
+      >
         <span :style="{ color: track.isOwnWork ? '#eab308' : palette[i % palette.length] }">●</span>
         {{ track.label }} · {{ track.coverage.map(([lo, hi]) => lo + "°–" + hi + "°").join(" / ") }}
+        <em v-if="isOutsideFilter(track.paperId)" class="outside-tag">
+          ({{ isEn ? "outside filter" : "不在当前筛选中" }})
+        </em>
       </li>
     </ul>
-    <p v-else>
+    <p v-if="noParamPapers.length" class="no-param-note">
+      {{ isEn ? "No design field angles:" : "无设计视场参数：" }}
+      {{ noParamPapers.map((p) => paperLabel(p)).join("、") }}
+    </p>
+    <p v-if="!polar.tracks.length">
       {{
         isEn
           ? "No papers in this source report both field angles."
@@ -44,7 +55,7 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { paperLabel, usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { computePolarFovSectors } from "@/tools-core/literature/optics-analytics.mjs";
 
 const props = defineProps({
@@ -54,8 +65,13 @@ const props = defineProps({
 
 const { isEn } = useI18n();
 const store = usePalSurveyStore();
-const { previewOpticsPapers, selectedOpticsPapers, vocab } = storeToRefs(store);
+const { previewOpticsPapers, selectedOpticsPapers, opticsFilteredPapers, vocab } =
+  storeToRefs(store);
 const chartRef = ref(null);
+
+const filteredIdSet = computed(() => new Set(opticsFilteredPapers.value.map((p) => p.id)));
+const isOutsideFilter = (paperId) =>
+  !props.papersOverride && store.selectedIds.length > 0 && !filteredIdSet.value.has(paperId);
 
 const sourceList = computed(
   () =>
@@ -63,6 +79,11 @@ const sourceList = computed(
     (store.selectedIds.length ? selectedOpticsPapers.value : previewOpticsPapers.value),
 );
 const polar = computed(() => computePolarFovSectors(sourceList.value));
+const noParamPapers = computed(() => {
+  if (!store.selectedIds.length && !props.papersOverride) return [];
+  const plotted = new Set(polar.value.tracks.map((t) => t.paperId));
+  return sourceList.value.filter((p) => !plotted.has(p.id));
+});
 const samplePapers = computed(() =>
   sourceList.value.filter((p) => polar.value.tracks.some((t) => t.paperId === p.id)),
 );
@@ -155,7 +176,10 @@ const option = computed(() => {
             style,
           });
           const color = t.isOwnWork ? "#eab308" : palette.value[idx % palette.value.length];
-          const fill = { fill: color, opacity: 0.8 };
+          const outside = isOutsideFilter(t.paperId);
+          const fill = outside
+            ? { fill: color, opacity: 0.32, stroke: color, lineWidth: 1.6, lineDash: [4, 3] }
+            : { fill: color, opacity: 0.8 };
           const children = [
             sector(t.thetaMin, t.thetaMax, fill),
             sector(-t.thetaMax, -t.thetaMin, fill),
@@ -217,5 +241,18 @@ function onClick(params) {
   list-style: none;
   padding: 0;
   font-size: 0.8rem;
+}
+.is-outside {
+  opacity: 0.82;
+}
+.outside-tag {
+  font-style: normal;
+  font-size: 0.72rem;
+  color: var(--main-font-second-color);
+}
+.no-param-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.76rem;
+  color: var(--main-font-second-color);
 }
 </style>

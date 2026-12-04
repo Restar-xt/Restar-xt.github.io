@@ -1,6 +1,9 @@
-<!-- 图表侧栏读图指南与结论翼卡（与页面主容器等宽对齐，窄屏自动折叠到上方） -->
+<!-- 图表侧栏读图指南与结论翼卡（D1–D6/C5 保持右侧翼卡，stacked 仅用于 2×2 格内图表） -->
 <template>
-  <div class="winged-row" :class="[`wing-${side}`, { 'is-collapsed': collapsed }]">
+  <div
+    class="winged-row"
+    :class="[`wing-${side}`, { 'is-collapsed': collapsed, 'is-stacked': stacked }]"
+  >
     <div class="wing-chart-slot">
       <slot />
     </div>
@@ -10,9 +13,9 @@
         type="button"
         class="wing-head"
         :aria-expanded="!collapsed"
-        @click="collapsed = !collapsed"
+        @click="toggleCollapsed"
       >
-        <span class="wing-badge">{{ code }}</span>
+        <span class="wing-dot" aria-hidden="true" />
         <span class="wing-title">
           {{ isEn ? "Guide & Takeaways" : "读图指南与结论" }}
         </span>
@@ -46,8 +49,9 @@
 <script setup>
 import { useI18n } from "@/i18n";
 
-defineProps({
+const props = defineProps({
   side: { type: String, default: "right" }, // "left" | "right"
+  stacked: { type: Boolean, default: false }, // Only for 2x2 grid charts (C1-C4)
   code: { type: String, required: true },
   accent: { type: String, default: "var(--main-color)" },
   guideTitle: { type: String, default: "" },
@@ -58,8 +62,31 @@ defineProps({
 const { isEn } = useI18n();
 const collapsed = ref(false);
 
+const storageKey = computed(() => `pal-guide-collapsed:${props.code}`);
+
+function toggleCollapsed() {
+  collapsed.value = !collapsed.value;
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(storageKey.value, collapsed.value ? "1" : "0");
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+  }
+}
+
 onMounted(() => {
-  if (typeof window !== "undefined" && window.matchMedia("(max-width: 1100px)").matches) {
+  if (typeof window === "undefined") return;
+  try {
+    const saved = window.localStorage.getItem(storageKey.value);
+    if (saved === "1" || saved === "0") {
+      collapsed.value = saved === "1";
+      return;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  if (window.matchMedia("(max-width: 1100px)").matches) {
     collapsed.value = true;
   }
 });
@@ -93,7 +120,7 @@ onMounted(() => {
     }
   }
 
-  &.is-collapsed {
+  &.is-collapsed:not(.is-stacked) {
     &.wing-right {
       grid-template-columns: minmax(0, 1fr) auto;
     }
@@ -103,6 +130,24 @@ onMounted(() => {
     .guide-wing-card {
       align-self: start;
       width: fit-content;
+    }
+  }
+
+  // Stacked mode for 2x2 grid charts (C1-C4): wing card placed above chart, same card styling
+  &.is-stacked {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+
+    .guide-wing-card {
+      order: 1;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .wing-chart-slot {
+      order: 2;
+      width: 100%;
+      flex: 1;
     }
   }
 
@@ -154,14 +199,12 @@ onMounted(() => {
   cursor: pointer;
   text-align: left;
 
-  .wing-badge {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 0.1rem 0.4rem;
-    border-radius: 5px;
+  .wing-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
     background: var(--wing-accent);
-    color: #fff;
+    flex: 0 0 auto;
   }
 
   .wing-title {

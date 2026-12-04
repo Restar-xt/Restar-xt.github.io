@@ -6,11 +6,11 @@
 export function createDefaultFilterState() {
   return {
     yearRange: null, // [minYear, maxYear] or null
-    timeReplayYear: null, // E9: upper bound year when replaying
     eraId: null,
     architectures: [],
     surfaces: [],
     threads: [],
+    threadPair: null, // [threadIdA, threadIdB] from C3 co-occurrence matrix
     spectrum: [],
     athermalMethods: [],
     applications: [],
@@ -20,9 +20,7 @@ export function createDefaultFilterState() {
     keywordNorm: null,
     onlyReviewed: false,
     onlyOwnWork: false,
-    includeBenchmark: false,
-    includeLowConfidence: false,
-    parallelBrushIds: null, // Set or Array of paper IDs from B5 parallel coordinates
+    parallelBrushIds: null, // Array of paper IDs when parallel brush is applied globally
   };
 }
 
@@ -30,11 +28,11 @@ export function hasActiveFilters(f) {
   if (!f) return false;
   return Boolean(
     f.yearRange ||
-    f.timeReplayYear != null ||
     f.eraId ||
     f.architectures?.length ||
     f.surfaces?.length ||
     f.threads?.length ||
+    (Array.isArray(f.threadPair) && f.threadPair.length === 2) ||
     f.spectrum?.length ||
     f.athermalMethods?.length ||
     f.applications?.length ||
@@ -42,11 +40,9 @@ export function hasActiveFilters(f) {
     f.painPoints?.length ||
     (f.keyword && f.keyword.trim()) ||
     f.keywordNorm ||
-    f.includeBenchmark ||
-    f.includeLowConfidence ||
     f.onlyOwnWork ||
     f.onlyReviewed ||
-    Array.isArray(f.parallelBrushIds),
+    (Array.isArray(f.parallelBrushIds) && f.parallelBrushIds.length > 0),
   );
 }
 
@@ -59,14 +55,16 @@ export function hasActiveFilters(f) {
  */
 export function filterPapers(papers, filterState = {}, eras = [], opts = {}) {
   const f = filterState || {};
-  const allowBenchmark = opts.allowBenchmark ?? Boolean(f.includeBenchmark);
+  const allowBenchmark = opts.allowBenchmark ?? false;
   const era = f.eraId ? eras.find((e) => e.id === f.eraId) : null;
   const kw = (f.keyword || "").trim().toLowerCase();
-  const brushSet = Array.isArray(f.parallelBrushIds) ? new Set(f.parallelBrushIds) : null;
+  const brushSet =
+    Array.isArray(f.parallelBrushIds) && f.parallelBrushIds.length > 0
+      ? new Set(f.parallelBrushIds)
+      : null;
 
   return papers.filter((p) => {
     if (!allowBenchmark && p.scope === "benchmark") return false;
-    if (f.timeReplayYear != null && p.year > f.timeReplayYear) return false;
     if (f.yearRange && (p.year < f.yearRange[0] || p.year > f.yearRange[1])) return false;
     if (era && (p.year < era.start || p.year > era.end)) return false;
     if (f.onlyReviewed && !["human-checked", "human-verified"].includes(p.reviewStatus))
@@ -75,6 +73,12 @@ export function filterPapers(papers, filterState = {}, eras = [], opts = {}) {
     if (f.architectures?.length && !f.architectures.includes(p.architecture)) return false;
     if (f.surfaces?.length && !f.surfaces.some((s) => p.surfaces?.includes(s))) return false;
     if (f.threads?.length && !f.threads.some((t) => p.threads?.includes(t))) return false;
+    if (
+      Array.isArray(f.threadPair) &&
+      f.threadPair.length === 2 &&
+      !f.threadPair.every((t) => p.threads?.includes(t))
+    )
+      return false;
     if (f.spectrum?.length && !f.spectrum.some((s) => p.spectrum?.includes(s))) return false;
     if (f.athermalMethods?.length && !f.athermalMethods.includes(p.specs?.athermalMethod))
       return false;

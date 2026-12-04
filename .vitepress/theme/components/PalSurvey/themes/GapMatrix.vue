@@ -1,8 +1,8 @@
-<!-- C3 多维交叉研究空白矩阵 (Observed O vs Expected E 残差分析) -->
+<!-- C4 多维交叉研究空白矩阵 (Observed O vs Expected E 残差分析) -->
 <template>
   <ChartFrame
     interaction="filter"
-    code="C2"
+    code="C4"
     :title="
       isEn
         ? 'Research Gap Matrix (Observed vs Expected)'
@@ -32,6 +32,9 @@
         <option value="thread-app">
           {{ isEn ? "Thread × Application" : "技术脉络 × 应用场景" }}
         </option>
+        <option value="thread-pain">
+          {{ isEn ? "Thread × Design Challenge" : "技术脉络 × 设计难点" }}
+        </option>
         <option value="athermal-spec">
           {{ isEn ? "Athermal Method × Spectrum" : "无热化方法 × 波段" }}
         </option>
@@ -58,7 +61,7 @@
             v-if="option"
             ref="chartRef"
             :option="option"
-            :height="Math.max(460, 140 + rowItems.length * 28) + 'px'"
+            height="440px"
             @chart-click="onClick"
           />
         </div>
@@ -75,6 +78,11 @@ import { mainStore } from "@/store";
 import { usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { computeResearchGapMatrix } from "@/tools-core/literature/optics-analytics.mjs";
 
+const props = defineProps({
+  modelValue: { type: String, default: "" },
+});
+const emit = defineEmits(["update:modelValue"]);
+
 const { tr, isEn } = useI18n();
 const siteStore = mainStore();
 const store = usePalSurveyStore();
@@ -83,7 +91,14 @@ const { vocab, academicWhite } = storeToRefs(store);
 const isDark = computed(() => !academicWhite.value && themeValue.value === "dark");
 
 const chartRef = ref(null);
-const presetKey = ref("arch-spec");
+const localPreset = ref("arch-spec");
+const presetKey = computed({
+  get: () => props.modelValue || localPreset.value,
+  set: (v) => {
+    localPreset.value = v;
+    emit("update:modelValue", v);
+  },
+});
 
 const presets = {
   "arch-spec": {
@@ -97,6 +112,12 @@ const presets = {
     rowVocab: "threads",
     colField: "applications",
     colVocab: "applications",
+  },
+  "thread-pain": {
+    rowField: "threads",
+    rowVocab: "threads",
+    colField: "painPoints",
+    colVocab: "painPoints",
   },
   "athermal-spec": {
     rowField: "athermalMethod",
@@ -304,7 +325,7 @@ function onClick(params) {
       [cfg.value.rowVocab]: clear ? [] : [c.rowId],
       [cfg.value.colVocab]: clear ? [] : [c.colId],
     },
-    "C3",
+    "C4",
   );
 }
 </script>
