@@ -93,6 +93,22 @@ export default withPwa(
     // sitemap
     sitemap: {
       hostname: themeConfig.siteMeta.site,
+      transformItems: (items) => {
+        const excluded = new Set([
+          "",
+          "index",
+          "zh/",
+          "zh/index",
+          "publications",
+          "zh/publications",
+          "pal-survey",
+          "zh/pal-survey",
+        ]);
+        return items.filter((item) => {
+          const clean = item.url.replace(/^\/+/, "").replace(/\.html$/, "");
+          return !excluded.has(clean);
+        });
+      },
     },
     // 主题配置
     themeConfig: {
