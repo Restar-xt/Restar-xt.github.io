@@ -20,7 +20,6 @@ export function createDefaultFilterState() {
     keywordNorm: null,
     onlyReviewed: false,
     onlyOwnWork: false,
-    includeBenchmark: false,
     includeLowConfidence: false,
     parallelBrushIds: null, // Set or Array of paper IDs from B5 parallel coordinates
   };
@@ -42,11 +41,10 @@ export function hasActiveFilters(f) {
     f.painPoints?.length ||
     (f.keyword && f.keyword.trim()) ||
     f.keywordNorm ||
-    f.includeBenchmark ||
     f.includeLowConfidence ||
     f.onlyOwnWork ||
     f.onlyReviewed ||
-    Array.isArray(f.parallelBrushIds),
+    (Array.isArray(f.parallelBrushIds) && f.parallelBrushIds.length > 0),
   );
 }
 
@@ -62,7 +60,7 @@ export function filterPapers(papers, filterState = {}, eras = [], opts = {}) {
   const allowBenchmark = opts.allowBenchmark ?? Boolean(f.includeBenchmark);
   const era = f.eraId ? eras.find((e) => e.id === f.eraId) : null;
   const kw = (f.keyword || "").trim().toLowerCase();
-  const brushSet = Array.isArray(f.parallelBrushIds) ? new Set(f.parallelBrushIds) : null;
+  const brushSet = f.parallelBrushIds?.length ? new Set(f.parallelBrushIds) : null;
 
   return papers.filter((p) => {
     if (!allowBenchmark && p.scope === "benchmark") return false;

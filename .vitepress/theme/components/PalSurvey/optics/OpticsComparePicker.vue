@@ -1,307 +1,277 @@
-<!-- B3/B4 指定文献对比检索与下拉选择器 -->
 <template>
-  <div ref="wrapRef" class="compare-picker s-card">
-    <div class="picker-search">
+  <div ref="wrapRef" class="compare-picker s-card" @keydown.esc="store.pickerOpen = false">
+    <button
+      ref="toggleRef"
+      class="picker-toggle"
+      type="button"
+      :aria-expanded="store.pickerOpen"
+      @click="store.pickerOpen = !store.pickerOpen"
+    >
+      {{ isEn ? "Manage optical comparison" : "加入光学指标对比 / 管理" }} ({{
+        selectedIds.length
+      }}/{{ MAX_SELECTED }})
+    </button>
+    <div class="picker-actions">
+      <button type="button" @click="store.fillRepresentativeSelection()">
+        {{ isEn ? "Representative works" : "一键填入代表作" }}
+      </button>
+      <button type="button" @click="store.fillTopFovSelection()">
+        {{ isEn ? "Top 5 FOV" : "视场 Top 5" }}
+      </button>
+      <button v-if="selectedIds.length" type="button" @click="store.clearSelected()">
+        {{ isEn ? "Clear" : "清空已选" }}
+      </button>
+      <span v-if="store.selectionBeforePreset !== null" role="status"
+        >{{ isEn ? "Selection replaced" : "已替换" }}
+        <button type="button" @click="store.undoSelection()">
+          {{ isEn ? "Undo" : "撤销" }}
+        </button></span
+      >
+    </div>
+    <div v-if="store.pickerOpen" class="picker-dropdown s-card">
+      <div class="picker-scope">
+        <label
+          ><input v-model="scope" type="radio" value="all" />{{
+            isEn ? "All papers" : "全部文献"
+          }}
+          ({{ store.papers.length }})</label
+        >
+        <label
+          ><input v-model="scope" type="radio" value="filtered" />{{
+            isEn ? "Current filters only" : "仅当前筛选"
+          }}
+          ({{ filteredPapers.length }})</label
+        >
+        <button type="button" @click="store.pickerOpen = false">
+          {{ isEn ? "Done" : "收起" }}
+        </button>
+      </div>
       <input
         v-model="query"
         type="search"
         class="picker-input"
+        :aria-label="isEn ? 'Find papers in picker' : '在下拉中查找文献'"
         :placeholder="
           isEn
-            ? 'Search title / author / year to add to B3 & B4 comparison (max 8)…'
-            : '输入标题、作者或年份筛选文献加入 B3/B4 对比（最多 8 篇）…'
+            ? 'Find title / author / year / venue / DOI…'
+            : '在下拉中查找标题、作者、年份、来源或 DOI…'
         "
-        @focus="open = true"
+        @keydown.down.prevent="focusRow(0)"
+        @keydown.up.prevent="focusRow(rows.length - 1)"
       />
-      <button
-        type="button"
-        class="picker-toggle"
-        :aria-expanded="open"
-        @click="open = !open"
+      <p role="status">
+        {{ isEn ? `${matches.length} matches` : `匹配 ${matches.length} 篇` }}
+        <strong v-if="selectedIds.length >= MAX_SELECTED"
+          >{{ isEn ? "Basket full; remove a paper first" : "对比篮已满，先移除一篇" }} ({{
+            MAX_SELECTED
+          }}/{{ MAX_SELECTED }})</strong
+        >
+      </p>
+      <div
+        class="dropdown-list"
+        @keydown.down.prevent="moveFocus(1)"
+        @keydown.up.prevent="moveFocus(-1)"
       >
-        {{ isEn ? `Pick (${selectedIds.length}/8)` : `下拉选文 (${selectedIds.length}/8)` }}
-        {{ open ? "▴" : "▾" }}
-      </button>
-
-      <div v-if="open" class="picker-dropdown s-card">
-        <div class="dropdown-meta">
-          <span>
-            {{
-              isEn
-                ? `${matches.length} matching papers`
-                : `匹配 ${matches.length} 篇（点击勾选/取消）`
-            }}
-          </span>
-          <button type="button" class="close-btn" @click="open = false">
-            {{ isEn ? "Done" : "收起" }}
-          </button>
-        </div>
-        <div v-if="matches.length" class="dropdown-list">
+        <section v-for="group in groups" :key="group.id">
+          <h4>{{ group.label }} · {{ group.papers.length }}</h4>
           <button
-            v-for="p in matches.slice(0, 30)"
+            v-for="p in group.papers"
             :key="p.id"
             type="button"
             class="dropdown-item"
+            :data-paper-id="p.id"
             :class="{ selected: selectedIds.includes(p.id) }"
-            :disabled="!selectedIds.includes(p.id) && selectedIds.length >= 8"
-            @click="store.toggleSelected(p.id)"
+            :aria-pressed="selectedIds.includes(p.id)"
+            :disabled="!selectedIds.includes(p.id) && selectedIds.length >= MAX_SELECTED"
+            @click="togglePaper(p.id)"
           >
-            <span class="check-box">{{ selectedIds.includes(p.id) ? "✓" : "+" }}</span>
-            <span class="item-year">{{ p.year }}</span>
-            <span class="item-title">{{ paperTitle(p, isEn, store.vocab) }}</span>
-            <span class="item-author">{{ p.authors?.[0]?.name || "" }}</span>
+            <span>{{ selectedIds.includes(p.id) ? "✓" : "+" }}</span><span>{{ p.year }}</span>
+            <span class="item-body"
+              ><span>{{ paperTitle(p, isEn, store.vocab) }}</span
+              ><small
+                >{{ p.authors?.[0]?.name }} · {{ store.venueOf(p).abbr }} ·
+                {{ typeLabel(p) }}</small
+              ></span
+            >
           </button>
-        </div>
-        <div v-else class="dropdown-empty">
-          {{ isEn ? "No matching papers" : "无匹配文献" }}
-        </div>
+        </section>
+        <p v-if="!rows.length">{{ isEn ? "No matching papers" : "无匹配文献" }}</p>
       </div>
-    </div>
-
-    <div class="picker-actions">
-      <button type="button" class="mini-action" @click="store.fillRepresentativeSelection()">
-        {{ isEn ? "Fill representative works" : "一键填入代表作" }}
-      </button>
-      <button type="button" class="mini-action" @click="store.fillTopFovSelection()">
-        {{ isEn ? "Top 5 FOV" : "视场 Top 5" }}
-      </button>
-      <button
-        v-if="selectedIds.length"
-        type="button"
-        class="mini-action subtle"
-        @click="store.clearSelected()"
-      >
-        {{ isEn ? "Clear" : "清空已选" }}
-      </button>
     </div>
   </div>
 </template>
-
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { paperTitle, usePalSurveyStore } from "@/store/palSurvey.mjs";
-
-const { isEn } = useI18n();
+import { MAX_SELECTED, paperTitle, usePalSurveyStore } from "@/store/palSurvey.mjs";
 const store = usePalSurveyStore();
+const { isEn, tr } = useI18n();
 const { filteredPapers, selectedIds } = storeToRefs(store);
-
+const scope = ref("all");
 const query = ref("");
-const open = ref(false);
 const wrapRef = ref(null);
-
+const toggleRef = ref(null);
 const matches = computed(() => {
   const q = query.value.trim().toLowerCase();
-  const base = filteredPapers.value.filter(
-    (p) => p.paperType !== "review" && p.venueType !== "book",
-  );
-  if (!q) return base;
-  return base.filter((p) => {
-    const hay = [
-      p.title,
-      p.titleZh,
-      String(p.year),
-      ...(p.authors || []).map((a) => a.name),
-      p.venueNorm,
-    ]
-      .filter(Boolean)
+  return (scope.value === "all" ? store.comparablePapers : filteredPapers.value).filter((p) =>
+    [p.title, p.titleZh, p.year, p.venueNorm, p.doi, ...(p.authors || []).map((a) => a.name)]
       .join(" ")
-      .toLowerCase();
-    return hay.includes(q);
-  });
+      .toLowerCase()
+      .includes(q),
+  );
 });
-
-function onDocClick(ev) {
-  if (wrapRef.value && !wrapRef.value.contains(ev.target)) {
-    open.value = false;
-  }
+const groups = computed(() => {
+  const unselected = matches.value.filter((p) => !selectedIds.value.includes(p.id));
+  const groups = store.eras.map((e) => ({
+    id: e.id,
+    label: `${e.start}–${e.end} · ${tr(e.name)}`,
+    papers: unselected.filter((p) => p.year >= e.start && p.year <= e.end),
+  }));
+  const rest = unselected.filter(
+    (p) => !store.eras.some((e) => p.year >= e.start && p.year <= e.end),
+  );
+  if (rest.length)
+    groups.push({ id: "other", label: isEn.value ? "Other years" : "其他年份", papers: rest });
+  return [
+    {
+      id: "selected",
+      label: isEn.value ? "Selected (always visible)" : "已选文献（常驻显示）",
+      papers: store.selectedPapers,
+    },
+    ...groups,
+  ].filter((g) => g.papers.length);
+});
+const rows = computed(() => groups.value.flatMap((g) => g.papers));
+async function togglePaper(id) {
+  store.toggleSelected(id);
+  await nextTick();
+  [...(wrapRef.value?.querySelectorAll(".dropdown-item") || [])]
+    .find((button) => button.dataset.paperId === id)
+    ?.focus();
 }
-
+function typeLabel(p) {
+  const item = store.vocab?.venueTypes?.find((v) => v.id === p.venueType);
+  const type = store.vocab?.paperTypes?.find((v) => v.id === p.paperType);
+  return [item && tr(item.label), type && tr(type.label)].filter(Boolean).join(" / ");
+}
+function focusRow(index) {
+  const buttons = [...(wrapRef.value?.querySelectorAll(".dropdown-item:not(:disabled)") || [])];
+  buttons[(index + buttons.length) % buttons.length]?.focus();
+}
+function moveFocus(delta) {
+  const buttons = [...wrapRef.value.querySelectorAll(".dropdown-item:not(:disabled)")];
+  focusRow(buttons.indexOf(document.activeElement) + delta);
+}
+function onDocClick(ev) {
+  if (
+    wrapRef.value &&
+    !wrapRef.value.contains(ev.target) &&
+    !ev.target.closest(".floating-compare")
+  )
+    store.pickerOpen = false;
+}
+watch(
+  () => store.pickerOpen,
+  async (open) => {
+    if (open) {
+      await nextTick();
+      wrapRef.value?.querySelector(".picker-input")?.focus();
+    } else if (wrapRef.value?.contains(document.activeElement)) toggleRef.value?.focus();
+  },
+);
 onMounted(() => document.addEventListener("click", onDocClick));
 onBeforeUnmount(() => document.removeEventListener("click", onDocClick));
 </script>
-
-<style lang="scss" scoped>
+<style scoped lang="scss">
 .compare-picker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem;
-  padding: 0.6rem 0.85rem;
   position: relative;
   z-index: 12;
-  cursor: default;
-}
-
-.picker-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  flex: 1 1 320px;
-  min-width: 0;
-}
-
-.picker-input {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 32px;
-  padding: 0 0.7rem;
-  border-radius: 8px;
-  border: 1px solid var(--main-card-border);
-  background: var(--main-card-second-background);
-  color: var(--main-font-color);
-  font-size: 0.78rem;
-  outline: none;
-
-  &:focus {
-    border-color: var(--main-color);
-  }
-}
-
-.picker-toggle {
-  flex: 0 0 auto;
-  height: 32px;
-  padding: 0 0.7rem;
-  border-radius: 8px;
-  border: 1px solid var(--main-card-border);
-  background: var(--main-card-second-background);
-  color: var(--main-font-color);
-  font-size: 0.76rem;
-  font-weight: 600;
-  cursor: pointer;
-
-  &:hover {
-    border-color: var(--main-color);
-    color: var(--main-color);
-  }
-}
-
-.picker-dropdown {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  max-height: 310px;
-  display: flex;
-  flex-direction: column;
-  padding: 0.45rem;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
-  z-index: 40;
-}
-
-.dropdown-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.2rem 0.35rem 0.4rem;
-  font-size: 0.72rem;
-  color: var(--main-font-second-color);
-  border-bottom: 1px solid var(--main-card-border);
-}
-
-.close-btn {
-  border: none;
-  background: transparent;
-  color: var(--main-color);
-  font-size: 0.72rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.dropdown-list {
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  margin-top: 0.35rem;
-}
-
-.dropdown-item {
-  display: grid;
-  grid-template-columns: 1.35rem 2.6rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.45rem;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--main-font-color);
-  font-size: 0.76rem;
-  text-align: left;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    background: var(--main-card-second-background);
-  }
-
-  &.selected {
-    background: var(--main-color-bg);
-    border-color: var(--main-color);
-    .check-box {
-      color: var(--main-color);
-      font-weight: 700;
-    }
-  }
-
-  &:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
-  .item-year {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    color: var(--main-color);
-  }
-
-  .item-title {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .item-author {
-    font-size: 0.72rem;
-    color: var(--main-font-second-color);
-    max-width: 110px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
-
-.dropdown-empty {
-  padding: 1rem;
-  text-align: center;
-  font-size: 0.76rem;
-  color: var(--main-font-second-color);
-}
-
-.picker-actions {
+  padding: 0.8rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.6rem;
+  align-items: center;
+  cursor: default;
 }
-
-.mini-action {
-  height: 30px;
-  padding: 0 0.65rem;
+button,
+input {
+  font: inherit;
+}
+button {
+  color: var(--main-font-color);
+  background: var(--main-card-second-background);
+  border: 1px solid var(--main-card-border);
+  border-radius: 7px;
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--main-color);
+  outline-offset: 2px;
+}
+.picker-actions,
+.picker-scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.picker-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding: 0.8rem;
+  z-index: 40;
+  box-shadow: 0 12px 32px #0003;
+  cursor: default;
+}
+.picker-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.6rem;
+  padding: 0.6rem;
   border-radius: 7px;
   border: 1px solid var(--main-card-border);
   background: var(--main-card-second-background);
   color: var(--main-font-color);
-  font-size: 0.76rem;
-  cursor: pointer;
-
-  &:hover {
-    border-color: var(--main-color);
-    color: var(--main-color);
-  }
-
-  &.subtle {
-    color: var(--main-font-second-color);
-  }
+}
+.dropdown-list {
+  max-height: min(60vh, 520px);
+  overflow: auto;
+}
+h4 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.5rem;
+  margin: 0;
+  background: var(--main-card-background);
+  font-size: 0.875rem;
+}
+.dropdown-item {
+  display: grid;
+  grid-template-columns: 1rem 3rem 1fr;
+  width: 100%;
+  gap: 0.5rem;
+  text-align: left;
+  margin: 0.2rem 0;
+}
+.dropdown-item.selected {
+  border-color: var(--main-color);
+}
+.dropdown-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+small {
+  color: var(--main-font-second-color);
 }
 </style>

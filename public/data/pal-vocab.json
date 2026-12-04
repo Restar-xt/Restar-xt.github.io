@@ -1238,5 +1238,207 @@
   ],
   "architectureRule": {
     "description": "Architecture is channel × blockType; unknown combinations remain unverified; review/book = n/a. Migrated legacy labels remain provisional until original-source review. Surface types are independent and multi-valued."
-  }
+  },
+  "venues": [
+    {
+      "id": "spie-proc",
+      "match": [
+        "Proceedings of SPIE"
+      ],
+      "abbr": "Proc. SPIE",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "ao",
+      "match": [
+        "Applied Optics"
+      ],
+      "abbr": "Appl. Opt.",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "oe",
+      "match": [
+        "Optics Express"
+      ],
+      "abbr": "Opt. Express",
+      "bg": "#c52026",
+      "image": "/images/venues/oe.webp",
+      "assetStatus": "existing-journal-art"
+    },
+    {
+      "id": "josaa",
+      "match": [
+        "Journal of the Optical Society of America A"
+      ],
+      "abbr": "JOSA A",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "olt",
+      "match": [
+        "Optics & Laser Technology"
+      ],
+      "abbr": "Opt. Laser Technol.",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "oeng",
+      "match": [
+        "Optical Engineering"
+      ],
+      "abbr": "Opt. Eng.",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "irla",
+      "match": [
+        "红外与激光工程 (Infrared and Laser Engineering)"
+      ],
+      "abbr": "红外与激光工程",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "aos",
+      "match": [
+        "光学学报 (Acta Optica Sinica)"
+      ],
+      "abbr": "光学学报",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "zju",
+      "match": [
+        "浙江大学"
+      ],
+      "abbr": "浙江大学 · 学位论文",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "cust",
+      "match": [
+        "长春理工大学"
+      ],
+      "abbr": "长春理工大学 · 学位论文",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "arizona",
+      "match": [
+        "The University of Arizona"
+      ],
+      "abbr": "University of Arizona",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "jpcs",
+      "match": [
+        "Journal of Physics: Conference Series"
+      ],
+      "abbr": "J. Phys.: Conf. Ser.",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "opto",
+      "match": [
+        "光学与光电技术"
+      ],
+      "abbr": "光学与光电技术",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "spie-press",
+      "match": [
+        "SPIE Press"
+      ],
+      "abbr": "SPIE Press",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "tim",
+      "match": [
+        "IEEE Transactions on Instrumentation and Measurement"
+      ],
+      "abbr": "IEEE TIM",
+      "bg": "#ffffff",
+      "image": "/images/venues/tim.webp",
+      "assetStatus": "existing-journal-art"
+    },
+    {
+      "id": "uspto",
+      "match": [
+        "United States Patent"
+      ],
+      "abbr": "US Patent",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "tip",
+      "match": [
+        "IEEE Transactions on Image Processing"
+      ],
+      "abbr": "IEEE TIP",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "oc",
+      "match": [
+        "Optics Communications"
+      ],
+      "abbr": "Opt. Commun.",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "lop",
+      "match": [
+        "激光与光电子学进展"
+      ],
+      "abbr": "激光与光电子学进展",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    },
+    {
+      "id": "jot",
+      "match": [
+        "Journal of Optical Technology"
+      ],
+      "abbr": "J. Opt. Technol.",
+      "bg": "#475569",
+      "image": null,
+      "assetStatus": "awaiting-official-art"
+    }
+  ]
 }

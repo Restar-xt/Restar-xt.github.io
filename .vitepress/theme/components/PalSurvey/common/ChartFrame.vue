@@ -5,7 +5,7 @@
       <div class="frame-title-group">
         <div class="frame-title-row">
           <h3 class="frame-title">
-            <small v-if="code" class="chart-code">{{ code }}</small> {{ title }}
+            {{ title }}
           </h3>
           <span v-if="hints[interaction] && !showTable" class="interaction-hint">{{
             hints[interaction][isEn ? 1 : 0]
@@ -23,15 +23,6 @@
           @click="showTable = !showTable"
         >
           {{ showTable ? t("pal.chartView") : t("pal.tableView") }}
-        </button>
-        <button
-          v-if="methodNote"
-          type="button"
-          class="frame-btn"
-          :class="{ active: showMethod }"
-          @click="showMethod = !showMethod"
-        >
-          ⓘ {{ t("pal.methodInfo") }}
         </button>
         <div v-if="canExport && !showTable" class="export-pop-wrap">
           <button
@@ -68,8 +59,18 @@
       </div>
     </header>
 
-    <div v-if="showMethod && methodNote" class="method-box">
-      <p>{{ methodNote }}</p>
+    <div v-if="methodNote" class="method-box">
+      <button
+        class="frame-btn"
+        type="button"
+        :aria-expanded="!collapsed"
+        @click="collapsed = !collapsed"
+      >
+        {{ isEn ? "How to read this chart" : "如何读这张图" }} {{ collapsed ? "+" : "−" }}
+      </button>
+      <ul v-show="!collapsed">
+        <li>{{ methodNote }}</li>
+      </ul>
     </div>
 
     <div class="frame-body">
@@ -105,6 +106,7 @@
 </template>
 
 <script setup>
+import { useGuideState } from "./useGuideState.mjs";
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
 import { isReviewed, usePalSurveyStore } from "@/store/palSurvey.mjs";
@@ -138,7 +140,7 @@ const { academicWhite, meta } = storeToRefs(palStore);
 
 const reviewedCount = computed(() => (props.samplePapers || []).filter(isReviewed).length);
 const showTable = ref(false);
-const showMethod = ref(false);
+const { collapsed } = useGuideState(`frame:${props.code}`);
 const showExport = ref(false);
 function closeExport() {
   showExport.value = false;
@@ -161,6 +163,28 @@ function onExportPng() {
 </script>
 
 <style lang="scss" scoped>
+.chart-frame {
+  display: flex;
+  flex-direction: column;
+}
+.frame-header {
+  order: 0;
+}
+.method-box {
+  order: 1;
+}
+.frame-body {
+  order: 2;
+}
+.frame-footer {
+  order: 4;
+}
+@media (max-width: 640px) {
+  .method-box {
+    order: 3;
+  }
+}
+
 .export-pop-wrap {
   position: relative;
 }

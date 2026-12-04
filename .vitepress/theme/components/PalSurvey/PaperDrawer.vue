@@ -20,6 +20,7 @@
         </header>
 
         <div class="drawer-body">
+          <PalVenueCover :paper="drawerPaper" />
           <h2 class="drawer-title" :title="drawerPaper.title">
             {{ paperTitle(drawerPaper, isEn, store.vocab) }}
           </h2>
@@ -41,8 +42,8 @@
 
           <div class="drawer-actions">
             <a
-              v-if="drawerPaper.doi || drawerPaper.url"
-              :href="drawerPaper.doi ? `https://doi.org/${drawerPaper.doi}` : drawerPaper.url"
+              v-if="paperHref(drawerPaper)"
+              :href="paperHref(drawerPaper)"
               target="_blank"
               rel="noopener noreferrer"
               class="act-btn primary"
@@ -52,7 +53,9 @@
             <button
               type="button"
               class="act-btn"
-              :disabled="selectedIds.length >= 8 && !selectedIds.includes(drawerPaper.id)"
+              :disabled="
+                selectedIds.length >= MAX_SELECTED && !selectedIds.includes(drawerPaper.id)
+              "
               :aria-pressed="selectedIds.includes(drawerPaper.id)"
               @click="store.toggleSelected(drawerPaper.id)"
             >
@@ -203,9 +206,10 @@
 </template>
 
 <script setup>
+import { paperHref } from "@/tools-core/literature/venues.mjs";
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { isReviewed, paperTitle, usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { MAX_SELECTED, isReviewed, paperTitle, usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { paperToBibtex } from "@/tools-core/literature/export.mjs";
 
 const { t, tr, isEn } = useI18n();

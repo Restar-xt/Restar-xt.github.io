@@ -1,6 +1,6 @@
 <!-- 全景环带（PAL）文献分析独立主视图 (PAL Scientific Survey) -->
 <template>
-  <div class="pal-survey-page">
+  <div class="pal-survey-page" :class="{ 'has-selection': selectedIds.length }">
     <!-- [1] 紧凑顶部栏头 -->
     <header class="survey-header s-card">
       <div class="header-main">
@@ -11,8 +11,13 @@
             · {{ t("pal.updatedAt") }} {{ meta.updatedAt }}
           </span>
           <span v-if="meta" class="review-pill">
-            {{ isEn ? "Verified" : "已核对" }} {{ store.papers.filter(isReviewed).length }} /
-            {{ store.papers.length }}
+            {{
+              store.papers.every(isReviewed)
+                ? isEn
+                  ? "All entries human-checked"
+                  : "全部条目已人工核对"
+                : `${store.papers.filter(isReviewed).length} / ${store.papers.length}`
+            }}
           </span>
         </p>
         <details v-if="meta?.corpusQuery" class="corpus-note">
@@ -81,7 +86,7 @@
         <DevScroll v-if="activeEvolutionTab === 'scroll'" />
         <EraSnapshot v-else-if="activeEvolutionTab === 'snapshot'" />
         <RecordEvolution v-else-if="activeEvolutionTab === 'records'" />
-        <Lineage />
+        <Lineage v-if="activeEvolutionTab === 'scroll'" />
       </section>
 
       <!-- 板块 B / C / D -->
@@ -100,7 +105,7 @@
             <CorrParallel />
           </div>
 
-          <OpticsComparePicker />
+          <OpticsComparePicker ref="pickerRef" />
 
           <div class="charts-grid">
             <SelectedScatter />
@@ -130,15 +135,8 @@
             <span class="count-pill">{{ sortedPapers.length }}</span>
           </h2>
           <div class="wall-controls">
-            <button
-              v-if="store.filters.threads.length && sortBy !== 'year-asc'"
-              type="button"
-              class="mini-action"
-              @click="sortBy = 'year-asc'"
-            >
-              {{ isEn ? "Read chronologically" : "按时间正序阅读" }}
-            </button>
             <select v-model="sortBy" class="sort-select">
+              <option value="venue">{{ isEn ? "Group by venue" : "按来源分组" }}</option>
               <option value="year-desc">{{ t("pal.sortYearDesc") }}</option>
               <option value="year-asc">{{ t("pal.sortYearAsc") }}</option>
               <option value="fov-desc">{{ t("pal.sortFovDesc") }}</option>
@@ -148,7 +146,12 @@
         </div>
 
         <div v-if="visiblePapers.length" class="cards-list">
-          <PalPaperCard v-for="p in visiblePapers" :key="p.id" :paper="p" />
+          <template v-for="(p, i) in visiblePapers" :key="p.id">
+            <h3 v-if="sortBy === 'venue' && (!i || p.venueNorm !== visiblePapers[i - 1].venueNorm)">
+              {{ p.venueNorm }}
+            </h3>
+            <PalPaperCard :paper="p" />
+          </template>
         </div>
         <EmptyState v-else />
 
@@ -166,41 +169,28 @@
       <!-- 底部唯一悬浮条：对比篮 (D1) -->
       <div v-if="selectedIds.length" class="floating-compare s-card">
         <strong class="cmp-title"
-          >{{ isEn ? "Compare" : "对比篮" }} {{ selectedIds.length }}/8</strong
+          >{{ isEn ? "Compare" : "对比篮" }} {{ selectedIds.length }}/{{ MAX_SELECTED }}</strong
         >
-        <div class="selection-chips">
-          <button
-            v-for="p in store.selectedPapers"
-            :key="p.id"
-            type="button"
-            :title="p.title"
-            class="cmp-btn"
-            @click="store.toggleSelected(p.id)"
-          >
-            {{ paperLabel(p) }} ×
-          </button>
-        </div>
-        <button
-          v-if="activeWorkbenchTab !== 'optics'"
-          type="button"
-          class="cmp-btn"
-          @click="viewOptics"
-        >
-          {{ isEn ? "View in Optics" : "在光学图中对比" }}
+        <button type="button" class="cmp-btn" @click="manageSelection">
+          {{ isEn ? "Manage selection" : "展开管理" }}
         </button>
         <button
           type="button"
           class="cmp-btn primary"
           :disabled="selectedIds.length < 2"
+          :title="
+            selectedIds.length < 2 ? (isEn ? 'Select at least 2 papers' : '至少选择 2 篇') : ''
+          "
           @click="compareOpen = true"
         >
           {{ isEn ? "Compare table" : "参数对照表" }}
         </button>
-        <button type="button" class="cmp-btn" @click="store.clearSelected()">
-          {{ t("pal.compareClear") }}
-        </button>
       </div>
 
+      <p v-if="store.notice" class="survey-notice" role="status">
+        {{ store.notice }}
+        <button type="button" @click="store.notice = ''">{{ isEn ? "Dismiss" : "关闭" }}</button>
+      </p>
       <!-- [6] Compare Modal & Knowledge Drawer -->
       <CompareModal />
       <PaperDrawer />
@@ -211,7 +201,7 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { paperLabel, isReviewed, usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { MAX_SELECTED, paperLabel, isReviewed, usePalSurveyStore } from "@/store/palSurvey.mjs";
 
 const { t, tr, isEn } = useI18n();
 const store = usePalSurveyStore();
@@ -229,6 +219,7 @@ const {
   compareOpen,
 } = storeToRefs(store);
 
+const pickerRef = ref(null);
 const visibleCount = ref(24);
 const evoTabs = [
   { id: "scroll", zh: "发展时间线", en: "Timeline" },
@@ -247,12 +238,16 @@ const sections = [
 const visiblePapers = computed(() => sortedPapers.value.slice(0, visibleCount.value));
 
 function setWbTab(id) {
+  if (activeWorkbenchTab.value === id) return;
   activeWorkbenchTab.value = id;
-  store.syncToUrl();
+  store.syncToUrl(true);
 }
 
-function viewOptics() {
+async function manageSelection() {
   setWbTab("optics");
+  store.pickerOpen = true;
+  await nextTick();
+  pickerRef.value?.$el?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 watch(
@@ -266,12 +261,32 @@ watch(filteredPapers, () => {
   visibleCount.value = 24;
 });
 
+function onPopState() {
+  store.restoreFromUrl();
+}
 onMounted(() => {
   store.init();
+  window.addEventListener("popstate", onPopState);
 });
+onBeforeUnmount(() => window.removeEventListener("popstate", onPopState));
 </script>
 
 <style lang="scss" scoped>
+.pal-survey-page.has-selection {
+  padding-bottom: 4.5rem;
+}
+.survey-notice {
+  position: fixed;
+  bottom: 6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 810;
+  max-width: 90vw;
+  padding: 0.75rem 1rem;
+  background: var(--main-card-background);
+  border: 1px solid var(--main-color);
+  border-radius: 8px;
+}
 .pal-survey-page {
   --pal-fs-page: 1.45rem;
   --pal-fs-sec: 1.02rem;
