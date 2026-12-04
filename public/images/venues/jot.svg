@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 68" role="img" aria-label="Journal of Optical Technology">
+  <defs>
+    <linearGradient id="jot-bg" x1="0" y1="0" x2="1" y2="0.2">
+      <stop offset="0%" stop-color="#5ca944"/>
+      <stop offset="55%" stop-color="#288d57"/>
+      <stop offset="100%" stop-color="#148a7a"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="68" fill="url(#jot-bg)"/>
+  <path d="M210,0 C235,24 252,48 265,68 L320,68 L320,0 Z" fill="#189886" opacity="0.45"/>
+  <g fill="#ffffff" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+    <text x="18" y="25" font-size="17" font-weight="600" opacity="0.96">Journal of</text>
+    <text x="18" y="55" font-size="30" font-weight="700" letter-spacing="-0.4">Optical Technology</text>
+  </g>
+</svg>

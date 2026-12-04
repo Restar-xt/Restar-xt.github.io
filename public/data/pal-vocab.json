@@ -1245,7 +1245,7 @@
       "match": ["Proceedings of SPIE"],
       "abbr": "Proc. SPIE",
       "bg": "#ffffff",
-      "pad": true,
+      "pad": "normal",
       "image": "/images/venues/spie.svg",
       "assetStatus": "official-art"
     },
@@ -1254,7 +1254,8 @@
       "match": ["Applied Optics"],
       "abbr": "Appl. Opt.",
       "bg": "#1a1f5c",
-      "image": "/images/venues/ao.webp",
+      "pad": "none",
+      "image": "/images/venues/ao.svg",
       "assetStatus": "official-art"
     },
     {
@@ -1262,6 +1263,7 @@
       "match": ["Optics Express"],
       "abbr": "Opt. Express",
       "bg": "#b61f24",
+      "pad": "tight",
       "image": "/images/venues/oe.webp",
       "assetStatus": "official-art"
     },
@@ -1269,8 +1271,9 @@
       "id": "josaa",
       "match": ["Journal of the Optical Society of America A"],
       "abbr": "JOSA A",
-      "bg": "#4b1f5c",
-      "image": "/images/venues/josaa.webp",
+      "bg": "#3c1550",
+      "pad": "none",
+      "image": "/images/venues/josaa.svg",
       "assetStatus": "official-art"
     },
     {
@@ -1286,7 +1289,7 @@
       "match": ["Optical Engineering"],
       "abbr": "Opt. Eng.",
       "bg": "#ffffff",
-      "pad": true,
+      "pad": "normal",
       "image": "/images/venues/spie.svg",
       "assetStatus": "official-art"
     },
@@ -1319,7 +1322,7 @@
       "match": ["长春理工大学"],
       "abbr": "长春理工大学 学位论文",
       "bg": "#003c71",
-      "pad": true,
+      "pad": "tight",
       "image": "/images/venues/cust.png",
       "assetStatus": "official-art"
     },
@@ -1328,7 +1331,7 @@
       "match": ["The University of Arizona"],
       "abbr": "Univ. of Arizona",
       "bg": "#0c234b",
-      "pad": true,
+      "pad": "tight",
       "image": "/images/venues/arizona.svg",
       "assetStatus": "official-art"
     },
@@ -1337,7 +1340,7 @@
       "match": ["Journal of Physics: Conference Series"],
       "abbr": "J. Phys.: Conf. Ser.",
       "bg": "#ffffff",
-      "pad": true,
+      "pad": "tight",
       "image": "/images/venues/iopscience.svg",
       "assetStatus": "official-art"
     },
@@ -1354,7 +1357,7 @@
       "match": ["SPIE Press"],
       "abbr": "SPIE Press",
       "bg": "#ffffff",
-      "pad": true,
+      "pad": "normal",
       "image": "/images/venues/spie.svg",
       "assetStatus": "official-art"
     },
@@ -1363,7 +1366,7 @@
       "match": ["IEEE Transactions on Instrumentation and Measurement"],
       "abbr": "IEEE TIM",
       "bg": "#ffffff",
-      "pad": true,
+      "pad": "tight",
       "image": "/images/venues/tim.webp",
       "assetStatus": "official-art"
     },
@@ -1372,7 +1375,7 @@
       "match": ["United States Patent"],
       "abbr": "US Patent",
       "bg": "#ffffff",
-      "pad": true,
+      "pad": "tight",
       "image": "/images/venues/uspto.png",
       "assetStatus": "official-art"
     },
@@ -1404,8 +1407,9 @@
       "id": "jot",
       "match": ["Journal of Optical Technology"],
       "abbr": "J. Opt. Technol.",
-      "bg": "#1fa281",
-      "image": "/images/venues/jot.webp",
+      "bg": "#288d57",
+      "pad": "none",
+      "image": "/images/venues/jot.svg",
       "assetStatus": "official-art"
     }
   ]

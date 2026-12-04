@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64" role="img" aria-label="Applied Optics">
+  <defs>
+    <linearGradient id="ao-bg" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#0f1448"/>
+      <stop offset="48%" stop-color="#1e2b7a"/>
+      <stop offset="100%" stop-color="#11164a"/>
+    </linearGradient>
+    <linearGradient id="ao-glow" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#48b8f0" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#1e2b7a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="64" fill="url(#ao-bg)"/>
+  <path d="M55,0 C110,18 170,42 230,64 L135,64 C95,38 55,18 25,0 Z" fill="url(#ao-glow)"/>
+  <text x="160" y="45" text-anchor="middle" fill="#ffffff" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="40" letter-spacing="-0.6">
+    <tspan font-weight="700">applied</tspan><tspan font-weight="300" dx="5">optics</tspan>
+  </text>
+</svg>
