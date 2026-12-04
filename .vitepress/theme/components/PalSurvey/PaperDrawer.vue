@@ -20,7 +20,7 @@
         </header>
 
         <div class="drawer-body">
-          <PalVenueCover :paper="drawerPaper" class="drawer-cover" />
+          <PalVenueCover :paper="drawerPaper" drawer />
           <h2 class="drawer-title" :title="drawerPaper.title">
             {{ paperTitle(drawerPaper, isEn) }}
           </h2>

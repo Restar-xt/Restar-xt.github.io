@@ -1,111 +1,91 @@
-<!-- 论文阅读式文章卡片（左侧来源题图 + 刊名缩写 + 载体标签 + 折叠摘要/参数） -->
+<!-- 论文阅读式文章卡片（原单栏布局 + 右上角官方期刊刊名图） -->
 <template>
   <article
-    class="pal-paper-card s-card has-cover"
+    class="pal-paper-card s-card"
     :class="{ 'is-own': paper.isOwnWork, 'is-compared': isSelected }"
     :style="{ '--era-color': era?.color || 'var(--main-color)' }"
   >
-    <div class="cover-col">
-      <PalVenueCover :paper="paper" />
+    <div class="card-top">
+      <div class="top-badges">
+        <span class="year-badge">{{ paper.year }}</span>
+        <span v-if="era" class="era-dot-badge" :style="{ color: era.color }">
+          ● {{ tr(era.name) }}
+        </span>
+        <span class="venue-pill">{{ paper.venueNorm || paper.venue }}</span>
+        <span v-if="typeBadge" class="type-badge">{{ typeBadge }}</span>
+        <span v-if="paper.isOwnWork" class="own-badge">★ {{ isEn ? "Own Work" : "本人工作" }}</span>
+      </div>
+      <PalVenueCover :paper="paper" class="top-venue-logo" />
     </div>
 
-    <div class="paper-body">
-      <div class="card-top">
-        <div class="top-badges">
-          <span class="year-badge">{{ paper.year }}</span>
-          <span v-if="era" class="era-dot-badge" :style="{ color: era.color }">
-            ● {{ tr(era.name) }}
-          </span>
-          <span class="venue-pill" :title="paper.venueNorm || paper.venue">
-            {{ venueInfo.abbr }}
-          </span>
-          <span v-if="typeBadge" class="type-badge">{{ typeBadge }}</span>
-          <span v-if="paper.isOwnWork" class="own-badge">
-            ★ {{ isEn ? "Own Work" : "本人工作" }}
-          </span>
-        </div>
-      </div>
+    <h3 class="paper-title" :title="paper.title">
+      <button type="button" @click="store.openDrawer(paper.id)">
+        {{ paperTitle(paper, isEn) }}
+      </button>
+    </h3>
+    <p v-if="!isEn && !hasChineseTitle(paper)" class="no-zh-note">暂无中文译名</p>
 
-      <h3 class="paper-title" :title="paper.title">
-        <button type="button" @click="store.openDrawer(paper.id)">
-          {{ paperTitle(paper, isEn) }}
-        </button>
-      </h3>
-      <p v-if="!isEn && !hasChineseTitle(paper)" class="no-zh-note">暂无中文译名</p>
+    <div class="paper-meta-line">
+      <span class="authors">{{ authorDisplay }}</span>
+      <span v-if="affDisplay" class="aff"> · {{ affDisplay }}</span>
+    </div>
 
-      <div class="paper-meta-line">
-        <span class="authors">{{ authorDisplay }}</span>
-        <span v-if="affDisplay" class="aff"> · {{ affDisplay }}</span>
-      </div>
+    <!-- Highlighted 1-line Innovation -->
+    <blockquote v-if="tr(paper.innovation)" class="innovation-quote">
+      {{ tr(paper.innovation) }}
+    </blockquote>
 
-      <!-- Highlighted 1-line Innovation -->
-      <blockquote v-if="tr(paper.innovation)" class="innovation-quote">
-        {{ tr(paper.innovation) }}
-      </blockquote>
+    <!-- Digest (3-line collapsible) -->
+    <div v-if="isReviewed(paper) && tr(paper.digest)" class="digest-wrap">
+      <p class="digest-text" :class="{ collapsed: !expanded }">{{ tr(paper.digest) }}</p>
+      <button type="button" class="text-toggle" @click="expanded = !expanded">
+        {{ expanded ? t("pal.collapseAbstract") : t("pal.expandAbstract") }}
+      </button>
+    </div>
 
-      <!-- Digest (default collapsed to 3 lines; innovation 1 + digest 3 <= 4 lines) -->
-      <div v-if="isReviewed(paper) && tr(paper.digest)" class="digest-wrap">
-        <p class="digest-text" :class="{ collapsed: !expanded }">{{ tr(paper.digest) }}</p>
-      </div>
+    <!-- Optical Specs Capsule Badges -->
+    <div v-if="specBadges.length" class="spec-badges">
+      <span v-for="b in specBadges" :key="b.key" class="spec-pill" :title="b.tooltip">
+        <strong>{{ b.label }}:</strong> {{ b.value }}
+      </span>
+    </div>
 
-      <!-- Optical Specs Capsule Badges -->
-      <div v-if="specBadges.length" class="spec-badges">
-        <span v-for="b in specBadges" :key="b.key" class="spec-pill" :title="b.tooltip">
-          <strong>{{ b.label }}:</strong> {{ b.value }}
-        </span>
-      </div>
-
-      <!-- Actions Row -->
-      <div class="card-actions">
-        <button
-          v-if="hasDigest"
-          type="button"
-          class="pill-btn"
-          :aria-expanded="expanded"
-          @click="expanded = !expanded"
-        >
-          {{
-            expanded
+    <!-- Actions Row (clean 3-action bar) -->
+    <div class="card-actions">
+      <button type="button" class="pill-btn" @click="store.openDrawer(paper.id)">
+        {{ isEn ? "Details" : "查看详情" }}
+      </button>
+      <button
+        type="button"
+        class="pill-btn"
+        :class="{ primary: isSelected }"
+        :aria-pressed="isSelected"
+        :disabled="!isSelected && selectedIds.length >= MAX_SELECTED"
+        @click="store.toggleSelected(paper.id)"
+      >
+        {{
+          isSelected
+            ? isEn
+              ? "✓ In compare"
+              : "✓ 已在对比"
+            : selectedIds.length >= MAX_SELECTED
               ? isEn
-                ? "Collapse summary"
-                : "收起摘要/参数"
+                ? `Compare full (${MAX_SELECTED})`
+                : `对比篮已满 (${MAX_SELECTED})`
               : isEn
-                ? "Expand summary / specs"
-                : "展开摘要/参数"
-          }}
-        </button>
-        <button
-          type="button"
-          class="pill-btn"
-          :class="{ primary: isSelected }"
-          :aria-pressed="isSelected"
-          :disabled="!isSelected && selectedIds.length >= MAX_SELECTED"
-          @click="store.toggleSelected(paper.id)"
-        >
-          {{
-            isSelected
-              ? isEn
-                ? "✓ In compare"
-                : "✓ 已在对比"
-              : selectedIds.length >= MAX_SELECTED
-                ? isEn
-                  ? `Compare full (${MAX_SELECTED})`
-                  : `对比篮已满 (${MAX_SELECTED})`
-                : isEn
-                  ? "+ Compare"
-                  : "+ 加入对比"
-          }}
-        </button>
-        <a
-          v-if="doiHref"
-          :href="doiHref"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="pill-btn paper-link"
-        >
-          {{ isEn ? "Source" : "原文" }} ↗
-        </a>
-      </div>
+                ? "+ Compare"
+                : "+ 加入对比"
+        }}
+      </button>
+      <a
+        v-if="doiHref"
+        :href="doiHref"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="pill-btn paper-link"
+      >
+        {{ isEn ? "Source" : "原文" }} ↗
+      </a>
     </div>
   </article>
 </template>
@@ -127,7 +107,7 @@ const props = defineProps({
   paper: { type: Object, required: true },
 });
 
-const { tr, isEn } = useI18n();
+const { t, tr, isEn } = useI18n();
 const store = usePalSurveyStore();
 const { eras, selectedIds } = storeToRefs(store);
 
@@ -135,8 +115,6 @@ const expanded = ref(false);
 
 const isSelected = computed(() => selectedIds.value.includes(props.paper.id));
 const era = computed(() => getPaperEra(props.paper, eras.value));
-const venueInfo = computed(() => store.venueOf(props.paper));
-const hasDigest = computed(() => isReviewed(props.paper) && Boolean(tr(props.paper.digest)));
 
 const typeBadge = computed(() => {
   const p = props.paper;
@@ -144,10 +122,6 @@ const typeBadge = computed(() => {
   if (p.venueType === "book") return isEn.value ? "Book" : "专著";
   if (p.venueType === "thesis") return isEn.value ? "Thesis" : "学位论文";
   if (p.venueType === "patent") return isEn.value ? "Patent" : "专利";
-  if (p.paperType && p.paperType !== "design") {
-    const item = store.vocab?.paperTypes?.find((t) => t.id === p.paperType);
-    return item ? tr(item.label) : p.paperType;
-  }
   return "";
 });
 
@@ -194,44 +168,22 @@ const specBadges = computed(() => {
       tooltip: `Confidence: ${conf.fno || "high"}`,
     });
   }
-  if (expanded.value && sp.ttl != null) {
-    out.push({
-      key: "ttl",
-      label: "TTL",
-      value: `${sp.ttl} mm`,
-      tooltip: `Confidence: ${conf.ttl || "high"}`,
-    });
-  }
-  if (expanded.value && sp.elementCount != null) {
-    out.push({
-      key: "elem",
-      label: isEn.value ? "Elements" : "镜片数",
-      value: `${sp.elementCount}`,
-      tooltip: `Confidence: ${conf.elementCount || "high"}`,
-    });
-  }
   return out;
 });
 </script>
 
 <style lang="scss" scoped>
 .pal-paper-card {
-  padding: 1rem 1.15rem;
+  padding: 1.05rem 1.2rem;
   border-left: 4px solid var(--era-color);
-  display: grid;
-  grid-template-columns: 168px minmax(0, 1fr);
-  gap: 0.95rem;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
   cursor: default;
   user-select: text;
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
-
-  @media (max-width: 640px) {
-    grid-template-columns: 1fr;
-    gap: 0.65rem;
-  }
 
   &:hover {
     border-color: var(--main-color);
@@ -243,24 +195,11 @@ const specBadges = computed(() => {
     box-shadow: 0 0 0 2px var(--main-color);
   }
 
-  .cover-col {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .paper-body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.42rem;
-    min-width: 0;
-  }
-
   .card-top {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.45rem;
+    gap: 0.65rem;
   }
 
   .top-badges {
@@ -269,6 +208,11 @@ const specBadges = computed(() => {
     align-items: center;
     gap: 0.4rem;
     font-size: 0.74rem;
+    min-width: 0;
+  }
+
+  .top-venue-logo {
+    margin-left: auto;
   }
 
   .year-badge {
@@ -308,11 +252,11 @@ const specBadges = computed(() => {
   }
 
   .paper-title {
-    margin: 0.05rem 0 0;
+    margin: 0.1rem 0 0;
     font-family: var(--font-serif);
-    font-size: 1.02rem;
+    font-size: 1.04rem;
     font-weight: 700;
-    line-height: 1.4;
+    line-height: 1.42;
     color: var(--main-font-color);
 
     button {
@@ -342,24 +286,20 @@ const specBadges = computed(() => {
   }
 
   .innovation-quote {
-    margin: 0.1rem 0 0;
-    padding: 0.3rem 0.65rem;
+    margin: 0.15rem 0 0;
+    padding: 0.35rem 0.7rem;
     border-left: 3px solid var(--main-color);
     background: var(--main-card-second-background);
     border-radius: 0 6px 6px 0;
-    font-size: 0.81rem;
+    font-size: 0.82rem;
     color: var(--main-font-color);
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
 
   .digest-wrap {
     .digest-text {
       margin: 0;
-      font-size: 0.83rem;
-      line-height: 1.55;
+      font-size: 0.84rem;
+      line-height: 1.58;
       color: var(--main-font-second-color);
       &.collapsed {
         display: -webkit-box;
@@ -367,6 +307,16 @@ const specBadges = computed(() => {
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
+    }
+    .text-toggle {
+      margin-top: 0.2rem;
+      border: none;
+      background: transparent;
+      color: var(--main-color);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
     }
   }
 
@@ -390,7 +340,7 @@ const specBadges = computed(() => {
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
-    margin-top: 0.15rem;
+    margin-top: 0.2rem;
 
     .pill-btn {
       display: inline-flex;

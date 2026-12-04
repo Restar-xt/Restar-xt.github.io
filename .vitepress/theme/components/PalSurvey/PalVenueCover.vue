@@ -1,34 +1,34 @@
-<!-- 文献来源题图组件（官方原色展示，无图自动降级为色块 + 刊名缩写，仅打印时灰度） -->
+<!-- 官方期刊/会议刊名图片徽章（仅在存在官方图片时渲染，原色展示，打印时灰度） -->
 <template>
   <component
+    v-if="src"
     :is="href ? 'a' : 'div'"
-    class="paper-cover"
-    :class="{ 'is-clickable': Boolean(href) }"
+    class="venue-masthead"
+    :class="{ 'is-padded': venue.pad, 'is-clickable': Boolean(href), 'is-drawer': drawer }"
     :href="href || undefined"
     :target="href ? '_blank' : undefined"
     :rel="href ? 'noopener noreferrer' : undefined"
-    :title="venue.abbr || paper.venueNorm || paper.venue"
-    :style="{ background: venue.bg || '#475569', color: coverTextColor(venue.bg) }"
+    :title="paper.venueNorm || paper.venue || venue.abbr"
+    :style="{ background: venue.bg || '#ffffff' }"
   >
     <img
-      v-if="src"
       :src="withBase(src)"
       :alt="paper.venueNorm || paper.venue || venue.abbr"
       loading="lazy"
       decoding="async"
       @error="failed.push(src)"
     />
-    <span v-else class="cover-fallback">{{ venue.abbr }}</span>
   </component>
 </template>
 
 <script setup>
 import { withBase } from "vitepress";
 import { usePalSurveyStore } from "@/store/palSurvey.mjs";
-import { coverTextColor, paperHref } from "@/tools-core/literature/venues.mjs";
+import { paperHref } from "@/tools-core/literature/venues.mjs";
 
 const props = defineProps({
   paper: { type: Object, required: true },
+  drawer: { type: Boolean, default: false },
 });
 
 const store = usePalSurveyStore();
@@ -49,50 +49,55 @@ watch(
 </script>
 
 <style lang="scss" scoped>
-.paper-cover {
-  display: flex;
+.venue-masthead {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 8px;
+  height: 28px;
+  max-width: 176px;
+  border-radius: 5px;
   overflow: hidden;
-  text-decoration: none;
   border: 1px solid var(--main-card-border);
   box-sizing: border-box;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  flex-shrink: 0;
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &.is-padded {
+    padding: 3px 8px;
+  }
 
   &.is-clickable:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+  }
+
+  &.is-drawer {
+    height: 36px;
+    max-width: 240px;
+    align-self: flex-start;
   }
 
   img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
     display: block;
-  }
-
-  .cover-fallback {
-    padding: 0.55rem 0.65rem;
-    text-align: center;
-    font-size: 0.86rem;
-    font-weight: 700;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
   }
 }
 
 @media (max-width: 640px) {
-  .paper-cover {
-    height: 72px;
-    aspect-ratio: auto;
+  .venue-masthead {
+    height: 24px;
+    max-width: 140px;
   }
 }
 
 @media print {
-  .paper-cover {
+  .venue-masthead {
     filter: grayscale(1);
   }
 }
