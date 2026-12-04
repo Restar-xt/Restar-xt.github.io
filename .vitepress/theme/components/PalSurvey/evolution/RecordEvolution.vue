@@ -155,6 +155,23 @@ const option = computed(() => {
   const recs = evo.value.records;
   const roll = evo.value.rolling;
 
+  const years = pts.map((p) => p.year).filter(Number.isFinite);
+  const minYear = years.length ? Math.min(...years) - 1 : 1985;
+  const maxYear = years.length ? Math.max(...years) + 1 : 2026;
+
+  // Build contiguous IQR segments for custom polygon band (avoids ECharts stacking x-values on value axis)
+  const iqrSegments = [];
+  let curSeg = [];
+  for (const r of roll) {
+    if (r.q1 != null && r.q3 != null) {
+      curSeg.push([r.year, r.q1, r.q3]);
+    } else if (curSeg.length) {
+      if (curSeg.length >= 2) iqrSegments.push(curSeg);
+      curSeg = [];
+    }
+  }
+  if (curSeg.length >= 2) iqrSegments.push(curSeg);
+
   const series = [
     ...vocab.value.architectures
       .filter((a) => pts.some((p) => p.architecture === a.id))
@@ -175,25 +192,29 @@ const option = computed(() => {
             };
           }),
       })),
-    {
-      type: "line",
-      stack: "iqr",
-      stackStrategy: "all",
-      symbol: "none",
-      silent: true,
-      lineStyle: { opacity: 0 },
-      data: roll.map((r) => [r.year, r.q1]),
-    },
-    {
-      name: isEn.value ? "Interquartile range" : "四分位区间",
-      type: "line",
-      stack: "iqr",
-      stackStrategy: "all",
-      symbol: "none",
-      lineStyle: { opacity: 0 },
-      areaStyle: { color: "#8bbfea", opacity: 0.28 },
-      data: roll.map((r) => [r.year, r.q3 == null ? null : r.q3 - r.q1]),
-    },
+    ...(iqrSegments.length
+      ? [
+          {
+            name: isEn.value ? "Interquartile range" : "四分位区间",
+            type: "custom",
+            silent: true,
+            z: 1,
+            itemStyle: { color: "#8bbfea" },
+            renderItem(params, api) {
+              const seg = iqrSegments[params.dataIndex];
+              if (!seg || seg.length < 2) return null;
+              const upper = seg.map(([yr, , q3]) => api.coord([yr, q3]));
+              const lower = [...seg].reverse().map(([yr, q1]) => api.coord([yr, q1]));
+              return {
+                type: "polygon",
+                shape: { points: [...upper, ...lower] },
+                style: { fill: "rgba(139, 191, 234, 0.28)" },
+              };
+            },
+            data: iqrSegments.map((seg) => [seg[0][0], seg[0][1]]),
+          },
+        ]
+      : []),
     {
       name: isEn.value ? "5-yr Rolling Median" : "5年滚动中位数",
       type: "line",
@@ -237,8 +258,9 @@ const option = computed(() => {
     grid: { top: 40, left: 54, right: 24, bottom: 36 },
     xAxis: {
       type: "value",
-      min: "dataMin",
-      max: "dataMax",
+      min: minYear,
+      max: maxYear,
+      minInterval: 1,
       axisLabel: { formatter: (v) => String(Math.round(v)) },
     },
     yAxis: {
