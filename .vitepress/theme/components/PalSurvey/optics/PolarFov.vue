@@ -18,16 +18,6 @@
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"
   >
-    <p>
-      {{
-        isEn
-          ? "Dashed outlines mark selected papers outside current filters."
-          : "虚线描边表示不在当前筛选中的已选文献。"
-      }}
-    </p>
-    <p v-for="p in missingPapers" :key="p.id">
-      {{ paperLabel(p) }} · {{ isEn ? "No field-angle parameters" : "无视场参数" }}
-    </p>
     <EChartBox
       v-if="polar.tracks.length"
       ref="chartRef"
@@ -38,15 +28,7 @@
     <ul v-if="polar.tracks.length" class="track-key">
       <li v-for="(track, i) in polar.tracks" :key="track.paperId">
         <span :style="{ color: track.isOwnWork ? '#eab308' : palette[i % palette.length] }">●</span>
-        {{ track.label }}
-        {{
-          !store.opticsPapers.some((p) => p.id === track.paperId)
-            ? isEn
-              ? "(outside filters)"
-              : "（不在当前筛选中）"
-            : ""
-        }}
-        · {{ track.coverage.map(([lo, hi]) => lo + "°–" + hi + "°").join(" / ") }}
+        {{ track.label }} · {{ track.coverage.map(([lo, hi]) => lo + "°–" + hi + "°").join(" / ") }}
       </li>
     </ul>
     <p v-else>
@@ -62,7 +44,7 @@
 <script setup>
 import { storeToRefs } from "pinia";
 import { useI18n } from "@/i18n";
-import { paperLabel, usePalSurveyStore } from "@/store/palSurvey.mjs";
+import { usePalSurveyStore } from "@/store/palSurvey.mjs";
 import { computePolarFovSectors } from "@/tools-core/literature/optics-analytics.mjs";
 
 const props = defineProps({
@@ -79,9 +61,6 @@ const sourceList = computed(
   () =>
     props.papersOverride ??
     (store.selectedIds.length ? selectedOpticsPapers.value : previewOpticsPapers.value),
-);
-const missingPapers = computed(() =>
-  sourceList.value.filter((p) => p.specs?.thetaMin == null || p.specs?.thetaMax == null),
 );
 const polar = computed(() => computePolarFovSectors(sourceList.value));
 const samplePapers = computed(() =>
@@ -176,12 +155,7 @@ const option = computed(() => {
             style,
           });
           const color = t.isOwnWork ? "#eab308" : palette.value[idx % palette.value.length];
-          const outside = !store.opticsPapers.some((p) => p.id === t.paperId);
-          const fill = {
-            fill: color,
-            opacity: 0.8,
-            ...(outside ? { stroke: color, lineWidth: 2, lineDash: [4, 3] } : {}),
-          };
+          const fill = { fill: color, opacity: 0.8 };
           const children = [
             sector(t.thetaMin, t.thetaMax, fill),
             sector(-t.thetaMax, -t.thetaMin, fill),

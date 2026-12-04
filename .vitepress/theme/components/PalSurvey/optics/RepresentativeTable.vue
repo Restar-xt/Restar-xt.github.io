@@ -37,7 +37,8 @@
                 type="button"
                 @click.stop="store.openDrawer(representatives[i].id)"
               >
-                {{ cell }}</button><template v-else>{{ cell ?? "—" }}</template>
+                {{ cell }}</button
+              ><template v-else>{{ cell ?? "—" }}</template>
             </td>
           </tr>
         </tbody>
@@ -57,7 +58,7 @@ const store = usePalSurveyStore();
 const value = (p, metric) => getMetricValue(p, metric, store.filters.includeLowConfidence);
 const representatives = computed(() => {
   const eligible = uniqueDesigns(
-    store.opticsPapers.filter(
+    store.filteredPapers.filter(
       (p) => p.paperType !== "review" && p.venueType !== "book" && value(p, "verticalFov") != null,
     ),
   );

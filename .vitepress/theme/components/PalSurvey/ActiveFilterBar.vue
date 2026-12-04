@@ -1,22 +1,18 @@
 <template>
-  <!-- Active filter chips (only shown when filters are active) -->
-  <div v-if="activeChips.length || store.lastFilterChange" class="active-chips">
-    <span class="match-count">{{
-      isEn
-        ? `${filteredPapers.length} / ${store.papers.length} matched`
-        : `命中 ${filteredPapers.length} / ${store.papers.length} 篇`
-    }}</span>
-    <span v-for="chip in activeChips" :key="chip.key" class="filter-chip">
-      {{ chip.label }}
-      <button type="button" class="chip-x" @click="chip.clear()">×</button>
-    </span>
-    <button v-if="store.lastFilterChange" type="button" class="bar-btn" @click="store.undoFilter()">
-      ↺ {{ isEn ? "Undo" : "撤销" }}
-    </button>
-    <button type="button" class="bar-btn danger" @click="store.resetFilters()">
-      ✕ {{ isEn ? "Reset" : "重置" }}
-    </button>
-  </div>
+    <!-- Active filter chips (only shown when filters are active) -->
+    <div v-if="activeChips.length" class="active-chips">
+      <span class="match-count">{{ isEn ? `${filteredPapers.length} / ${store.papers.length} matched` : `命中 ${filteredPapers.length} / ${store.papers.length} 篇` }}</span>
+      <span v-for="chip in activeChips" :key="chip.key" class="filter-chip">
+        {{ chip.label }} <small v-if="store.filterSources[chip.key]">({{ store.filterSources[chip.key] }})</small>
+        <button type="button" class="chip-x" @click="chip.clear()">×</button>
+      </span>
+      <button v-if="store.lastFilterChange" type="button" class="bar-btn" @click="store.undoFilter()">
+        ↺ {{ isEn ? "Undo" : "撤销" }}
+      </button>
+      <button type="button" class="bar-btn danger" @click="store.resetFilters()">
+        ✕ {{ isEn ? "Reset" : "重置" }}
+      </button>
+    </div>
 </template>
 <script setup>
 import { storeToRefs } from "pinia";
@@ -28,7 +24,7 @@ const { filters, eras, vocab, filteredPapers } = storeToRefs(store);
 const activeChips = computed(() =>
   Object.entries(filterFields).flatMap(([key, labels]) => {
     const value = filters.value[key];
-    if (!value || (Array.isArray(value) && !value.length)) return [];
+    if (!value || (key !== "parallelBrushIds" && Array.isArray(value) && !value.length)) return [];
     const items = key === "eraId" ? eras.value : vocab.value?.[key];
     const display = (Array.isArray(value) ? value : [value]).map((id) => {
       const item = Array.isArray(items) && items.find((x) => x.id === id);
@@ -38,13 +34,13 @@ const activeChips = computed(() =>
     return [
       {
         key,
-        label:
-          value === true ? labels[isEn.value ? 2 : 1] : `${labels[isEn.value ? 2 : 1]}: ${detail}`,
+        label: value === true ? labels[isEn.value ? 2 : 1] : `${labels[isEn.value ? 2 : 1]}: ${detail}`,
         clear: () => store.clearFilter(key),
       },
     ];
   }),
 );
+
 </script>
 <style scoped lang="scss">
 .active-chips {
@@ -83,15 +79,7 @@ const activeChips = computed(() =>
   }
 }
 
-.active-chips {
-  position: sticky;
-  top: var(--header-height, 64px);
-  z-index: 5;
-  background: var(--main-card-background);
-  padding: 0.45rem 0.75rem;
-  border-radius: 10px;
-  border: 1px solid var(--main-card-border);
-}
+.active-chips { position: sticky; top: var(--header-height, 64px); z-index: 5; background: var(--main-card-background); padding: .45rem .75rem; border-radius: 10px; border: 1px solid var(--main-card-border); }
 .bar-btn {
   padding: 0.14rem 0.55rem;
   border-radius: 999px;
@@ -101,13 +89,7 @@ const activeChips = computed(() =>
   font-size: var(--pal-fs-xs, 0.75rem);
   font-weight: 600;
   cursor: pointer;
-  &:hover {
-    border-color: var(--main-color);
-    color: var(--main-color);
-  }
-  &.danger:hover {
-    border-color: #ef4444;
-    color: #ef4444;
-  }
+  &:hover { border-color: var(--main-color); color: var(--main-color); }
+  &.danger:hover { border-color: #ef4444; color: #ef4444; }
 }
 </style>

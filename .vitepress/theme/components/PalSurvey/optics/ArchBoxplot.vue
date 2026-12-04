@@ -50,7 +50,7 @@ import { computeArchitectureBoxplot } from "@/tools-core/literature/optics-analy
 
 const { tr, isEn } = useI18n();
 const store = usePalSurveyStore();
-const { opticsPapers: filteredPapers, vocab, filters } = storeToRefs(store);
+const { filteredPapers, vocab, filters } = storeToRefs(store);
 
 const chartRef = ref(null);
 const metric = ref("fullFov");

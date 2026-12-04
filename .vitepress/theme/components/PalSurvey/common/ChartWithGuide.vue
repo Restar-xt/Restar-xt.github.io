@@ -12,33 +12,24 @@
         :aria-expanded="!collapsed"
         @click="collapsed = !collapsed"
       >
+        <span class="wing-badge">{{ code }}</span>
         <span class="wing-title">
-          {{ isEn ? "How to read this chart" : "如何读这张图" }}
+          {{ isEn ? "Guide & Takeaways" : "读图指南与结论" }}
         </span>
         <span class="wing-toggle">{{ collapsed ? "＋" : "−" }}</span>
       </button>
 
-      <div v-show="!collapsed" class="wing-body" :class="{ 'show-more': more }">
+      <div v-show="!collapsed" class="wing-body">
         <div v-if="guideTitle || guidePoints?.length" class="wing-section">
           <h4 class="wing-subhead">
             {{ isEn ? "How to read & metrics" : "读图指南 · 方法解读" }}
           </h4>
           <p v-if="guideTitle" class="wing-lead">{{ guideTitle }}</p>
           <ul v-if="guidePoints?.length" class="wing-list">
-            <li v-for="(pt, i) in guidePoints" :key="i" :class="{ 'extra-point': i >= 2 }">
-              {{ pt }}
-            </li>
+            <li v-for="(pt, i) in guidePoints" :key="i">{{ pt }}</li>
           </ul>
         </div>
 
-        <button
-          v-if="guidePoints.length > 2"
-          type="button"
-          class="guide-more"
-          @click="more = !more"
-        >
-          {{ more ? (isEn ? "Less" : "收起更多") : isEn ? "More" : "更多" }}
-        </button>
         <div v-if="conclusions?.length" class="wing-section conclusion-box">
           <h4 class="wing-subhead">
             {{ isEn ? "Live takeaways" : "当前数据结论" }}
@@ -53,10 +44,9 @@
 </template>
 
 <script setup>
-import { useGuideState } from "./useGuideState.mjs";
 import { useI18n } from "@/i18n";
 
-const props = defineProps({
+defineProps({
   side: { type: String, default: "right" }, // "left" | "right"
   code: { type: String, required: true },
   accent: { type: String, default: "var(--main-color)" },
@@ -66,43 +56,76 @@ const props = defineProps({
 });
 
 const { isEn } = useI18n();
-const { collapsed, more } = useGuideState(props.code);
+const collapsed = ref(false);
+
+onMounted(() => {
+  if (typeof window !== "undefined" && window.matchMedia("(max-width: 1100px)").matches) {
+    collapsed.value = true;
+  }
+});
 </script>
 
 <style lang="scss" scoped>
 .winged-row {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 0.9rem;
-  min-width: 0;
+  align-items: stretch;
   width: 100%;
-  .guide-wing-card {
-    order: 0;
-  }
-  .wing-chart-slot {
-    order: 1;
-  }
-  @media (max-width: 640px) {
+  min-width: 0;
+
+  &.wing-right {
+    grid-template-columns: minmax(0, 1fr) 310px;
+    .wing-chart-slot {
+      order: 1;
+    }
     .guide-wing-card {
       order: 2;
     }
   }
-}
-.guide-more {
-  display: none;
-}
-@media (max-width: 640px) {
-  .guide-more {
-    display: block;
-    background: transparent;
-    border: 0;
-    color: var(--main-color);
-    cursor: pointer;
+
+  &.wing-left {
+    grid-template-columns: 310px minmax(0, 1fr);
+    .guide-wing-card {
+      order: 1;
+    }
+    .wing-chart-slot {
+      order: 2;
+    }
   }
-  .wing-body:not(.show-more) .extra-point {
-    display: none;
+
+  &.is-collapsed {
+    &.wing-right {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    &.wing-left {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .guide-wing-card {
+      align-self: start;
+      width: fit-content;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+
+    &.wing-right,
+    &.wing-left {
+      .guide-wing-card {
+        order: 1;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .wing-chart-slot {
+        order: 2;
+        width: 100%;
+      }
+    }
   }
 }
+
 .wing-chart-slot {
   min-width: 0;
   display: flex;

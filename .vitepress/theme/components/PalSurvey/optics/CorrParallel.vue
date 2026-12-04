@@ -15,32 +15,20 @@
           ? 'Spearman rank correlation (n < 20 dimmed)'
           : 'Spearman 秩相关矩阵（成对删除缺失值，n < 20 灰显）'
         : isEn
-          ? 'Drag along any vertical axis to filter the Optics view; apply globally using the button'
-          : '在任意竖轴上拖动框选可筛选光学指标页；可应用到全部视图')
+          ? 'Drag along any vertical axis to brush-filter papers'
+          : '在任意竖轴上拖动框选可实时联动筛选全页文献')
     "
     :sample-count="samplePapers.length"
     :sample-papers="samplePapers"
     :method-note="
       isEn
-        ? 'Spearman correlation quantifies monotonic non-linear optical trade-offs with pairwise deletion; cells with n < 20 are dimmed. Parallel coordinates let you brush multiple dimensions simultaneously; highlighted amber lines indicate papers in the compare basket. Brushing affects Optics only until applied to all views.'
-        : '采用 Spearman 秩相关系数量化光学参数物理制约关系（成对删除缺失值，样本量 n < 20 不着色）；平行坐标支持多轴联合框选，默认只筛选光学指标页，金色高亮线表示对比篮中的文献。'
+        ? 'Spearman correlation quantifies monotonic non-linear optical trade-offs with pairwise deletion; cells with n < 20 are dimmed. Parallel coordinates let you brush multiple dimensions simultaneously; highlighted amber lines indicate papers in the compare basket.'
+        : '采用 Spearman 秩相关系数量化光学参数物理制约关系（成对删除缺失值，样本量 n < 20 不着色）；平行坐标支持多轴联合框选并写入全局筛选状态，金色高亮线表示对比篮中的文献。'
     "
     @export-svg="(fn) => chartRef?.exportSvg(fn)"
     @export-png="(fn) => chartRef?.exportPng(fn)"
   >
     <template #controls>
-      <template v-if="store.localBrushIds !== null">
-        <button
-          type="button"
-          class="mini-btn"
-          @click="store.changeFilters({ parallelBrushIds: store.localBrushIds }, 'parallel')"
-        >
-          {{ isEn ? "Apply to all views" : "应用到全部视图" }}
-        </button>
-        <button type="button" class="mini-btn" @click="clearBrush">
-          {{ isEn ? "Clear brush" : "清除框选" }}
-        </button>
-      </template>
       <small v-if="view === 'corr'" class="band-pill"
         >{{ isEn ? "Band" : "波段" }} · {{ (filters.spectrum[0] || "vis").toUpperCase() }}</small
       >
@@ -87,12 +75,12 @@ const { tr, isEn } = useI18n();
 const siteStore = mainStore();
 const store = usePalSurveyStore();
 const { themeValue } = storeToRefs(siteStore);
-const { opticsPapers: filteredPapers, vocab, filters, academicWhite } = storeToRefs(store);
+const { filteredPapers, vocab, filters, academicWhite } = storeToRefs(store);
 const isDark = computed(() => !academicWhite.value && themeValue.value === "dark");
 
 const brushReset = ref(0);
 watch(
-  () => store.localBrushIds,
+  () => filters.value.parallelBrushIds,
   (next, prev) => {
     if (next === null && prev !== null) brushReset.value++;
   },
@@ -149,14 +137,9 @@ const parallelRows = computed((previous) => {
 });
 
 function onBrush(indices) {
-  store.localBrushIds = indices?.length
-    ? indices.map((i) => parallelRows.value[i]?.id).filter(Boolean)
-    : null;
-}
-function clearBrush() {
-  store.localBrushIds = null;
-  store.clearFilter("parallelBrushIds");
-  brushReset.value++;
+  store.changeFilters({
+    parallelBrushIds: indices === null ? null : indices.map((i) => parallelRows.value[i].id),
+  });
 }
 
 const samplePapers = computed(() =>
@@ -235,7 +218,9 @@ const option = computed(() => {
         itemHeight: 160,
         text: ["+1.0", "-1.0"],
         inRange: {
-          color: dark ? ["#2563eb", "#1e293b", "#ea580c"] : ["#1d4ed8", "#f1f5f9", "#d95f02"],
+          color: dark
+            ? ["#2563eb", "#1e293b", "#ea580c"]
+            : ["#1d4ed8", "#f1f5f9", "#d95f02"],
         },
       },
       series: [

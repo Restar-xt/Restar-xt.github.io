@@ -32,13 +32,6 @@
         ><input v-model="background" type="checkbox" /> {{ isEn ? "Background" : "背景" }}</label
       >
     </template>
-    <p class="guide">
-      {{
-        isEn
-          ? "Dashed outline = selected paper outside current filters; missing metrics are listed below."
-          : "虚线描边 = 不在当前筛选中的已选文献；缺失参数列于图下。"
-      }}
-    </p>
     <div class="band-key">
       <span v-for="band in store.vocab.spectrum" :key="band.id" :style="{ color: band.color }"
         >● {{ tr(band.label) }}
@@ -120,22 +113,16 @@ const activePapers = computed(() =>
 const subtitle = computed(() => {
   if (store.selectedIds.length) {
     return isEn.value
-      ? `In compare basket: ${activePapers.value.length} · Filtered: ${store.opticsPapers.length}`
-      : `对比篮内 ${activePapers.value.length} 篇 · 当前筛选 ${store.opticsPapers.length} 篇`;
+      ? `In compare basket: ${activePapers.value.length} · Filtered: ${store.filteredPapers.length}`
+      : `对比篮内 ${activePapers.value.length} 篇 · 当前筛选 ${store.filteredPapers.length} 篇`;
   }
   return isEn.value
-    ? `Representative preview (${activePapers.value.length}) · Filtered: ${store.opticsPapers.length}`
-    : `代表作预览 (${activePapers.value.length} 篇) · 当前筛选 ${store.opticsPapers.length} 篇`;
+    ? `Representative preview (${activePapers.value.length}) · Filtered: ${store.filteredPapers.length}`
+    : `代表作预览 (${activePapers.value.length} 篇) · 当前筛选 ${store.filteredPapers.length} 篇`;
 });
 const selected = computed(() =>
   activePapers.value.map((p) => ({
     ...point(p),
-    itemStyle: {
-      ...point(p).itemStyle,
-      borderWidth: 2,
-      borderColor: "#64748b",
-      borderType: store.opticsPapers.some((v) => v.id === p.id) ? "solid" : "dashed",
-    },
     symbol: p.isOwnWork
       ? "path://M0,-10 L2.4,-3.2 L9.5,-3.1 L3.8,1.2 L5.9,8.1 L0,4 L-5.9,8.1 L-3.8,1.2 L-9.5,-3.1 L-2.4,-3.2 Z"
       : "circle",
@@ -144,7 +131,7 @@ const selected = computed(() =>
 const complete = (p) => p.value.every(Number.isFinite);
 const reference = computed(() =>
   background.value
-    ? store.opticsPapers
+    ? store.filteredPapers
         .filter((p) => !activePapers.value.some((selected) => selected.id === p.id))
         .map(point)
         .filter(complete)
@@ -152,7 +139,7 @@ const reference = computed(() =>
 );
 const plotted = computed(() => selected.value.filter(complete));
 const samplePapers = computed(() =>
-  store.papers.filter((p) =>
+  store.filteredPapers.filter((p) =>
     [...reference.value, ...plotted.value].some((point) => point.id === p.id),
   ),
 );
