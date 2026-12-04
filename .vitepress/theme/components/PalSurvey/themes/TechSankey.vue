@@ -79,7 +79,7 @@ const option = computed(() => {
         type: "sankey",
         labelLayout: { hideOverlap: true },
         left: 16,
-        right: 118,
+        right: isEn.value ? 154 : 118,
         top: 16,
         bottom: 16,
         nodeWidth: 14,

@@ -146,11 +146,16 @@ const option = computed(() => {
       },
     },
     legend: { type: "scroll", bottom: 0 },
-    grid: { top: 28, left: 48, right: 24, bottom: 56 },
+    grid: { top: 28, left: 48, right: 24, bottom: isEn.value ? 78 : 58 },
     xAxis: {
       type: "category",
       data: eraRows.map((e) => `${tr(e.name)}\n(n=${e.total})`),
-      axisLabel: { interval: 0, fontSize: 11 },
+      axisLabel: {
+        interval: 0,
+        fontSize: 10.5,
+        width: isEn.value ? 110 : 96,
+        overflow: "break",
+      },
     },
     yAxis: { type: "value", name: "%", max: 100 },
     series: comp.value.activeTypes.map((pt) => ({

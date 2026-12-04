@@ -124,6 +124,10 @@
       "keyQuestions": {
         "zh": "如何在不牺牲大视场像质和冷光阑效率的前提下消除宽温离焦？",
         "en": "How to maintain diffraction-limited MTF across wide temperatures without sacrificing FOV or cold-shield efficiency?"
+      },
+      "short": {
+        "zh": "无热化设计",
+        "en": "Athermalization"
       }
     },
     {
@@ -136,6 +140,10 @@
       "summary": {
         "zh": "无盲区与多通道",
         "en": "Blind-zone-free & multichannel"
+      },
+      "short": {
+        "zh": "无盲区与多通道",
+        "en": "Blind-Zone-Free"
       }
     },
     {
@@ -148,6 +156,10 @@
       "summary": {
         "zh": "非球面与自由曲面",
         "en": "Aspheric & freeform"
+      },
+      "short": {
+        "zh": "非球面与自由曲面",
+        "en": "Aspheric & Freeform"
       }
     },
     {
@@ -164,6 +176,10 @@
       "keyQuestions": {
         "zh": "在超半球大入射角与低 F 数下如何避免光线遮拦并抑制高阶像散与场曲？",
         "en": "How to avoid ray obstruction and control high-order astigmatism/field curvature at hyper-hemispheric angles and fast F/#?"
+      },
+      "short": {
+        "zh": "超大视场与大孔径",
+        "en": "Wide FOV & Fast"
       }
     },
     {
@@ -176,6 +192,10 @@
       "summary": {
         "zh": "红外与宽波段",
         "en": "Infrared & broadband"
+      },
+      "short": {
+        "zh": "红外与宽波段",
+        "en": "IR & Broadband"
       }
     },
     {
@@ -188,6 +208,10 @@
       "summary": {
         "zh": "计算成像与新型光学元件",
         "en": "Computational imaging & novel optics"
+      },
+      "short": {
+        "zh": "计算成像与新器件",
+        "en": "Computational Optics"
       }
     },
     {
@@ -200,6 +224,10 @@
       "summary": {
         "zh": "杂散光与鬼像",
         "en": "Stray light & ghosts"
+      },
+      "short": {
+        "zh": "杂散光与鬼像",
+        "en": "Stray Light & Ghosts"
       }
     },
     {
@@ -216,6 +244,10 @@
       "keyQuestions": {
         "zh": "在极短总长与有限片数约束下如何控制大视场边缘相对照度与主光线入射角（CRA）？",
         "en": "How to maintain relative illumination and chief ray angle (CRA) under strict TTL and element-count budgets?"
+      },
+      "short": {
+        "zh": "小型化与轻量化",
+        "en": "Miniaturization"
       }
     },
     {
@@ -232,6 +264,10 @@
       "keyQuestions": {
         "zh": "如何在保持 PAL 块固定的前提下通过中继组变焦实现宽范围无失焦变倍？",
         "en": "How to achieve continuous zoom or variable FOV via relay motion while keeping the front PAL block fixed?"
+      },
+      "short": {
+        "zh": "变焦与可变视场",
+        "en": "Zoom & Var. FOV"
       }
     },
     {
@@ -244,6 +280,10 @@
       "summary": {
         "zh": "公差、加工与检测",
         "en": "Tolerance, fabrication & testing"
+      },
+      "short": {
+        "zh": "公差加工与检测",
+        "en": "Fab. & Testing"
       }
     },
     {
@@ -256,6 +296,10 @@
       "summary": {
         "zh": "全景感知与立体测量",
         "en": "Panoramic perception & stereo metrology"
+      },
+      "short": {
+        "zh": "全景感知与立体测距",
+        "en": "Perception & Stereo"
       }
     }
   ],
@@ -650,7 +694,11 @@
         "zh": "中心盲区",
         "en": "Central Blind Zone"
       },
-      "color": "#7570b3"
+      "color": "#7570b3",
+      "short": {
+        "zh": "中心盲区",
+        "en": "Blind Zone"
+      }
     },
     {
       "id": "volume",
@@ -658,7 +706,11 @@
         "zh": "体积重量大",
         "en": "Size & Weight"
       },
-      "color": "#1b9e77"
+      "color": "#1b9e77",
+      "short": {
+        "zh": "体积与重量",
+        "en": "Size & Weight"
+      }
     },
     {
       "id": "aperture",
@@ -666,7 +718,11 @@
         "zh": "通光孔径受限",
         "en": "Small Aperture / Low Light"
       },
-      "color": "#66a61e"
+      "color": "#66a61e",
+      "short": {
+        "zh": "小孔径/低光通",
+        "en": "Low Aperture"
+      }
     },
     {
       "id": "temperature",
@@ -674,7 +730,11 @@
         "zh": "宽温热离焦",
         "en": "Thermal Defocus"
       },
-      "color": "#d95f02"
+      "color": "#d95f02",
+      "short": {
+        "zh": "温漂与离焦",
+        "en": "Thermal Defocus"
+      }
     },
     {
       "id": "chromatic",
@@ -682,7 +742,11 @@
         "zh": "色差 / 宽波段焦移",
         "en": "Chromatic / Broadband Shift"
       },
-      "color": "#e6ab02"
+      "color": "#e6ab02",
+      "short": {
+        "zh": "色差与宽波段",
+        "en": "Chromatic Shift"
+      }
     },
     {
       "id": "distortion",
@@ -690,7 +754,11 @@
         "zh": "畸变与像质下降",
         "en": "Distortion & Aberration"
       },
-      "color": "#1f5f9e"
+      "color": "#1f5f9e",
+      "short": {
+        "zh": "畸变与像差",
+        "en": "Distortion"
+      }
     },
     {
       "id": "resolution",
@@ -698,7 +766,11 @@
         "zh": "分辨率 / 空间带宽积",
         "en": "Resolution & MTF"
       },
-      "color": "#2b8cbe"
+      "color": "#2b8cbe",
+      "short": {
+        "zh": "分辨率与 MTF",
+        "en": "Resolution & MTF"
+      }
     },
     {
       "id": "cost",
@@ -706,7 +778,11 @@
         "zh": "镜片数多 / 成本高",
         "en": "Element Count & Cost"
       },
-      "color": "#a6761d"
+      "color": "#a6761d",
+      "short": {
+        "zh": "镜片数与成本",
+        "en": "Cost & Elements"
+      }
     },
     {
       "id": "stray-light",
@@ -714,7 +790,11 @@
         "zh": "杂散光与鬼像",
         "en": "Stray Light & Ghosting"
       },
-      "color": "#c51b7d"
+      "color": "#c51b7d",
+      "short": {
+        "zh": "杂散光与鬼像",
+        "en": "Stray Light"
+      }
     },
     {
       "id": "manufacturability",
@@ -722,7 +802,11 @@
         "zh": "加工装调公差严",
         "en": "Tolerance & Manufacturability"
       },
-      "color": "#8c510a"
+      "color": "#8c510a",
+      "short": {
+        "zh": "公差与可制造性",
+        "en": "Manufacturability"
+      }
     },
     {
       "id": "task-performance",
@@ -730,7 +814,11 @@
         "zh": "下游感知任务适配",
         "en": "Downstream Perception Gap"
       },
-      "color": "#e7298a"
+      "color": "#e7298a",
+      "short": {
+        "zh": "下游感知任务",
+        "en": "Perception Gap"
+      }
     }
   ],
   "athermalMethods": [
@@ -941,7 +1029,7 @@
     {
       "metric": "fno",
       "op": "<",
-      "value": 2.0,
+      "value": 2,
       "label": {
         "zh": "首次大孔径 (F/# < 2.0)",
         "en": "First Fast Aperture (F/# < 2.0)"
@@ -1242,7 +1330,9 @@
   "venues": [
     {
       "id": "spie-proc",
-      "match": ["Proceedings of SPIE"],
+      "match": [
+        "Proceedings of SPIE"
+      ],
       "abbr": "Proc. SPIE",
       "bg": "#ffffff",
       "pad": "normal",
@@ -1251,7 +1341,9 @@
     },
     {
       "id": "ao",
-      "match": ["Applied Optics"],
+      "match": [
+        "Applied Optics"
+      ],
       "abbr": "Appl. Opt.",
       "bg": "#1a1f5c",
       "pad": "none",
@@ -1260,7 +1352,9 @@
     },
     {
       "id": "oe",
-      "match": ["Optics Express"],
+      "match": [
+        "Optics Express"
+      ],
       "abbr": "Opt. Express",
       "bg": "#b61f24",
       "pad": "tight",
@@ -1269,7 +1363,9 @@
     },
     {
       "id": "josaa",
-      "match": ["Journal of the Optical Society of America A"],
+      "match": [
+        "Journal of the Optical Society of America A"
+      ],
       "abbr": "JOSA A",
       "bg": "#3c1550",
       "pad": "none",
@@ -1278,7 +1374,9 @@
     },
     {
       "id": "olt",
-      "match": ["Optics & Laser Technology"],
+      "match": [
+        "Optics & Laser Technology"
+      ],
       "abbr": "Opt. Laser Technol.",
       "bg": "#475569",
       "image": null,
@@ -1286,7 +1384,9 @@
     },
     {
       "id": "oeng",
-      "match": ["Optical Engineering"],
+      "match": [
+        "Optical Engineering"
+      ],
       "abbr": "Opt. Eng.",
       "bg": "#ffffff",
       "pad": "normal",
@@ -1295,7 +1395,9 @@
     },
     {
       "id": "irla",
-      "match": ["红外与激光工程 (Infrared and Laser Engineering)"],
+      "match": [
+        "红外与激光工程 (Infrared and Laser Engineering)"
+      ],
       "abbr": "红外与激光工程",
       "bg": "#475569",
       "image": null,
@@ -1303,7 +1405,9 @@
     },
     {
       "id": "aos",
-      "match": ["光学学报 (Acta Optica Sinica)"],
+      "match": [
+        "光学学报 (Acta Optica Sinica)"
+      ],
       "abbr": "光学学报",
       "bg": "#475569",
       "image": null,
@@ -1311,7 +1415,9 @@
     },
     {
       "id": "zju",
-      "match": ["浙江大学"],
+      "match": [
+        "浙江大学"
+      ],
       "abbr": "浙江大学 学位论文",
       "bg": "#475569",
       "image": null,
@@ -1319,7 +1425,9 @@
     },
     {
       "id": "cust",
-      "match": ["长春理工大学"],
+      "match": [
+        "长春理工大学"
+      ],
       "abbr": "长春理工大学 学位论文",
       "bg": "#003c71",
       "pad": "tight",
@@ -1328,7 +1436,9 @@
     },
     {
       "id": "arizona",
-      "match": ["The University of Arizona"],
+      "match": [
+        "The University of Arizona"
+      ],
       "abbr": "Univ. of Arizona",
       "bg": "#0c234b",
       "pad": "tight",
@@ -1337,7 +1447,9 @@
     },
     {
       "id": "jpcs",
-      "match": ["Journal of Physics: Conference Series"],
+      "match": [
+        "Journal of Physics: Conference Series"
+      ],
       "abbr": "J. Phys.: Conf. Ser.",
       "bg": "#ffffff",
       "pad": "tight",
@@ -1346,7 +1458,9 @@
     },
     {
       "id": "opto",
-      "match": ["光学与光电技术"],
+      "match": [
+        "光学与光电技术"
+      ],
       "abbr": "光学与光电技术",
       "bg": "#475569",
       "image": null,
@@ -1354,7 +1468,9 @@
     },
     {
       "id": "spie-press",
-      "match": ["SPIE Press"],
+      "match": [
+        "SPIE Press"
+      ],
       "abbr": "SPIE Press",
       "bg": "#ffffff",
       "pad": "normal",
@@ -1363,7 +1479,9 @@
     },
     {
       "id": "tim",
-      "match": ["IEEE Transactions on Instrumentation and Measurement"],
+      "match": [
+        "IEEE Transactions on Instrumentation and Measurement"
+      ],
       "abbr": "IEEE TIM",
       "bg": "#ffffff",
       "pad": "tight",
@@ -1372,7 +1490,9 @@
     },
     {
       "id": "uspto",
-      "match": ["United States Patent"],
+      "match": [
+        "United States Patent"
+      ],
       "abbr": "US Patent",
       "bg": "#ffffff",
       "pad": "tight",
@@ -1381,7 +1501,9 @@
     },
     {
       "id": "tip",
-      "match": ["IEEE Transactions on Image Processing"],
+      "match": [
+        "IEEE Transactions on Image Processing"
+      ],
       "abbr": "IEEE TIP",
       "bg": "#475569",
       "image": null,
@@ -1389,7 +1511,9 @@
     },
     {
       "id": "oc",
-      "match": ["Optics Communications"],
+      "match": [
+        "Optics Communications"
+      ],
       "abbr": "Opt. Commun.",
       "bg": "#475569",
       "image": null,
@@ -1397,7 +1521,9 @@
     },
     {
       "id": "lop",
-      "match": ["激光与光电子学进展"],
+      "match": [
+        "激光与光电子学进展"
+      ],
       "abbr": "激光与光电子学进展",
       "bg": "#475569",
       "image": null,
@@ -1405,7 +1531,9 @@
     },
     {
       "id": "jot",
-      "match": ["Journal of Optical Technology"],
+      "match": [
+        "Journal of Optical Technology"
+      ],
       "abbr": "J. Opt. Technol.",
       "bg": "#288d57",
       "pad": "none",

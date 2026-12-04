@@ -127,7 +127,7 @@ const option = computed(() => {
         return `<b>${t.label}</b><br/>${t.azimuthFov ?? "?"}° × (${t.thetaMin}°–${t.thetaMax}°)<br/>${isEn.value ? "Central blind zone" : "中心盲区"}: ${t.blindZone}°`;
       },
     },
-    polar: { radius: ["16%", "70%"] },
+    polar: { radius: ["16%", isEn.value ? "64%" : "70%"] },
     angleAxis: {
       type: "value",
       min: 0,

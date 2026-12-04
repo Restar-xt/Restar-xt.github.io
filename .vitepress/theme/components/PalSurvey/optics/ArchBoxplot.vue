@@ -114,7 +114,7 @@ const option = computed(() => {
           ? `<b>${p.data.year}</b> · ${p.data.value[1]}<br/>${p.data.title}`
           : `${p.name}: ${Array.isArray(p.value) ? `Med ${p.value[3]}` : p.value}`,
     },
-    grid: { top: 28, left: 54, right: 20, bottom: 56 },
+    grid: { top: 28, left: 54, right: 20, bottom: isEn.value ? 80 : 56 },
     xAxis: [
       {
         type: "category",
@@ -122,7 +122,13 @@ const option = computed(() => {
           value: `${tr(g.short)} (n=${g.n})${g.scatterOnly ? "*" : ""}`,
           textStyle: g.scatterOnly ? { color: "#8491a1" } : undefined,
         })),
-        axisLabel: { rotate: 18, interval: 0 },
+        axisLabel: {
+          rotate: isEn.value ? 26 : 18,
+          interval: 0,
+          fontSize: 10.5,
+          width: 118,
+          overflow: "truncate",
+        },
       },
       { type: "value", min: -0.5, max: gs.length - 0.5, show: false },
     ],

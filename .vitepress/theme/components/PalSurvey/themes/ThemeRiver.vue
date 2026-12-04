@@ -184,7 +184,7 @@ const option = computed(() => {
       formatter: (p) => `<b>${p.data.threadName}</b> (${p.data.year}): <b>${p.data.value[2]}</b>`,
     },
     dataZoom: [{ type: "inside", xAxisIndex: 0 }],
-    grid: { top: 18, left: 136, right: 24, bottom: 34 },
+    grid: { top: 18, left: isEn.value ? 142 : 136, right: 24, bottom: 34 },
     xAxis: {
       type: "value",
       min: years[0] - 1,
@@ -198,9 +198,14 @@ const option = computed(() => {
       axisLine: { show: false },
       axisTick: { show: false },
       splitLine: { show: true, lineStyle: { type: "dashed", opacity: 0.18 } },
-      axisLabel: { interval: 0, fontSize: 11 },
+      axisLabel: {
+        interval: 0,
+        fontSize: 10.5,
+        width: isEn.value ? 132 : 124,
+        overflow: "truncate",
+      },
       data: reversed.map((t) => ({
-        value: tr(t.label),
+        value: tr(t.short || t.label),
         textStyle: {
           fontWeight: store.filters.threads.includes(t.id) ? "bold" : "normal",
           opacity: t.total ? 1 : 0.4,

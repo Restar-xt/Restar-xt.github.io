@@ -69,7 +69,11 @@ const option = computed(() => {
   const dark = isDark.value;
   const minY = lifespan.value.minYear - 1;
   const maxY = lifespan.value.maxYear + 1;
-  const labels = rows.map((r) => tr(threadMap.value.get(r.id)?.label) || r.id);
+  const labels = rows.map((r) => {
+    const item = threadMap.value.get(r.id);
+    return tr(item?.short || item?.label) || r.id;
+  });
+  const fullLabels = rows.map((r) => tr(threadMap.value.get(r.id)?.label) || r.id);
   const selectedThreads = new Set(store.filters.threads);
 
   return {
@@ -78,11 +82,11 @@ const option = computed(() => {
       formatter: (p) => {
         const r = rows[p.dataIndex];
         if (!r) return "";
-        const name = labels[p.dataIndex];
+        const name = fullLabels[p.dataIndex];
         return `<b>${name}</b> (n = ${r.n})<br/>${isEn.value ? "Span" : "活跃区间"}: ${r.firstYear}–${r.lastYear}<br/>${isEn.value ? "Median" : "中位年份"}: <b>${r.medianYear}</b><br/>${isEn.value ? "Recent 5y share" : "近 5 年占比"}: <b>${r.recentShare}%</b> (${r.recentCount}/${r.n})`;
       },
     },
-    grid: { top: 20, left: 132, right: 64, bottom: 32 },
+    grid: { top: 20, left: isEn.value ? 142 : 132, right: 64, bottom: 32 },
     xAxis: {
       type: "value",
       min: minY,
@@ -100,7 +104,9 @@ const option = computed(() => {
         axisTick: { show: false },
         axisLabel: {
           interval: 0,
-          fontSize: 11,
+          fontSize: 10.5,
+          width: isEn.value ? 132 : 122,
+          overflow: "truncate",
           formatter: (val, idx) => (rows[idx]?.n < 3 ? `${val} *` : val),
         },
       },

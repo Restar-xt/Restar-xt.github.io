@@ -167,13 +167,18 @@ const option = computed(() => {
         return `<b>${rName} × ${cName}</b><br/>${isEn.value ? "Co-occurring papers" : "共同文献数"}: <b>${c.count}</b><br/>Jaccard: <b>${c.jaccard.toFixed(2)}</b>`;
       },
     },
-    grid: { top: 14, left: 118, right: 44, bottom: 92 },
+    grid: {
+      top: 14,
+      left: isEn.value ? 128 : 118,
+      right: 44,
+      bottom: isEn.value ? 104 : 92,
+    },
     xAxis: {
       type: "category",
       data: labels,
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { rotate: 40, interval: 0, fontSize: 10 },
+      axisLabel: { rotate: 42, interval: 0, fontSize: 9.5, width: 96, overflow: "truncate" },
     },
     yAxis: {
       type: "category",
@@ -181,7 +186,12 @@ const option = computed(() => {
       data: labels,
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { interval: 0, fontSize: 10 },
+      axisLabel: {
+        interval: 0,
+        fontSize: 9.5,
+        width: isEn.value ? 118 : 110,
+        overflow: "truncate",
+      },
     },
     visualMap: {
       min: 0,

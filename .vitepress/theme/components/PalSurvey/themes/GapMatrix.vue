@@ -230,14 +230,19 @@ const option = computed(() => {
         return `<b>${rLabels[c.rowIndex]} × ${cLabels[c.colIndex]}</b><br/>O = <b>${c.observed}</b> · E = ${c.expected}<br/>${isEn.value ? "Status" : "判定"}: <b>${statusLabel(c.status)}</b>${c.residual != null ? ` · ${isEn.value ? "Residual" : "标准化残差"}: ${c.residual}` : ""}`;
       },
     },
-    grid: { top: 18, left: 108, right: 54, bottom: 86 },
+    grid: {
+      top: 18,
+      left: isEn.value ? 132 : 112,
+      right: 54,
+      bottom: isEn.value ? 102 : 86,
+    },
     xAxis: {
       type: "category",
       data:
         cfg.value.colVocab === "spectrum" ? colItems.value.map((c) => c.id.toUpperCase()) : cLabels,
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { rotate: 38, interval: 0, fontSize: 11 },
+      axisLabel: { rotate: 38, interval: 0, fontSize: 10, width: 96, overflow: "truncate" },
     },
     yAxis: {
       type: "category",
@@ -245,7 +250,12 @@ const option = computed(() => {
       data: rLabels,
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { interval: 0, fontSize: 11 },
+      axisLabel: {
+        interval: 0,
+        fontSize: 10.5,
+        width: isEn.value ? 122 : 104,
+        overflow: "truncate",
+      },
     },
     visualMap: {
       min: -2.5,
