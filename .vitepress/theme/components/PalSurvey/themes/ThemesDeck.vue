@@ -458,15 +458,11 @@ const c5Conclusions = computed(() => {
 .themes-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: auto 1fr;
-  column-gap: 1.2rem;
-  row-gap: 0.65rem;
+  gap: 1.2rem;
   align-items: stretch;
 
   @media (max-width: 1120px) {
     grid-template-columns: 1fr;
-    grid-template-rows: auto;
-    row-gap: 1.2rem;
   }
 }
 </style>

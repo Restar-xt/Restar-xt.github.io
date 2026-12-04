@@ -133,37 +133,31 @@ onMounted(() => {
     }
   }
 
-  // Stacked mode for 2x2 grid charts (C1-C4): uses subgrid on wide screens so left/right guide cards and charts align row-by-row
+  // Stacked mode for 2x2 grid charts (C1-C4): flex column so wing-right grid columns never apply, stretching chart frame to align bottoms
   &.is-stacked {
-    display: grid;
-    grid-row: span 2;
-    grid-template-rows: subgrid;
+    display: flex;
+    flex-direction: column;
     gap: 0.65rem;
-    align-items: stretch;
+    height: 100%;
 
     .guide-wing-card {
       order: 1;
-      grid-row: 1;
       width: 100%;
       box-sizing: border-box;
-      align-self: stretch;
+    }
+    &:not(.is-collapsed) .guide-wing-card {
+      @media (min-width: 1121px) {
+        min-height: 230px;
+      }
     }
     .wing-chart-slot {
       order: 2;
-      grid-row: 2;
       width: 100%;
-      align-self: stretch;
+      flex: 1;
       :deep(> .chart-frame) {
         flex: 1;
         height: 100%;
       }
-    }
-
-    @media (max-width: 1120px) {
-      display: flex;
-      flex-direction: column;
-      grid-row: auto;
-      grid-template-rows: none;
     }
   }
 
