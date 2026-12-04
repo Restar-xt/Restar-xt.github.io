@@ -6,14 +6,14 @@ export const publications = [
   {
     id: "zhang2026photonicsasia-pal",
     type: "conference", // journal | conference | patent | preprint | thesis
-    status: "accepted", // published | accepted | under-review | granted | substantive-examination
+    status: "published", // published | accepted | under-review | granted | substantive-examination
     selected: true,
     highlight: false,
     year: 2026,
     badge: "Photonics Asia 2026",
     venue: {
-      en: "SPIE/COS Photonics Asia, 2026",
-      zh: "SPIE/COS Photonics Asia 亚洲光电子会议, 2026",
+      en: "Proc. SPIE 14332, SPIE/COS Photonics Asia, 2026",
+      zh: "Proc. SPIE 14332, SPIE/COS Photonics Asia 亚洲光电子会议, 2026",
     },
     title: {
       en: "Broadband panoramic annular lens design assisted by Q-adaptive particle swarm optimization",
@@ -34,7 +34,7 @@ export const publications = [
     award: null,
     links: {
       pdf: "",
-      doi: "",
+      doi: "https://doi.org/10.1117/12.3121298",
       code: "",
       project: "",
       slides: "",
@@ -44,8 +44,10 @@ export const publications = [
     bibtex: `@inproceedings{zhang2026broadband,
   title     = {Broadband panoramic annular lens design assisted by Q-adaptive particle swarm optimization},
   author    = {Zhang, Xiaotong and Pan, Ning and Bai, Jian},
-  booktitle = {SPIE/COS Photonics Asia},
-  year      = {2026}
+  booktitle = {Proceedings of SPIE (SPIE/COS Photonics Asia)},
+  volume    = {14332},
+  year      = {2026},
+  doi       = {10.1117/12.3121298}
 }`,
     abstract: {
       en: "Conventional panoramic annular lens (PAL) design relies on existing relay lens configurations and designer experience, making initial-structure selection time-consuming. We introduce Q-learning, a reinforcement learning method, to adjust particle swarm optimization (PSO) control parameters according to the optical search state. The resulting Q-adaptive PSO algorithm searches at visible wavelengths and yields an initial relay structure with a mean root-mean-square (RMS) spot radius of 7.23 µm. Subsequent broadband optimization produces an F/2.5 PAL covering the visible (VIS, 486–656 nm) and near-infrared (NIR, 750–950 nm) bands over a 360°×(30°–100°) field of view. The VIS-to-NIR focal shift is 8.8 µm at 20 °C. Athermal designs are achieved for both spectral configurations using an aluminum lens barrel. At −40, 20, and 80 °C, the minimum modulation transfer function (MTF) across sampled fields remains approximately 0.59 at 150 lp/mm for VIS and 0.54 at 130 lp/mm for NIR.",

@@ -18578,8 +18578,8 @@
     {
       "id": "zhang2024-broadband-panoramic-annular",
       "zoteroKey": "6U85GLUQ",
-      "doi": null,
-      "url": "https://scholar.google.com/scholar?q=Broadband panoramic annular lens design assisted by Q-adaptive particle swarm op",
+      "doi": "10.1117/12.3121298",
+      "url": "https://doi.org/10.1117/12.3121298",
       "patentNo": null,
       "title": "Broadband panoramic annular lens design assisted by Q-adaptive particle swarm optimization",
       "titleZh": "Q 自适应粒子群优化辅助的宽波段全景环带镜头设计",
@@ -18605,7 +18605,7 @@
         }
       ],
       "year": 2026,
-      "venue": "SPIE/COS Photonics Asia",
+      "venue": "Proceedings of SPIE, Vol. 14332 (SPIE/COS Photonics Asia)",
       "venueNorm": "Proceedings of SPIE",
       "venueType": "conference",
       "language": "en",
@@ -18742,8 +18742,8 @@
           "en": "The automated search assumes fixed glass materials and spherical relay surfaces without joint discrete-glass or aspheric/freeform search, and omits tolerance, stray-light, and hardware prototype validation."
         },
         "notes": {
-          "zh": "本人一作论文（Photonics Asia 2026 录用）",
-          "en": "First-author paper (Accepted at Photonics Asia 2026)"
+          "zh": "本人一作论文（Proc. SPIE 14332, Photonics Asia 2026）",
+          "en": "First-author paper (Proc. SPIE 14332, Photonics Asia 2026)"
         }
       },
       "relations": [
