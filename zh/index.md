@@ -1,6 +1,7 @@
 ---
 layout: academic
-title: 学术主页
+title: Starbling's Blog
+titleTemplate: false
 head:
   - - meta
     - name: robots

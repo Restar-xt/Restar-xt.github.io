@@ -99,7 +99,7 @@ export const themeConfig = {
   // 站点信息
   siteMeta: {
     // 站点标题
-    title: "Xiaotong Zhang",
+    title: "Starbling's Blog",
     // 站点描述
     description: "Optical Design · Panoramic Annular Imaging",
     // 站点logo

@@ -57,7 +57,7 @@ export default withPwa(
       root: {
         label: "English",
         lang: "en-US",
-        title: profile.name.en,
+        title: "Starbling's Blog",
         description: "Optical Design · Panoramic Annular Imaging",
         themeConfig: {
           nav: navEn,
@@ -71,7 +71,7 @@ export default withPwa(
         label: "简体中文",
         lang: "zh-CN",
         link: "/zh/",
-        title: profile.name.zh,
+        title: "Starbling's Blog",
         description: "光学设计 · 全景环带成像 · 学习记录",
         themeConfig: {
           nav: navZh,
