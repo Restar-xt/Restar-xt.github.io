@@ -17,40 +17,6 @@ export const TOOLS_LIST = [
     tags: ["ZMX", "Paraxial", "Asphere", "PDF/OCR"],
   },
   {
-    id: "pal-effl",
-    status: "live",
-    icon: "🌐",
-    enLink: "/PAL-EFFL.html",
-    zhLink: "/PAL-EFFL.html",
-    externalReload: true,
-    title: {
-      en: "PAL Literature Atlas (EFFL & FoV)",
-      zh: "全景环带文献图谱（焦距与视场）",
-    },
-    desc: {
-      en: "Interactive visualization of panoramic annular lens focal lengths, fields of view, and system trends across literature.",
-      zh: "交互式全景环带光学系统（PAL）文献焦距、视场角与结构演进对比图表。",
-    },
-    tags: ["PAL", "Dataset", "Interactive"],
-  },
-  {
-    id: "pal-num",
-    status: "live",
-    icon: "📊",
-    enLink: "/PAL-Num.html",
-    zhLink: "/PAL-Num.html",
-    externalReload: true,
-    title: {
-      en: "PAL Publications Timeline",
-      zh: "全景环带发表趋势统计",
-    },
-    desc: {
-      en: "Year-by-year publication counts and research topic evolution in panoramic annular imaging.",
-      zh: "全景环带成像领域历年发表数量与研究主题演进统计图表。",
-    },
-    tags: ["PAL", "Trends"],
-  },
-  {
     id: "zmx-viewer",
     status: "planned",
     icon: "📐",

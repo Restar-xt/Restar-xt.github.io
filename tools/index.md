@@ -1,6 +1,6 @@
 ---
 title: Optical Tools
-description: Browser-based optical design utilities — Patent to ZMX converter, paraxial checks, and PAL visualizations.
+description: Browser-based optical design utilities — Patent to ZMX converter, paraxial checks, and upcoming optical tools.
 aside: false
 ---
 
