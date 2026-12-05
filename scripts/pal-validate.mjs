@@ -112,10 +112,9 @@ export function validateCorpus(corpus, vocab) {
       for (const surface of p.surfaces || [])
         if (!vocab.surfaces?.some((item) => item.id === surface))
           errors.push(`${tag} Invalid surface: ${surface}`);
-      const combo = `${p.channel}-${p.blockType}`;
-      const expected = sets.architecture.has(combo) ? combo : "unverified";
+      const expected = p.blockType === "unknown" ? "unverified" : p.blockType;
       if (p.architecture !== expected)
-        errors.push(`${tag} Architecture must match channel × blockType (${expected})`);
+        errors.push(`${tag} Architecture must match head configuration blockType (${expected})`);
     }
     if (p.architecture === "fcp-classic" && p.year >= 2020)
       warnings.push(`${tag} Recent classic PAL classification requires source review`);

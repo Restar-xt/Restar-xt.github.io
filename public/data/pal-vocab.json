@@ -13,87 +13,63 @@
   ],
   "architectures": [
     {
-      "id": "single-monolithic",
+      "id": "monolithic",
       "label": {
-        "zh": "单通道 · 单块 PAL",
-        "en": "Single · monolithic"
+        "zh": "单片实心 PAL",
+        "en": "Monolithic PAL"
       },
       "color": "#1f5f9e",
       "short": {
-        "zh": "单通道 · 单块 PAL",
-        "en": "Single · monolithic"
+        "zh": "单片实心 PAL",
+        "en": "Monolithic PAL"
       }
     },
     {
-      "id": "dual-monolithic",
+      "id": "cemented",
       "label": {
-        "zh": "双通道 · 单块 PAL",
-        "en": "Dual · monolithic"
-      },
-      "color": "#7570b3",
-      "short": {
-        "zh": "双通道 · 单块 PAL",
-        "en": "Dual · monolithic"
-      }
-    },
-    {
-      "id": "single-multi-block",
-      "label": {
-        "zh": "单通道 · 多块 PAL",
-        "en": "Single · multi-block"
+        "zh": "胶合式 PAL 块",
+        "en": "Cemented PAL"
       },
       "color": "#e7298a",
       "short": {
-        "zh": "单通道 · 多块 PAL",
-        "en": "Single · multi-block"
+        "zh": "胶合式 PAL 块",
+        "en": "Cemented PAL"
       }
     },
     {
-      "id": "dual-multi-block",
+      "id": "air-spaced",
       "label": {
-        "zh": "双通道 · 多块 PAL",
-        "en": "Dual · multi-block"
+        "zh": "分离式折反头部",
+        "en": "Air-spaced catadioptric"
       },
       "color": "#1b9e77",
       "short": {
-        "zh": "双通道 · 多块 PAL",
-        "en": "Dual · multi-block"
+        "zh": "分离式折反头部",
+        "en": "Air-spaced"
       }
     },
     {
-      "id": "stereo-monolithic",
+      "id": "multi-head",
       "label": {
-        "zh": "立体多通道 · 单块 PAL",
-        "en": "Stereo · monolithic"
-      },
-      "color": "#66a61e",
-      "short": {
-        "zh": "立体 · 单块 PAL",
-        "en": "Stereo · monolithic"
-      }
-    },
-    {
-      "id": "stereo-multi-block",
-      "label": {
-        "zh": "多通道立体 · 多块 PAL",
-        "en": "Stereo · multi-block"
+        "zh": "双 PAL / 复合多头部",
+        "en": "Multi-head / Dual PAL"
       },
       "color": "#d95f02",
       "short": {
-        "zh": "多通道立体 · 多块 PAL",
-        "en": "Stereo · multi-block"
+        "zh": "双 PAL / 复合多头部",
+        "en": "Multi-head"
       }
     },
     {
       "id": "unverified",
       "label": {
-        "zh": "结构组合待核",
-        "en": "Structure unverified"
+        "zh": "头部构型待核",
+        "en": "Head config unverified"
       },
       "color": "#666666",
       "short": {
-        "zh": "结构组合待核",
-        "en": "Structure unverified"
+        "zh": "构型待核",
+        "en": "Unverified"
       }
     },
     {
@@ -1231,22 +1207,36 @@
     {
       "id": "monolithic",
       "label": {
-        "zh": "单块 PAL",
+        "zh": "单片实心 PAL",
         "en": "Monolithic PAL"
       }
     },
     {
-      "id": "multi-block",
+      "id": "cemented",
       "label": {
-        "zh": "多块 / 胶合 PAL",
-        "en": "Multi-block / cemented PAL"
+        "zh": "胶合式 PAL 块",
+        "en": "Cemented PAL"
+      }
+    },
+    {
+      "id": "air-spaced",
+      "label": {
+        "zh": "分离式折反头部",
+        "en": "Air-spaced catadioptric"
+      }
+    },
+    {
+      "id": "multi-head",
+      "label": {
+        "zh": "双 PAL / 复合多头部",
+        "en": "Multi-head / Dual PAL"
       }
     },
     {
       "id": "unknown",
       "label": {
-        "zh": "块体待核",
-        "en": "Block unverified"
+        "zh": "头部构型待核",
+        "en": "Head config unverified"
       }
     }
   ],
@@ -1325,7 +1315,7 @@
     }
   ],
   "architectureRule": {
-    "description": "Architecture is channel × blockType; unknown combinations remain unverified; review/book = n/a. Migrated legacy labels remain provisional until original-source review. Surface types are independent and multi-valued."
+    "description": "Architecture is classified by physical head configuration (blockType): monolithic, cemented, air-spaced, or multi-head; unknown head config maps to unverified; review/book = n/a. Channel count (channel) and surface types (surfaces) are independent orthogonal attributes."
   },
   "venues": [
     {

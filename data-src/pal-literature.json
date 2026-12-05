@@ -206,7 +206,7 @@
         "systems-design",
         "aberration-theory"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "miniaturization"
       ],
@@ -360,7 +360,7 @@
         "panoramic-perception",
         "fabrication-alignment"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "perception"
       ],
@@ -524,7 +524,7 @@
       "keywordsNorm": [
         "aberration-theory"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "infrared-multispectral",
         "wide-fov-fast"
@@ -767,7 +767,7 @@
       "keywordsNorm": [
         "aberration-theory"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "perception"
       ],
@@ -982,7 +982,7 @@
         "doe",
         "aberration-theory"
       ],
-      "architecture": "single-multi-block",
+      "architecture": "cemented",
       "threads": [],
       "spectrum": [
         "vis"
@@ -1183,7 +1183,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "cemented",
       "channel": "single",
       "surfaces": [
         "spherical",
@@ -1259,7 +1259,7 @@
         "achromatization",
         "aberration-theory"
       ],
-      "architecture": "single-multi-block",
+      "architecture": "cemented",
       "threads": [
         "miniaturization"
       ],
@@ -1450,7 +1450,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "cemented",
       "channel": "single",
       "surfaces": [
         "spherical",
@@ -1517,7 +1517,7 @@
         "fabrication-alignment",
         "aberration-theory"
       ],
-      "architecture": "single-multi-block",
+      "architecture": "cemented",
       "threads": [
         "perception",
         "fabrication-test"
@@ -1710,7 +1710,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "cemented",
       "channel": "single",
       "surfaces": [
         "spherical"
@@ -1803,7 +1803,7 @@
         "achromatization",
         "aberration-theory"
       ],
-      "architecture": "single-multi-block",
+      "architecture": "cemented",
       "threads": [
         "miniaturization"
       ],
@@ -1988,7 +1988,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "cemented",
       "channel": "single",
       "surfaces": [
         "spherical",
@@ -2052,7 +2052,7 @@
         "ultra-wide-fov",
         "fabrication-alignment"
       ],
-      "architecture": "single-multi-block",
+      "architecture": "cemented",
       "threads": [
         "miniaturization",
         "fabrication-test"
@@ -2237,7 +2237,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "cemented",
       "channel": "single",
       "surfaces": [
         "spherical",
@@ -2314,7 +2314,7 @@
         "freeform-surface",
         "zoom-variable-fov"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "freeform",
         "zoom-focus"
@@ -2535,7 +2535,7 @@
         "done",
         "stereo-3d"
       ],
-      "architecture": "stereo-multi-block",
+      "architecture": "multi-head",
       "threads": [
         "perception"
       ],
@@ -2715,7 +2715,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "multi-head",
       "channel": "stereo",
       "surfaces": [
         "spherical"
@@ -2795,7 +2795,7 @@
         "done",
         "stereo-3d"
       ],
-      "architecture": "stereo-multi-block",
+      "architecture": "multi-head",
       "threads": [
         "perception"
       ],
@@ -2963,7 +2963,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "multi-head",
       "channel": "stereo",
       "surfaces": [
         "spherical"
@@ -3052,7 +3052,7 @@
         "f-theta-distortion",
         "aberration-theory"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "wide-fov-fast"
       ],
@@ -3316,7 +3316,7 @@
       "keywordsNorm": [
         "stray-light"
       ],
-      "architecture": "single-multi-block",
+      "architecture": "cemented",
       "threads": [
         "tolerance-stray"
       ],
@@ -3480,7 +3480,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "cemented",
       "channel": "single",
       "surfaces": [
         "spherical"
@@ -3545,7 +3545,7 @@
         "freeform-surface",
         "fabrication-alignment"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "athermal",
         "infrared-multispectral",
@@ -3822,7 +3822,7 @@
         "stereo-3d",
         "panoramic-perception"
       ],
-      "architecture": "stereo-multi-block",
+      "architecture": "multi-head",
       "threads": [
         "perception"
       ],
@@ -3936,7 +3936,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "multi-head",
       "channel": "stereo",
       "surfaces": [
         "spherical"
@@ -4008,7 +4008,7 @@
         "stereo-3d",
         "panoramic-perception"
       ],
-      "architecture": "stereo-multi-block",
+      "architecture": "multi-head",
       "threads": [
         "tolerance-stray",
         "perception",
@@ -4238,7 +4238,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "multi-head",
       "channel": "stereo",
       "surfaces": [
         "spherical"
@@ -4323,7 +4323,7 @@
         "free-form-surface",
         "freeform-surface"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "freeform",
         "zoom-focus",
@@ -4505,7 +4505,7 @@
         "freeform-surface",
         "fabrication-alignment"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "freeform",
         "miniaturization",
@@ -4907,7 +4907,7 @@
         "catadioptric",
         "blind-zone-free"
       ],
-      "architecture": "dual-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "no-blind-zone",
         "wide-fov-fast"
@@ -5169,7 +5169,7 @@
         "freeform-surface",
         "aberration-theory"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "freeform",
         "fabrication-test"
@@ -5390,7 +5390,7 @@
         "freeform-surface",
         "fabrication-alignment"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "freeform",
         "miniaturization",
@@ -5648,7 +5648,7 @@
       "keywordsNorm": [
         "aberration-theory"
       ],
-      "architecture": "dual-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "no-blind-zone",
         "wide-fov-fast",
@@ -5910,7 +5910,7 @@
         "freeform-surface",
         "ultra-wide-fov"
       ],
-      "architecture": "dual-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "no-blind-zone",
         "freeform",
@@ -6180,7 +6180,7 @@
         "dual-channel",
         "blind-zone-free"
       ],
-      "architecture": "dual-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "no-blind-zone",
         "infrared-multispectral",
@@ -6459,7 +6459,7 @@
         "blind-zone-free",
         "compact-lightweight"
       ],
-      "architecture": "dual-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "no-blind-zone",
         "miniaturization",
@@ -6707,7 +6707,7 @@
         "done",
         "aberration-theory"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "wide-fov-fast"
       ],
@@ -6972,7 +6972,7 @@
         "freeform-surface",
         "aberration-theory"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "freeform",
         "no-blind-zone"
@@ -7190,7 +7190,7 @@
         "doe",
         "aberration-theory"
       ],
-      "architecture": "dual-multi-block",
+      "architecture": "cemented",
       "threads": [
         "zoom-focus"
       ],
@@ -7318,7 +7318,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "cemented",
       "channel": "dual",
       "surfaces": [
         "aspheric",
@@ -7416,7 +7416,7 @@
         "panoramic-imager",
         "athermalization"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "athermal",
         "infrared-multispectral",
@@ -7700,7 +7700,7 @@
       "keywordsNorm": [
         "ultra-wide-fov"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "wide-fov-fast",
         "freeform",
@@ -8014,7 +8014,7 @@
         "compact-lightweight",
         "blind-zone-free"
       ],
-      "architecture": "dual-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "no-blind-zone",
         "miniaturization",
@@ -8237,7 +8237,7 @@
         "panoramic-perception",
         "ultra-wide-fov"
       ],
-      "architecture": "single-multi-block",
+      "architecture": "cemented",
       "threads": [
         "wide-fov-fast",
         "freeform",
@@ -8439,7 +8439,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "cemented",
       "channel": "single",
       "surfaces": [
         "q-type",
@@ -8705,7 +8705,7 @@
         "achromatization",
         "blind-zone-free"
       ],
-      "architecture": "dual-multi-block",
+      "architecture": "cemented",
       "threads": [
         "no-blind-zone",
         "miniaturization"
@@ -8821,7 +8821,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "cemented",
       "channel": "dual",
       "surfaces": [],
       "tagsMeta": {
@@ -8883,7 +8883,7 @@
         "compact-lightweight",
         "zoom-variable-fov"
       ],
-      "architecture": "dual-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "no-blind-zone",
         "miniaturization",
@@ -9120,7 +9120,7 @@
         "achromatization",
         "doe"
       ],
-      "architecture": "single-multi-block",
+      "architecture": "cemented",
       "threads": [
         "miniaturization",
         "tolerance-stray"
@@ -9328,7 +9328,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "cemented",
       "channel": "single",
       "surfaces": [
         "aspheric"
@@ -9578,7 +9578,7 @@
       "keywordsNorm": [
         "aberration-theory"
       ],
-      "architecture": "dual-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "no-blind-zone",
         "wide-fov-fast"
@@ -9837,7 +9837,7 @@
       "keywordsNorm": [
         "achromatization"
       ],
-      "architecture": "single-multi-block",
+      "architecture": "air-spaced",
       "threads": [
         "wide-fov-fast",
         "no-blind-zone",
@@ -10029,7 +10029,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "air-spaced",
       "channel": "single",
       "surfaces": [
         "aspheric"
@@ -10107,7 +10107,7 @@
       "keywordsNorm": [
         "aberration-theory"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "wide-fov-fast",
         "fabrication-test"
@@ -10361,7 +10361,7 @@
         "blind-zone-free",
         "polarization"
       ],
-      "architecture": "dual-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "no-blind-zone",
         "freeform",
@@ -10620,7 +10620,7 @@
         "compact-lightweight",
         "doe"
       ],
-      "architecture": "single-multi-block",
+      "architecture": "cemented",
       "threads": [
         "miniaturization",
         "wide-fov-fast",
@@ -10839,7 +10839,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "cemented",
       "channel": "single",
       "surfaces": [
         "aspheric"
@@ -10897,7 +10897,7 @@
         "achromatization",
         "fabrication-alignment"
       ],
-      "architecture": "single-multi-block",
+      "architecture": "cemented",
       "threads": [
         "tolerance-stray",
         "miniaturization"
@@ -11025,7 +11025,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "cemented",
       "channel": "single",
       "surfaces": [],
       "tagsMeta": {
@@ -11093,7 +11093,7 @@
         "fabrication-alignment-testing",
         "fabrication-alignment"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "zoom-focus",
         "miniaturization",
@@ -11347,7 +11347,7 @@
         "computational-imaging",
         "panoramic-perception"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "miniaturization",
         "computational",
@@ -11782,7 +11782,7 @@
         "infrared",
         "fabrication-alignment"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "infrared-multispectral",
         "fabrication-test"
@@ -12010,7 +12010,7 @@
       "keywordsNorm": [
         "stereo-3d"
       ],
-      "architecture": "stereo-multi-block",
+      "architecture": "multi-head",
       "threads": [
         "wide-fov-fast",
         "perception",
@@ -12203,7 +12203,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "multi-head",
       "channel": "stereo",
       "surfaces": [
         "aspheric"
@@ -12283,7 +12283,7 @@
         "stray-light",
         "compact-lightweight"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "athermal",
         "infrared-multispectral",
@@ -12571,7 +12571,7 @@
         "infrared",
         "compact-lightweight"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "athermal",
         "freeform",
@@ -12892,7 +12892,7 @@
         "ultra-wide-fov",
         "fabrication-alignment"
       ],
-      "architecture": "dual-monolithic",
+      "architecture": "cemented",
       "threads": [
         "wide-fov-fast",
         "tolerance-stray"
@@ -13098,7 +13098,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "monolithic",
+      "blockType": "cemented",
       "channel": "dual",
       "surfaces": [
         "aspheric"
@@ -13164,7 +13164,7 @@
       "keywordsNorm": [
         "stray-light"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "tolerance-stray"
       ],
@@ -13337,7 +13337,7 @@
         "stray-light",
         "ultra-wide-fov"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "tolerance-stray",
         "fabrication-test"
@@ -13550,7 +13550,7 @@
         "athermalization",
         "infrared"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "athermal",
         "miniaturization"
@@ -13853,7 +13853,7 @@
         "blind-zone-free",
         "polarization"
       ],
-      "architecture": "stereo-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "no-blind-zone",
         "miniaturization",
@@ -14128,7 +14128,7 @@
         "polarization",
         "blind-zone-free"
       ],
-      "architecture": "stereo-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "no-blind-zone",
         "miniaturization",
@@ -14395,7 +14395,7 @@
         "compact-lightweight",
         "ultra-wide-fov"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "freeform",
         "wide-fov-fast",
@@ -14641,7 +14641,7 @@
       "keywordsNorm": [
         "ultra-wide-fov"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "cemented",
       "threads": [
         "wide-fov-fast"
       ],
@@ -14804,7 +14804,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "monolithic",
+      "blockType": "cemented",
       "channel": "single",
       "surfaces": [
         "spherical"
@@ -14892,7 +14892,7 @@
         "compact-lightweight",
         "fabrication-alignment"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "cemented",
       "threads": [
         "miniaturization",
         "tolerance-stray",
@@ -15123,7 +15123,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "monolithic",
+      "blockType": "cemented",
       "channel": "single",
       "surfaces": [
         "aspheric"
@@ -15240,7 +15240,7 @@
         "stray-light",
         "aberration-theory"
       ],
-      "architecture": "dual-multi-block",
+      "architecture": "air-spaced",
       "threads": [
         "athermal",
         "no-blind-zone",
@@ -15446,7 +15446,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "air-spaced",
       "channel": "dual",
       "surfaces": [
         "spherical"
@@ -15533,7 +15533,7 @@
         "panoramic-perception",
         "aberration-theory"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "miniaturization",
         "computational",
@@ -15703,7 +15703,7 @@
       "keywordsNorm": [
         "stray-light"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "tolerance-stray"
       ],
@@ -15907,7 +15907,7 @@
       "keywordsNorm": [
         "zoom-variable-fov"
       ],
-      "architecture": "single-multi-block",
+      "architecture": "air-spaced",
       "threads": [
         "zoom-focus"
       ],
@@ -16100,7 +16100,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "air-spaced",
       "channel": "single",
       "surfaces": [
         "aspheric"
@@ -16172,7 +16172,7 @@
         "zoom-variable-fov",
         "aberration-theory"
       ],
-      "architecture": "dual-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "no-blind-zone",
         "zoom-focus",
@@ -16453,7 +16453,7 @@
       "keywordsNorm": [
         "aberration-theory"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "cemented",
       "threads": [
         "miniaturization",
         "tolerance-stray"
@@ -16628,7 +16628,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "monolithic",
+      "blockType": "cemented",
       "channel": "single",
       "surfaces": [
         "diffractive"
@@ -16695,7 +16695,7 @@
         "stray-light",
         "compact-lightweight"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "infrared-multispectral",
         "miniaturization",
@@ -17019,7 +17019,7 @@
         "ultra-wide-fov",
         "fabrication-alignment"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "infrared-multispectral",
         "miniaturization",
@@ -17260,7 +17260,7 @@
         "athermalization",
         "infrared"
       ],
-      "architecture": "dual-multi-block",
+      "architecture": "air-spaced",
       "threads": [
         "infrared-multispectral",
         "miniaturization"
@@ -17419,7 +17419,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "air-spaced",
       "channel": "dual",
       "surfaces": [
         "spherical"
@@ -17488,7 +17488,7 @@
         "infrared",
         "aberration-theory"
       ],
-      "architecture": "single-multi-block",
+      "architecture": "air-spaced",
       "threads": [
         "athermal",
         "infrared-multispectral",
@@ -17725,7 +17725,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "air-spaced",
       "channel": "single",
       "surfaces": [
         "aspheric",
@@ -17797,7 +17797,7 @@
         "compact-lightweight",
         "panoramic-perception"
       ],
-      "architecture": "dual-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "freeform",
         "miniaturization",
@@ -18085,7 +18085,7 @@
         "blind-zone-free",
         "stray-light"
       ],
-      "architecture": "dual-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "no-blind-zone",
         "infrared-multispectral",
@@ -18367,7 +18367,7 @@
         "blind-zone-free",
         "ultra-wide-fov"
       ],
-      "architecture": "dual-multi-block",
+      "architecture": "multi-head",
       "threads": [
         "wide-fov-fast",
         "miniaturization",
@@ -18561,7 +18561,7 @@
         ]
       },
       "classificationStatus": "verified",
-      "blockType": "multi-block",
+      "blockType": "multi-head",
       "channel": "dual",
       "surfaces": [
         "aspheric"
@@ -18628,7 +18628,7 @@
         "achromatization",
         "computational-imaging"
       ],
-      "architecture": "single-monolithic",
+      "architecture": "monolithic",
       "threads": [
         "infrared-multispectral",
         "athermal",

@@ -119,9 +119,11 @@
           <section class="drawer-sec">
             <h4>{{ isEn ? "Classification & sources" : "分类标签与出处" }}</h4>
             <p>
-              {{ isEn ? "Structure" : "结构组合" }}:
-              {{ labelOf("architectures", drawerPaper.architecture) }} ·
-              {{ isEn ? "Migrated classification pending source review" : "迁移分类，待原文核对" }}
+              {{ isEn ? "Head config" : "头部构型" }}:
+              {{ labelOf("architectures", drawerPaper.architecture) }}
+              <template v-if="drawerPaper.channel && drawerPaper.channel !== 'n/a'">
+                · {{ isEn ? "Channel" : "通道" }}: {{ labelOf("channels", drawerPaper.channel) }}
+              </template>
             </p>
             <p>
               {{ isEn ? "Surfaces" : "面型" }}:

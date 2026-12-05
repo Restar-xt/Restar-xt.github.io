@@ -63,14 +63,14 @@ test("First appearance retains early draft evidence and excludes review structur
         id: "early",
         year: 1985,
         reviewStatus: "ai-draft",
-        architecture: "single-monolithic",
+        architecture: "monolithic",
         specs: {},
       },
       {
         id: "late",
         year: 2006,
         reviewStatus: "human-checked",
-        architecture: "single-monolithic",
+        architecture: "monolithic",
         specs: {},
       },
       { id: "book", year: 1980, architecture: "n/a", specs: {} },
@@ -117,10 +117,10 @@ test("Validation catches split SPIE channels and invalid structure combinations"
   paper.venueNorm = "Proc. of SPIE";
   assert.ok(validateCorpus(corpus, vocab).errors.some((e) => e.includes("SPIE proceedings")));
   paper.venueNorm = "Proceedings of SPIE";
-  paper.architecture = "single-monolithic";
+  paper.architecture = "monolithic";
   paper.channel = "dual";
-  paper.blockType = "multi-block";
-  assert.ok(validateCorpus(corpus, vocab).errors.some((e) => e.includes("channel × blockType")));
+  paper.blockType = "cemented";
+  assert.ok(validateCorpus(corpus, vocab).errors.some((e) => e.includes("head configuration")));
   paper.paperType = "review";
   assert.ok(validateCorpus(corpus, vocab).errors.some((e) => e.includes("Review/book")));
 });
@@ -142,7 +142,7 @@ test("Generated corpus preserves migration evidence and dynamic complete year", 
   assert.equal(index.meta.lastCompleteYear, new Date().getFullYear() - 1);
   assert.equal(vocab.threads.length, 11);
   const origin = computeFirstAppearances(index.papers, vocab).find(
-    (e) => e.kind === "blockType" && e.key === "monolithic",
+    (e) => e.kind === "architecture" && e.key === "monolithic",
   );
   assert.equal(origin.year, 1985);
   assert.equal(origin.paperId, "greguss1985-the-tube-peeper");

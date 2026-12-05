@@ -45,7 +45,12 @@ export function computeFirstAppearances(papers, vocab, recordThresholds = null) 
   const seenSpec = new Set();
 
   for (const p of sorted) {
-    if (p.blockType && !["unknown", "n/a"].includes(p.blockType) && !seenBlock.has(p.blockType)) {
+    if (
+      p.blockType &&
+      !["unknown", "n/a"].includes(p.blockType) &&
+      p.blockType !== p.architecture &&
+      !seenBlock.has(p.blockType)
+    ) {
       seenBlock.add(p.blockType);
       const item = vocab?.blockTypes?.find((b) => b.id === p.blockType);
       events.push({
