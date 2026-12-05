@@ -60,6 +60,30 @@ const markdownConfig = (md, themeConfig) => {
       }
     },
   });
+  // LaTeX tcolorbox 风格卡片（可折叠：math-toolbox / math-deriv；静态：tex-amber / tex-theorem）
+  const registerTexBox = (name, variant, collapsible) => {
+    md.use(container, name, {
+      validate: (params) => params.trim().startsWith(name),
+      render: (tokens, idx, _options, env) => {
+        const token = tokens[idx];
+        if (token.nesting === 1) {
+          const rawTitle = token.info.trim().slice(name.length).trim();
+          const titleHtml = md.renderInline(rawTitle || "", {
+            references: env?.references || {},
+          });
+          if (collapsible) {
+            return `<details class="tex-box tex-box--${variant}"><summary class="tex-box__header"><span class="tex-box__title">${titleHtml}</span><span class="tex-box__toggle" aria-hidden="true"></span></summary><div class="tex-box__body">\n`;
+          }
+          return `<div class="tex-box tex-box--${variant}"><div class="tex-box__header"><span class="tex-box__title">${titleHtml}</span></div><div class="tex-box__body">\n`;
+        }
+        return collapsible ? `</div></details>\n` : `</div></div>\n`;
+      },
+    });
+  };
+  registerTexBox("math-toolbox", "teal", true);
+  registerTexBox("math-deriv", "navy", true);
+  registerTexBox("tex-amber", "amber", false);
+  registerTexBox("tex-theorem", "theorem", false);
   // 表格
   md.renderer.rules.table_open = () => {
     return '<div class="table-container"><table>';

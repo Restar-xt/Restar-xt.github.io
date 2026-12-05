@@ -528,6 +528,159 @@
       }
     }
   }
+  // LaTeX tcolorbox 精确还原卡片（Teal 数学工具箱 / Navy 逐步推导 / Amber 直觉与算例 / Theorem 定理）
+  .tex-box {
+    --tb-frame: #1b365d;
+    --tb-bg: #f2f6fa;
+    --tb-header-bg: #1b365d;
+    --tb-header-fg: #ffffff;
+    margin: 1.25rem 0;
+    border: 1.2px solid var(--tb-frame);
+    border-radius: 7px;
+    background-color: var(--tb-bg);
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+
+    &.tex-box--teal {
+      --tb-frame: #0e6b74;
+      --tb-bg: #eff8f8;
+      --tb-header-bg: #0e6b74;
+    }
+    &.tex-box--navy {
+      --tb-frame: #1b365d;
+      --tb-bg: #f2f6fa;
+      --tb-header-bg: #1b365d;
+    }
+    &.tex-box--amber {
+      --tb-frame: #a65e1e;
+      --tb-bg: #fdf7f0;
+      --tb-header-bg: #a65e1e;
+    }
+    &.tex-box--theorem {
+      --tb-frame: #1b365d;
+      --tb-bg: #f7f9fc;
+      --tb-header-bg: #eef3f9;
+      --tb-header-fg: #1b365d;
+      border-left: 4px solid #1b365d;
+    }
+
+    .tex-box__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background-color: var(--tb-header-bg);
+      color: var(--tb-header-fg);
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      list-style: none;
+      &::-webkit-details-marker {
+        display: none;
+      }
+      .tex-box__title {
+        flex: 1;
+        min-width: 0;
+        mjx-container {
+          color: inherit;
+          padding-bottom: 0;
+          vertical-align: middle;
+        }
+      }
+    }
+
+    summary.tex-box__header {
+      cursor: pointer;
+      user-select: none;
+      transition: filter 0.2s ease;
+      &:hover {
+        filter: brightness(1.08);
+      }
+      .tex-box__toggle {
+        flex-shrink: 0;
+        font-size: 0.8rem;
+        font-weight: 600;
+        opacity: 0.92;
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.16);
+        &::after {
+          content: "展开 ▾";
+        }
+      }
+    }
+
+    &[open] > summary.tex-box__header .tex-box__toggle::after {
+      content: "收起 ▴";
+    }
+
+    .tex-box__body {
+      padding: 16px 18px;
+      color: var(--main-font-color);
+      font-size: 0.96rem;
+      line-height: 1.78;
+      > :first-child {
+        margin-top: 0 !important;
+      }
+      > :last-child {
+        margin-bottom: 0 !important;
+      }
+      p {
+        margin: 0.72rem 0;
+        line-height: 1.78;
+        font-size: 0.96rem;
+        color: var(--main-font-color);
+      }
+      ul,
+      ol {
+        margin: 0.65rem 0;
+        padding-left: 1.5rem;
+        li {
+          margin: 0.42rem 0;
+          line-height: 1.78;
+          p {
+            margin: 0.35rem 0;
+          }
+        }
+      }
+      mjx-container[display="true"] {
+        margin: 0.85rem 0 !important;
+        padding-bottom: 4px;
+      }
+      .table-container {
+        margin: 0.85rem 0;
+      }
+      img,
+      .img-fancybox {
+        margin: 0.85rem auto;
+      }
+    }
+  }
+  html.dark & .tex-box,
+  :global(html.dark) .tex-box {
+    &.tex-box--teal {
+      --tb-frame: #2aa1ad;
+      --tb-bg: rgba(14, 107, 116, 0.14);
+      --tb-header-bg: #0e6b74;
+    }
+    &.tex-box--navy {
+      --tb-frame: #4c74b0;
+      --tb-bg: rgba(27, 54, 93, 0.22);
+      --tb-header-bg: #1b365d;
+    }
+    &.tex-box--amber {
+      --tb-frame: #d48942;
+      --tb-bg: rgba(166, 94, 30, 0.14);
+      --tb-header-bg: #925219;
+    }
+    &.tex-box--theorem {
+      --tb-frame: #4c74b0;
+      --tb-bg: rgba(27, 54, 93, 0.18);
+      --tb-header-bg: rgba(27, 54, 93, 0.42);
+      --tb-header-fg: #dce8f8;
+    }
+  }
   // plugin-tabs
   .plugin-tabs {
     margin: 1rem 0;
