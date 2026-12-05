@@ -86,10 +86,17 @@ export default withPwa(
     cleanUrls: true,
     // 最后更新时间戳
     lastUpdated: true,
-    // 主题
-    appearance: "dark",
+    // 主题（由自定义 Pinia siteData + 同步内联脚本接管，关闭 VitePress 默认 dark 注入以避免首屏闪烁）
+    appearance: false,
     // Head
-    head: themeConfig.inject.header,
+    head: [
+      [
+        "script",
+        { id: "init-site-theme" },
+        `(()=>{try{var raw=localStorage.getItem("siteData");var d=raw?JSON.parse(raw):null;var t=(d&&d.themeType)||"auto";var mode=t==="dark"||t==="light"?t:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var el=document.documentElement;el.classList.remove("dark","light");el.classList.add(mode);}catch(e){document.documentElement.classList.add("light");}})();`,
+      ],
+      ...themeConfig.inject.header,
+    ],
     // sitemap
     sitemap: {
       hostname: themeConfig.siteMeta.site,
