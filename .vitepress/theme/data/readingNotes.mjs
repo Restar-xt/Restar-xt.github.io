@@ -6,11 +6,11 @@ export const readingNotes = [
     venue: "ICML",
     badge: "ICML",
     title: {
-      en: "Trust Region Policy Optimization (TRPO) — Detailed Mathematical Guide (Sec. 1–7)",
-      zh: "信赖域策略优化（TRPO）第 1–7 节入门级详细数学导读",
+      en: "Trust Region Policy Optimization",
+      zh: "信赖域策略优化",
     },
     authors: "John Schulman, Sergey Levine, Philipp Moritz, Michael I. Jordan, Pieter Abbeel",
-    image: "/images/reading-notes/trpo/fig08_l2_kl.png",
+    image: "/images/reading-notes/trpo/paper_fig01.png",
     tags: [
       { en: "Reinforcement Learning", zh: "强化学习" },
       { en: "TRPO", zh: "TRPO" },

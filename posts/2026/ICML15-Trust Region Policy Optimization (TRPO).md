@@ -1,29 +1,31 @@
 ---
-title: "ICML15：信赖域策略优化（TRPO）第 1–7 节入门级详细数学导读"
-titleEn: "ICML 2015: Trust Region Policy Optimization (TRPO) — Detailed Mathematical Guide (Sec. 1–7)"
+title: "ICML15：Trust Region Policy Optimization（信赖域策略优化）"
+titleEn: "ICML 2015: Trust Region Policy Optimization"
 readingNote: true
 tags: [强化学习, TRPO, 策略优化, 数学推导]
 categories: [强化学习经典论文]
 date: 2026-12-06
-description: "John Schulman 等（ICML 2015）TRPO 论文第 1–7 节及附录 A/C 入门级详细数学导读，含 20 个可折叠数学工具箱、17 处逐步推导与 8 幅原讲义示意图。"
-descriptionEn: "Step-by-step mathematical reading guide to Trust Region Policy Optimization (Schulman et al., ICML 2015, Sections 1–7 & Appendices A/C), with collapsible math toolboxes and derivations."
-articleGPT: "本文为 John Schulman 等人发表于 ICML 2015 的奠基性强化学习论文《Trust Region Policy Optimization》（TRPO）第 1–7 节及附录 A/C 的系统化详细数学讲义。全篇严格按原 LaTeX 讲义排版，将 20 个按需穿插的数学工具箱与 19 处逐步推导/证明折叠收纳，完整覆盖性能差异引理、α-耦合单调改进下界、信赖域与平均 KL 松弛、Single Path / Vine 重要性采样估计、解析 Fisher 信息矩阵 + 共轭梯度 + 回溯线性搜索实用算法，以及与 NPG、VPG、PI 的统一理论视角。"
+description: "John Schulman 等（ICML 2015, PMLR 37:1889–1897）TRPO 原文第 1–7 节及附录 A/C 入门级详细数学导读，含 20 个可折叠数学工具箱、19 处逐步推导/证明与原论文图。"
+descriptionEn: "Step-by-step mathematical reading guide to Trust Region Policy Optimization (Schulman et al., ICML 2015, PMLR 37:1889–1897, Sections 1–7 & Appendices A/C), with collapsible math toolboxes and derivations."
+articleGPT: "本文为 John Schulman 等人发表于 ICML 2015（PMLR 37:1889–1897）的奠基性强化学习论文《Trust Region Policy Optimization》（TRPO）第 1–7 节及附录 A/C 的系统化详细数学讲义。全篇严格按原 LaTeX 讲义排版，将 20 个按需穿插的数学工具箱与 19 处逐步推导/证明折叠收纳，完整覆盖性能差异引理、α-耦合单调改进下界、信赖域与平均 KL 松弛、Single Path / Vine 重要性采样估计、解析 Fisher 信息矩阵 + 共轭梯度 + 回溯线性搜索实用算法，以及与 NPG、VPG、PI 的统一理论视角。"
 references:
   - title: "Trust Region Policy Optimization"
-    author: "John Schulman, Sergey Levine, Pieter Abbeel, Michael I. Jordan, Philipp Moritz"
-    journal: "Proceedings of the 32nd International Conference on Machine Learning (ICML 2015), PMLR 37:1889–1897 (arXiv:1502.05477v5)"
-    url: "https://arxiv.org/abs/1502.05477"
+    author: "John Schulman, Sergey Levine, Philipp Moritz, Michael I. Jordan, Pieter Abbeel"
+    journal: "Proceedings of the 32nd International Conference on Machine Learning (ICML 2015), Lille, France, PMLR 37:1889–1897"
+    url: "https://proceedings.mlr.press/v37/schulman15.html"
 ---
 
-# 信赖域策略优化（TRPO）精读讲义
+# Trust Region Policy Optimization
 
-> 第 1–7 节入门级数学工具解析与详细公式推导 · 原文：John Schulman et al., *Trust Region Policy Optimization* (ICML 2015, [arXiv:1502.05477v5](https://arxiv.org/abs/1502.05477))
+> *Trust Region Policy Optimization*（信赖域策略优化）第 1–7 节入门级详细数学导读 · 原文发表于 **ICML 2015**（[PMLR 37:1889–1897](https://proceedings.mlr.press/v37/schulman15.html) / [arXiv:1502.05477v5](https://arxiv.org/abs/1502.05477)）
 
 | 项目 | 信息 |
 | :--- | :--- |
-| **论文标题** | *Trust Region Policy Optimization*（TRPO） |
+| **论文标题** | *Trust Region Policy Optimization* |
 | **作者** | John Schulman, Sergey Levine, Philipp Moritz, Michael I. Jordan, Pieter Abbeel |
-| **发表会议** | **ICML 2015**（PMLR 37: 1889–1897, arXiv:1502.05477v5） |
+| **研究机构** | University of California, Berkeley (EECS) |
+| **发表会议** | **ICML 2015** — *Proceedings of the 32nd International Conference on Machine Learning*, Lille, France, PMLR 37: 1889–1897 |
+| **论文链接** | [PMLR 37:1889–1897](https://proceedings.mlr.press/v37/schulman15.html) · [arXiv:1502.05477v5](https://arxiv.org/abs/1502.05477) |
 | **覆盖范围** | 原文第 1–7 节 + 附录 A、C 关键证明与数值求解细节（重点精讲第 4–7 节） |
 | **阅读提示** | 文中所有 **数学工具箱**、**逐步公式推导** 与 **定理证明** 均已做成可折叠区块，点击即可展开查看完整推导 |
 
@@ -2174,7 +2176,7 @@ $$
 
 论文为此设计了两种经典的采样方案：**Single Path（单路径法）** 与 **Vine（藤蔓法）**，如图 3 所示。
 
-![图 3：Single Path（左）与 Vine（右）两种采样方案结构对比](/images/reading-notes/trpo/fig07_sp_vine.png)
+![图 3：Single Path（左）与 Vine（右）两种采样方案结构对比（论文原图 Fig. 1）](/images/reading-notes/trpo/paper_fig01.png)
 
 ### 5.2 单路径采样法（Single Path）——无需重置环境的通用采样方案
 
