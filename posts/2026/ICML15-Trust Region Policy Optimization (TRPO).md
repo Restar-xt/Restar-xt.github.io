@@ -22,7 +22,7 @@ references:
 | 项目 | 信息 |
 | :--- | :--- |
 | **论文标题** | *Trust Region Policy Optimization* |
-| **作者** | John Schulman, Sergey Levine, Philipp Moritz, Michael I. Jordan, Pieter Abbeel |
+| **作　　者** | John Schulman, Sergey Levine, Philipp Moritz, Michael I. Jordan, Pieter Abbeel |
 | **研究机构** | University of California, Berkeley (EECS) |
 | **发表会议** | **ICML 2015** — *Proceedings of the 32nd International Conference on Machine Learning*, Lille, France, PMLR 37: 1889–1897 |
 | **论文链接** | [PMLR 37:1889–1897](https://proceedings.mlr.press/v37/schulman15.html) · [arXiv:1502.05477v5](https://arxiv.org/abs/1502.05477) |
