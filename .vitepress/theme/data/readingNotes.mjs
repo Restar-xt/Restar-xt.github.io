@@ -1,6 +1,32 @@
 // 论文阅读笔记（独立于个人 Publications 板块；期刊名不带年份，IEEE Trans 使用简写）
 export const readingNotes = [
   {
+    id: "note-icml2015-trpo",
+    year: 2015,
+    venue: "ICML",
+    badge: "ICML",
+    title: {
+      en: "Trust Region Policy Optimization (TRPO) — Detailed Mathematical Guide (Sec. 1–7)",
+      zh: "信赖域策略优化（TRPO）第 1–7 节入门级详细数学导读",
+    },
+    authors: "John Schulman, Sergey Levine, Philipp Moritz, Michael I. Jordan, Pieter Abbeel",
+    image: "/images/reading-notes/trpo/fig08_l2_kl.png",
+    tags: [
+      { en: "Reinforcement Learning", zh: "强化学习" },
+      { en: "TRPO", zh: "TRPO" },
+      { en: "Trust Region", zh: "信赖域" },
+      { en: "Natural Gradient", zh: "自然策略梯度" },
+      { en: "Math Derivations", zh: "数学推导" },
+    ],
+    summary: {
+      zh: "面向初学者的 TRPO 第 1–7 节及附录 A/C 详细数学讲义：内置 20 个可折叠数学工具箱与 19 处逐步推导/证明，完整打通性能差异引理、α-耦合单调改进下界、Single Path / Vine 重要性采样估计、Fisher 信息矩阵 + 共轭梯度 + 回溯线性搜索实用算法，以及与 NPG/VPG/PI 的统一视角。",
+      en: "Step-by-step mathematical reading guide to TRPO (ICML 2015, Sec. 1–7 & App. A/C) with collapsible math toolboxes and derivations covering performance difference lemma, α-coupled monotonic improvement, Single Path/Vine sampling, Fisher-vector product + CG + backtracking line search, and unified connections to NPG/VPG/PI.",
+    },
+    doi: "10.48550/arXiv.1502.05477",
+    post: "/posts/2026/ICML15-Trust Region Policy Optimization (TRPO)",
+    noteDate: "2026.12",
+  },
+  {
     id: "note-oe2026-drl-lens-design",
     year: 2026,
     venue: "Optics Express",
