@@ -454,7 +454,7 @@ $$
 下面将式 ({原文 1}) 中的轨迹期望逐步拆解为显式连加。首先利用期望的线性性，将无穷求和与常数 $\gamma^t$ 提到期望外；由于第 $t$ 步的 $A_\pi(s_t, a_t)$ 只依赖于该时刻的状态-动作对 $(s_t, a_t)$，按离散随机变量的期望定义，结合联合概率分解 $\mathbb{P}(s_t=s, a_t=a \mid \tilde{\pi}) = \mathbb{P}(s_t=s \mid \tilde{\pi})\,\tilde{\pi}(a|s)$，**先遍历所有可能的状态 $s \in \mathcal{S}$，再在给定状态 $s$ 下遍历所有可能的动作 $a \in \mathcal{A}$**；最后交换按时间步 $t$ 与按状态 $s$ 的求和次序，并将与 $t$ 相关的项归并为 $\rho_{\tilde{\pi}}(s)$：
 
 $$
-\begin{aligned}
+\begin{align}
 
     \eta(\tilde{\pi})
     &= \eta(\pi) + \mathbb{E}_{\tau \sim \tilde{\pi}} \left[ \sum_{t=0}^{\infty} \gamma^t A_\pi(s_t, a_t) \right]  \\
@@ -465,7 +465,7 @@ $$
     \tag{原文 2}
     
 
-\end{aligned}
+\end{align}
 $$
 
 ### 2.3 局部一阶代理目标 $L_\pi(\tilde{\pi})$（原文式 3–4）
@@ -1587,7 +1587,7 @@ $$
 既然不能照搬理论的 $C$，一个自然想法是“把 $C$ 当作超参数手动调小一点”。但论文指出，由于**惩罚系数 $C$ 带有奖励量纲**，不仅在不同任务间毫无泛化性，甚至在同一个任务的训练过程中也必须不停重调：
 
 ::: info 数值算例：为什么手动调小 $C$ 也没有泛化性？（跨任务与训练前后的尺度灾难）
-在惩罚写法 A（$\max_\theta [L_{\theta_{\mathrm{old}}}(\theta) - C D_{\mathrm{KL}}^{\max}(\theta_{\mathrm{old}},\theta)]$）中，为了把单步更新控制在安全范围 $D_{\mathrm{KL}} \approx 0.01$，惩罚项 $C\cdotD_{\mathrm{KL}}$ 必须与代理收益项 $L_{\theta_{\mathrm{old}}}$ 处于同一量级：
+在惩罚写法 A（$\max_\theta [L_{\theta_{\mathrm{old}}}(\theta) - C D_{\mathrm{KL}}^{\max}(\theta_{\mathrm{old}},\theta)]$）中，为了把单步更新控制在安全范围 $D_{\mathrm{KL}} \approx 0.01$，惩罚项 $C\cdot D_{\mathrm{KL}}$ 必须与代理收益项 $L_{\theta_{\mathrm{old}}}$ 处于同一量级：
 - **跨任务完全无法通用**：假设在**任务 1（平衡车 CartPole）**中，单步奖励为 $+1$，$L_{\theta_{\mathrm{old}}}$ 的典型增益约 $0.5$。我们反复调参找到合适的 $C = 50$，此时在 $D_{\mathrm{KL}} = 0.01$ 处惩罚项 $50 \times 0.01 = 0.5$，恰好与收益项平衡。现在把同一个 $C=50$ 搬到**任务 2（高分 Atari 射击游戏）**，单步奖励高达 $+1000$，$L_{\theta_{\mathrm{old}}}$ 增益放大 $1000$ 倍变成 $500$：若仍用 $C=50$，惩罚项要等到 $D_{\mathrm{KL}} = 10$（策略已面目全非！）才能拦住收益项，一步更新直接崩盘；反之若把 $C$ 改成 $50{,}000$ 拿回任务 1，又会彻底锁死训练。
 - **同一任务内部也必须不断改大小**：即便只训练一个机器人走路任务，**训练前期**机器人刚走两步就摔倒，优势函数幅度 $|A|\approx 1$；到了**训练后期**机器人能稳走数百步，累积回报与优势幅度涨到 $|A|\approx 100$（量级放大 $100$ 倍！）。前期刚合适的 $C$ 到后期会严重欠约束、引发已学步态突然崩溃；后期合适的 $C$ 放在前期又会寸步难行，导致训练全程都得不停手动调整 $C$。
 
@@ -1841,14 +1841,14 @@ $$
 如第 4.2 节所述，令归一化折扣状态访问分布为 $\tilde{\rho}_{\theta_{\mathrm{old}}}(s) = (1-\gamma)\rho_{\theta_{\mathrm{old}}}(s)$，则 $\rho_{\theta_{\mathrm{old}}}(s) = \frac{1}{1-\gamma}\tilde{\rho}_{\theta_{\mathrm{old}}}(s)$。代入目标函数：
 
 $$
-\begin{aligned}
+\begin{align}
 
     \sum_{s} \rho_{\theta_{\mathrm{old}}}(s) \sum_{a} \pi_\theta(a|s) A_{\theta_{\mathrm{old}}}(s,a)
     &= \frac{1}{1-\gamma} \sum_{s} \tilde{\rho}_{\theta_{\mathrm{old}}}(s) \sum_{a} \pi_\theta(a|s) A_{\theta_{\mathrm{old}}}(s,a)  \\
     &= \frac{1}{1-\gamma} \mathbb{E}_{s \sim \tilde{\rho}_{\theta_{\mathrm{old}}}} \left[ \sum_{a} \pi_\theta(a|s) A_{\theta_{\mathrm{old}}}(s,a) \right].
     
  \tag{17}
-\end{aligned}
+\end{align}
 $$
 
 （论文记号中仍将归一化采样简记为 $s \sim \rho_{\theta_{\mathrm{old}}}$。）由于 $\frac{1}{1-\gamma} > 0$ 是与 $\theta$ 无关的正常数，在最大化问题中可以直接省去。
@@ -1857,7 +1857,7 @@ $$
 由优势函数定义 $A_{\theta_{\mathrm{old}}}(s,a) = Q_{\theta_{\mathrm{old}}}(s,a) - V_{\theta_{\mathrm{old}}}(s)$，可将内层对动作 $a$ 的求和拆开：
 
 $$
-\begin{aligned}
+\begin{align}
 
     \sum_{a \in \mathcal{A}} \pi_\theta(a|s) A_{\theta_{\mathrm{old}}}(s,a)
     &= \sum_{a \in \mathcal{A}} \pi_\theta(a|s) \Big( Q_{\theta_{\mathrm{old}}}(s,a) - V_{\theta_{\mathrm{old}}}(s) \Big)  \\
@@ -1865,7 +1865,7 @@ $$
     &= \sum_{a \in \mathcal{A}} \pi_\theta(a|s) Q_{\theta_{\mathrm{old}}}(s,a) - V_{\theta_{\mathrm{old}}}(s).
     
  \tag{18}
-\end{aligned}
+\end{align}
 $$
 
 再对外层关于 $s \sim \tilde{\rho}_{\theta_{\mathrm{old}}}$ 取期望：
@@ -2401,7 +2401,7 @@ $$
 令 $\theta = \theta_{\mathrm{old}}$，第一项中 $\pi_{\theta_{\mathrm{old}}}(a|s)$ 再次约去，且 $\sum_a \nabla_\theta^2 \pi_\theta(a|s) = \nabla_\theta^2 \left(\sum_a \pi_\theta(a|s)\right) = \nabla_\theta^2(1) = \mathbf{0}$！于是第一项彻底消失，仅余第二项：
 
 $$
-\begin{aligned}
+\begin{align}
 
     \left. \nabla_\theta^2 D_{\mathrm{KL}}\big(\pi_{\theta_{\mathrm{old}}}(\cdot|s) \| \pi_\theta(\cdot|s)\big) \right|_{\theta=\theta_{\mathrm{old}}}
     &= \sum_a \pi_{\theta_{\mathrm{old}}}(a|s) \Big[ \nabla_\theta \log \pi_\theta(a|s)\, \nabla_\theta \log \pi_\theta(a|s)^\top \Big]_{\theta=\theta_{\mathrm{old}}}  \\
@@ -2409,7 +2409,7 @@ $$
     =: F_s(\theta_{\mathrm{old}}).
     
  \tag{25}
-\end{aligned}
+\end{align}
 $$
 
 再对状态分布 $s \sim \rho_{\theta_{\mathrm{old}}}$ 取平均（样本版为对采集到的 $N$ 个状态 $s_1,\dots,s_N$ 求均值），就得到平均 KL 散度的二阶海森矩阵——即平均 Fisher 信息矩阵 $A(\theta_{\mathrm{old}})$：

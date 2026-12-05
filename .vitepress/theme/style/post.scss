@@ -409,94 +409,107 @@
   }
   // custom-block
   .custom-block {
-    margin: 1rem 0;
-    padding: 16px;
-    padding-left: 12px;
-    border-radius: 8px;
+    margin: 1.15rem 0;
+    padding: 18px 18px 16px 16px;
+    border-radius: 10px;
     background-color: var(--main-card-border);
-    border-left: 6px solid var(--main-color-gray);
-    user-select: none;
+    border-left: 5px solid var(--main-color-gray);
     p {
-      margin: 0;
-      line-height: normal;
+      margin: 0.65rem 0;
+      line-height: 1.75;
       font-size: 0.95rem;
+      &:last-child {
+        margin-bottom: 0;
+      }
       &.custom-block-title {
-        font-size: 14px;
+        font-size: 14.5px;
         font-weight: bold;
-        margin-bottom: 6px;
+        margin: 0 0 12px 0;
+        line-height: 1.5;
       }
     }
     &.tip {
       background-color: var(--main-info-color-gray);
       border-left-color: var(--main-info-color);
-      p {
+      .custom-block-title {
         color: var(--main-info-color);
       }
     }
     &.warning {
       background-color: var(--main-warning-color-gray);
       border-left-color: var(--main-warning-color);
-      p {
+      .custom-block-title {
         color: var(--main-warning-color);
       }
     }
     &.danger {
       background-color: var(--main-error-color-gray);
       border-left-color: var(--main-error-color);
-      p {
+      .custom-block-title {
         color: var(--main-error-color);
       }
     }
-    // details
+    // details（折叠卡片：整体外框完整包围全部子元素）
     &.details {
-      border: none;
+      border: 1px solid var(--main-card-border);
+      border-radius: 12px;
       padding: 0;
-      background-color: transparent;
-      transition: max-height 0.4s ease-in-out;
+      background-color: var(--main-card-background);
+      transition: border-color 0.3s ease;
       overflow: hidden;
       summary {
         display: flex;
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
-        padding: 16px;
-        border-radius: 12px;
+        padding: 14px 18px;
+        border-radius: 0;
         font-weight: bold;
-        border: 1px solid var(--main-card-border);
+        border: none;
         background-color: var(--main-card-second-background);
+        user-select: none;
         transition:
           color 0.3s,
-          border-color 0.3s,
           background-color 0.3s;
         cursor: pointer;
         &::before {
           content: "\e057";
           font-family: "iconfont";
-          margin-right: 6px;
+          margin-right: 8px;
           font-size: 18px;
+          flex-shrink: 0;
           transition: transform 0.3s;
         }
         &::after {
           content: "+";
           margin-left: auto;
+          padding-left: 12px;
+          flex-shrink: 0;
         }
         &:hover {
           color: var(--main-card-background);
           background-color: var(--main-color);
         }
       }
-      > :last-child {
-        padding: 16px;
-        font-size: 1rem;
-        border-radius: 0 0 12px 12px;
-        border: 1px solid var(--main-card-border);
-        background-color: var(--main-card-background);
-        border-top: none;
+      > :not(summary) {
+        margin-left: 18px;
+        margin-right: 18px;
+        font-size: 0.96rem;
+      }
+      > summary + * {
+        margin-top: 18px;
+      }
+      > :last-child:not(summary) {
+        margin-bottom: 18px;
+      }
+      > ul,
+      > ol {
+        padding-left: 1.4rem;
       }
       &[open] {
+        border-color: var(--main-color);
         summary {
-          border-radius: 12px 12px 0 0;
-          border-color: var(--main-color);
+          border-bottom: 1px solid var(--main-card-border);
           color: var(--main-card-background);
           background-color: var(--main-color);
           &::before {
@@ -505,9 +518,6 @@
           &::after {
             content: "-";
           }
-        }
-        > :last-child {
-          border-color: var(--main-color);
         }
       }
       &:hover {
