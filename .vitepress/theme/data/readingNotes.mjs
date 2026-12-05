@@ -3,8 +3,8 @@ export const readingNotes = [
   {
     id: "note-icml2015-trpo",
     year: 2015,
-    venue: "ICML",
-    badge: "ICML",
+    venue: "ICML 2015",
+    badge: "ICML 2015",
     title: {
       en: "Trust Region Policy Optimization",
       zh: "信赖域策略优化",

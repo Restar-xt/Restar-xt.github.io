@@ -371,10 +371,16 @@
       th {
         margin: 0;
         padding: 0.6rem 1rem;
-        line-height: normal;
+        line-height: 1.6;
         letter-spacing: normal;
         vertical-align: middle;
         border: 1px solid var(--main-card-border);
+      }
+      // 两列键值信息表（如论文元数据表）首列保持单行不换行
+      th:first-child:nth-last-child(2),
+      td:first-child:nth-last-child(2) {
+        white-space: nowrap;
+        width: 1%;
       }
       thead {
         background-color: var(--main-card-second-background);
