@@ -66,15 +66,6 @@ export const DECOR_SCENES = [
 export const FEATURES = [
   // ===================== TOOLS =====================
   {
-    id: "readingProgress",
-    group: "tools",
-    icon: "progress",
-    i18n: "features.readingProgress",
-    default: true,
-    scope: "post",
-    component: () => import("./ReadingProgress.vue"),
-  },
-  {
     id: "quickSearch",
     group: "tools",
     icon: "search",

@@ -305,8 +305,7 @@ html.reading {
   .main-header,
   .main-aside,
   .main-footer,
-  .footer-link,
-  .reading-progress-track {
+  .footer-link {
     display: none !important;
   }
   .main-layout {
@@ -491,7 +490,6 @@ html.copy-latex-enabled {
   .main-footer,
   .footer-link,
   .toolbox-layer,
-  .reading-progress-track,
   .reading-exit-pill,
   .wavefront-layer,
   .wavefront-canvas,
