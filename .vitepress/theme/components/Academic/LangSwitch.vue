@@ -39,17 +39,12 @@ const switchLanguage = () => {
   const targetLang = isEn.value ? "zh-CN" : "en-US";
   store.preferredLang = targetLang;
 
-  // 文章页：优先跳转 frontmatter.translation，否则跳转目标语言博客并提示
+  // 文章页：若存在显式 translation 路由则跳转；否则留在当前文章页，就地切换界面语言（导航/标题/标签/页脚）
   if (current.includes("/posts/")) {
     const translation = frontmatter.value?.translation;
     if (translation) {
       router.go(translation);
       return;
-    }
-    const targetBlog = targetLang === "zh-CN" ? "/zh/blog" : "/blog";
-    router.go(targetBlog);
-    if (typeof $message !== "undefined") {
-      $message.info(t("msg.noTranslation"), { duration: 3500 });
     }
     return;
   }

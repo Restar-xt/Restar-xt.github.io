@@ -1,5 +1,6 @@
 import { computed } from "vue";
-import { useData } from "vitepress";
+import { useData, useRoute } from "vitepress";
+import { mainStore } from "@/store";
 import zh from "./zh.mjs";
 import en from "./en.mjs";
 
@@ -28,7 +29,16 @@ const categoryEnMap = {
 
 export const useI18n = () => {
   const { lang } = useData();
-  const isEn = computed(() => (lang.value || "zh-CN").toLowerCase().startsWith("en"));
+  const route = useRoute();
+  const store = mainStore();
+  // 文章页（/posts/...）仅挂载在根 locale 下，切换语言时优先读取 store.preferredLang 以就地切换界面语言而不跳转离开文章
+  const isEn = computed(() => {
+    const p = route?.path || "";
+    if (p.includes("/posts/") && store.preferredLang) {
+      return store.preferredLang.toLowerCase().startsWith("en");
+    }
+    return (lang.value || "zh-CN").toLowerCase().startsWith("en");
+  });
 
   const t = (key, params = {}) => {
     const table = isEn.value ? dict["en-US"] : dict["zh-CN"];

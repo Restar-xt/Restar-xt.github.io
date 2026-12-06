@@ -16,7 +16,7 @@
         <div class="nav-center">
           <div class="site-menu">
             <div
-              v-for="(item, index) in theme.nav"
+              v-for="(item, index) in navItems"
               :key="index"
               :class="['menu-item', { active: isNavActive(item) }]"
             >
@@ -166,6 +166,7 @@ import { mainStore } from "@/store";
 import { smoothScrolling } from "@/utils/helper";
 import { runIrisThemeTransition } from "@/utils/optics";
 import { useI18n } from "@/i18n";
+import { navEn, navZh } from "@/assets/themeConfig.mjs";
 import { useSiteArea } from "@/composables/useSiteArea";
 
 const router = useRouter();
@@ -173,6 +174,7 @@ const store = mainStore();
 const { scrollData } = storeToRefs(store);
 const { site, theme, page, frontmatter } = useData();
 const { t, isEn } = useI18n();
+const navItems = computed(() => (isEn.value ? navEn : navZh));
 const { normalizedPath } = useSiteArea();
 const reduced = usePreferredReducedMotion();
 
