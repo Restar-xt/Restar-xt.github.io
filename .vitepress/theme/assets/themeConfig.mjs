@@ -2,9 +2,8 @@
 export const navEn = [
   { text: "Home", link: "/" },
   { text: "Publications", link: "/publications" },
-  { text: "Notes", link: "/reading-notes" },
+  { text: "Reading", link: "/reading-notes" },
   { text: "PAL Survey", link: "/pal-survey" },
-  { text: "Tools", link: "/tools" },
   {
     text: "Blog",
     items: [
@@ -14,15 +13,15 @@ export const navEn = [
       { text: "Archives", link: "/pages/archives", icon: "time" },
     ],
   },
+  { text: "Optical Tools", link: "/tools" },
   { text: "About", link: "/pages/about" },
 ];
 
 export const navZh = [
   { text: "首页", link: "/zh/" },
   { text: "出版物", link: "/zh/publications" },
-  { text: "阅读笔记", link: "/zh/reading-notes" },
+  { text: "文献阅读", link: "/zh/reading-notes" },
   { text: "全景环带", link: "/zh/pal-survey" },
-  { text: "工具", link: "/zh/tools" },
   {
     text: "博客",
     items: [
@@ -32,6 +31,7 @@ export const navZh = [
       { text: "文章归档", link: "/pages/archives", icon: "time" },
     ],
   },
+  { text: "光学工具", link: "/zh/tools" },
   { text: "关于", link: "/zh/about" },
 ];
 
