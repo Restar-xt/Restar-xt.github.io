@@ -28,14 +28,14 @@ references:
 | **论文链接** | [PMLR 37:1889–1897](https://proceedings.mlr.press/v37/schulman15.html) · [arXiv:1502.05477v5](https://arxiv.org/abs/1502.05477) |
 
 ::: tex-theorem 论文核心概要
-- <strong>研究问题</strong>：在大规模非线性策略（如深度神经网络）优化中，标准策略梯度对步长高度敏感、单次迈步过大即可能导致策略崩塌，而近似策略迭代在函数逼近误差下缺乏收敛保障。如何在保证策略性能近似单调提升的前提下，高效、稳健地优化高维随机策略？
+- <strong>研究问题</strong>：在大规模非线性策略（如深度神经网络）优化中，标准策略梯度对步长高度敏感、单次迈步过大即可能导致策略性能严重退化，而近似策略迭代在函数逼近误差下缺乏收敛保障。如何在保证策略性能近似单调提升的前提下，高效、稳健地优化高维随机策略？
 - <strong>核心方法</strong>：基于性能差异引理与 $\alpha$-耦合论证，论文将保守策略迭代的单调改进保证推广至一般随机策略，推导出代理目标 $L_\pi(\tilde{\pi})$ 减去最大 KL 散度惩罚项的性能下界；进而通过（1）将惩罚项改写为平均 KL 信赖域约束 $\bar{D}_{\mathrm{KL}}^{\rho_{\theta_{\mathrm{old}}}}(\theta_{\mathrm{old}}, \theta) \le \delta$、（2）采用重要性采样结合 Single Path 与 Vine（公共随机数 CRN + 自归一化估计）构造样本估计目标、（3）利用解析 Fisher-向量积 + 共轭梯度法（CG）+ 回溯线性搜索高效求解，得到无需繁琐调参的实用算法 **TRPO**。
 - <strong>主要结论</strong>：TRPO 在 MuJoCo 连续控制任务（Swimmer、Hopper、Walker）与高维像素输入的 Atari 游戏上均实现稳健的近似单调提升；理论分析进一步表明，TRPO 框架在不同近似退化下可统一涵盖自然策略梯度（NPG）、标准策略梯度（VPG）与精确策略迭代（PI）。
 :::
 
 ## 导读：TRPO 第 1–7 节逻辑结构图
 
-在正式展开各节内容之前，先通过图 1 从宏观上把握 TRPO 是如何一步步从“理想化的单调改进理论”落地为“可训练数万参数神经网络的实用算法”的。你可以把第 1–3 节看作<strong>理论基石</strong>，把第 4–6 节看作<strong>工程与数值落地三部曲</strong>，把第 7 节看作<strong>统一理论总结</strong>。
+图 1 概括了论文第 1–7 节从单调改进理论到大规模神经网络实用算法的演进脉络：第 1–3 节建立理论下界，第 4–6 节完成参数化约束松弛、样本估计与数值求解近似，第 7 节给出与既有策略优化算法的统一联系。
 
 ![图 1：TRPO 论文第 1–7 节的核心逻辑演进路径](/images/reading-notes/trpo/fig01_roadmap.png)
 
@@ -43,13 +43,13 @@ references:
 
 ### 1.1 策略优化的三类经典方法
 
-在强化学习中，我们的目标是找到一个能最大化长期期望回报的策略。论文开篇将现有的策略优化（Policy Optimization）算法归纳为三大经典范式。下面我们结合具体、通俗的例子，逐一拆解它们的核心思想、优势与短板。
+在强化学习中，我们的目标是找到一个能最大化长期期望回报的策略。论文开篇将现有的策略优化（Policy Optimization）算法归纳为三大经典范式。下文结合具体算例，分别梳理三类方法的核心机制、优势与局限。
 
 #### 1. 策略迭代方法（Policy Iteration Methods）
 
 <strong>核心思想</strong>：将“寻找最优策略”拆解为交替进行的两个步骤——<strong>策略评估</strong>（给当前策略在每个状态或状态-动作对上“打分”，即估计值函数 $V_\pi$ 或 $Q_\pi$）与<strong>策略改进</strong>（依据打分结果，直接把策略硬切换为当前得分最高的贪心动作 $\operatorname*{arg\,max}_a Q_\pi(s,a)$）。如此循环往复，直到策略不再变化。典型代表包括经典的表格型策略迭代、近似策略迭代（API）以及广义策略迭代思想下的深度 Q 网络（DQN）等。
 
-::: tex-amber 数值算例：$1\times 4$ 格子世界的精确策略迭代 vs. 估值误差引发的贪心翻车
+::: tex-amber 数值算例：$1\times 4$ 格子世界的精确策略迭代 vs. 估值误差引发的策略剧烈波动
 设折扣因子 $\gamma = 0.8$，考虑一个 $1\times 4$ 格子世界：最左格为“保底出口（奖励 $+2$）”，最右格为“大奖出口（奖励 $+10$）”，中间两格为决策状态 $s_1$（起点）与 $s_2$（冲刺格）：
 
 - 在 $s_1$：向左 $a_1(\leftarrow)$ 进入保底出口（立得 $+2$ 并结束）；向右 $a_2(\rightarrow)$ 进入 $s_2$（即时奖励 $0$）。
@@ -76,7 +76,7 @@ $$
 \hat{Q}(s, a_{\text{稳}}) = 9.6   <   \hat{Q}(s, a_{\text{险}}) = 9.9.
 $$
 
-尽管误差不到 $5\%$，贪心规则 $\operatorname*{arg\,max}_a \hat{Q}(s,a)$ 却会<strong>瞬间把选择概率从 $100\%$ 选 $a_{\text{稳}}$ 硬切换为 $100\%$ 选 $a_{\text{险}}$</strong>（策略分布剧变 $100\%$）。一旦执行 $a_{\text{险}}$ 导致系统进入未充分训练的陌生状态区，后续估值严重失真、动作连锁选错，真实总回报可能从 $+10.0$ 暴跌至 $-20.0$，随后网络修正估值又瞬间跳回，引发剧烈震荡。
+尽管误差不到 $5\%$，贪心规则 $\operatorname*{arg\,max}_a \hat{Q}(s,a)$ 却会<strong>直接将选择概率从 $100\%$ 选 $a_{\text{稳}}$ 硬切换为 $100\%$ 选 $a_{\text{险}}$</strong>（策略分布剧变 $100\%$）。一旦执行 $a_{\text{险}}$ 导致系统进入未充分训练的陌生状态区，后续估值严重失真、动作连锁选错，真实总回报可能从 $+10.0$ 暴跌至 $-20.0$，随后网络修正估值又直接跳回，引发剧烈震荡。
 :::
 
 - <strong>优点</strong>：在有限离散的表格环境下，具备严格的理论保证（每轮更新单调不降，且有限步内收敛至最优策略）；由于每次直接跳向贪心动作，在价值估计准确时收敛极快，且天然支持复用历史轨迹数据（样本利用率高）。
@@ -87,7 +87,7 @@ $$
 <strong>核心思想</strong>：不再绕道“先算准所有动作的分数再硬切换”，而是把策略直接参数化为一个可微的概率分布 $\pi_\theta(a|s)$（例如用神经网络输出离散动作的概率，或连续动作高斯分布的均值与标准差），直接以最大化期望回报 $\eta(\theta)$ 为目标，沿梯度上升方向微调参数：$\theta \leftarrow \theta + \alpha \nabla_\theta \eta(\theta)$。典型代表包括 <strong>REINFORCE</strong> 算法与 Actor-Critic（如 A2C/A3C）系列方法。
 
 <strong>策略梯度到底是怎么算出来的？（破解“黑箱环境无法求导”的难题）</strong>：
-在强化学习中，环境的奖励函数 $r$ 与状态转移往往是未知且不可微的“黑箱”（比如游戏得分、机器人是否摔倒），我们<strong>无法直接对环境求导</strong>。策略梯度的神来之笔在于使用<strong>对数导数技巧</strong>（Log-Derivative Trick），将“对奖励求导”转化为“对策略自身的概率分布求导”。以单步决策为例，期望回报为 $\eta(\theta) = \int \pi_\theta(a)\, r(a)\,\mathrm{d}a$，对其求导并利用恒等式 $\nabla_\theta \pi_\theta(a) = \pi_\theta(a)\,\nabla_\theta \log \pi_\theta(a)$：
+在强化学习中，环境的奖励函数 $r$ 与状态转移往往是未知且不可微的“黑箱”（比如游戏得分、机器人是否摔倒），我们<strong>无法直接对环境求导</strong>。策略梯度的关键在于利用<strong>对数导数技巧</strong>（Log-Derivative Trick），将“对奖励求导”转化为“对策略自身的概率分布求导”。以单步决策为例，期望回报为 $\eta(\theta) = \int \pi_\theta(a)\, r(a)\,\mathrm{d}a$，对其求导并利用恒等式 $\nabla_\theta \pi_\theta(a) = \pi_\theta(a)\,\nabla_\theta \log \pi_\theta(a)$：
 
 $$
 \nabla_\theta \eta(\theta)
@@ -102,12 +102,12 @@ $$
 \hat{g} = \frac{1}{N}\sum_{i=1}^N r(a_i)\,\nabla_\theta \log \pi_\theta(a_i).
 $$
 
-这条公式背后有极其直观的物理含义——<strong>“按得分加权的概率拔河”</strong>：
+这条公式背后有清晰的统计含义——按回报加权的对数概率梯度上升：
 
 - $\nabla_\theta \log \pi_\theta(a_i)$（对数概率梯度）指向<strong>让动作 $a_i$ 出现概率变大</strong>的参数修改方向；
-- 乘以实际观测到的回报 $r(a_i)$ 作为“拉力”权重后：<strong>得分越高的好动作，就越用力地把参数 $\theta$ 往“提高它自己概率”的方向拉；得分越低甚至为负的差动作，拉力很弱甚至反向推开</strong>。拔河的合力方向 $\hat{g}$，就是让整体期望回报上升的方向。
+- 乘以实际观测到的回报 $r(a_i)$ 作为权重后：<strong>回报越高的动作，对参数 $\theta$ 朝增大其采样概率方向的梯度贡献越大；回报较低或为负的动作，梯度贡献较弱或呈反向抑制</strong>，最终加权平均梯度 $\hat{g}$ 指向期望回报上升的方向。
 
-::: tex-amber 数值算例：一维高斯策略的“概率拔河”与分布收窄引发的步长崩塌
+::: tex-amber 数值算例：一维高斯策略的回报加权更新与分布收窄引发的步长失稳
 考虑一个一维连续控制任务（例如机械臂瞄准靶心 $a^*=10$，超过 $12$ 则撞墙摔毁）。智能体<strong>并不知道</strong>下面的奖励公式，只能每次出手动作 $a \in  \mathbb{R}$ 后，观测环境返回的标量得分：
 
 $$
@@ -130,15 +130,15 @@ $$
 - 样本 1：$a_1 = 9.0 \implies r(a_1) = 9$，提概率方向 $\frac{9.0-8.0}{1^2} = +1.0$（向右拉力 $9 \times (+1.0) = +9.0$）；
 - 样本 2：$a_2 = 7.0 \implies r(a_2) = 1$，提概率方向 $\frac{7.0-8.0}{1^2} = -1.0$（向左拉力 $1 \times (-1.0) = -1.0$）。
 
-代入 REINFORCE 公式计算平均“拔河合力”：
+代入 REINFORCE 公式计算样本平均梯度：
 
 $$
 \hat{g} = \frac{1}{2}\Big[ 9\times (+1.0) + 1\times (-1.0) \Big] = +4.0.
 $$
 
-<strong>优势直观体现</strong>：智能体既不知道奖励公式，也无需在连续动作空间求 $\operatorname*{arg\,max}$，仅靠两次试错的“概率拔河”（好动作 $+9$ 完胜差动作 $-1$），就直接算出了指向靶心 $10.0$ 的上升方向 $\hat{g}=+4.0$。若取学习率 $\alpha = 0.5$，一步更新 $\theta_1 = 8.0 + 0.5\times 4.0 = 10.0$，精准命中靶心！
+<strong>优势直观体现</strong>：智能体既不知道奖励公式，也无需在连续动作空间求 $\operatorname*{arg\,max}$，仅依据两次采样回报（$+9$ 与 $-1$）的加权梯度，就直接算出了指向靶心 $10.0$ 的上升方向 $\hat{g}=+4.0$。若取学习率 $\alpha = 0.5$，一步更新 $\theta_1 = 8.0 + 0.5\times 4.0 = 10.0$，精准命中靶心！
 
-<strong>情况 B（分布变集中时，$\sigma = 0.2$——展示高方差与步长崩塌的致命劣势）</strong>：在训练过程中，策略分布往往会逐渐收窄（例如标准差缩小至 $\sigma = 0.2$，即 $\sigma^2 = 0.04$）。此时同样从 $\theta_0 = 8.0$ 出发，按 $\mathcal{N}(8.0, 0.2^2)$ 采得两个<strong>极其普通、均落在 $1\sigma$ 范围内的样本</strong>：
+<strong>情况 B（分布变集中时，$\sigma = 0.2$——展示高方差与步长失稳问题）</strong>：在训练过程中，策略分布往往会逐渐收窄（例如标准差缩小至 $\sigma = 0.2$，即 $\sigma^2 = 0.04$）。此时同样从 $\theta_0 = 8.0$ 出发，按 $\mathcal{N}(8.0, 0.2^2)$ 采得两个<strong>极其普通、均落在 $1\sigma$ 范围内的样本</strong>：
 
 - 样本 1：$a_1 = 8.2 \implies r(a_1) = 10 - (8.2-10)^2 = 6.76$，提概率方向 $\frac{8.2-8.0}{0.04} = +5.0$；
 - 样本 2：$a_2 = 8.0 \implies r(a_2) = 10 - (8.0-10)^2 = 6.00$，提概率方向 $\frac{8.0-8.0}{0.04} = 0$。
@@ -155,17 +155,17 @@ $$
 \theta_1 = 8.0 + 0.5 \times 16.9 = 16.45   (> 12,\;\text{坠入悬崖！})
 $$
 
-- <strong>数据自污染导致崩塌不可逆</strong>：新策略 $\mathcal{N}(16.45, 0.2^2)$ 的悬崖边界 $12$ 已在 $22\sigma$ 之外，下一轮几乎 $100\%$ 采出 $r=-100$ 的撞墙样本。与监督学习不同，强化学习中<strong>策略变差会直接污染下一轮用来算梯度的数据</strong>，引发恶性循环、极难自我恢复。
-- <strong>保守步长则陷入龟速</strong>：若为防止翻车而被迫将学习率压小至 $\alpha = 0.01$，在情况 A（$\hat{g}=+4.0$）下每轮仅移动 $0.04$，需要数十上百轮才能缓慢挪向靶心。
+- <strong>采样分布退化导致性能难以恢复</strong>：新策略 $\mathcal{N}(16.45, 0.2^2)$ 的悬崖边界 $12$ 已在 $22\sigma$ 之外，下一轮几乎 $100\%$ 采出 $r=-100$ 的撞墙样本。与监督学习不同，强化学习中<strong>策略变差会直接污染下一轮用来算梯度的数据</strong>，引发恶性循环、极难自我恢复。
+- <strong>保守步长导致收敛缓慢</strong>：若为避免策略剧烈退化而被迫将学习率压小至 $\alpha = 0.01$，在情况 A（$\hat{g}=+4.0$）下每轮仅移动 $0.04$，需要数十上百轮才能缓慢挪向靶心。
 
 :::
 
 - <strong>优点</strong>：直接以期望总回报为优化目标，无需对环境求导，天然适配<strong>高维连续动作空间</strong>与随机策略；借助反向传播，一次求导即可同时获得数万维神经网络参数的更新方向，扩展性极强。
-- <strong>劣势</strong>：<strong>步长极难控制且梯度方差大</strong>——参数空间中同样幅度的更新 $\Delta\theta$，在不同策略分布形态下引起的动作分布变化可能天差地别（如标准差 $\sigma$ 较小时，极小的参数偏移即可导致分布剧烈漂移），稍有不慎就会引发不可逆的性能崩塌；同时有限轨迹估计的梯度方差大，导致训练波动明显、样本效率偏低。
+- <strong>劣势</strong>：<strong>步长敏感且梯度方差大</strong>——参数空间中相同幅度的更新 $\Delta\theta$，在不同策略分布形态下引起的动作分布变化可能差异悬殊（如标准差 $\sigma$ 较小时，极小的参数偏移即可导致分布剧烈漂移），易引发难以恢复的性能退化；同时有限轨迹估计的梯度方差较大，导致训练波动明显、样本效率偏低。
 
 #### 3. 无导数随机优化方法（Derivative-Free Optimization）
 
-<strong>核心思想</strong>：完全不依赖环境的转移细节，也不对策略求导，而是直接把“从参数 $\theta$ 到整局平均回报 $\eta(\theta)$”视为一个<strong>黑箱函数</strong>。算法在参数空间中随机生成一批候选策略并逐一试跑，挑选出得分最高的一小撮“优等生”，再围绕它们重新采样生成下一代候选参数。典型代表包括<strong>交叉熵方法（CEM）</strong>与<strong>协方差矩阵自适应进化策略（CMA-ES）</strong>。
+<strong>核心思想</strong>：不依赖环境转移细节，也不对策略求导，而是将“参数 $\theta \mapsto$ 期望回报 $\eta(\theta)$”视为<strong>黑箱目标函数</strong>。算法在参数空间中随机采样一批候选策略并评估其回报，筛选出得分最高的精英子集（Elite Set），再围绕该子集更新采样分布以生成下一代候选参数。典型代表包括<strong>交叉熵方法（CEM）</strong>与<strong>协方差矩阵自适应进化策略（CMA-ES）</strong>。
 
 ::: tex-amber 数值算例：CEM 的原理与一维黑箱选拔算例 vs. 高维神经网络样本量暴涨
 <strong>先看懂 CEM 的核心机制（为什么精英改进是在求均值与方差？）</strong>：
@@ -314,7 +314,7 @@ $$
 :::
 
 ::: math-deriv 性能差异恒等式的逐步详细推导
-下面我们完全从基本定义出发，逐步证明式 (原文 1)，即证：
+下面我们完全从基本定义出发，逐步证明原文式 (1)，即证：
 
 $$
 \eta( \tilde{\pi}) = \eta(\pi) +  \mathbb{E}_{\tau \sim  \tilde{\pi}} \left[ \sum_{t=0}^{\infty} \gamma^t A_\pi(s_t, a_t) \right],
@@ -442,7 +442,7 @@ $$
 \rho_\pi(s) = \sum_{t=0}^{\infty} \gamma^t  \mathbb{P}(s_t = s \mid \pi) =  \mathbb{P}(s_0=s) + \gamma  \mathbb{P}(s_1=s\mid\pi) + \gamma^2  \mathbb{P}(s_2=s\mid\pi) + \cdots.
 $$
 
-下面将式 (原文 1) 中的轨迹期望逐步拆解为显式连加。首先利用期望的线性性，将无穷求和与常数 $\gamma^t$ 提到期望外；由于第 $t$ 步的 $A_\pi(s_t, a_t)$ 只依赖于该时刻的状态-动作对 $(s_t, a_t)$，按离散随机变量的期望定义，结合联合概率分解 $\mathbb{P}(s_t=s, a_t=a \mid  \tilde{\pi}) =  \mathbb{P}(s_t=s \mid  \tilde{\pi})\, \tilde{\pi}(a|s)$，<strong>先遍历所有可能的状态 $s \in \mathcal{S}$，再在给定状态 $s$ 下遍历所有可能的动作 $a \in \mathcal{A}$</strong>；最后交换按时间步 $t$ 与按状态 $s$ 的求和次序，并将与 $t$ 相关的项归并为 $\rho_{\tilde{\pi}}(s)$：
+下面将原文式 (1) 中的轨迹期望逐步拆解为显式连加。首先利用期望的线性性，将无穷求和与常数 $\gamma^t$ 提到期望外；由于第 $t$ 步的 $A_\pi(s_t, a_t)$ 只依赖于该时刻的状态-动作对 $(s_t, a_t)$，按离散随机变量的期望定义，结合联合概率分解 $\mathbb{P}(s_t=s, a_t=a \mid  \tilde{\pi}) =  \mathbb{P}(s_t=s \mid  \tilde{\pi})\, \tilde{\pi}(a|s)$，<strong>先遍历所有可能的状态 $s \in \mathcal{S}$，再在给定状态 $s$ 下遍历所有可能的动作 $a \in \mathcal{A}$</strong>；最后交换按时间步 $t$ 与按状态 $s$ 的求和次序，并将与 $t$ 相关的项归并为 $\rho_{\tilde{\pi}}(s)$：
 
 $$
 \begin{align}
@@ -461,7 +461,7 @@ $$
 
 ### 2.3 局部一阶代理目标 $L_\pi( \tilde{\pi})$（原文式 3–4）
 
-式 (原文 2) 精确刻画了 $\eta( \tilde{\pi})$，但存在一个致命的计算困难：<strong>新策略的状态访问频率 $\rho_{\tilde{\pi}}(s)$ 复杂地依赖于未知的新策略 $\tilde{\pi}$</strong>——我们还没更新出 $\tilde{\pi}$，就无法知道它在环境中会访问哪些状态！
+原文式 (2) 精确刻画了 $\eta( \tilde{\pi})$，但存在一个致命的计算困难：<strong>新策略的状态访问频率 $\rho_{\tilde{\pi}}(s)$ 复杂地依赖于未知的新策略 $\tilde{\pi}$</strong>——我们还没更新出 $\tilde{\pi}$，就无法知道它在环境中会访问哪些状态！
 
 因此，论文提出用旧策略的状态访问频率 $\rho_\pi(s)$ 替换 $\rho_{\tilde{\pi}}(s)$，定义局部代理函数：
 
@@ -484,7 +484,7 @@ L_{\pi_{\theta_0}}(\pi_{\theta_0}) = \eta(\pi_{\theta_0}),
 $$
 
 ::: math-deriv 式 (4) 一阶精确匹配的详细验证
-<strong>1. 零阶相等（函数值相等）</strong>：令 $\theta=\theta_0$，代入式 (原文 3) 并利用式 (5)（当前策略下期望优势恒为零 $\sum_a \pi_{\theta_0}(a|s) A_{\pi_{\theta_0}}(s,a) = 0$），立得：
+<strong>1. 零阶相等（函数值相等）</strong>：令 $\theta=\theta_0$，代入原文式 (3) 并利用式 (5)（当前策略下期望优势恒为零 $\sum_a \pi_{\theta_0}(a|s) A_{\pi_{\theta_0}}(s,a) = 0$），立得：
 
 $$
 L_{\pi_{\theta_0}}(\pi_{\theta_0})
@@ -492,7 +492,7 @@ L_{\pi_{\theta_0}}(\pi_{\theta_0})
     = \eta(\pi_{\theta_0}).
 $$
 
-<strong>2. 一阶梯度相等（斜率相等）</strong>：对精确公式 (原文 2) 两边关于 $\theta$ 求梯度（固定旧策略 $\pi = \pi_{\theta_0}$，令新策略 $\tilde{\pi} = \pi_\theta$），因 $\eta(\pi_{\theta_0})$ 为常数其梯度为 $0$，对乘积项使用乘积求导法则：
+<strong>2. 一阶梯度相等（斜率相等）</strong>：对精确公原文式 (2) 两边关于 $\theta$ 求梯度（固定旧策略 $\pi = \pi_{\theta_0}$，令新策略 $\tilde{\pi} = \pi_\theta$），因 $\eta(\pi_{\theta_0})$ 为常数其梯度为 $0$，对乘积项使用乘积求导法则：
 
 $$
 \begin{aligned}
@@ -511,7 +511,7 @@ $$
 $$
 :::
 
-式 (原文 4) 验证了两者在 $\theta=\theta_0$ 处一阶相等，但当参数离开 $\theta_0$ 时，误差究竟从何而来？为了直观暴露差异根源，先定义新策略 $\tilde{\pi}$ 在状态 $s$ 下的<strong>平均优势函数</strong>：
+原文式 (4) 验证了两者在 $\theta=\theta_0$ 处一阶相等，但当参数离开 $\theta_0$ 时，误差究竟从何而来？为了直观暴露差异根源，先定义新策略 $\tilde{\pi}$ 在状态 $s$ 下的<strong>平均优势函数</strong>：
 
 $$
 \bar{A}(s) =  \mathbb{E}_{a \sim  \tilde{\pi}(\cdot|s)}[A_\pi(s,a)] = \sum_{a \in \mathcal{A}}  \tilde{\pi}(a|s) A_\pi(s,a). \tag{7}
@@ -531,7 +531,7 @@ $$
 ::: math-deriv 式 (8) 两条轨迹期望形式的详细推导
 <strong>第一步：将真实目标 $\eta( \tilde{\pi})$ 改写为 $\bar{A}(s_t)$ 的轨迹期望</strong>
 
-从式 (原文 1) 出发，先由期望的线性性将期望移入无穷求和内部，并把确定性常数 $\gamma^t$ 提到期望符号之外：
+从原文式 (1) 出发，先由期望的线性性将期望移入无穷求和内部，并把确定性常数 $\gamma^t$ 提到期望符号之外：
 
 $$
 \eta( \tilde{\pi})
@@ -555,7 +555,7 @@ $$
 
 <strong>第二步：将代理目标 $L_\pi( \tilde{\pi})$ 同样改写为轨迹期望</strong>
 
-将式 (7) 与折扣状态访问频率 $\rho_\pi(s) = \sum_{t=0}^{\infty} \gamma^t  \mathbb{P}(s_t = s \mid \pi)$ 代入代理目标定义式 (原文 3)，交换对 $s$ 与 $t$ 的求和次序：
+将式 (7) 与折扣状态访问频率 $\rho_\pi(s) = \sum_{t=0}^{\infty} \gamma^t  \mathbb{P}(s_t = s \mid \pi)$ 代入代理目标定义原文式 (3)，交换对 $s$ 与 $t$ 的求和次序：
 
 $$
 \begin{aligned}
@@ -573,7 +573,7 @@ L_\pi( \tilde{\pi}) = \eta(\pi) +  \mathbb{E}_{\tau \sim \pi} \left[ \sum_{t=0}^
 $$
 :::
 
-结合上述对比，我们可以用图 2 直观理解代理目标 $L_{\pi_{\theta_0}}(\pi_\theta)$ 作为真实目标 $\eta(\pi_\theta)$ <strong>一阶局部近似</strong>的几何含义：两者在旧参数 $\theta_0$ 处完美相切（函数值与梯度均相等）；但一旦参数 $\theta$ 远离 $\theta_0$，由于状态轨迹分布发生偏移，两者便会迅速分道扬镳。
+结合上述对比，我们可以用图 2 直观理解代理目标 $L_{\pi_{\theta_0}}(\pi_\theta)$ 作为真实目标 $\eta(\pi_\theta)$ <strong>一阶局部近似</strong>的几何含义：两者在旧参数 $\theta_0$ 处一阶相切（函数值与梯度均相等）；但一旦参数 $\theta$ 远离 $\theta_0$，由于状态轨迹分布发生偏移，两者便会迅速出现偏差。
 
 ![图 2：替代目标与真实目标的局部一阶匹配示意图](/images/reading-notes/trpo/fig03_surrogate.png)
 
@@ -614,7 +614,7 @@ $$
 因此 $r$ 严格构成合法概率分布。
 :::
 
-式 (原文 4) 虽然说明“只要步长足够小，提升 $L_{\pi_{\theta_0}}$ 就一定能提升 $\eta$”，但没有告诉我们<strong>步长究竟可以迈多大</strong>。Kakade & Langford (2002) 针对显式混合策略更新（保守策略迭代，CPI）：
+原文式 (4) 虽然说明“只要步长足够小，提升 $L_{\pi_{\theta_0}}$ 就一定能提升 $\eta$”，但没有告诉我们<strong>步长究竟可以迈多大</strong>。Kakade & Langford (2002) 针对显式混合策略更新（保守策略迭代，CPI）：
 
 $$
 \pi_{\mathrm{new}}(a|s) = (1-\alpha) \pi_{\mathrm{old}}(a|s) + \alpha \pi'(a|s),   \pi' =  \operatorname*{arg\,max}_{\pi'} L_{\pi_{\mathrm{old}}}(\pi'),
@@ -1117,7 +1117,7 @@ $$
 | $X=a_3$ | $0$ | $0$ | <strong><strong>0.2</strong></strong> | $\mathbf{0.2}$ |
 | 列和 $= p_Y$ | $\mathbf{0.2}$ | $\mathbf{0.4}$ | $\mathbf{0.4}$ | 总和 $= 1.0$ |
 
-  从表里一眼就能看到：每行之和严格等于 $p_X$，每列之和严格等于 $p_Y$，黄色对角线之和 $\mathbb{P}(X=Y)=0.2+0.3+0.2=0.7$，红色非对角线之和 $\mathbb{P}(X\neq Y)=0.1+0.2=0.3= D_{\mathrm{TV}}(p_X\|p_Y)$！
+  由表可直接看出：每行之和严格等于 $p_X$，每列之和严格等于 $p_Y$，黄色对角线之和 $\mathbb{P}(X=Y)=0.2+0.3+0.2=0.7$，红色非对角线之和 $\mathbb{P}(X\neq Y)=0.1+0.2=0.3= D_{\mathrm{TV}}(p_X\|p_Y)$！
 
 <strong>第四步：严格验证两条核心性质（(i) 分歧概率精确为 $\alpha$；(ii) 边缘分布精确还原）</strong>
 
@@ -1204,14 +1204,14 @@ $$
 
 注意两式的异同：<strong>括号里一模一样</strong>，都是 $\bar{A}(s_t)= \mathbb{E}_{\tilde{a}\sim \tilde{\pi}(\cdot|s_t)}[A_\pi(s_t,\tilde{a})]$（即在当前路口 $s_t$ 上，让<strong>新策略小王</strong>选动作带来的平均优势）；<strong>唯一不同只在下标</strong>——真实目标看小王站在哪（$s_t\sim \tilde{\pi}$），代理目标看老王站在哪（$s_t\sim\pi$）。
 
-假设从 $t=0$ 到 $t=1$，小王和老王每一步都选得一模一样（前 2 步未分歧，$n_2=0$），直到 $t=2$ 在 <strong>C 路口</strong>小王才第一次“叛逆”（老王往左、小王往右，多赚 $+10$ 元，即 $\bar{A}(\text{C})=+10$）。整条轨迹的演进与误差产生时机如下图所示：
+假设从 $t=0$ 到 $t=1$，小王和老王每一步都选得一模一样（前 2 步未分歧，$n_2=0$），直到 $t=2$ 在 <strong>C 路口</strong>小王才首次产生动作分歧（老王往左、小王往右，多赚 $+10$ 元，即 $\bar{A}(\text{C})=+10$）。整条轨迹的演进与误差产生时机如下图所示：
 
 ![小王 vs. 老王路口分叉与二阶误差产生时机示意图](/images/reading-notes/trpo/fig05_fork.png)
 
-看图即可一眼打通三个核心疑问：
+结合图示可以明确以下三个要点：
 
-- <strong>为什么 $t=2$（首次分歧）没有误差？</strong>因为到达 $t=2$ 时两人同站 C 路口，真实目标算 $\bar{A}(\text{C})=+10$，代理目标也算 $\bar{A}(\text{C})=+10$，两项相减严格为 $0$——小王第一次叛逆带来的 $+10$ 元收益，已经被代理目标一分不差地计入了（对应 2.4 节 $n_t=0$ 项精确抵消）。
-- <strong>那这次叛逆造成的“走散”去哪了？</strong>走散发生在下一步 $t=3$：小王走到 D 路口、老王走到 E 路口（$n_3=1>0$，该走散事件发生的概率本身为 $O(\alpha)$）。即便走散，在 $t=3$ 步要想让 $\bar{A}(\text{D}) - \bar{A}(\text{E}) \neq 0$，小王还必须在当前路口<strong>再次与老王选出不同动作</strong>（由单步界 $|\bar{A}(s)|\le 2\alpha\epsilon$，单步平均优势差本身也为 $O(\alpha)$）。两重小概率相乘，总误差严格为 $O(\alpha)\times O(\alpha) = O(\alpha^2)$！
+- <strong>为什么 $t=2$（首次分歧）没有误差？</strong>因为到达 $t=2$ 时两人同站 C 路口，真实目标算 $\bar{A}(\text{C})=+10$，代理目标也算 $\bar{A}(\text{C})=+10$，两项相减严格为 $0$——小王首次动作分歧带来的 $+10$ 元收益，已经被代理目标准确地计入了（对应 2.4 节 $n_t=0$ 项精确抵消）。
+- <strong>首次动作分歧带来的状态轨迹偏移体现在哪一步？</strong>状态轨迹偏移发生在下一步 $t=3$：小王走到 D 路口、老王走到 E 路口（$n_3=1>0$，该状态偏移事件发生的概率本身为 $O(\alpha)$）。即便状态偏移，在 $t=3$ 步要想让 $\bar{A}(\text{D}) - \bar{A}(\text{E}) \neq 0$，小王还必须在当前路口<strong>再次与老王选出不同动作</strong>（由单步界 $|\bar{A}(s)|\le 2\alpha\epsilon$，单步平均优势差本身也为 $O(\alpha)$）。两重小概率相乘，总误差严格为 $O(\alpha)\times O(\alpha) = O(\alpha^2)$！
 - <strong>深度追问：如果分叉后（如 $t+1$ 步分别落到不同状态 $\tilde{s}_{t+1}$ 与 $s_{t+1}$），两策略在该步动作分布完全相同，既然所处状态与后续转移不同，为什么这一步依然没有误差？</strong>
   一方面，从数学上看，若在分叉后的状态上不再分歧（$\tilde{\pi}(\cdot|s)=\pi(\cdot|s)$），由式 (5)（当前策略下期望优势恒为零）立得：
 
@@ -1359,7 +1359,7 @@ $$
 D_{\mathrm{TV}}^{\max}(\pi,  \tilde{\pi})^2 \le  D_{\mathrm{KL}}^{\max}(\pi,  \tilde{\pi}).
 $$
 
-在式 (原文 8) 中，$\alpha^2 =  D_{\mathrm{TV}}^{\max}(\pi, \tilde{\pi})^2$ 出现在<strong>减号之后</strong>且系数 $C = \frac{4\epsilon\gamma}{(1-\gamma)^2} \ge 0$。用<strong>更大</strong>的 $D_{\mathrm{KL}}^{\max}(\pi, \tilde{\pi})$ 取代 $D_{\mathrm{TV}}^{\max}(\pi, \tilde{\pi})^2$，只会使不等式右侧变得更小（更保守），从而保证下界依然严格成立：
+在原文式 (8) 中，$\alpha^2 =  D_{\mathrm{TV}}^{\max}(\pi, \tilde{\pi})^2$ 出现在<strong>减号之后</strong>且系数 $C = \frac{4\epsilon\gamma}{(1-\gamma)^2} \ge 0$。用<strong>更大</strong>的 $D_{\mathrm{KL}}^{\max}(\pi, \tilde{\pi})$ 取代 $D_{\mathrm{TV}}^{\max}(\pi, \tilde{\pi})^2$，只会使不等式右侧变得更小（更保守），从而保证下界依然严格成立：
 
 $$
 \eta( \tilde{\pi}) \ge L_\pi( \tilde{\pi}) - C\, D_{\mathrm{TV}}^{\max}(\pi,  \tilde{\pi})^2 \ge L_\pi( \tilde{\pi}) - C\, D_{\mathrm{KL}}^{\max}(\pi,  \tilde{\pi}).
@@ -1382,7 +1382,7 @@ $$
 则令 $\pi_{i+1} =  \operatorname*{arg\,max}_\pi M_i(\pi)$ 必然保证真实目标单调不减：$\eta(\pi_{i+1}) \ge M_i(\pi_{i+1}) \ge M_i(\pi_i) = \eta(\pi_i)$。著名的 EM 算法也是 MM 算法的特例。
 :::
 
-基于式 (原文 9)，定义在第 $i$ 步迭代时的代理下界函数：
+基于原文式 (9)，定义在第 $i$ 步迭代时的代理下界函数：
 
 $$
 M_i(\pi) = L_{\pi_i}(\pi) - C  D_{\mathrm{KL}}^{\max}(\pi_i, \pi).
@@ -1397,10 +1397,10 @@ $$
 
 由此，Algorithm 1 严格保证期望回报单调不减：$\eta(\pi_0) \le \eta(\pi_1) \le \eta(\pi_2) \le \cdots$。
 
-::: math-deriv 式 (原文 10) 单调不减性质的逐步推导
+::: math-deriv 原文式 (10) 单调不减性质的逐步推导
 <strong>第一步：验证处处下界条件（Minorize）</strong>
 
-将式 (原文 9) 直接应用于旧策略 $\pi_i$ 与任意候选策略 $\pi$，可得：
+将原文式 (9) 直接应用于旧策略 $\pi_i$ 与任意候选策略 $\pi$，可得：
 
 $$
 \eta(\pi) \ge L_{\pi_i}(\pi) - C D_{\mathrm{KL}}^{\max}(\pi_i, \pi) = M_i(\pi),   \forall \pi.
@@ -1443,7 +1443,7 @@ M_i(\pi_{i+1}) \ge M_i(\pi_i)
     \tag{3}
 $$
 
-将式 (1) 两边同时减去等式 (2) 的对应两边（即 $\eta(\pi_{i+1}) - \eta(\pi_i) \ge M_i(\pi_{i+1}) - M_i(\pi_i)$），再衔接式 (3)，即证得原文式 (原文 10)：
+将式 (1) 两边同时减去等式 (2) 的对应两边（即 $\eta(\pi_{i+1}) - \eta(\pi_i) \ge M_i(\pi_{i+1}) - M_i(\pi_i)$），再衔接式 (3)，即证得原文式 (10)：
 
 $$
 \boxed{\eta(\pi_{i+1}) - \eta(\pi_i) \ge M_i(\pi_{i+1}) - M_i(\pi_i) \ge 0.
@@ -1511,11 +1511,11 @@ $$
         \tag{原文 11}
 $$
 
-::: tex-amber 直观理解：按油耗收费（惩罚写法 A）vs. 立限速牌（约束写法 B）
+::: tex-amber 等价关系直观对比：惩罚形式（写法 A）与硬约束形式（写法 B）
 假设你是跑高速送货的司机，车速 $v \ge 0$ 对应策略的更新步幅：开得越快送单收益越高（近似线性增长 $f(v)=10v$），而风阻带来的额外能耗随车速<strong>平方增长</strong>（$g(v)=\frac{1}{2}v^2$，恰好对应 KL 散度在 $\theta_{\mathrm{old}}$ 附近的二次增长特性）。交警或车队希望把车速精准控制在 $100\text{km/h}$，有两种机制：
 
-- <strong>写法 A（软惩罚 $=$ 按单位能耗收油费 $C$）</strong>：不设限速牌，但每消耗 1 单位能耗收取 $C$ 元费用，司机最大化净收益 $10v - \frac{C}{2}v^2$。令导数 $10 - Cv = 0$ 得最优车速 $v^* = \frac{10}{C}$——只要油价恰好定为 $C = 0.1$，司机会主动停在 $100\text{km/h}$。但一旦旺季运费暴涨 $10$ 倍（$f(v)=100v$），原油价 $C=0.1$ 会瞬间失效，司机将猛飙到 $1000\text{km/h}$ 酿成事故！
-- <strong>写法 B（硬约束 $=$ 直接立限速牌）</strong>：直接规定能耗上限 $g(v)\le\delta$（等价于限速 $v \le 100\text{km/h}$）。为了多赚钱，司机会加速到刚好贴着 $100\text{km/h}$ 停下；且<strong>无论运费涨跌 $10$ 倍还是 $100$ 倍，限速牌始终稳健有效</strong>！
+- <strong>写法 A（软惩罚形式（按惩罚系数 $C$ 扣减））</strong>：不设硬性上限，但每消耗 1 单位能耗收取 $C$ 元费用，司机最大化净收益 $10v - \frac{C}{2}v^2$。令导数 $10 - Cv = 0$ 得最优车速 $v^* = \frac{10}{C}$——只要油价恰好定为 $C = 0.1$，司机会主动停在 $100\text{km/h}$。但一旦旺季运费暴涨 $10$ 倍（$f(v)=100v$），原油价 $C=0.1$ 会随即失效，司机将猛飙到 $1000\text{km/h}$ 酿成事故！
+- <strong>写法 B（硬约束形式（直接限制上限））</strong>：直接规定能耗上限 $g(v)\le\delta$（等价于限速 $v \le 100\text{km/h}$）。为了多赚钱，司机会加速到刚好贴着 $100\text{km/h}$ 停下；且<strong>无论运费涨跌 $10$ 倍还是 $100$ 倍，限速牌始终稳健有效</strong>！
 
 :::
 
@@ -1530,7 +1530,7 @@ C = \frac{4\epsilon\gamma}{(1-\gamma)^2}
     \approx 3.96 \times 10^5   (\text{近四十万！})
 $$
 
-为什么会这么大？因为我们在证明 Theorem 1 时多次做了最坏情况放大（Worst-Case Bounding）：对所有状态和动作取 $\max_{s,a}|A|$、对所有状态取 $\max_s  D_{\mathrm{TV}}$、再用 Pinsker 不等式放大。如果真的把 $C \approx 4\times 10^5$ 放进目标函数 (15)，KL 惩罚项的权重将彻底压倒代理收益项 $L_{\theta_{\mathrm{old}}}(\theta)$，导致每一步参数只能移动微不足道的距离，训练几乎完全停滞！
+为什么会这么大？因为我们在证明 Theorem 1 时多次做了最坏情况放大（Worst-Case Bounding）：对所有状态和动作取 $\max_{s,a}|A|$、对所有状态取 $\max_s  D_{\mathrm{TV}}$、再用 Pinsker 不等式放大。如果真的把 $C \approx 4\times 10^5$ 放进目标函数 (15)，KL 惩罚项的权重将完全压倒代理收益项 $L_{\theta_{\mathrm{old}}}(\theta)$，导致每一步参数只能移动微不足道的距离，训练几乎完全停滞！
 :::
 
 既然不能照搬理论的 $C$，一个自然想法是“把 $C$ 当作超参数手动调小一点”。但论文指出，由于<strong>惩罚系数 $C$ 带有奖励量纲</strong>，不仅在不同任务间毫无泛化性，甚至在同一个任务的训练过程中也必须不停重调：
@@ -1538,16 +1538,16 @@ $$
 ::: tex-amber 数值算例：为什么手动调小 $C$ 也没有泛化性？（跨任务与训练前后的尺度灾难）
 在惩罚写法 A（$\max_\theta [L_{\theta_{\mathrm{old}}}(\theta) - C  D_{\mathrm{KL}}^{\max}( \theta_{\mathrm{old}},\theta)]$）中，为了把单步更新控制在安全范围 $D_{\mathrm{KL}} \approx 0.01$，惩罚项 $C\cdot D_{\mathrm{KL}}$ 必须与代理收益项 $L_{\theta_{\mathrm{old}}}$ 处于同一量级：
 
-- <strong>跨任务完全无法通用</strong>：假设在<strong>任务 1（平衡车 CartPole）</strong>中，单步奖励为 $+1$，$L_{\theta_{\mathrm{old}}}$ 的典型增益约 $0.5$。我们反复调参找到合适的 $C = 50$，此时在 $D_{\mathrm{KL}} = 0.01$ 处惩罚项 $50 \times 0.01 = 0.5$，恰好与收益项平衡。现在把同一个 $C=50$ 搬到<strong>任务 2（高分 Atari 射击游戏）</strong>，单步奖励高达 $+1000$，$L_{\theta_{\mathrm{old}}}$ 增益放大 $1000$ 倍变成 $500$：若仍用 $C=50$，惩罚项要等到 $D_{\mathrm{KL}} = 10$（策略已面目全非！）才能拦住收益项，一步更新直接崩盘；反之若把 $C$ 改成 $50{,}000$ 拿回任务 1，又会彻底锁死训练。
+- <strong>跨任务完全无法通用</strong>：假设在<strong>任务 1（平衡车 CartPole）</strong>中，单步奖励为 $+1$，$L_{\theta_{\mathrm{old}}}$ 的典型增益约 $0.5$。我们反复调参找到合适的 $C = 50$，此时在 $D_{\mathrm{KL}} = 0.01$ 处惩罚项 $50 \times 0.01 = 0.5$，恰好与收益项平衡。现在把同一个 $C=50$ 搬到<strong>任务 2（高分 Atari 射击游戏）</strong>，单步奖励高达 $+1000$，$L_{\theta_{\mathrm{old}}}$ 增益放大 $1000$ 倍变成 $500$：若仍用 $C=50$，惩罚项要等到 $D_{\mathrm{KL}} = 10$（策略已面目全非！）才能拦住收益项，一步更新直接崩盘；反之若把 $C$ 改成 $50{,}000$ 拿回任务 1，又会完全锁死训练。
 - <strong>同一任务内部也必须不断改大小</strong>：即便只训练一个机器人走路任务，<strong>训练前期</strong>机器人刚走两步就摔倒，优势函数幅度 $|A|\approx 1$；到了<strong>训练后期</strong>机器人能稳走数百步，累积回报与优势幅度涨到 $|A|\approx 100$（量级放大 $100$ 倍！）。前期刚合适的 $C$ 到后期会严重欠约束、引发已学步态突然崩溃；后期合适的 $C$ 放在前期又会寸步难行，导致训练全程都得不停手动调整 $C$。
 
 <strong>对比硬约束 $\delta$ 的无量纲泛化性</strong>：改用约束写法 B（$D_{\mathrm{KL}}^{\max}( \theta_{\mathrm{old}},\theta)\le\delta$）后，约束条件<strong>只度量新旧策略概率分布变了多少，与奖励是 $+1$ 还是 $+1000$ 完全无关</strong>！因此一个统一的 $\delta=0.01$ 就能不改参数地适用于各类任务与整个训练周期。
 :::
 
-因此，TRPO 在参数化策略优化中迈出的<strong>第一步关键转化</strong>，就是放弃惩罚写法 A，转为求解<strong>信赖域约束写法 B（原文式 (原文 11)）</strong>——论文第 8 节的所有机器人与 Atari 实验中几乎无需调参，统一取 $\delta = 0.01$ 即可稳健工作！
+因此，TRPO 在参数化策略优化中迈出的<strong>第一步关键转化</strong>，就是放弃惩罚写法 A，转为求解<strong>信赖域约束写法 B（原文式 (11)）</strong>——论文第 8 节的所有机器人与 Atari 实验中几乎无需调参，统一取 $\delta = 0.01$ 即可稳定收敛！
 
 ::: math-deriv 数学深究：带约束的优化问题究竟怎么求解？（拉格朗日乘子法与 KKT 条件）
-很多读者初次接触约束优化时都会有一个常见疑问：<strong>明明可以直接用“梯度等于零”找极值，为什么非要“多此一举”引入新变量 $\lambda$，把原函数和约束条件硬拼成一个拉格朗日函数 $\mathcal{L}(\theta,\lambda)$ 去求导？又为什么惩罚写法 A 和约束写法 B 在数学上是等价的？</strong>下面从纯微积分与几何的底层逻辑完整走一遍推导。
+关于约束优化的一个基本问题是：<strong>为何不能直接令目标函数梯度为零求解极值，而必须引入拉格朗日乘子 $\lambda$ 构造拉格朗日函数 $\mathcal{L}(\theta,\lambda)$ 去求导？又为什么惩罚写法 A 和约束写法 B 在数学上是等价的？</strong>下面从纯微积分与几何的底层逻辑完整走一遍推导。
 
 <strong>一、为什么不能直接对原函数 $f(\theta)$ 令梯度为零？</strong>
 
@@ -1597,7 +1597,7 @@ $$
         \end{cases}
 $$
 
-  它导出的方程组与上述“梯度共线 $+$ 落在边界”一字不差！可见拉格朗日函数并非凭空魔法，而是把几何约束搜索打包进统一求导框架的代数容器。
+  它导出的方程组与上述“梯度共线 $+$ 落在边界”完全一致。由此可见，拉格朗日函数本质上是将边界约束下的几何极值条件统一表达为无约束驻点方程的代数形式。
 
 <strong>三、拓展到不等式约束 $g(\theta)\le\delta$（KKT 条件与互补松弛）</strong>
 
@@ -1657,7 +1657,7 @@ $$
 这意味着“平均 KL 散度 $\le \delta$”比“最大 KL 散度 $\le \delta$”是一个更宽松（松弛）的集合，但它在数学上把<strong>无穷/海量个约束</strong>（每个状态 $s$ 对应一个不等式约束）坍缩成了<strong>单个标量约束</strong>。
 :::
 
-仔细观察式 (原文 11) 中的约束条件：
+仔细观察原文式 (11) 中的约束条件：
 
 $$
 D_{\mathrm{KL}}^{\max}( \theta_{\mathrm{old}}, \theta) = \max_{s \in \mathcal{S}}  D_{\mathrm{KL}}\big(\pi_{\theta_{\mathrm{old}}}(\cdot|s) \| \pi_\theta(\cdot|s)\big) \le \delta.
@@ -1690,8 +1690,8 @@ $$
     \tag{原文 12}
 $$
 
-::: tex-amber 数值算例：具体算例：共享参数神经网络下，冷门状态如何“绑架”最大 KL 约束？
-除了约束数量无穷多、无法采样估计之外，最大 KL 约束在深度学习实践中还有一个致命的<strong>“冷门状态一票否决”</strong>问题。假设一辆自动驾驶汽车使用参数共享的神经网络策略 $\pi_\theta(a|s)$ 在两种动作（保持车道 / 轻打方向）之间做决策，旧策略 $\pi_{\theta_{\mathrm{old}}}$ 访问三种路况状态的概率及某次更新前后的动作分布如下：
+::: tex-amber 数值算例：共享参数神经网络下低频状态对最大 KL 约束的制约
+除了约束数量无穷多、无法采样估计之外，最大 KL 约束在深度学习实践中还有一个显著的<strong>低频状态主导约束</strong>问题。假设一辆自动驾驶汽车使用参数共享的神经网络策略 $\pi_\theta(a|s)$ 在两种动作（保持车道 / 轻打方向）之间做决策，旧策略 $\pi_{\theta_{\mathrm{old}}}$ 访问三种路况状态的概率及某次更新前后的动作分布如下：
 
 | 路况状态 $s$ | 访问概率 | 旧策略 $\pi_{\theta_{\mathrm{old}}}$ | 新策略 $\pi_\theta$ | 逐状态 $D_{\mathrm{KL}}(\pi_{\theta_{\mathrm{old}}}\Vert \pi_\theta)$ |
 | :--- | :--- | :--- | :--- | :--- |
@@ -1701,14 +1701,14 @@ $$
 
 为什么冷门状态 $s_3$ 的概率变化比 $s_1, s_2$ 大？因为在神经网络中所有状态共享同一套权重 $\theta$：当我们为了优化占 $99\%$ 频次的 $s_1, s_2$ 而微调权重时，网络在几乎没见过样本的边缘状态 $s_3$ 上会产生轻微的外推波动。现在设定信赖域阈值 $\delta = 0.01$，对比两种约束的判决结果：
 
-- <strong>最大 KL 约束（式 (原文 11)）——被 $1\%$ 冷门状态“一票否决”</strong>：
+- <strong>最大 KL 约束（原文式 (11)）——受 $1\%$ 低频状态约束限制</strong>：
 
 $$
 D_{\mathrm{KL}}^{\max}( \theta_{\mathrm{old}}, \theta) = \max\{0.0064,\; 0.0050,\; \mathbf{0.0540}\} = \mathbf{0.0540} > 0.01.
 $$
 
-  尽管在占总访问量 $99\%$ 的核心路况（$s_1, s_2$）上动作概率仅稳健微调了 $5\%$、且带来了可观收益，但仅因出现概率仅 $1\%$ 的冷门状态 $s_3$ 超标，整次更新就被直接否决（或被迫把步长缩小近 $5$ 倍，使核心状态几乎原地踏步）。在连续状态空间中，总能找到某些极端冷门状态让网络外推超标，从而彻底拖垮训练效率。
-- <strong>平均 KL 约束（式 (原文 12)）——按访问频率加权，抓住主要矛盾</strong>：
+  尽管在占总访问量 $99\%$ 的核心路况（$s_1, s_2$）上动作概率仅稳健微调了 $5\%$、且带来了可观收益，但仅因出现概率仅 $1\%$ 的冷门状态 $s_3$ 超标，整次更新就被直接否决（或被迫把步长缩小近 $5$ 倍，使核心状态几乎原地踏步）。在连续状态空间中，总能找到某些极端冷门状态让网络外推超标，从而完全拖垮训练效率。
+- <strong>平均 KL 约束（原文式 (12)）——按访问频率加权，抓住主要矛盾</strong>：
 
 $$
 \bar{D}_{\mathrm{KL}}^{\rho_{\theta_{\mathrm{old}}}}( \theta_{\mathrm{old}}, \theta)
@@ -1716,7 +1716,7 @@ $$
         = \mathbf{0.00633} \le 0.01.
 $$
 
-  更新顺利通过！由于 $s_3$ 访问概率极低，其对整体真实回报 $\eta(\theta)$ 的影响微乎其微；平均 KL 约束自动把步长预算集中在高频核心状态上，既稳健控制了整体策略偏移，又避免了被极罕见边缘状态“绑架”。
+  更新顺利通过！由于 $s_3$ 访问概率极低，其对整体真实回报 $\eta(\theta)$ 的影响微乎其微；平均 KL 约束自动把步长预算集中在高频核心状态上，既稳健控制了整体策略偏移，又避免了罕见边缘状态对整体步长的过度限制。
 
 :::
 
@@ -1757,7 +1757,7 @@ $$
 - <strong>未归一化加权和</strong>：$\sum_{k=1}^5 \rho_{\theta_{\mathrm{old}}}(s_k)h(s_k) = 0.80\times 0.005 + 0.50\times 0.010 + 0.30\times 0.020 + 0.24\times 0.005 + 0.16\times 0.050 = \mathbf{0.0242}$；
 - <strong>归一化期望（平均 KL 散度）</strong>：$\mathbb{E}_{s\sim\tilde{\rho}_{\theta_{\mathrm{old}}}}[h(s)] = 0.40\times 0.005 + 0.25\times 0.010 + 0.15\times 0.020 + 0.12\times 0.005 + 0.08\times 0.050 = \mathbf{0.0121}$。
 
-精确核验：$0.0242 = \frac{1}{1-0.5}\times 0.0121 = 2\times 0.0121$！若不归一化就直接把 $\rho_{\theta_{\mathrm{old}}}$ 当概率分布算平均 KL，结果会被凭空放大 $\frac{1}{1-\gamma}$ 倍（当 $\gamma=0.99$ 时会被放大 $100$ 倍！）。同时从表中也可直观看到：虽然罕见状态 $s_5$（访问概率仅 $8\%$）的 KL 达到最大值 $0.050$，但平均 KL 仅为 $0.0121 \le 0.050$。论文在第 8 节（Cart-Pole 对比实验）中也验证了：用平均 KL 约束式 (原文 12) 与理论上更严格的最大 KL 约束式 (原文 11) 具有非常相近的经验表现，且收敛速度往往更快。
+精确核验：$0.0242 = \frac{1}{1-0.5}\times 0.0121 = 2\times 0.0121$！若不归一化就直接把 $\rho_{\theta_{\mathrm{old}}}$ 当概率分布算平均 KL，结果会被凭空放大 $\frac{1}{1-\gamma}$ 倍（当 $\gamma=0.99$ 时会被放大 $100$ 倍！）。同时从表中也可直观看到：虽然罕见状态 $s_5$（访问概率仅 $8\%$）的 KL 达到最大值 $0.050$，但平均 KL 仅为 $0.0121 \le 0.050$。论文在第 8 节（Cart-Pole 对比实验）中也验证了：用平均 KL 约束原文式 (12) 与理论上更严格的最大 KL 约束原文式 (11) 具有非常相近的经验表现，且收敛速度往往更快。
 :::
 
 ## 5. 目标函数与约束的基于样本估计（Sample-Based Estimation of the Objective and Constraint）
@@ -1784,7 +1784,7 @@ $$
     \tag{原文 13}
 $$
 
-<strong>等价改写的三步路线</strong>：式 (原文 13) 里仍带有对所有状态 $s$ 与动作 $a$ 的解析求和以及未知的优势函数 $A_{\theta_{\mathrm{old}}}$。为了让它能直接用蒙特卡洛样本均值估计，我们按<strong>“（1）未归一化状态求和 $\to$ 归一化期望 $\to$ （2）优势函数 $A$ 替换为动作价值 $Q$ $\to$ （3）动作求和改写为重要性采样期望”</strong>的三步路线做严格等价变换：
+<strong>等价改写的三步路线</strong>：原文式 (13) 里仍带有对所有状态 $s$ 与动作 $a$ 的解析求和以及未知的优势函数 $A_{\theta_{\mathrm{old}}}$。为了让它能直接用蒙特卡洛样本均值估计，我们按<strong>“（1）未归一化状态求和 $\to$ 归一化期望 $\to$ （2）优势函数 $A$ 替换为动作价值 $Q$ $\to$ （3）动作求和改写为重要性采样期望”</strong>的三步路线做严格等价变换：
 
 <strong>第一步：将未归一化状态求和改写为归一化分布期望</strong> 
 如第 4.2 节所述，令归一化折扣状态访问分布为 $\tilde{\rho}_{\theta_{\mathrm{old}}}(s) = (1-\gamma)\rho_{\theta_{\mathrm{old}}}(s)$，则 $\rho_{\theta_{\mathrm{old}}}(s) = \frac{1}{1-\gamma}\tilde{\rho}_{\theta_{\mathrm{old}}}(s)$。代入目标函数：
@@ -1872,7 +1872,7 @@ $$
 <strong>第三步：用重要性采样改写动作求和</strong> 
 在前两步把目标化为 $\mathbb{E}_{s\sim\tilde{\rho}_{\theta_{\mathrm{old}}}}\big[\sum_a \pi_\theta(a|s)Q_{\theta_{\mathrm{old}}}(s,a)\big]$ 后，外层已经是关于状态的期望，但内层仍然是对<strong>不断变化的新策略 $\pi_\theta$</strong> 的解析求和。为了真正把这一步变成“可采样估计”的期望形式，我们先不急着套公式，而是先把<strong>“这里的采样到底在采什么、提议分布 $q$ 到底是什么”</strong>推导清楚：
 
-::: tex-amber 先搞懂核心问题：这里的“采样”在采什么？提议分布 $q$ 到底是什么？
+::: tex-amber 采样对象与提议分布 $q$ 的界定
 我们最终要估计的双重求和是：
 
 $$
@@ -1885,11 +1885,11 @@ $$
 2. <strong>内层采样（抽动作 $a$）遇到的问题</strong>：在某个抽到的状态 $s$ 下，我们想算的是<strong>新策略 $\pi_\theta(\cdot|s)$</strong> 下的加权平均 $\sum_a \pi_\theta(a|s)Q_{\theta_{\mathrm{old}}}(s,a)$。但在优化过程中，新策略参数 $\theta$ 会不断更新尝试成百上千次——如果每换一个候选 $\theta$，都要按新的 $\pi_\theta(\cdot|s)$ 重新去环境里抽动作、重新测回报 $Q_{\theta_{\mathrm{old}}}(s,a)$，交互代价根本承受不起！
 
 <strong>解决思路——引入固定的动作抽样分布 $q(\cdot|s)$</strong>：
-与其每改一次 $\theta$ 就重新抽动作，不如在优化开始前，先在每个状态 $s$ 下选定一个<strong>固定不变、且概率值已知的动作抽样分布 $q(\cdot|s)$</strong>（你可以把它想象成状态 $s$ 下的“抽签箱”），一次性按 $q(\cdot|s)$ 抽出一批动作样本，并测好它们对应的旧策略动作价值 $Q_{\theta_{\mathrm{old}}}(s,a)$。
+与其每改一次 $\theta$ 就重新抽动作，不如在优化开始前，先在每个状态 $s$ 下选定一个<strong>固定不变、且概率值已知的动作抽样分布 $q(\cdot|s)$</strong>（可以将它想象成状态 $s$ 下的“抽签箱”），一次性按 $q(\cdot|s)$ 抽出一批动作样本，并测好它们对应的旧策略动作价值 $Q_{\theta_{\mathrm{old}}}(s,a)$。
 
 <strong>一句话分清 $q(a|s)$ 与旧策略 $\pi_{\theta_{\mathrm{old}}}(a|s)$ 的区别</strong>：
 
-- <strong>$q(a|s)$ 的职责</strong>：<strong>只负责决定在状态 $s$ 这一瞬间“按什么概率抽动作 $a$ 来测试”</strong>；它一经选定就固定不动，不随优化变量 $\theta$ 改变。
+- <strong>$q(a|s)$ 的职责</strong>：<strong>只负责决定在状态 $s$ 处“按什么概率抽动作 $a$ 来测试”</strong>；它一经选定就固定不动，不随优化变量 $\theta$ 改变。
 - <strong>$\pi_{\theta_{\mathrm{old}}}$ 的职责</strong>：决定外层状态访问分布 $\tilde{\rho}_{\theta_{\mathrm{old}}}$，以及<strong>在测试动作 $a$ 执行完毕后，按旧策略继续运行所得的动作价值 $Q_{\theta_{\mathrm{old}}}(s,a)$</strong>。
 - <strong>二者的关系</strong>：最自然、最省事的做法是直接拿旧策略本身当抽签箱（即令 $q(a|s)=\pi_{\theta_{\mathrm{old}}}(a|s)$）；但从数学原理上讲，<strong>$q(a|s)$ 完全不必等于旧策略</strong>——例如你也可以用均匀分布 $q(a|s)=1/|\mathcal{A}|$ 等概率抽动作来加强探索。只要每个抽出来的动作 $a$ 都乘上纠偏权重 $\frac{\pi_\theta(a|s)}{q(a|s)}$，就能把“按 $q$ 抽出来的样本”精确换算成“按新策略 $\pi_\theta$ 应得的期望”！
 
@@ -1902,7 +1902,7 @@ $$
 
 <strong>先弄清一个术语——什么是“支集”与“支集覆盖”？</strong>
 
-- <strong>支集（Support）</strong>：通俗讲，就是“某个分布有可能抽到的全部样本点集合”。把分布 $q$ 概率严格大于 $0$ 的所有点收集起来，记作集合 $\mathcal{X}_q := \{x : q(x) > 0\}$（概率为 $0$ 的点永远抽不到，不在支集内）。
+- <strong>支集（Support）</strong>：直观而言，即“某个分布有可能抽到的全部样本点集合”。把分布 $q$ 概率严格大于 $0$ 的所有点收集起来，记作集合 $\mathcal{X}_q := \{x : q(x) > 0\}$（概率为 $0$ 的点永远抽不到，不在支集内）。
 - <strong>支集覆盖前提</strong>：要求“凡是新分布 $p$ 可能抽到的点（$p(x)>0$），抽样分布 $q$ 也必须有正概率能抽到（$q(x)>0$）”。原因有二：(i) 下面推导中 $q(x)$ 要做分母，必须不为 $0$；(ii) 若某点 $p(x)>0$ 但 $q(x)=0$，抽样分布永远采不到它，必然漏算这一块。
 
 在此前提下，分三步逐行推导：
@@ -2037,8 +2037,8 @@ $$
     =  \mathbb{E}_{a \sim q(\cdot|s_n)} \left[ \frac{\pi_\theta(a|s_n)}{q(a|s_n)} Q_{\theta_{\mathrm{old}}}(s_n, a) \right]. \tag{19}
 $$
 
-::: tex-amber 数值算例：三状态三动作完整算例：亲手算一遍“状态采样 + 动作采样 $q$ + 重要性加权”
-为了彻底消除抽象感，我们构造一个包含<strong>3 个状态</strong> $\mathcal{S}=\{s_1, s_2, s_3\}$、每个状态有<strong>3 个动作</strong> $\mathcal{A}=\{a_1, a_2, a_3\}$ 的完整环境，逐步演示<strong>两套完全不同的动作抽样分布 $q$</strong> 如何不靠穷举、也不重新跑新策略，双双精准还原同一个目标真值！
+::: tex-amber 数值算例：三状态三动作数值算例：状态采样、动作采样 $q$ 与重要性加权
+为具体验证上述期望等价关系，我们构造一个包含<strong>3 个状态</strong> $\mathcal{S}=\{s_1, s_2, s_3\}$、每个状态有<strong>3 个动作</strong> $\mathcal{A}=\{a_1, a_2, a_3\}$ 的完整环境，逐步演示<strong>两套完全不同的动作抽样分布 $q$</strong> 如何不靠穷举、也不重新跑新策略，双双精准还原同一个目标真值！
 
 <strong>环境与策略设定</strong>：设旧策略的归一化状态访问分布为 $\tilde{\rho}_{\theta_{\mathrm{old}}}(s_1)=0.5,\; \tilde{\rho}_{\theta_{\mathrm{old}}}(s_2)=0.3,\; \tilde{\rho}_{\theta_{\mathrm{old}}}(s_3)=0.2$；各状态-动作对的旧策略价值 $Q_{\theta_{\mathrm{old}}}(s_i, a_j)$、新策略 $\pi_\theta(a_j|s_i)$ 与旧策略 $\pi_{\theta_{\mathrm{old}}}(a_j|s_i)$ 如下表所示：
 
@@ -2093,15 +2093,15 @@ $$
 \end{aligned}
 $$
 
-<strong>从这个三状态算例中彻底看清的三件事</strong>：
+<strong>由该三状态算例可归纳出三点结论</strong>：
 
 1. <strong>$q$ 的真正身份</strong>：无论是方式 A（$q=\pi_{\theta_{\mathrm{old}}}$）还是方式 B（$q=\text{均匀分布}$），只要分母严格对应“<strong>这批动作样本当初究竟是谁抽出来的</strong>”，最终都能精准还原出同一个新策略真值 $8.88$！
-2. <strong>样本复用价值</strong>：一旦我们手里存好了这批样本 $(s_n, a_n)$、对应的抽样概率 $q(a_n|s_n)$ 以及测得的 $Q_{\theta_{\mathrm{old}}}(s_n,a_n)$，接下来无论把新策略 $\pi_\theta$ 调整成什么新参数，只需重新计算分子 $\pi_\theta(a_n|s_n)$ 即可瞬间估出新目标，<strong>全程无需再碰环境</strong>。
+2. <strong>样本复用价值</strong>：一旦我们手里存好了这批样本 $(s_n, a_n)$、对应的抽样概率 $q(a_n|s_n)$ 以及测得的 $Q_{\theta_{\mathrm{old}}}(s_n,a_n)$，接下来无论把新策略 $\pi_\theta$ 调整成什么新参数，只需重新计算分子 $\pi_\theta(a_n|s_n)$ 即可随即估出新目标，<strong>全程无需再碰环境</strong>。
 3. <strong>边界警示</strong>：若某状态下存在动作满足 $\pi_\theta(a|s)>0$ 但 $q(a|s)=0$（违反支集覆盖），样本里永远抽不到该动作，估计必然失真；若 $q(a|s)$ 极小而 $\pi_\theta(a|s)$ 较大，权重会剧烈放大，导致单样本方差爆炸。
 
 :::
 
-将上述三步（式 (17)–(19)）合并，我们就得到了与式 (原文 13) <strong>完全等价</strong>的期望形式优化问题——原文式 (14)：
+将上述三步（式 (17)–(19)）合并，我们就得到了与原文式 (13) <strong>完全等价</strong>的期望形式优化问题——原文式 (14)：
 
 $$
 \begin{aligned}
@@ -2111,7 +2111,7 @@ $$
     \tag{原文 14}
 $$
 
-至此，剩下的工作非常清晰：<strong>把式 (原文 14) 中的期望 $\mathbb{E}[\cdot]$ 替换为样本均值，把真实的 $Q_{\theta_{\mathrm{old}}}(s,a)$ 替换为蒙特卡洛经验估计 $\hat{Q}(s,a)$</strong>！
+至此，剩下的工作非常清晰：<strong>把原文式 (14) 中的期望 $\mathbb{E}[\cdot]$ 替换为样本均值，把真实的 $Q_{\theta_{\mathrm{old}}}(s,a)$ 替换为蒙特卡洛经验估计 $\hat{Q}(s,a)$</strong>！
 
 ::: math-toolbox 数学工具箱：蒙特卡洛估计（Monte Carlo Estimation）
 若需计算分布 $p$ 下的期望 $\mu =  \mathbb{E}_{x \sim p}[f(x)]$ 但无法解析求和/积分，只需独立采样 $x_1, \dots, x_N \sim p$，用样本均值
@@ -2150,7 +2150,7 @@ $$
 $$
 
   （注：若轨迹按未折扣方式等权平均采样自多条定长轨迹，实践中常结合时间步加权或直接作为 $\rho_{\theta_{\mathrm{old}}}$ 的近似样本，并用优势估计 $\hat{A}_t$ 减方差。）
-3. <strong>构造样本目标与约束</strong>：将收集到的全部 $N$ 个状态-动作对 $\{(s_n, a_n)\}_{n=1}^N$ 代入式 (原文 14)，得到经验优化问题：
+3. <strong>构造样本目标与约束</strong>：将收集到的全部 $N$ 个状态-动作对 $\{(s_n, a_n)\}_{n=1}^N$ 代入原文式 (14)，得到经验优化问题：
 
 $$
 \begin{aligned}
@@ -2161,13 +2161,13 @@ $$
 
 <strong>优缺点剖析</strong>：Single Path 最大的优点是<strong>完全无模型（Model-Free）且无需环境状态重置</strong>，可以直接部署在真实物理机器人上；缺点是每个状态 $s_n$ 只尝试了一个动作 $a_n$，且只跑了一条随机轨迹，因此 $\hat{Q}$ 的估计方差很高（难以分辨某次高回报究竟是因为选了好动作，还是因为碰巧遇到顺风噪声）。
 
-::: tex-amber 数值算例：主要问题：为什么 Single Path 容易被环境噪声“带偏”？
+::: tex-amber 数值算例：Single Path 估计受环境随机噪声影响的高方差算例
 假设机器人在有随机阵风的跑道上行走，在状态 $s$ 下动作 $a_1$ 的真实价值为 $Q(s,a_1)=10$，动作 $a_2$ 的真实价值为 $Q(s,a_2)=8$（$a_1$ 明显更好，真实差值为 $+2$）。但环境中存在均值为 $0$ 的阵风噪声 $\xi \in \{-15,\; +15\}$（等概率出现，方差 $\operatorname{Var}(\xi)=225$）。在 Single Path 下，每次测试各自遇到独立阵风 $\xi_1, \xi_2$：若测 $a_1$ 时不幸遇逆风（$\hat{Q}_1 = 10 - 15 = -5$），测 $a_2$ 时碰巧遇顺风（$\hat{Q}_2 = 8 + 15 = +23$），单路径采样就会严重误判“$a_2$ 比 $a_1$ 好 $28$ 分”！
 :::
 
 ### 5.3 藤蔓采样法（Vine）——借助重置、CRN 与 SNIS 大幅压缩估计方差
 
-为了彻底压低优势函数（即同一状态下不同动作的 $Q$ 值之差）的估计方差，论文提出了名为 <strong>Vine（藤蔓）</strong> 的方法——主干轨迹像藤蔓的主茎，在选定的节点处分叉出多条短枝：
+为有效降低优势函数（即同一状态下不同动作的 $Q$ 值之差）的估计方差，论文提出了名为 <strong>Vine（藤蔓）</strong> 的方法——主干轨迹像藤蔓的主茎，在选定的节点处分叉出多条短枝：
 
 1. <strong>生成主干轨迹与展开集合（Rollout Set）</strong>：用当前策略 $\pi_{\theta_i}$ 跑若干条“主干轨迹（Trunk Trajectories）”，从中选取一个包含 $N$ 个状态的集合 $\{s_1, s_2, \dots, s_N\}$，称为<strong>展开集合</strong>。
 2. <strong>多动作采样与状态重置分支展开</strong>：对展开集合中的每一个状态 $s_n$，从提议分布 $q(\cdot|s_n)$ 中独立采样 $K$ 个动作 $a_{n,1}, a_{n,2}, \dots, a_{n,K}$（论文经验：连续控制如机器人取 $q = \pi_{\theta_i}$ 效果好；离散控制如 Atari 取均匀分布 $q = \mathrm{Uniform}(\mathcal{A})$ 探索更充分）。随后，将仿真器<strong>反复重置回状态 $s_n$</strong>，分别执行动作 $a_{n,k}$ 并模拟一段短轨迹（Branch Rollout），得到经验估计 $\hat{Q}_{\theta_i}(s_n, a_{n,k})$。
@@ -2186,7 +2186,7 @@ $$
 ::: tex-amber 数值算例：续上例：CRN 如何把阵风噪声的方差从 $450$ 压到 $0$？
 承接 5.2 节的阵风跑道例子（$Q(s,a_1)=10,\; Q(s,a_2)=8$，随机阵风 $\xi\in\{-15,+15\},\;  \operatorname{Var}(\xi)=225$）：
 
-- <strong>独立随机种子（Single Path）</strong>：两次测试遇到独立阵风 $\xi_1 \perp \xi_2$，协方差 $\operatorname{Cov}=0$，差值方差高达 $\operatorname{Var}(\hat{Q}_1-\hat{Q}_2) = 225 + 225 = \mathbf{450}$（标准差 $\approx 21.2$），把 $+2$ 的真实差距彻底淹没；
+- <strong>独立随机种子（Single Path）</strong>：两次测试遇到独立阵风 $\xi_1 \perp \xi_2$，协方差 $\operatorname{Cov}=0$，差值方差高达 $\operatorname{Var}(\hat{Q}_1-\hat{Q}_2) = 225 + 225 = \mathbf{450}$（标准差 $\approx 21.2$），把 $+2$ 的真实差距完全淹没；
 - <strong>公共随机数（Vine $+$ CRN）</strong>：重置到状态 $s$ 后，强制让两条分支共用同一阵风 $\xi$，于是 $\hat{Q}_1-\hat{Q}_2 = (10+\xi)-(8+\xi) \equiv \mathbf{+2}$！此时 $\operatorname{Cov}=225$，差值方差 $\operatorname{Var}(\hat{Q}_1-\hat{Q}_2) = 225 + 225 - 2\times 225 = \mathbf{0}$，一次对比就能精准识别出 $a_1$ 更优！
 
 :::
@@ -2225,7 +2225,7 @@ $$
 ::: math-deriv 推导分析：为什么式 (16) 自动免去了对 $Q$ 值减基线（Baseline）？
 论文指出：“This self-normalized estimator removes the need to use a baseline for the $Q$-values (note that the gradient is unchanged by adding a constant to the $Q$-values).” 我们来逐行验证这个极为优美的性质！
 
-记重要性权重 $w_k(\theta) := \frac{\pi_\theta(a_{n,k}|s_n)}{\pi_{\theta_{\mathrm{old}}}(a_{n,k}|s_n)}$。假设我们对状态 $s_n$ 下的所有 $Q$ 值同时加上一个与动作 $a_{n,k}$ 和参数 $\theta$ 无关的任意常数基线 $c(s_n)$（例如令 $c(s_n) = -V_{\theta_{\mathrm{old}}}(s_n)$，就等价于把 $\hat{Q}$ 换成了优势 $\hat{A}$）。代入式 (原文 16)：
+记重要性权重 $w_k(\theta) := \frac{\pi_\theta(a_{n,k}|s_n)}{\pi_{\theta_{\mathrm{old}}}(a_{n,k}|s_n)}$。假设我们对状态 $s_n$ 下的所有 $Q$ 值同时加上一个与动作 $a_{n,k}$ 和参数 $\theta$ 无关的任意常数基线 $c(s_n)$（例如令 $c(s_n) = -V_{\theta_{\mathrm{old}}}(s_n)$，就等价于把 $\hat{Q}$ 换成了优势 $\hat{A}$）。代入原文式 (16)：
 
 $$
 \begin{aligned}
@@ -2243,7 +2243,7 @@ $$
 \nabla_\theta \tilde{L}_n(\theta) \equiv \nabla_\theta L_n(\theta)   \text{（严格恒等！）}
 $$
 
-<strong>对比普通非归一化 IS 估计器</strong> $\frac{1}{K}\sum_{k=1}^K w_k(\theta)(\hat{Q}_k + c)$：它的梯度会多出一项 $\frac{c}{K}\sum_{k=1}^K \nabla_\theta w_k(\theta)$。尽管这一项的期望为 $0$，但在有限样本 $K$ 下它并不为 $0$，会引入巨大的额外方差（例如取 $K=2$、某次抽样权重 $w_1=1.4,\; w_2=0.8$、基线 $c=100$，普通 IS 会凭空多出 $100\times\frac{1.4+0.8}{2}=110$ 这一随 $\theta$ 波动的噪声项；而 SNIS 多出的项永远是 $100\times\frac{1.4+0.8}{1.4+0.8}\equiv 100$，对 $\theta$ 求导精确为 $0$！）。因此自归一化分母 $\sum_k w_k(\theta)$ 在代数上<strong>彻底消灭了任意常数基线的有限样本方差</strong>！
+<strong>对比普通非归一化 IS 估计器</strong> $\frac{1}{K}\sum_{k=1}^K w_k(\theta)(\hat{Q}_k + c)$：它的梯度会多出一项 $\frac{c}{K}\sum_{k=1}^K \nabla_\theta w_k(\theta)$。尽管这一项的期望为 $0$，但在有限样本 $K$ 下它并不为 $0$，会引入巨大的额外方差（例如取 $K=2$、某次抽样权重 $w_1=1.4,\; w_2=0.8$、基线 $c=100$，普通 IS 会凭空多出 $100\times\frac{1.4+0.8}{2}=110$ 这一随 $\theta$ 波动的噪声项；而 SNIS 多出的项永远是 $100\times\frac{1.4+0.8}{1.4+0.8}\equiv 100$，对 $\theta$ 求导精确为 $0$！）。因此自归一化分母 $\sum_k w_k(\theta)$ 在代数上<strong>完全消灭了任意常数基线的有限样本方差</strong>！
 :::
 
 ### 5.4 Single Path 与 Vine 的全面对比与适用场景
@@ -2346,7 +2346,7 @@ $$
 \end{aligned}
 $$
 
-令 $\theta =  \theta_{\mathrm{old}}$，第一项中 $\pi_{\theta_{\mathrm{old}}}(a|s)$ 再次约去，且 $\sum_a \nabla_\theta^2 \pi_\theta(a|s) = \nabla_\theta^2 \left(\sum_a \pi_\theta(a|s)\right) = \nabla_\theta^2(1) = \mathbf{0}$！于是第一项彻底消失，仅余第二项：
+令 $\theta =  \theta_{\mathrm{old}}$，第一项中 $\pi_{\theta_{\mathrm{old}}}(a|s)$ 再次约去，且 $\sum_a \nabla_\theta^2 \pi_\theta(a|s) = \nabla_\theta^2 \left(\sum_a \pi_\theta(a|s)\right) = \nabla_\theta^2(1) = \mathbf{0}$！于是第一项完全消失，仅余第二项：
 
 $$
 \begin{align}
@@ -2482,7 +2482,7 @@ $$
 
 :::
 
-看到式 (31)，读者可能立刻会问：“有了闭式解，直接把矩阵 $A$ 算出来求逆 $A^{-1}g$ 不就完了吗？”
+由式 (31) 的闭式解自然引出一个数值计算问题：在实际优化中，能否直接构造矩阵 $A$ 并求逆计算 $A^{-1}g$？
 我们来算一笔账：论文第 8.2 节的 Atari 卷积网络包含 $d = 33{,}500$ 个参数。
 
 - 矩阵 $A \in  \mathbb{R}^{d \times d}$ 有 $d^2 \approx 1.12 \times 10^9$ 个浮点数，仅存储一个单精度矩阵就需要约 <strong>4.5 GB 显存/内存</strong>；
@@ -2517,7 +2517,7 @@ $$
 
 其中 $\mu_{\mathrm{old}} := \mu_{\theta_{\mathrm{old}}}(x)$ 被视为固定常量。
 
-现在对式 (原文 56) 关于参数 $\theta_i, \theta_j$ 应用<strong>多元链式求导法则</strong>求二阶偏导（采用爱因斯坦求和约定，对重复下标 $a,b \in \{1,\dots,m\}$ 自动求和）：
+现在对原文式 (56) 关于参数 $\theta_i, \theta_j$ 应用<strong>多元链式求导法则</strong>求二阶偏导（采用爱因斯坦求和约定，对重复下标 $a,b \in \{1,\dots,m\}$ 自动求和）：
 
 - <strong>一阶偏导</strong>：
 
@@ -2543,10 +2543,10 @@ $$
 \mathrm{kl}'_a(\mu_{\mathrm{old}}, \mu_{\mathrm{old}}) = 0,   \forall a = 1, \dots, m!
 $$
 
-这意味着式 (原文 57) 中令人头疼的神经网络二阶导数项 $\frac{\partial^2 \mu_a(x)}{\partial \theta_i \partial \theta_j}$ 乘以 $0$ <strong>彻底消失</strong>！
+这意味着原文式 (57) 中计算代价高昂的神经网络二阶导数项 $\frac{\partial^2 \mu_a(x)}{\partial \theta_i \partial \theta_j}$ 乘以 $0$ <strong>完全消失</strong>！
 :::
 
-令 $J \in  \mathbb{R}^{m \times d}$ 为神经网络输出关于参数的雅可比矩阵 $J_{ai} := \frac{\partial \mu_a(x)}{\partial \theta_i}$，令 $M \in  \mathbb{R}^{m \times m}$ 为分布参数空间上的小矩阵 $M_{ab} := \mathrm{kl}''_{ab}(\mu_{\mathrm{old}}, \mu_{\mathrm{old}})$（例如对独立对角高斯分布 $M$ 仅是一个极简单的对角阵！）。则式 (原文 57) 化简为极其优美的三明治矩阵形式：
+令 $J \in  \mathbb{R}^{m \times d}$ 为神经网络输出关于参数的雅可比矩阵 $J_{ai} := \frac{\partial \mu_a(x)}{\partial \theta_i}$，令 $M \in  \mathbb{R}^{m \times m}$ 为分布参数空间上的小矩阵 $M_{ab} := \mathrm{kl}''_{ab}(\mu_{\mathrm{old}}, \mu_{\mathrm{old}})$（例如对独立对角高斯分布 $M$ 仅是一个极简单的对角阵！）。则原文式 (57) 化简为极其优美的三明治矩阵形式：
 
 $$
 A = J^\top M J.
@@ -2582,7 +2582,7 @@ $$
 原因在于：$\beta s$ 是基于<strong>线性近似的目标</strong>和<strong>二次近似的 KL 约束</strong>算出来的。而对于深度神经网络，真实的 $\hat{L}_{\theta_{\mathrm{old}}}(\theta)$ 与 $\widehat{\bar{D}_{\mathrm{KL}}}( \theta_{\mathrm{old}}, \theta)$ 都是高度非线性的，高阶泰勒余项在步子稍大时可能导致：
 
 1. 真实平均 KL 散度实际上超过了阈值 $\delta$（违反信赖域）；
-2. 甚至真实代理目标 $\hat{L}_{\theta_{\mathrm{old}}}(\theta_{\mathrm{full}}) < \hat{L}_{\theta_{\mathrm{old}}}( \theta_{\mathrm{old}})$（直接导致灾难性性能崩溃）。
+2. 甚至真实代理目标 $\hat{L}_{\theta_{\mathrm{old}}}(\theta_{\mathrm{full}}) < \hat{L}_{\theta_{\mathrm{old}}}( \theta_{\mathrm{old}})$（直接导致剧烈性能崩溃）。
 
 因此，TRPO 在求出方向 $s$ 和初始最大步长 $\beta$ 后，在如下带硬约束指示惩罚的目标上执行<strong>指数衰减回溯线性搜索</strong>：
 
@@ -2675,7 +2675,7 @@ $$
 A( \theta_{\mathrm{old}})_{ij} = \left. \frac{\partial}{\partial \theta_i} \frac{\partial}{\partial \theta_j}  \mathbb{E}_{s \sim \rho_\pi} \Big[  D_{\mathrm{KL}}\big(\pi(\cdot|s,  \theta_{\mathrm{old}}) \| \pi(\cdot|s, \theta)\big) \Big] \right|_{\theta= \theta_{\mathrm{old}}}.
 $$
 
-如我们在第 6.3 节用拉格朗日乘子法推导的那样，式 (原文 17) 的驻点满足：
+如我们在第 6.3 节用拉格朗日乘子法推导的那样，原文式 (17) 的驻点满足：
 
 $$
 \left. \nabla_\theta L_{\theta_{\mathrm{old}}}(\theta) \right|_{\theta= \theta_{\mathrm{old}}} - \lambda A( \theta_{\mathrm{old}})(\theta -  \theta_{\mathrm{old}}) = \mathbf{0}
@@ -2685,7 +2685,7 @@ $$
 
 这恰好就是 Kakade (2002) 提出的<strong>自然策略梯度（NPG）更新公式</strong>！
 
-::: tex-amber 极易忽略的关键差别：TRPO 到底比经典自然策略梯度（NPG）强在哪里？
+::: tex-amber 关键差异：TRPO 相对于经典自然策略梯度（NPG）的三项改进
 从更新方向看，TRPO 与 NPG 指向完全相同的自然梯度方向 $s = A( \theta_{\mathrm{old}})^{-1}g$，但两者在<strong>步长控制机制</strong>上有着决定成败的本质差异：
 
 - <strong>经典 NPG</strong>：把拉格朗日乘子的倒数 $\frac{1}{\lambda}$ 当作一个<strong>预先固定的超参数步长</strong>（等价于在目标函数里固定了惩罚系数 $\lambda$）。一旦某次迭代中梯度 $g$ 突然变大，或二阶近似不准，固定步长 $\frac{1}{\lambda}$ 就会导致新旧策略的真实 KL 散度剧烈暴涨，策略直接崩盘！
@@ -2696,7 +2696,7 @@ $$
 
 ### 7.2 特例二：标准策略梯度（Standard Policy Gradient，原文式 18）
 
-如果在式 (原文 17) 中，我们不再使用反映概率分布几何的 Fisher 信息矩阵 $A( \theta_{\mathrm{old}})$，而是把它粗暴地替换为<strong>单位矩阵 $I$</strong>（即改用参数空间中的欧氏 $\ell_2$ 球约束），就得到原文式 (18)：
+如果在原文式 (17) 中，我们不再使用反映概率分布几何的 Fisher 信息矩阵 $A( \theta_{\mathrm{old}})$，而是把它粗暴地替换为<strong>单位矩阵 $I$</strong>（即改用参数空间中的欧氏 $\ell_2$ 球约束），就得到原文式 (18)：
 
 $$
 \begin{aligned}
@@ -2729,7 +2729,7 @@ $$
 $$
 :::
 
-::: math-deriv 一个 10 秒看懂的例子：为什么 $\ell_2$ 约束（标准策略梯度）不如 KL 约束（TRPO）？
+::: math-deriv 一维高斯策略对比：$\ell_2$ 约束（标准策略梯度）与 KL 约束（TRPO）的尺度敏感性
 考虑一个最简单的一维高斯策略 $\pi_\theta(a) = \mathcal{N}(\theta, \sigma^2)$（方差 $\sigma^2$ 固定，均值参数为 $\theta$）。从 $\theta_{\mathrm{old}}$ 走到 $\theta =  \theta_{\mathrm{old}} + \Delta\theta$：
 
 - <strong>欧氏 $\ell_2$ 距离</strong>：$\frac{1}{2}(\Delta\theta)^2$，完全无视 $\sigma$ 的大小！
@@ -2738,7 +2738,7 @@ $$
 对比两种情形：
 
 1. 当 $\sigma = 10$（策略很宽泛）时，均值移动 $\Delta\theta = 0.1$ 对分布几乎毫无影响（$D_{\mathrm{KL}} = 5\times 10^{-5}$）；
-2. 当 $\sigma = 0.01$（策略很集中）时，均值同样移动 $\Delta\theta = 0.1$ 会使新旧两个高斯分布几乎完全不重叠（$D_{\mathrm{KL}} = 50$，策略发生灾难性突变！）。
+2. 当 $\sigma = 0.01$（策略很集中）时，均值同样移动 $\Delta\theta = 0.1$ 会使新旧两个高斯分布几乎完全不重叠（$D_{\mathrm{KL}} = 50$，策略分布发生剧烈偏移）。
 
 $\ell_2$ 约束把这两者当成“一样大的步子”，而 KL / Fisher 约束（这里 $A = 1/\sigma^2$）能自动感知分布的敏感度，在 $\sigma$ 很小时自动缩小参数步长 $\Delta\theta \propto \sigma\sqrt{2\delta}$！图 4 直观展示了二维参数空间中两种信赖域和上升方向的几何差异。
 :::
@@ -2747,7 +2747,7 @@ $\ell_2$ 约束把这两者当成“一样大的步子”，而 KL / Fisher 约�
 
 ### 7.3 特例三：精确策略迭代（Policy Iteration, PI）
 
-如果我们彻底<strong>移除信赖域约束</strong>（等价于令信赖域半径 $\delta \to +\infty$），在非参数化的全体策略空间上直接无约束最大化代理目标 $L_{\pi_{\mathrm{old}}}(\pi)$（原文式 3）：
+如果我们完全<strong>移除信赖域约束</strong>（等价于令信赖域半径 $\delta \to +\infty$），在非参数化的全体策略空间上直接无约束最大化代理目标 $L_{\pi_{\mathrm{old}}}(\pi)$（原文式 3）：
 
 $$
 \max_{\pi} L_{\pi_{\mathrm{old}}}(\pi)
@@ -2802,6 +2802,6 @@ $$
 | <strong>REPS</strong> | 期望回报 | 联合分布 $D_{\mathrm{KL}}(p(s,a)\Vert p_{\mathrm{old}}(s,a))\le\delta$ | 约束状态-动作联合分布，需在内循环解昂贵的非线性对偶优化 |
 | <strong>TRPO（本文方法）</strong> | 精确非线性 $L_{\theta_{\mathrm{old}}}(\theta)$（局部线性求方向，非线性线搜） | 条件平均 $\bar{D}_{\mathrm{KL}}^{\rho_{\theta_{\mathrm{old}}}}( \theta_{\mathrm{old}},\theta) \le \delta$（局部二次近似 $A$ + 真实 KL 校验） | <strong>CG 免求逆算 $A^{-1}g$ + 自适应 $\beta=\sqrt{2\delta/s^\top As}$ + 回溯线搜</strong>；可扩展至数万参数神经网络，近乎单调提升且少调参 |
 
-::: tex-amber 学习收尾与向后延伸（从 TRPO 到 PPO）
+::: tex-amber 小结与后续演进（从 TRPO 到 PPO）
 学完第 1–7 节，你已经完全掌握了现代深度策略梯度算法的<strong>理论核心与数学骨架</strong>！如果未来你继续学习 John Schulman 在 2017 年提出的 <strong>PPO（Proximal Policy Optimization）</strong>，你会发现一切水到渠成：PPO 正是为了消除 TRPO 第 6 节中“二阶 Fisher-向量积 + 共轭梯度 + 线性搜索”的实现复杂度，直接把式 (14) 中的重要性采样比率 $r_t(\theta) = \frac{\pi_\theta(a_t|s_t)}{\pi_{\theta_{\mathrm{old}}}(a_t|s_t)}$ 用裁剪函数 $\mathrm{clip}(r_t(\theta), 1-\varepsilon, 1+\varepsilon)$ 限制在信赖域内，从而只用一阶随机梯度上升（Adam）就能复现 TRPO 的大部分稳健优势！
 :::
