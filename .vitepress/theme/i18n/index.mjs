@@ -15,6 +15,15 @@ const categoryEnMap = {
   基础成像系统设计: "Fundamental Imaging Systems",
   光学系统设计: "Optical System Design",
   基础理论: "Fundamentals",
+  强化学习的数学原理: "Mathematical Foundations of RL",
+  强化学习: "Reinforcement Learning",
+  强化学习经典论文: "Classic RL Papers",
+  AI光学设计论文: "AI Optical Design Papers",
+  光学设计: "Optical Design",
+  深度强化学习: "Deep RL",
+  策略优化: "Policy Optimization",
+  信赖域: "Trust Region",
+  自然策略梯度: "Natural Policy Gradient",
 };
 
 export const useI18n = () => {
