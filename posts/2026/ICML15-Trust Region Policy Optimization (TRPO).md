@@ -5,9 +5,9 @@ readingNote: true
 tags: [强化学习, TRPO, 策略优化, 信赖域, 自然策略梯度]
 categories: [强化学习经典论文]
 date: 2026-12-06
-description: "John Schulman 等（ICML 2015, PMLR 37:1889–1897）经典论文精读：信赖域策略优化（TRPO）的单调改进理论、KL 信赖域约束、Single Path/Vine 估计与共轭梯度实用算法。"
+description: "John Schulman 等（ICML 2015, PMLR 37:1889–1897）经典论文阅读：信赖域策略优化（TRPO）的单调改进理论、KL 信赖域约束、Single Path/Vine 估计与共轭梯度实用算法。"
 descriptionEn: "In-depth reading note on Trust Region Policy Optimization (Schulman et al., ICML 2015, PMLR 37:1889–1897): monotonic policy improvement theory, KL trust-region constraints, Single Path/Vine estimation, and CG-based practical optimization."
-articleGPT: "本文精读 John Schulman 等人发表于 ICML 2015（PMLR 37:1889–1897）的强化学习奠基论文《Trust Region Policy Optimization》（TRPO）。论文针对策略梯度方法步长难以调节、策略迭代在非线性函数逼近下易震荡发散的核心痛点，基于性能差异引理与 α-耦合论证建立了一般随机策略的单调性能改进下界；随后通过将惩罚项转化为平均 KL 信赖域约束、引入 Single Path 与 Vine 重要性采样估计器，并结合解析 Fisher-向量积、共轭梯度法与回溯线性搜索，构建出可稳健优化数万参数神经网络策略的实用算法，在模拟机器人运动控制（Swimmer/Hopper/Walker）与 Atari 游戏中验证了几乎单调的性能提升，并在统一理论框架下揭示了 TRPO 与自然策略梯度（NPG）、标准策略梯度（VPG）及精确策略迭代（PI）之间的内在联系。"
+articleGPT: "本文阅读 John Schulman 等人发表于 ICML 2015（PMLR 37:1889–1897）的强化学习经典论文《Trust Region Policy Optimization》（TRPO）。论文针对策略梯度方法步长难以调节、策略迭代在非线性函数逼近下易震荡发散的核心问题，基于性能差异引理与 α-耦合论证建立了一般随机策略的单调性能改进下界；随后通过将惩罚项转化为平均 KL 信赖域约束、引入 Single Path 与 Vine 重要性采样估计器，并结合解析 Fisher-向量积、共轭梯度法与回溯线性搜索，构建出可稳健优化数万参数神经网络策略的实用算法，在模拟机器人运动控制（Swimmer/Hopper/Walker）与 Atari 游戏中验证了几乎单调的性能提升，并在统一理论框架下揭示了 TRPO 与自然策略梯度（NPG）、标准策略梯度（VPG）及精确策略迭代（PI）之间的内在联系。"
 references:
   - title: "Trust Region Policy Optimization"
     author: "John Schulman, Sergey Levine, Philipp Moritz, Michael I. Jordan, Pieter Abbeel"
@@ -17,7 +17,7 @@ references:
 
 # Trust Region Policy Optimization
 
-> *Trust Region Policy Optimization*（信赖域策略优化）精读解析 · 发表会议：**ICML 2015**（[PMLR 37:1889–1897](https://proceedings.mlr.press/v37/schulman15.html) / [arXiv:1502.05477v5](https://arxiv.org/abs/1502.05477)）
+> *Trust Region Policy Optimization*（信赖域策略优化）阅读笔记 · 发表会议：**ICML 2015**（[PMLR 37:1889–1897](https://proceedings.mlr.press/v37/schulman15.html) / [arXiv:1502.05477v5](https://arxiv.org/abs/1502.05477)）
 
 | 项目 | 信息 |
 | :--- | :--- |
@@ -33,9 +33,9 @@ references:
 - <strong>主要结论</strong>：TRPO 在 MuJoCo 连续控制任务（Swimmer、Hopper、Walker）与高维像素输入的 Atari 游戏上均实现稳健的近似单调提升；理论分析进一步表明，TRPO 框架在不同近似退化下可统一涵盖自然策略梯度（NPG）、标准策略梯度（VPG）与精确策略迭代（PI）。
 :::
 
-## 导读：TRPO 第 1–7 节逻辑演进全景图
+## 导读：TRPO 第 1–7 节逻辑结构图
 
-在正式展开各节内容之前，先通过图 1 从宏观上把握 TRPO 是如何一步步从“理想化的单调改进理论”落地为“可训练数万参数神经网络的实用算法”的。你可以把第 1–3 节看作<strong>理论基石</strong>，把第 4–6 节看作<strong>工程与数值落地三部曲</strong>，把第 7 节看作<strong>高屋建瓴的统一总结</strong>。
+在正式展开各节内容之前，先通过图 1 从宏观上把握 TRPO 是如何一步步从“理想化的单调改进理论”落地为“可训练数万参数神经网络的实用算法”的。你可以把第 1–3 节看作<strong>理论基石</strong>，把第 4–6 节看作<strong>工程与数值落地三部曲</strong>，把第 7 节看作<strong>统一理论总结</strong>。
 
 ![图 1：TRPO 论文第 1–7 节的核心逻辑演进路径](/images/reading-notes/trpo/fig01_roadmap.png)
 
@@ -230,7 +230,7 @@ $$
 
 ### 1.2 TRPO 的核心目标与贡献
 
-面对“无导数方法稳健但难扩展到高维”与“梯度/策略迭代方法可扩展但缺乏稳健步长保证”之间的矛盾，TRPO 给出了清晰的破局思路：
+面对“无导数方法稳健但难扩展到高维”与“梯度/策略迭代方法可扩展但缺乏稳健步长保证”之间的矛盾，TRPO 给出了清晰的解决思路：
 
 - <strong>理论层面</strong>：证明只需最大化一个特定的代理目标函数（Surrogate Objective），就能保证策略的真实期望回报实现<strong>非平凡步长的单调改进</strong>（Monotonic Improvement）。
 - <strong>算法层面</strong>：对理论算法进行一系列精心设计的近似，得到既稳健又可扩展到数万参数非线性神经网络的实用算法 <strong>TRPO</strong>，并给出两种采样变体：<strong>Single Path</strong>（单路径法，适用于标准无模型环境）与 <strong>Vine</strong>（藤蔓法，利用仿真器状态重置进一步降低方差）。
@@ -297,7 +297,7 @@ $$
     \tag{原文 1}
 $$
 
-<strong>恒等式来源与含义</strong>：该公式被称为<strong>性能差异引理（Performance Difference Lemma）</strong>，最早由 Kakade & Langford (2002) 在奠基性论文 <em>Approximately Optimal Approximate Reinforcement Learning</em> 中提出，并被 TRPO 原文作为第 2 节式 (1)（及附录 A 的 Lemma 1）直接引用为全篇理论分析的起点。其中 $\tau = (s_0, a_0, s_1, a_1, \dots) \sim  \tilde{\pi}$ 表示由新策略 $\tilde{\pi}$ 与环境交互生成的完整轨迹（即 $s_0 \sim \rho_0,\; a_t \sim  \tilde{\pi}(\cdot|s_t),\; s_{t+1} \sim P(\cdot|s_t, a_t)$），而求和项中的 $A_\pi(s_t, a_t)$ 则是用<strong>旧策略 $\pi$</strong> 评估出的优势函数。它表明：新策略的真实回报，精确等于旧策略的回报加上“沿新策略轨迹累积的、用旧策略衡量的折扣优势期望”。
+<strong>恒等式来源与含义</strong>：该公式被称为<strong>性能差异引理（Performance Difference Lemma）</strong>，最早由 Kakade & Langford (2002) 在经典论文 <em>Approximately Optimal Approximate Reinforcement Learning</em> 中提出，并被 TRPO 原文作为第 2 节式 (1)（及附录 A 的 Lemma 1）直接引用为全篇理论分析的起点。其中 $\tau = (s_0, a_0, s_1, a_1, \dots) \sim  \tilde{\pi}$ 表示由新策略 $\tilde{\pi}$ 与环境交互生成的完整轨迹（即 $s_0 \sim \rho_0,\; a_t \sim  \tilde{\pi}(\cdot|s_t),\; s_{t+1} \sim P(\cdot|s_t, a_t)$），而求和项中的 $A_\pi(s_t, a_t)$ 则是用<strong>旧策略 $\pi$</strong> 评估出的优势函数。它表明：新策略的真实回报，精确等于旧策略的回报加上“沿新策略轨迹累积的、用旧策略衡量的折扣优势期望”。
 
 ::: math-toolbox 数学工具箱：全期望公式、期望线性性与望远镜求和
 下方推导需要用到两条概率与级数基础工具：
@@ -314,7 +314,7 @@ $$
 :::
 
 ::: math-deriv 性能差异恒等式的逐步详细推导
-下面我们完全从基本定义出发，不跳步地证明式 (原文 1)，即证：
+下面我们完全从基本定义出发，逐步证明式 (原文 1)，即证：
 
 $$
 \eta( \tilde{\pi}) = \eta(\pi) +  \mathbb{E}_{\tau \sim  \tilde{\pi}} \left[ \sum_{t=0}^{\infty} \gamma^t A_\pi(s_t, a_t) \right],
@@ -656,7 +656,7 @@ $$
   1. <strong>第一步（单步平均优势上界）</strong>：先封顶最里层函数 $|\bar{A}(s)|$ 的单点幅度（利用 $\alpha$-耦合得 $|\bar{A}(s)| \le 2\alpha\epsilon$，凑出第 1 个 $\alpha$）；
   2. <strong>第二步（第 $t$ 步状态偏移误差上界）</strong>：再封顶求和号内第 $t$ 项的期望差 $| \mathbb{E}_{s_t\sim \tilde{\pi}}[\bar{A}(s_t)] -  \mathbb{E}_{s_t\sim\pi}[\bar{A}(s_t)]|$（仅在前 $t$ 步分歧时非零，分歧概率 $\le 1-(1-\alpha)^t$，乘上第一步幅度的 2 倍，凑出第 2 个 $\alpha$）；
   3. <strong>第三步（全轨迹总误差上界 $\implies$ 真实性能下界）</strong>：将所有时刻 $t=0,1,\dots$ 的上界乘 $\gamma^t$ 求无穷等比级数和，得到总误差的二阶上界 $|\eta( \tilde{\pi})-L_\pi( \tilde{\pi})|\le \frac{4\alpha^2\gamma\epsilon}{(1-\gamma)^2}$，最后拆开绝对值即得真实性能下界。
-- <strong>为什么一会儿上界、一会儿下界？</strong>我们的终极目标，是给<strong>真实性能 $\eta( \tilde{\pi})$</strong> 找一个<strong>下界</strong>（保证新策略最差也不会低于多少：$\eta( \tilde{\pi}) \ge L_\pi( \tilde{\pi}) - \Delta$）。而要给性能“兜底”，必须先把近似误差 $|\eta( \tilde{\pi}) - L_\pi( \tilde{\pi})|$ “封顶”——只要证出<strong>误差上界</strong>
+- <strong>为什么一会儿上界、一会儿下界？</strong>我们的最终目标，是给<strong>真实性能 $\eta( \tilde{\pi})$</strong> 找一个<strong>下界</strong>（保证新策略最差也不会低于多少：$\eta( \tilde{\pi}) \ge L_\pi( \tilde{\pi}) - \Delta$）。而要给性能“兜底”，必须先把近似误差 $|\eta( \tilde{\pi}) - L_\pi( \tilde{\pi})|$ “封顶”——只要证出<strong>误差上界</strong>
 
 $$
 |\eta( \tilde{\pi}) - L_\pi( \tilde{\pi})| \le \Delta
@@ -1453,7 +1453,7 @@ $$
 由此可得 $\eta(\pi_{i+1}) \ge \eta(\pi_i)$；对 $i=0,1,2,\dots$ 依次递推，即有 $\eta(\pi_0) \le \eta(\pi_1) \le \eta(\pi_2) \le \cdots$。不仅如此，上式还说明：<strong>代理下界 $M_i$ 每次提升的幅度，直接构成了真实性能增幅的兜底下界</strong>。
 :::
 
-::: tex-amber 从第 3 节跨向第 4–7 节的三个现实痛点
+::: tex-amber 从第 3 节跨向第 4–7 节的三个实际问题
 尽管 Algorithm 1 在理论上无懈可击，但在实际工程中完全<strong>无法直接运行</strong>，原因在于三个巨大障碍：
 
 1. <strong>步长陷阱</strong>：理论惩罚系数 $C = \frac{4\epsilon\gamma}{(1-\gamma)^2}$ 极大，直接优化 $M_i$ 几乎原地踏步（$\Rightarrow$ 第 4 节解决）；
@@ -1541,13 +1541,13 @@ $$
 - <strong>跨任务完全无法通用</strong>：假设在<strong>任务 1（平衡车 CartPole）</strong>中，单步奖励为 $+1$，$L_{\theta_{\mathrm{old}}}$ 的典型增益约 $0.5$。我们反复调参找到合适的 $C = 50$，此时在 $D_{\mathrm{KL}} = 0.01$ 处惩罚项 $50 \times 0.01 = 0.5$，恰好与收益项平衡。现在把同一个 $C=50$ 搬到<strong>任务 2（高分 Atari 射击游戏）</strong>，单步奖励高达 $+1000$，$L_{\theta_{\mathrm{old}}}$ 增益放大 $1000$ 倍变成 $500$：若仍用 $C=50$，惩罚项要等到 $D_{\mathrm{KL}} = 10$（策略已面目全非！）才能拦住收益项，一步更新直接崩盘；反之若把 $C$ 改成 $50{,}000$ 拿回任务 1，又会彻底锁死训练。
 - <strong>同一任务内部也必须不断改大小</strong>：即便只训练一个机器人走路任务，<strong>训练前期</strong>机器人刚走两步就摔倒，优势函数幅度 $|A|\approx 1$；到了<strong>训练后期</strong>机器人能稳走数百步，累积回报与优势幅度涨到 $|A|\approx 100$（量级放大 $100$ 倍！）。前期刚合适的 $C$ 到后期会严重欠约束、引发已学步态突然崩溃；后期合适的 $C$ 放在前期又会寸步难行，导致训练全程都得不停手动调整 $C$。
 
-<strong>对比硬约束 $\delta$ 的无量纲泛化性</strong>：改用约束写法 B（$D_{\mathrm{KL}}^{\max}( \theta_{\mathrm{old}},\theta)\le\delta$）后，约束条件<strong>只度量新旧策略概率分布变了多少，与奖励是 $+1$ 还是 $+1000$ 完全无关</strong>！因此一个统一的 $\delta=0.01$ 就能不改参数地横扫全部任务与整个训练周期。
+<strong>对比硬约束 $\delta$ 的无量纲泛化性</strong>：改用约束写法 B（$D_{\mathrm{KL}}^{\max}( \theta_{\mathrm{old}},\theta)\le\delta$）后，约束条件<strong>只度量新旧策略概率分布变了多少，与奖励是 $+1$ 还是 $+1000$ 完全无关</strong>！因此一个统一的 $\delta=0.01$ 就能不改参数地适用于各类任务与整个训练周期。
 :::
 
 因此，TRPO 在参数化策略优化中迈出的<strong>第一步关键转化</strong>，就是放弃惩罚写法 A，转为求解<strong>信赖域约束写法 B（原文式 (原文 11)）</strong>——论文第 8 节的所有机器人与 Atari 实验中几乎无需调参，统一取 $\delta = 0.01$ 即可稳健工作！
 
 ::: math-deriv 数学深究：带约束的优化问题究竟怎么求解？（拉格朗日乘子法与 KKT 条件）
-很多读者初次接触约束优化时都会有一个直击灵魂的疑问：<strong>明明可以直接用“梯度等于零”找极值，为什么非要“多此一举”引入新变量 $\lambda$，把原函数和约束条件硬拼成一个拉格朗日函数 $\mathcal{L}(\theta,\lambda)$ 去求导？又为什么惩罚写法 A 和约束写法 B 在数学上是等价的？</strong>下面从纯微积分与几何的底层逻辑完整走一遍推导。
+很多读者初次接触约束优化时都会有一个常见疑问：<strong>明明可以直接用“梯度等于零”找极值，为什么非要“多此一举”引入新变量 $\lambda$，把原函数和约束条件硬拼成一个拉格朗日函数 $\mathcal{L}(\theta,\lambda)$ 去求导？又为什么惩罚写法 A 和约束写法 B 在数学上是等价的？</strong>下面从纯微积分与几何的底层逻辑完整走一遍推导。
 
 <strong>一、为什么不能直接对原函数 $f(\theta)$ 令梯度为零？</strong>
 
@@ -1870,7 +1870,7 @@ $$
 :::
 
 <strong>第三步：用重要性采样改写动作求和</strong> 
-在前两步把目标化为 $\mathbb{E}_{s\sim\tilde{\rho}_{\theta_{\mathrm{old}}}}\big[\sum_a \pi_\theta(a|s)Q_{\theta_{\mathrm{old}}}(s,a)\big]$ 后，外层已经是关于状态的期望，但内层仍然是对<strong>不断变化的新策略 $\pi_\theta$</strong> 的解析求和。为了真正把这一步变成“可采样估计”的期望形式，我们先不急着套公式，而是先把<strong>“这里的采样到底在采什么、提议分布 $q$ 到底是什么”</strong>彻底讲透：
+在前两步把目标化为 $\mathbb{E}_{s\sim\tilde{\rho}_{\theta_{\mathrm{old}}}}\big[\sum_a \pi_\theta(a|s)Q_{\theta_{\mathrm{old}}}(s,a)\big]$ 后，外层已经是关于状态的期望，但内层仍然是对<strong>不断变化的新策略 $\pi_\theta$</strong> 的解析求和。为了真正把这一步变成“可采样估计”的期望形式，我们先不急着套公式，而是先把<strong>“这里的采样到底在采什么、提议分布 $q$ 到底是什么”</strong>推导清楚：
 
 ::: tex-amber 先搞懂核心问题：这里的“采样”在采什么？提议分布 $q$ 到底是什么？
 我们最终要估计的双重求和是：
@@ -1882,9 +1882,9 @@ $$
 由于环境状态空间很大且转移概率未知，我们无法把所有 $(s,a)$ 穷举出来硬算，只能通过<strong>“抽样 + 求平均”</strong>来估计它。这里包含<strong>两层采样</strong>：
 
 1. <strong>外层采样（抽状态 $s \sim \tilde{\rho}_{\theta_{\mathrm{old}}}$）</strong>：外层权重 $\tilde{\rho}_{\theta_{\mathrm{old}}}(s)$ 是固定不变的（与待优化参数 $\theta$ 无关）。只需让旧策略 $\pi_{\theta_{\mathrm{old}}}$ 在环境里跑，收集到的状态自然就服从 $\tilde{\rho}_{\theta_{\mathrm{old}}}$。
-2. <strong>内层采样（抽动作 $a$）遇到的痛点</strong>：在某个抽到的状态 $s$ 下，我们想算的是<strong>新策略 $\pi_\theta(\cdot|s)$</strong> 下的加权平均 $\sum_a \pi_\theta(a|s)Q_{\theta_{\mathrm{old}}}(s,a)$。但在优化过程中，新策略参数 $\theta$ 会不断更新尝试成百上千次——如果每换一个候选 $\theta$，都要按新的 $\pi_\theta(\cdot|s)$ 重新去环境里抽动作、重新测回报 $Q_{\theta_{\mathrm{old}}}(s,a)$，交互代价根本承受不起！
+2. <strong>内层采样（抽动作 $a$）遇到的问题</strong>：在某个抽到的状态 $s$ 下，我们想算的是<strong>新策略 $\pi_\theta(\cdot|s)$</strong> 下的加权平均 $\sum_a \pi_\theta(a|s)Q_{\theta_{\mathrm{old}}}(s,a)$。但在优化过程中，新策略参数 $\theta$ 会不断更新尝试成百上千次——如果每换一个候选 $\theta$，都要按新的 $\pi_\theta(\cdot|s)$ 重新去环境里抽动作、重新测回报 $Q_{\theta_{\mathrm{old}}}(s,a)$，交互代价根本承受不起！
 
-<strong>破局思路——引入固定的动作抽样分布 $q(\cdot|s)$</strong>：
+<strong>解决思路——引入固定的动作抽样分布 $q(\cdot|s)$</strong>：
 与其每改一次 $\theta$ 就重新抽动作，不如在优化开始前，先在每个状态 $s$ 下选定一个<strong>固定不变、且概率值已知的动作抽样分布 $q(\cdot|s)$</strong>（你可以把它想象成状态 $s$ 下的“抽签箱”），一次性按 $q(\cdot|s)$ 抽出一批动作样本，并测好它们对应的旧策略动作价值 $Q_{\theta_{\mathrm{old}}}(s,a)$。
 
 <strong>一句话分清 $q(a|s)$ 与旧策略 $\pi_{\theta_{\mathrm{old}}}(a|s)$ 的区别</strong>：
@@ -2038,7 +2038,7 @@ $$
 $$
 
 ::: tex-amber 数值算例：三状态三动作完整算例：亲手算一遍“状态采样 + 动作采样 $q$ + 重要性加权”
-为了彻底消除抽象感，我们构造一个包含<strong>3 个状态</strong> $\mathcal{S}=\{s_1, s_2, s_3\}$、每个状态有<strong>3 个动作</strong> $\mathcal{A}=\{a_1, a_2, a_3\}$ 的完整环境，手把手演示<strong>两套完全不同的动作抽样分布 $q$</strong> 如何不靠穷举、也不重新跑新策略，双双精准还原同一个目标真值！
+为了彻底消除抽象感，我们构造一个包含<strong>3 个状态</strong> $\mathcal{S}=\{s_1, s_2, s_3\}$、每个状态有<strong>3 个动作</strong> $\mathcal{A}=\{a_1, a_2, a_3\}$ 的完整环境，逐步演示<strong>两套完全不同的动作抽样分布 $q$</strong> 如何不靠穷举、也不重新跑新策略，双双精准还原同一个目标真值！
 
 <strong>环境与策略设定</strong>：设旧策略的归一化状态访问分布为 $\tilde{\rho}_{\theta_{\mathrm{old}}}(s_1)=0.5,\; \tilde{\rho}_{\theta_{\mathrm{old}}}(s_2)=0.3,\; \tilde{\rho}_{\theta_{\mathrm{old}}}(s_3)=0.2$；各状态-动作对的旧策略价值 $Q_{\theta_{\mathrm{old}}}(s_i, a_j)$、新策略 $\pi_\theta(a_j|s_i)$ 与旧策略 $\pi_{\theta_{\mathrm{old}}}(a_j|s_i)$ 如下表所示：
 
@@ -2161,7 +2161,7 @@ $$
 
 <strong>优缺点剖析</strong>：Single Path 最大的优点是<strong>完全无模型（Model-Free）且无需环境状态重置</strong>，可以直接部署在真实物理机器人上；缺点是每个状态 $s_n$ 只尝试了一个动作 $a_n$，且只跑了一条随机轨迹，因此 $\hat{Q}$ 的估计方差很高（难以分辨某次高回报究竟是因为选了好动作，还是因为碰巧遇到顺风噪声）。
 
-::: tex-amber 数值算例：直观痛点：为什么 Single Path 容易被环境噪声“带偏”？
+::: tex-amber 数值算例：主要问题：为什么 Single Path 容易被环境噪声“带偏”？
 假设机器人在有随机阵风的跑道上行走，在状态 $s$ 下动作 $a_1$ 的真实价值为 $Q(s,a_1)=10$，动作 $a_2$ 的真实价值为 $Q(s,a_2)=8$（$a_1$ 明显更好，真实差值为 $+2$）。但环境中存在均值为 $0$ 的阵风噪声 $\xi \in \{-15,\; +15\}$（等概率出现，方差 $\operatorname{Var}(\xi)=225$）。在 Single Path 下，每次测试各自遇到独立阵风 $\xi_1, \xi_2$：若测 $a_1$ 时不幸遇逆风（$\hat{Q}_1 = 10 - 15 = -5$），测 $a_2$ 时碰巧遇顺风（$\hat{Q}_2 = 8 + 15 = +23$），单路径采样就会严重误判“$a_2$ 比 $a_1$ 好 $28$ 分”！
 :::
 
@@ -2222,7 +2222,7 @@ $$
 
 再对展开集合中的 $N$ 个状态取平均 $\hat{L}_{\theta_{\mathrm{old}}}(\theta) = \frac{1}{N}\sum_{n=1}^N L_n(\theta)$，即得完整目标估计及其梯度。
 
-::: math-deriv 精彩推导：为什么式 (16) 自动免去了对 $Q$ 值减基线（Baseline）？
+::: math-deriv 推导分析：为什么式 (16) 自动免去了对 $Q$ 值减基线（Baseline）？
 论文指出：“This self-normalized estimator removes the need to use a baseline for the $Q$-values (note that the gradient is unchanged by adding a constant to the $Q$-values).” 我们来逐行验证这个极为优美的性质！
 
 记重要性权重 $w_k(\theta) := \frac{\pi_\theta(a_{n,k}|s_n)}{\pi_{\theta_{\mathrm{old}}}(a_{n,k}|s_n)}$。假设我们对状态 $s_n$ 下的所有 $Q$ 值同时加上一个与动作 $a_{n,k}$ 和参数 $\theta$ 无关的任意常数基线 $c(s_n)$（例如令 $c(s_n) = -V_{\theta_{\mathrm{old}}}(s_n)$，就等价于把 $\hat{Q}$ 换成了优势 $\hat{A}$）。代入式 (原文 16)：
@@ -2262,7 +2262,7 @@ $$
 
 ## 6. 实用算法与高效数值求解（Practical Algorithm）
 
-第 5 节已经把抽象的理论优化问题转化为了基于样本的经验约束优化问题（式 (21) 或 Vine 形式）。然而，当策略 $\pi_\theta$ 是一个包含数万参数的神经网络时，式 (14) 的样本版依然是一个<strong>高维、非凸、带非线性不等式约束</strong>的优化难题。本节（并深度融合论文附录 C）将手把手拆解 TRPO 如何在<strong>仅比计算一次普通梯度稍多一点计算量</strong>的代价下，高效近似求解这一约束优化问题！
+第 5 节已经把抽象的理论优化问题转化为了基于样本的经验约束优化问题（式 (21) 或 Vine 形式）。然而，当策略 $\pi_\theta$ 是一个包含数万参数的神经网络时，式 (14) 的样本版依然是一个<strong>高维、非凸、带非线性不等式约束</strong>的优化难题。本节（并深度融合论文附录 C）将逐步拆解 TRPO 如何在<strong>仅比计算一次普通梯度稍多一点计算量</strong>的代价下，高效近似求解这一约束优化问题！
 
 ### 6.1 TRPO 实用算法的整体框架（三步循环）
 
@@ -2368,7 +2368,7 @@ A_{ij}( \theta_{\mathrm{old}})
     \approx \frac{1}{N} \sum_{n=1}^{N} \left. \frac{\partial^2}{\partial \theta_i \partial \theta_j}  D_{\mathrm{KL}}\big(\pi_{\theta_{\mathrm{old}}}(\cdot|s_n) \| \pi_\theta(\cdot|s_n)\big) \right|_{\theta= \theta_{\mathrm{old}}}. \tag{26}
 $$
 
-::: math-deriv 原文第 6 节重磅细节：解析 FIM（Analytic FIM）vs 经验 FIM（Empirical FIM）
+::: math-deriv 原文第 6 节关键细节：解析 FIM（Analytic FIM）vs 经验 FIM（Empirical FIM）
 根据式 (25)，估计矩阵 $A_{ij}$ 似乎有两种天然途径：
 
 - <strong>经验 FIM（Empirical FIM）</strong>：用轨迹中实际采样到的动作 $a_n$ 近似内层期望 $\mathbb{E}_{a\sim\pi_{\theta_{\mathrm{old}}}}$，构造梯度外积协方差矩阵：
@@ -2465,7 +2465,7 @@ $$
 $$
 :::
 
-### 6.4 核心推导三：大规模网络的求解秘籍——共轭梯度（CG）与 Fisher-向量积（附录 C & C.1）
+### 6.4 核心推导三：大规模网络的高效求解方法——共轭梯度（CG）与 Fisher-向量积（附录 C & C.1）
 
 ::: math-toolbox 数学工具箱：共轭梯度法（CG）与海森/Fisher-向量积（HVP / FVP）
 
@@ -2482,7 +2482,7 @@ $$
 
 :::
 
-看到式 (31)，初学者可能立刻会问：“有了闭式解，直接把矩阵 $A$ 算出来求逆 $A^{-1}g$ 不就完了吗？”
+看到式 (31)，读者可能立刻会问：“有了闭式解，直接把矩阵 $A$ 算出来求逆 $A^{-1}g$ 不就完了吗？”
 我们来算一笔账：论文第 8.2 节的 Atari 卷积网络包含 $d = 33{,}500$ 个参数。
 
 - 矩阵 $A \in  \mathbb{R}^{d \times d}$ 有 $d^2 \approx 1.12 \times 10^9$ 个浮点数，仅存储一个单精度矩阵就需要约 <strong>4.5 GB 显存/内存</strong>；
@@ -2536,7 +2536,7 @@ $$
         \tag{原文 57}
 $$
 
-::: math-deriv 关键一击：为什么式 (57) 的第二项在 $\theta= \theta_{\mathrm{old}}$ 处严格为零？
+::: math-deriv 关键推导：为什么式 (57) 的第二项在 $\theta= \theta_{\mathrm{old}}$ 处严格为零？
 当我们在 $\theta =  \theta_{\mathrm{old}}$ 处求值时，有 $\mu_\theta(x) = \mu_{\mathrm{old}}$。而作为分布参数 $\mu$ 的函数，$\mathrm{kl}(\mu, \mu_{\mathrm{old}}) \ge 0$ 且在 $\mu = \mu_{\mathrm{old}}$ 处取到全局最小值 $0$，因此它关于第一个参数的一阶偏导数<strong>全为零</strong>：
 
 $$
@@ -2640,7 +2640,7 @@ $$
 
 ## 7. 与前人工作的联系（Connections with Prior Work）
 
-第 7 节堪称全篇画龙点睛的理论升华之笔。作者向我们展示：<strong>TRPO 的核心优化问题（原文式 12）并非孤立的新算法，而是一个宏大的“大一统框架”</strong>——只要对目标函数和信赖域约束做不同的近似或改变约束度量，就能精确推导出强化学习历史上最著名的三大支柱算法：<strong>自然策略梯度（NPG）</strong>、<strong>标准策略梯度（VPG）</strong> 和 <strong>精确策略迭代（PI）</strong>！
+第 7 节堪称全篇画龙点睛的理论升华之笔。作者向我们展示：<strong>TRPO 的核心优化问题（原文式 12）并非孤立的新算法，而是一个宏大的“统一框架”</strong>——只要对目标函数和信赖域约束做不同的近似或改变约束度量，就能精确推导出强化学习历史上最著名的三大支柱算法：<strong>自然策略梯度（NPG）</strong>、<strong>标准策略梯度（VPG）</strong> 和 <strong>精确策略迭代（PI）</strong>！
 
 ### 7.1 特例一：自然策略梯度（Natural Policy Gradient, Kakade 2002，原文式 17）
 
@@ -2788,7 +2788,7 @@ $$
 3. <strong>安全策略迭代（Safe Policy Iteration, Pirotta et al., 2013）</strong>：
   同样建立在推广 Kakade & Langford (2002) 的单调改进下界之上，但从不同角度推导了不同的步长选择与策略更新算法。
 
-### 7.5 大一统总结表：TRPO 框架下的经典策略优化算法谱系
+### 7.5 统一对比总结表：TRPO 框架下的经典策略优化算法谱系
 
 最后，表 4 将第 7 节讨论的全部算法统一在“代理目标 + 约束/度量 + 求解手段”的清晰框架下，方便你一目了然地建立全局知识图谱。
 

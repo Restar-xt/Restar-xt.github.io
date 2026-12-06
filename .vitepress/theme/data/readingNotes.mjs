@@ -19,7 +19,7 @@ export const readingNotes = [
       { en: "Math Derivations", zh: "数学推导" },
     ],
     summary: {
-      zh: "系统梳理 ICML 2015 奠基性论文 TRPO 的理论与算法脉络：基于性能差异引理与 α-耦合构造单调策略改进下界，通过硬信赖域与平均 KL 松弛、Single Path / Vine 重要性采样估计及解析 Fisher-向量积 + 共轭梯度 + 回溯线性搜索实现大规模非线性策略稳健优化，并在统一视角下沟通自然策略梯度、标准策略梯度与策略迭代。",
+      zh: "系统梳理 ICML 2015 经典论文 TRPO 的理论与算法脉络：基于性能差异引理与 α-耦合构造单调策略改进下界，通过硬信赖域与平均 KL 松弛、Single Path / Vine 重要性采样估计及解析 Fisher-向量积 + 共轭梯度 + 回溯线性搜索实现大规模非线性策略稳健优化，并在统一视角下沟通自然策略梯度、标准策略梯度与策略迭代。",
       en: "Comprehensive analysis of Trust Region Policy Optimization (ICML 2015): deriving monotonic policy improvement guarantees via the performance difference lemma and α-coupling, relaxing to average KL trust-region constraints, Single Path and Vine importance-sampling estimators, Fisher-vector product + conjugate gradient + backtracking line search, and unified connections to NPG, VPG, and policy iteration.",
     },
     doi: "10.48550/arXiv.1502.05477",
