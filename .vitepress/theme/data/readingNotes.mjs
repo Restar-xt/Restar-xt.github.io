@@ -10,7 +10,7 @@ export const readingNotes = [
       zh: "近端策略优化算法",
     },
     authors: "John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, Oleg Klimov",
-    image: "/images/reading-notes/ppo/fig05_ppo_fig1.png",
+    image: "/images/reading-notes/ppo/paper_fig01.png",
     tags: [
       { en: "Reinforcement Learning", zh: "强化学习" },
       { en: "PPO", zh: "PPO" },
