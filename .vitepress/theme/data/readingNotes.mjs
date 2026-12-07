@@ -1,6 +1,32 @@
 // 论文阅读笔记（独立于个人 Publications 板块；期刊名不带年份，IEEE Trans 使用简写）
 export const readingNotes = [
   {
+    id: "note-arxiv2017-ppo",
+    year: 2017,
+    venue: "arXiv 2017",
+    badge: "arXiv 2017",
+    title: {
+      en: "Proximal Policy Optimization Algorithms",
+      zh: "近端策略优化算法",
+    },
+    authors: "John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, Oleg Klimov",
+    image: "/images/reading-notes/ppo/fig05_ppo_fig1.png",
+    tags: [
+      { en: "Reinforcement Learning", zh: "强化学习" },
+      { en: "PPO", zh: "PPO" },
+      { en: "Clipped Surrogate", zh: "截断代理目标" },
+      { en: "GAE", zh: "广义优势估计" },
+      { en: "Math Derivations", zh: "数学推导" },
+    ],
+    summary: {
+      zh: "衔接 TRPO 梳理 PPO（arXiv:1707.06347v2, 2017）第 1–5 节的理论与工程脉络：剖析 TRPO 在二阶求解、噪声层与参数共享上的局限，逐区间推导截断代理目标 L^CLIP 的悲观下界机制与多样本单峰约束效应，对比自适应 KL 惩罚基线，并完整整理参数共享联合目标、截断 GAE（含原文指数勘误与望远镜相消证明）及多轮小批量一阶优化流程。",
+      en: "Study note on Proximal Policy Optimization (Schulman et al., OpenAI, 2017) bridging from TRPO: analyzing TRPO's second-order and architecture limitations, piecewise derivation of the clipped surrogate objective L^CLIP and its pessimistic lower bound, adaptive KL penalty baseline, shared-parameter joint objective, truncated GAE (with typo erratum and telescoping proof), and multi-epoch minibatch Actor-Critic updates.",
+    },
+    doi: "10.48550/arXiv.1707.06347",
+    post: "/posts/2026/arXiv17-Proximal Policy Optimization Algorithms (PPO)",
+    noteDate: "2026.12",
+  },
+  {
     id: "note-icml2015-trpo",
     year: 2015,
     venue: "ICML 2015",

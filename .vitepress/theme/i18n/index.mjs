@@ -25,6 +25,8 @@ const categoryEnMap = {
   策略优化: "Policy Optimization",
   信赖域: "Trust Region",
   自然策略梯度: "Natural Policy Gradient",
+  截断代理目标: "Clipped Surrogate Objective",
+  广义优势估计: "Generalized Advantage Estimation",
 };
 
 export const useI18n = () => {
