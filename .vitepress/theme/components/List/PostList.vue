@@ -186,9 +186,10 @@ const toPost = (path) => {
     animation: fade-up 0.6s 0.2s backwards;
     cursor: pointer;
     overflow: hidden;
-    height: 200px;
+    min-height: 200px;
 
     .post-cover {
+      position: relative;
       flex: 0 0 35%;
       overflow: hidden;
       transform: translateZ(0);
@@ -202,14 +203,17 @@ const toPost = (path) => {
 
       &.is-diagram {
         background-color: #ffffff;
-        padding: 8px;
         border-left: 1px solid var(--main-card-border);
         img {
+          padding: 8px;
+          box-sizing: border-box;
           object-fit: contain;
         }
       }
 
       img {
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
         object-fit: cover;
@@ -224,10 +228,11 @@ const toPost = (path) => {
 
     .post-content {
       flex: 1;
-      padding: 1.5rem 1.85rem;
+      padding: 1.25rem 1.75rem;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
+      gap: 0.35rem;
       min-width: 0;
 
       .post-category {
@@ -268,7 +273,7 @@ const toPost = (path) => {
         font-size: 19px;
         line-height: 28px;
         font-weight: 700;
-        margin: 0.45rem 0;
+        margin: 0.2rem 0 0.1rem;
         transition: color 0.3s;
         display: -webkit-box;
         overflow: hidden;
@@ -278,19 +283,16 @@ const toPost = (path) => {
       }
 
       .post-desc {
-        margin-top: -0.25rem;
-        margin-bottom: 0.65rem;
+        margin: 0;
         font-size: 0.92rem;
         color: var(--main-font-second-color);
         line-height: 1.6;
-        display: -webkit-box;
-        overflow: hidden;
         word-break: break-word;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
       }
 
       .post-meta {
+        margin-top: auto;
+        padding-top: 0.4rem;
         display: flex;
         flex-direction: row;
         align-items: center;
@@ -340,6 +342,7 @@ const toPost = (path) => {
       padding: 0.5rem 1.4rem !important;
       background-color: var(--main-card-second-background);
       height: auto;
+      min-height: 0;
       .post-content {
         padding: 0.4rem 0;
       }
@@ -348,6 +351,7 @@ const toPost = (path) => {
     &.compact {
       animation: none;
       height: auto;
+      min-height: 0;
       border-radius: 12px;
       margin-bottom: 0.7rem;
       background-color: var(--main-card-second-background);
@@ -390,6 +394,7 @@ const toPost = (path) => {
     @media (max-width: 768px) {
       flex-direction: column;
       height: auto;
+      min-height: 0;
       .post-cover {
         flex: none;
         width: 100%;
@@ -432,6 +437,7 @@ const toPost = (path) => {
       margin: 0;
       flex-direction: column;
       height: auto;
+      min-height: 0;
 
       .post-cover {
         flex: none;
