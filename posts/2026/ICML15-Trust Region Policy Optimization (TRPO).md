@@ -2037,8 +2037,8 @@ $$
     =  \mathbb{E}_{a \sim q(\cdot|s_n)} \left[ \frac{\pi_\theta(a|s_n)}{q(a|s_n)} Q_{\theta_{\mathrm{old}}}(s_n, a) \right]. \tag{19}
 $$
 
-::: tex-amber 数值算例：三状态三动作数值算例：状态采样、动作采样 $q$ 与重要性加权
-为具体验证上述期望等价关系，我们构造一个包含<strong>3 个状态</strong> $\mathcal{S}=\{s_1, s_2, s_3\}$、每个状态有<strong>3 个动作</strong> $\mathcal{A}=\{a_1, a_2, a_3\}$ 的完整环境，逐步演示<strong>两套完全不同的动作抽样分布 $q$</strong> 如何不靠穷举、也不重新跑新策略，双双精准还原同一个目标真值！
+::: tex-amber 数值算例：三状态三动作完整算例：状态采样、动作采样 $q$ 与重要性加权逐项列式计算
+下面构造一个包含<strong>3 个状态</strong> $\mathcal{S}=\{s_1, s_2, s_3\}$、每个状态有<strong>3 个动作</strong> $\mathcal{A}=\{a_1, a_2, a_3\}$ 的环境，逐项列式验证<strong>两套不同的动作抽样分布 $q$</strong> 如何还原同一个新策略目标真值。
 
 <strong>环境与策略设定</strong>：设旧策略的归一化状态访问分布为 $\tilde{\rho}_{\theta_{\mathrm{old}}}(s_1)=0.5,\; \tilde{\rho}_{\theta_{\mathrm{old}}}(s_2)=0.3,\; \tilde{\rho}_{\theta_{\mathrm{old}}}(s_3)=0.2$；各状态-动作对的旧策略价值 $Q_{\theta_{\mathrm{old}}}(s_i, a_j)$、新策略 $\pi_\theta(a_j|s_i)$ 与旧策略 $\pi_{\theta_{\mathrm{old}}}(a_j|s_i)$ 如下表所示：
 
@@ -2048,54 +2048,116 @@ $$
 | $s_2$ | $0.3$ | $(6,\; 12,\; 2)$ | $(0.2,\; 0.7,\; 0.1)$ | $(0.4,\; 0.3,\; 0.3)$ |
 | $s_3$ | $0.2$ | $(2,\; 5,\; 15)$ | $(0.1,\; 0.2,\; 0.7)$ | $(0.3,\; 0.5,\; 0.2)$ |
 
-<strong>第 1 步：先算出我们要估计的精确理论真值 $J(\theta)$</strong>
+<strong>第 1 步：先列式算出我们要估计的精确理论真值 $J(\theta)$</strong>
+
+先写出单状态期望 $\mu(s_i) := \sum_{j=1}^3 \pi_\theta(a_j|s_i)\,Q_{\theta_{\mathrm{old}}}(s_i,a_j)$ 与全局目标 $J(\theta) := \sum_{i=1}^3 \tilde{\rho}_{\theta_{\mathrm{old}}}(s_i)\,\mu(s_i)$，再逐行代入：
 
 $$
 \begin{aligned}
-\mu(s_1) &= 0.6\times 10 + 0.3\times 4 + 0.1\times 0 = \mathbf{7.2}, \\
-    \mu(s_2) &= 0.2\times 6 + 0.7\times 12 + 0.1\times 2 = \mathbf{9.8}, \\
-    \mu(s_3) &= 0.1\times 2 + 0.2\times 5 + 0.7\times 15 = \mathbf{11.7}, \\
-    J(\theta) &= \sum_{i=1}^{3} \tilde{\rho}_{\theta_{\mathrm{old}}}(s_i)\,\mu(s_i)
-               = 0.5\times 7.2 + 0.3\times 9.8 + 0.2\times 11.7
-               = 3.60 + 2.94 + 2.34 = \mathbf{8.88}.
+\mu(s_1) &= \pi_\theta(a_1|s_1)Q_{\theta_{\mathrm{old}}}(s_1,a_1) + \pi_\theta(a_2|s_1)Q_{\theta_{\mathrm{old}}}(s_1,a_2) + \pi_\theta(a_3|s_1)Q_{\theta_{\mathrm{old}}}(s_1,a_3) \\
+         &= 0.6\times 10 + 0.3\times 4 + 0.1\times 0 = \mathbf{7.2}, \\
+\mu(s_2) &= \pi_\theta(a_1|s_2)Q_{\theta_{\mathrm{old}}}(s_2,a_1) + \pi_\theta(a_2|s_2)Q_{\theta_{\mathrm{old}}}(s_2,a_2) + \pi_\theta(a_3|s_2)Q_{\theta_{\mathrm{old}}}(s_2,a_3) \\
+         &= 0.2\times 6 + 0.7\times 12 + 0.1\times 2 = \mathbf{9.8}, \\
+\mu(s_3) &= \pi_\theta(a_1|s_3)Q_{\theta_{\mathrm{old}}}(s_3,a_1) + \pi_\theta(a_2|s_3)Q_{\theta_{\mathrm{old}}}(s_3,a_2) + \pi_\theta(a_3|s_3)Q_{\theta_{\mathrm{old}}}(s_3,a_3) \\
+         &= 0.1\times 2 + 0.2\times 5 + 0.7\times 15 = \mathbf{11.7}, \\
+J(\theta) &= \tilde{\rho}_{\theta_{\mathrm{old}}}(s_1)\mu(s_1) + \tilde{\rho}_{\theta_{\mathrm{old}}}(s_2)\mu(s_2) + \tilde{\rho}_{\theta_{\mathrm{old}}}(s_3)\mu(s_3) \\
+          &= 0.5\times 7.2 + 0.3\times 9.8 + 0.2\times 11.7 = 3.60 + 2.94 + 2.34 = \mathbf{8.88}.
 \end{aligned}
 $$
 
-<strong>第 2 步：抽样方式 A——用旧策略当动作抽样分布（$q = \pi_{\theta_{\mathrm{old}}}$）</strong>
+<strong>第 2 步：抽样方式 A——用旧策略当动作抽样分布（$q = \pi_{\theta_{\mathrm{old}}}$，总样本数 $N=100$）</strong>
 
-假设我们先按 $\tilde{\rho}_{\theta_{\mathrm{old}}}$ 抽状态、再按 $q = \pi_{\theta_{\mathrm{old}}}$ 抽动作，共采得 $N=100$ 条状态-动作样本（按理论比例：$s_1$ 占 $50$ 条，$s_2$ 占 $30$ 条，$s_3$ 占 $20$ 条）：
+<em>（1）逐状态计算样本数</em>（公式：$N(s_i) = N\cdot \tilde{\rho}_{\theta_{\mathrm{old}}}(s_i)$，$N(s_i, a_j) = N(s_i)\cdot q(a_j|s_i)$）：
 
-- $s_1$（$50$ 条）：按 $(0.2, 0.5, 0.3)$ 抽到 $(a_1, a_2, a_3)$ 分别为 $(10,\, 25,\, 15)$ 次；权重 $w = \frac{\pi_\theta}{q} = (3.0,\, 0.6,\, \tfrac{1}{3})$。
-- $s_2$（$30$ 条）：按 $(0.4, 0.3, 0.3)$ 抽到 $(a_1, a_2, a_3)$ 分别为 $(12,\, 9,\, 9)$ 次；权重 $w = \frac{\pi_\theta}{q} = (0.5,\, \tfrac{7}{3},\, \tfrac{1}{3})$。
-- $s_3$（$20$ 条）：按 $(0.3, 0.5, 0.2)$ 抽到 $(a_1, a_2, a_3)$ 分别为 $(6,\, 10,\, 4)$ 次；权重 $w = \frac{\pi_\theta}{q} = (\tfrac{1}{3},\, 0.4,\, 3.5)$。
+- <strong>$s_1$ 的样本数</strong>：$N(s_1) = 100\times 0.5 = 50$；对应各动作样本数 $N(s_1,a_1)=50\times 0.2=10$，$N(s_1,a_2)=50\times 0.5=25$，$N(s_1,a_3)=50\times 0.3=15$。
+- <strong>$s_2$ 的样本数</strong>：$N(s_2) = 100\times 0.3 = 30$；对应各动作样本数 $N(s_2,a_1)=30\times 0.4=12$，$N(s_2,a_2)=30\times 0.3=9$，$N(s_2,a_3)=30\times 0.3=9$。
+- <strong>$s_3$ 的样本数</strong>：$N(s_3) = 100\times 0.2 = 20$；对应各动作样本数 $N(s_3,a_1)=20\times 0.3=6$，$N(s_3,a_2)=20\times 0.5=10$，$N(s_3,a_3)=20\times 0.2=4$。
 
-如果<strong>不乘纠偏权重直接求平均</strong>，得到的是 $(200+198+122)/100 = \mathbf{5.20}$（这只是旧策略的回报，不是新策略的 $8.88$）。而给每条样本乘上权重 $w(a_n|s_n) = \frac{\pi_\theta(a_n|s_n)}{q(a_n|s_n)}$ 后再取均值：
+<em>（2）逐状态计算重要性权重</em>（公式：$w(a_j|s_i) = \dfrac{\pi_\theta(a_j|s_i)}{q(a_j|s_i)}$）：
+
+- <strong>$s_1$ 各动作权重</strong>：$w(a_1|s_1) = \dfrac{0.6}{0.2} = 3.0$，$w(a_2|s_1) = \dfrac{0.3}{0.5} = 0.6$，$w(a_3|s_1) = \dfrac{0.1}{0.3} = \dfrac{1}{3}$。
+- <strong>$s_2$ 各动作权重</strong>：$w(a_1|s_2) = \dfrac{0.2}{0.4} = 0.5$，$w(a_2|s_2) = \dfrac{0.7}{0.3} = \dfrac{7}{3}$，$w(a_3|s_2) = \dfrac{0.1}{0.3} = \dfrac{1}{3}$。
+- <strong>$s_3$ 各动作权重</strong>：$w(a_1|s_3) = \dfrac{0.1}{0.3} = \dfrac{1}{3}$，$w(a_2|s_3) = \dfrac{0.2}{0.5} = 0.4$，$w(a_3|s_3) = \dfrac{0.7}{0.2} = 3.5$。
+
+<em>（3）先看“不加权直接平均”为什么错</em>（公式：$S_{\text{直}}(s_i) := \sum_{j=1}^3 N(s_i,a_j)\,Q_{\theta_{\mathrm{old}}}(s_i,a_j)$，$\hat{J}_{\text{直}}^{(\text{A})} := \frac{1}{N}\sum_{i=1}^3 S_{\text{直}}(s_i)$）：
 
 $$
 \begin{aligned}
-\text{状态 } s_1 \text{加权和} &= 10\times(3.0\times 10) + 25\times(0.6\times 4) + 15\times(\tfrac{1}{3}\times 0) = 360, \\
-    \text{状态 } s_2 \text{加权和} &= 12\times(0.5\times 6) + 9\times(\tfrac{7}{3}\times 12) + 9\times(\tfrac{1}{3}\times 2) = 294, \\
-    \text{状态 } s_3 \text{加权和} &= 6\times(\tfrac{1}{3}\times 2) + 10\times(0.4\times 5) + 4\times(3.5\times 15) = 234, \\
-    \hat{J}_{\mathrm{IS}}^{(\text{A})} &= \frac{360 + 294 + 234}{100} = \frac{888}{100} = \mathbf{8.88}!
+S_{\text{直}}(s_1) &= N(s_1,a_1)Q_{\theta_{\mathrm{old}}}(s_1,a_1) + N(s_1,a_2)Q_{\theta_{\mathrm{old}}}(s_1,a_2) + N(s_1,a_3)Q_{\theta_{\mathrm{old}}}(s_1,a_3) \\
+                 &= 10\times 10 + 25\times 4 + 15\times 0 = 100 + 100 + 0 = 200, \\
+S_{\text{直}}(s_2) &= N(s_2,a_1)Q_{\theta_{\mathrm{old}}}(s_2,a_1) + N(s_2,a_2)Q_{\theta_{\mathrm{old}}}(s_2,a_2) + N(s_2,a_3)Q_{\theta_{\mathrm{old}}}(s_2,a_3) \\
+                 &= 12\times 6 + 9\times 12 + 9\times 2 = 72 + 108 + 18 = 198, \\
+S_{\text{直}}(s_3) &= N(s_3,a_1)Q_{\theta_{\mathrm{old}}}(s_3,a_1) + N(s_3,a_2)Q_{\theta_{\mathrm{old}}}(s_3,a_2) + N(s_3,a_3)Q_{\theta_{\mathrm{old}}}(s_3,a_3) \\
+                 &= 6\times 2 + 10\times 5 + 4\times 15 = 12 + 50 + 60 = 122, \\
+\hat{J}_{\text{直}}^{(\text{A})} &= \frac{S_{\text{直}}(s_1) + S_{\text{直}}(s_2) + S_{\text{直}}(s_3)}{N} = \frac{200 + 198 + 122}{100} = \frac{520}{100} = \mathbf{5.20}.
 \end{aligned}
 $$
 
-<strong>第 3 步：抽样方式 B——改用完全不同的均匀分布当动作抽样分布（$q(\cdot|s_i) = (\tfrac{1}{3},\, \tfrac{1}{3},\, \tfrac{1}{3})$）</strong>
+（这只是旧策略回报，而非新策略真值 $8.88$。）
 
-现在我们<strong>不用旧策略抽动作</strong>，而是保持外层状态分布 $\tilde{\rho}_{\theta_{\mathrm{old}}}=(0.5, 0.3, 0.2)$ 不变，在每个抽到的状态下改用<strong>均匀分布 $q = (\tfrac{1}{3}, \tfrac{1}{3}, \tfrac{1}{3})$</strong> 抽动作，共采得 $N=30$ 条样本（$s_1$ 占 $15$ 条、每动作各 $5$ 次；$s_2$ 占 $9$ 条、每动作各 $3$ 次；$s_3$ 占 $6$ 条、每动作各 $2$ 次）。若直接平均会得到 $(70+60+44)/30 = \mathbf{5.80}$；但只要分母写的是<strong>实际抽签用的 $q=\tfrac{1}{3}$</strong>（即权重 $w = \frac{\pi_\theta}{1/3} = 3\pi_\theta$）：
+<em>（4）再看“乘上重要性权重 $w(a_j|s_i)$ 后再求均值”</em>（公式：$S_{\mathrm{IS}}(s_i) := \sum_{j=1}^3 N(s_i,a_j)\,w(a_j|s_i)\,Q_{\theta_{\mathrm{old}}}(s_i,a_j)$，$\hat{J}_{\mathrm{IS}}^{(\text{A})} := \frac{1}{N}\sum_{i=1}^3 S_{\mathrm{IS}}(s_i)$）：
 
 $$
 \begin{aligned}
-\text{状态 } s_1 \text{加权和} &= 5\times(3\times 0.6\times 10) + 5\times(3\times 0.3\times 4) + 5\times(3\times 0.1\times 0) = 108.0, \\
-    \text{状态 } s_2 \text{加权和} &= 3\times(3\times 0.2\times 6) + 3\times(3\times 0.7\times 12) + 3\times(3\times 0.1\times 2) = 88.2, \\
-    \text{状态 } s_3 \text{加权和} &= 2\times(3\times 0.1\times 2) + 2\times(3\times 0.2\times 5) + 2\times(3\times 0.7\times 15) = 70.2, \\
-    \hat{J}_{\mathrm{IS}}^{(\text{B})} &= \frac{108.0 + 88.2 + 70.2}{30} = \frac{266.4}{30} = \mathbf{8.88}!
+S_{\mathrm{IS}}(s_1) &= N(s_1,a_1)w(a_1|s_1)Q_{\theta_{\mathrm{old}}}(s_1,a_1) + N(s_1,a_2)w(a_2|s_1)Q_{\theta_{\mathrm{old}}}(s_1,a_2) + N(s_1,a_3)w(a_3|s_1)Q_{\theta_{\mathrm{old}}}(s_1,a_3) \\
+                     &= 10\times 3.0\times 10 + 25\times 0.6\times 4 + 15\times \tfrac{1}{3}\times 0 = 300 + 60 + 0 = 360, \\
+S_{\mathrm{IS}}(s_2) &= N(s_2,a_1)w(a_1|s_2)Q_{\theta_{\mathrm{old}}}(s_2,a_1) + N(s_2,a_2)w(a_2|s_2)Q_{\theta_{\mathrm{old}}}(s_2,a_2) + N(s_2,a_3)w(a_3|s_2)Q_{\theta_{\mathrm{old}}}(s_2,a_3) \\
+                     &= 12\times 0.5\times 6 + 9\times \tfrac{7}{3}\times 12 + 9\times \tfrac{1}{3}\times 2 = 36 + 252 + 6 = 294, \\
+S_{\mathrm{IS}}(s_3) &= N(s_3,a_1)w(a_1|s_3)Q_{\theta_{\mathrm{old}}}(s_3,a_1) + N(s_3,a_2)w(a_2|s_3)Q_{\theta_{\mathrm{old}}}(s_3,a_2) + N(s_3,a_3)w(a_3|s_3)Q_{\theta_{\mathrm{old}}}(s_3,a_3) \\
+                     &= 6\times \tfrac{1}{3}\times 2 + 10\times 0.4\times 5 + 4\times 3.5\times 15 = 4 + 20 + 210 = 234, \\
+\hat{J}_{\mathrm{IS}}^{(\text{A})} &= \frac{S_{\mathrm{IS}}(s_1) + S_{\mathrm{IS}}(s_2) + S_{\mathrm{IS}}(s_3)}{N} = \frac{360 + 294 + 234}{100} = \frac{888}{100} = \mathbf{8.88}!
+\end{aligned}
+$$
+
+<strong>第 3 步：抽样方式 B——改用完全不同的均匀分布抽动作（$q(\cdot|s_i) = (\tfrac{1}{3},\, \tfrac{1}{3},\, \tfrac{1}{3})$，总样本数 $N=30$）</strong>
+
+保持外层状态分布 $\tilde{\rho}_{\theta_{\mathrm{old}}}=(0.5, 0.3, 0.2)$ 不变，在每个抽到的状态下改用均匀分布 $q(a_j|s_i)=\tfrac{1}{3}$ 抽动作：
+
+<em>（1）逐状态计算样本数</em>（公式：$N(s_i) = N\cdot \tilde{\rho}_{\theta_{\mathrm{old}}}(s_i)$，$N(s_i, a_j) = N(s_i)\cdot \tfrac{1}{3}$）：
+
+- <strong>$s_1$ 的样本数</strong>：$N(s_1) = 30\times 0.5 = 15$；对应各动作样本数 $N(s_1,a_1)=N(s_1,a_2)=N(s_1,a_3)=15\times\tfrac{1}{3}=5$。
+- <strong>$s_2$ 的样本数</strong>：$N(s_2) = 30\times 0.3 = 9$；对应各动作样本数 $N(s_2,a_1)=N(s_2,a_2)=N(s_2,a_3)=9\times\tfrac{1}{3}=3$。
+- <strong>$s_3$ 的样本数</strong>：$N(s_3) = 30\times 0.2 = 6$；对应各动作样本数 $N(s_3,a_1)=N(s_3,a_2)=N(s_3,a_3)=6\times\tfrac{1}{3}=2$。
+
+<em>（2）逐状态计算重要性权重</em>（公式：$w(a_j|s_i) = \dfrac{\pi_\theta(a_j|s_i)}{1/3} = 3\pi_\theta(a_j|s_i)$）：
+
+- <strong>$s_1$ 各动作权重</strong>：$w(a_1|s_1) = \dfrac{0.6}{1/3} = 1.8$，$w(a_2|s_1) = \dfrac{0.3}{1/3} = 0.9$，$w(a_3|s_1) = \dfrac{0.1}{1/3} = 0.3$。
+- <strong>$s_2$ 各动作权重</strong>：$w(a_1|s_2) = \dfrac{0.2}{1/3} = 0.6$，$w(a_2|s_2) = \dfrac{0.7}{1/3} = 2.1$，$w(a_3|s_2) = \dfrac{0.1}{1/3} = 0.3$。
+- <strong>$s_3$ 各动作权重</strong>：$w(a_1|s_3) = \dfrac{0.1}{1/3} = 0.3$，$w(a_2|s_3) = \dfrac{0.2}{1/3} = 0.6$，$w(a_3|s_3) = \dfrac{0.7}{1/3} = 2.1$。
+
+<em>（3）不加权直接平均</em>（逐状态先列字母式再代入）：
+
+$$
+\begin{aligned}
+S_{\text{直}}(s_1) &= N(s_1,a_1)Q_{\theta_{\mathrm{old}}}(s_1,a_1) + N(s_1,a_2)Q_{\theta_{\mathrm{old}}}(s_1,a_2) + N(s_1,a_3)Q_{\theta_{\mathrm{old}}}(s_1,a_3) \\
+                 &= 5\times 10 + 5\times 4 + 5\times 0 = 50 + 20 + 0 = 70, \\
+S_{\text{直}}(s_2) &= N(s_2,a_1)Q_{\theta_{\mathrm{old}}}(s_2,a_1) + N(s_2,a_2)Q_{\theta_{\mathrm{old}}}(s_2,a_2) + N(s_2,a_3)Q_{\theta_{\mathrm{old}}}(s_2,a_3) \\
+                 &= 3\times 6 + 3\times 12 + 3\times 2 = 18 + 36 + 6 = 60, \\
+S_{\text{直}}(s_3) &= N(s_3,a_1)Q_{\theta_{\mathrm{old}}}(s_3,a_1) + N(s_3,a_2)Q_{\theta_{\mathrm{old}}}(s_3,a_2) + N(s_3,a_3)Q_{\theta_{\mathrm{old}}}(s_3,a_3) \\
+                 &= 2\times 2 + 2\times 5 + 2\times 15 = 4 + 10 + 30 = 44, \\
+\hat{J}_{\text{直}}^{(\text{B})} &= \frac{S_{\text{直}}(s_1) + S_{\text{直}}(s_2) + S_{\text{直}}(s_3)}{N} = \frac{70 + 60 + 44}{30} = \frac{174}{30} = \mathbf{5.80}.
+\end{aligned}
+$$
+
+（显著偏离真值 $8.88$。）
+
+<em>（4）重要性加权平均</em>（逐状态先列字母式再代入）：
+
+$$
+\begin{aligned}
+S_{\mathrm{IS}}(s_1) &= N(s_1,a_1)w(a_1|s_1)Q_{\theta_{\mathrm{old}}}(s_1,a_1) + N(s_1,a_2)w(a_2|s_1)Q_{\theta_{\mathrm{old}}}(s_1,a_2) + N(s_1,a_3)w(a_3|s_1)Q_{\theta_{\mathrm{old}}}(s_1,a_3) \\
+                     &= 5\times 1.8\times 10 + 5\times 0.9\times 4 + 5\times 0.3\times 0 = 90.0 + 18.0 + 0 = 108.0, \\
+S_{\mathrm{IS}}(s_2) &= N(s_2,a_1)w(a_1|s_2)Q_{\theta_{\mathrm{old}}}(s_2,a_1) + N(s_2,a_2)w(a_2|s_2)Q_{\theta_{\mathrm{old}}}(s_2,a_2) + N(s_2,a_3)w(a_3|s_2)Q_{\theta_{\mathrm{old}}}(s_2,a_3) \\
+                     &= 3\times 0.6\times 6 + 3\times 2.1\times 12 + 3\times 0.3\times 2 = 10.8 + 75.6 + 1.8 = 88.2, \\
+S_{\mathrm{IS}}(s_3) &= N(s_3,a_1)w(a_1|s_3)Q_{\theta_{\mathrm{old}}}(s_3,a_1) + N(s_3,a_2)w(a_2|s_3)Q_{\theta_{\mathrm{old}}}(s_3,a_2) + N(s_3,a_3)w(a_3|s_3)Q_{\theta_{\mathrm{old}}}(s_3,a_3) \\
+                     &= 2\times 0.3\times 2 + 2\times 0.6\times 5 + 2\times 2.1\times 15 = 1.2 + 6.0 + 63.0 = 70.2, \\
+\hat{J}_{\mathrm{IS}}^{(\text{B})} &= \frac{S_{\mathrm{IS}}(s_1) + S_{\mathrm{IS}}(s_2) + S_{\mathrm{IS}}(s_3)}{N} = \frac{108.0 + 88.2 + 70.2}{30} = \frac{266.4}{30} = \mathbf{8.88}!
 \end{aligned}
 $$
 
 <strong>由该三状态算例可归纳出三点结论</strong>：
 
-1. <strong>$q$ 的真正身份</strong>：无论是方式 A（$q=\pi_{\theta_{\mathrm{old}}}$）还是方式 B（$q=\text{均匀分布}$），只要分母严格对应“<strong>这批动作样本当初究竟是谁抽出来的</strong>”，最终都能精准还原出同一个新策略真值 $8.88$！
+1. <strong>$q$ 的真正身份</strong>：无论是方式 A（$q=\pi_{\theta_{\mathrm{old}}}$）还是方式 B（$q=\text{均匀分布}$），只要分母严格对应“<strong>这批动作样本当初究竟是谁抽出来的</strong>”，最终都能精准还原出同一个新策略真值 $8.88$。
 2. <strong>样本复用价值</strong>：一旦我们手里存好了这批样本 $(s_n, a_n)$、对应的抽样概率 $q(a_n|s_n)$ 以及测得的 $Q_{\theta_{\mathrm{old}}}(s_n,a_n)$，接下来无论把新策略 $\pi_\theta$ 调整成什么新参数，只需重新计算分子 $\pi_\theta(a_n|s_n)$ 即可随即估出新目标，<strong>全程无需再碰环境</strong>。
 3. <strong>边界警示</strong>：若某状态下存在动作满足 $\pi_\theta(a|s)>0$ 但 $q(a|s)=0$（违反支集覆盖），样本里永远抽不到该动作，估计必然失真；若 $q(a|s)$ 极小而 $\pi_\theta(a|s)$ 较大，权重会剧烈放大，导致单样本方差爆炸。
 
@@ -2162,7 +2224,60 @@ $$
 <strong>优缺点剖析</strong>：Single Path 最大的优点是<strong>完全无模型（Model-Free）且无需环境状态重置</strong>，可以直接部署在真实物理机器人上；缺点是每个状态 $s_n$ 只尝试了一个动作 $a_n$，且只跑了一条随机轨迹，因此 $\hat{Q}$ 的估计方差很高（难以分辨某次高回报究竟是因为选了好动作，还是因为碰巧遇到顺风噪声）。
 
 ::: tex-amber 数值算例：Single Path 估计受环境随机噪声影响的高方差算例
-假设机器人在有随机阵风的跑道上行走，在状态 $s$ 下动作 $a_1$ 的真实价值为 $Q(s,a_1)=10$，动作 $a_2$ 的真实价值为 $Q(s,a_2)=8$（$a_1$ 明显更好，真实差值为 $+2$）。但环境中存在均值为 $0$ 的阵风噪声 $\xi \in \{-15,\; +15\}$（等概率出现，方差 $\operatorname{Var}(\xi)=225$）。在 Single Path 下，每次测试各自遇到独立阵风 $\xi_1, \xi_2$：若测 $a_1$ 时不幸遇逆风（$\hat{Q}_1 = 10 - 15 = -5$），测 $a_2$ 时碰巧遇顺风（$\hat{Q}_2 = 8 + 15 = +23$），单路径采样就会严重误判“$a_2$ 比 $a_1$ 好 $28$ 分”！
+设机器人在有随机阵风的跑道上行走，在状态 $s$ 下有两个动作 $a_1, a_2$：
+
+- <strong>真实动作价值</strong>：$Q(s,a_1) = 10$，$Q(s,a_2) = 8$（$a_1$ 明显更优，真实差距 $\Delta Q := Q(s,a_1) - Q(s,a_2) = \mathbf{+2}$）；
+- <strong>环境阵风噪声</strong>：每条轨迹随机遭遇均值为 $0$ 的阵风 $\xi \in \{-15,\; +15\}$（逆风、顺风各占 $50\%$ 概率），其均值与方差为：
+
+$$
+\mathbb{E}[\xi] = 0.5\times(-15) + 0.5\times(+15) = 0, \qquad
+\operatorname{Var}(\xi) = 0.5\times(-15)^2 + 0.5\times(+15)^2 - 0^2 = \mathbf{225}.
+$$
+
+<strong>第 1 步：列举 Single Path 的全部 4 种独立噪声组合</strong>
+
+在 Single Path 下，测试 $a_1$ 与 $a_2$ 处于两条<strong>各自独立</strong>的轨迹中，分别遭遇独立阵风 $\xi_1 \perp \xi_2$，因此单轨迹回报估计为 $\hat{Q}_1 = 10 + \xi_1$、$\hat{Q}_2 = 8 + \xi_2$，两者差值估计为 $\Delta\hat{Q} := \hat{Q}_1 - \hat{Q}_2 = 2 + (\xi_1 - \xi_2)$。全部 4 种等概率结果（每种概率均为 $0.5\times 0.5 = 25\%$）如下表所示：
+
+| <strong>情形</strong> | <strong>概率</strong> | <strong>阵风 $(\xi_1,\xi_2)$</strong> | <strong>$\hat{Q}_1$</strong> | <strong>$\hat{Q}_2$</strong> | <strong>差值 $\Delta\hat{Q} = \hat{Q}_1 - \hat{Q}_2$ 与判断结果</strong> |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 情形 1 | $25\%$ | $(+15,\; +15)$ | $+25$ | $+23$ | $+2$（准确反映真实差距） |
+| 情形 2 | $25\%$ | $(-15,\; -15)$ | $-5$ | $-7$ | $+2$（准确反映真实差距） |
+| 情形 3 | $25\%$ | $(+15,\; -15)$ | $+25$ | $-7$ | $+32$（将真实差距夸大 $16$ 倍） |
+| 情形 4 | $25\%$ | $(-15,\; +15)$ | $-5$ | $+23$ | $\mathbf{-28}$（<strong>完全颠倒</strong>，误判 $a_2$ 更好 $28$ 分） |
+
+<strong>第 2 步：逐项计算期望、方差与信噪比（分析“无偏但高方差”的本质）</strong>
+
+- <strong>期望（严格无偏）</strong>：
+
+$$
+\mathbb{E}[\Delta\hat{Q}] = \frac{1}{4}\big[(+2) + (+2) + (+32) + (-28)\big] = \frac{8}{4} = \mathbf{+2} = \Delta Q.
+$$
+
+- <strong>方差（两种方式验证）</strong>：按定义逐项展开，并用独立变量方差公式对照：
+
+$$
+\begin{aligned}
+\operatorname{Var}(\Delta\hat{Q}) &= \frac{1}{4}\Big[(2-2)^2 + (2-2)^2 + (32-2)^2 + (-28-2)^2\Big]
+                                     = \frac{0 + 0 + 900 + 900}{4} = \mathbf{450}; \\
+\operatorname{Var}(\Delta\hat{Q}) &= \operatorname{Var}(\hat{Q}_1) + \operatorname{Var}(\hat{Q}_2) - 2\underbrace{\operatorname{Cov}(\hat{Q}_1,\hat{Q}_2)}_{=0\text{（独立轨迹）}}
+                                     = 225 + 225 - 0 = \mathbf{450}.
+\end{aligned}
+$$
+
+- <strong>标准差与信噪比</strong>：单次对比的噪声标准差高达 $\sigma(\Delta\hat{Q}) = \sqrt{450} \approx \mathbf{21.21}$，是真实信号 $+2$ 的 <strong>$10.6$ 倍</strong>（信噪比仅为 $2 / 21.21 \approx 0.094$），真实优劣被环境噪声严重淹没。
+
+<strong>第 3 步：高方差对策略更新与样本量的直接冲击</strong>
+
+1. <strong>高达 $25\%$ 概率把策略推向反方向</strong>：一旦落入情形 4（$\hat{Q}_1=-5,\; \hat{Q}_2=+23$），将其代入 Single Path 样本目标 (21) 优化时，算法会大幅提高劣动作 $a_2$ 的概率、压低好动作 $a_1$ 的概率，导致策略性能剧烈震荡。
+2. <strong>仅凭“多跑轨迹”压方差代价极高</strong>：若独立采样 $M$ 组轨迹取平均，差值均值的标准差为 $\sigma_M = \frac{\sqrt{450}}{\sqrt{M}}$。要让噪声标准差压到真实信号 $+2$ 以下（$\sigma_M < 2$），至少需要：
+
+$$
+\frac{\sqrt{450}}{\sqrt{M}} < 2
+\implies M > \frac{450}{4} = 112.5
+\implies M \ge \mathbf{113}\text{ 组独立轨迹}.
+$$
+
+仅仅为了在<strong>一个状态</strong>上可靠分辨两个动作的优劣，Single Path 就需要上百条独立轨迹——这正是下一节 Vine 引入“状态重置 + 公共随机数（CRN）”来抵消环境噪声的直接动机。
 :::
 
 ### 5.3 藤蔓采样法（Vine）——借助重置、CRN 与 SNIS 大幅压缩估计方差
@@ -2203,14 +2318,53 @@ $$
 
 <strong>情形二：大规模或连续动作空间——自归一化估计器（原文式 16）</strong> 
 
-::: math-toolbox 数学工具箱：自归一化重要性采样（Self-Normalized Importance Sampling, SNIS）
-标准 IS 估计量 $\frac{1}{K}\sum_{k=1}^K w(x_k)f(x_k)$ 的分母是样本数 $K$，当重要性权重 $w(x_k)=\frac{p(x_k)}{q(x_k)}$ 波动较大时方差很高。SNIS 用权重之和替代 $K$：
+::: math-toolbox 数学工具箱：自归一化重要性采样（SNIS）的严格证明与直觉
+普通 IS 估计量把 $K$ 个加权样本除以样本数 $K$：$\hat{\mu}_{\mathrm{IS}} = \frac{1}{K}\sum_{k=1}^K w(x_k) f(x_k)$（其中 $w(x_k) = \frac{p(x_k)}{q(x_k)}$），而 SNIS 将分母替换为<strong>实际采样权重之和</strong>：
 
 $$
-\hat{\mu}_{\mathrm{SNIS}} = \frac{\sum_{k=1}^K w(x_k) f(x_k)}{\sum_{k=1}^K w(x_k)},   w(x_k) = \frac{p(x_k)}{q(x_k)}.
+\hat{\mu}_{\mathrm{SNIS}} = \frac{\sum_{k=1}^K w(x_k) f(x_k)}{\sum_{k=1}^K w(x_k)}
+= \sum_{k=1}^{K} \tilde{w}_k\, f(x_k),
+\qquad \text{其中归一化权重 } \tilde{w}_k := \frac{w(x_k)}{\sum_{j=1}^K w(x_j)}.
 $$
 
-由大数定律 $\frac{1}{K}\sum_{k=1}^K w(x_k) \to  \mathbb{E}_q[p/q] = 1$，当 $K\to\infty$ 时 SNIS 是<strong>强一致估计</strong>；且有限样本下对任意常数基线平移具有严格不变性。
+<strong>（a）数学推导与强一致性证明</strong>：
+
+- <em>第一步（权重的期望恒等于 $1$）</em>：在支集覆盖前提下，
+
+$$
+\mathbb{E}_{x \sim q}\big[w(x)\big] = \sum_{x \in \mathcal{X}_q} q(x)\,\frac{p(x)}{q(x)} = \sum_{x \in \mathcal{X}_q} p(x) = 1.
+$$
+
+  因此真值 $\mu = \mathbb{E}_{x\sim p}[f(x)]$ 可改写为<strong>两个期望之商</strong>：
+
+$$
+\mu = \frac{\mu}{1} = \frac{\mathbb{E}_{x\sim q}[w(x) f(x)]}{\mathbb{E}_{x\sim q}[w(x)]}.
+$$
+
+- <em>第二步（分子分母同用样本均值估计，$\frac{1}{K}$ 自动约去）</em>：从 $q$ 独立采样 $x_1,\dots,x_K\sim q$，对分子的期望 $\mathbb{E}_q[wf]$ 和分母的期望 $\mathbb{E}_q[w]$ <strong>同时</strong>用样本均值替代，两处的 $\frac{1}{K}$ 恰好约去：
+
+$$
+\hat{\mu}_{\mathrm{SNIS}}
+= \frac{\frac{1}{K}\sum_{k=1}^K w(x_k) f(x_k)}{\frac{1}{K}\sum_{k=1}^K w(x_k)}
+= \frac{\sum_{k=1}^K w(x_k) f(x_k)}{\sum_{k=1}^K w(x_k)}.
+$$
+
+- <em>第三步（强一致性）</em>：由强大数定律（SLLN），当 $K\to\infty$ 时，分子 $\frac{1}{K}\sum_{k=1}^K w(x_k)f(x_k) \xrightarrow{\text{a.s.}} \mu$，分母 $\frac{1}{K}\sum_{k=1}^K w(x_k) \xrightarrow{\text{a.s.}} 1$；再由连续映射定理，
+
+$$
+\hat{\mu}_{\mathrm{SNIS}} \xrightarrow{\text{a.s.}} \frac{\mu}{1} = \mu \qquad (K \to \infty).
+$$
+
+  （注：因有限样本下 $\mathbb{E}[A/B]\ne \mathbb{E}[A]/\mathbb{E}[B]$，SNIS 存在微小的 $O(1/K)$ 有限样本偏差，但随 $K$ 增大迅速消失。）
+
+<strong>（b）核心直觉：为何有限小样本下不宜硬除以 $K$，而要除以 $\sum w_k$？（沿用机器人跑道两动作例子）</strong>
+
+沿用 5.2 节机器人跑道行走算例：状态 $s$ 下两动作的真实价值为 $Q(s,a_1)=10,\; Q(s,a_2)=8$；设<strong>提议分布（旧策略）</strong>为 $q(\cdot|s)=\pi_{\theta_{\mathrm{old}}}(\cdot|s)=(0.5,\;0.5)$，想评估的<strong>目标分布（新策略）</strong>为 $\pi_\theta(\cdot|s)=(0.8,\;0.2)$。此时新策略理论真值为 $\mu = 0.8\times 10 + 0.2\times 8 = \mathbf{9.6}$，两动作的重要性权重为 $w(a_1)=\frac{0.8}{0.5}=1.6,\; w(a_2)=\frac{0.2}{0.5}=0.4$。现在按旧策略 $q$ 独立抽 $K=2$ 个动作，权重和的理论期望应为 $2$，但在有限小样本下极易偏离：
+
+- <strong>碰巧两次都抽到 $a_1$（权重 $1.6,\; 1.6$，权重和为 $3.2$）</strong>：普通 IS 硬除以 $K=2$ 得到 $\frac{1.6\times 10 + 1.6\times 10}{2} = \mathbf{16.0}$ 分——两动作最高仅 $10$ 分，却被放大成了 $16.0$ 分；而 SNIS 除以实际权重和 $3.2$ 得到 $\frac{1.6\times 10 + 1.6\times 10}{1.6+1.6} = \mathbf{10.0}$ 分，紧贴真值 $9.6$；
+- <strong>碰巧两次都抽到 $a_2$（权重 $0.4,\; 0.4$，权重和为 $0.8$）</strong>：普通 IS 硬除以 $K=2$ 得到 $\frac{0.4\times 8 + 0.4\times 8}{2} = \mathbf{3.2}$ 分——两动作最低也有 $8$ 分，却缩水成了 $3.2$ 分；而 SNIS 除以实际权重和 $0.8$ 得到 $\frac{0.4\times 8 + 0.4\times 8}{0.4+0.4} = \mathbf{8.0}$ 分，依然落在合理范围内。
+
+可见，普通 IS 在有限小样本下相当于用“总和并不等于 $100\%$ 的权重”（上例中一会儿 $160\%$、一会儿 $40\%$）去做平均，导致估计值剧烈抖动；而 SNIS 除以实际权重之和 $\sum w_k$，强行把这批样本的权重总和归一化为 $100\%$（$\sum \tilde{w}_k \equiv 1$），消除了这种整体放大或缩水的失真（全部 4 种抽样结果的完整方差对比见下文数值算例）。
 :::
 
 当动作空间连续或极大时，无法遍历所有动作，此时对从 $q = \pi_{\theta_{\mathrm{old}}}$ 采样的 $K$ 个动作使用上述 SNIS 估计器（Owen, 2013, Ch. 9）：
@@ -2222,28 +2376,117 @@ $$
 
 再对展开集合中的 $N$ 个状态取平均 $\hat{L}_{\theta_{\mathrm{old}}}(\theta) = \frac{1}{N}\sum_{n=1}^N L_n(\theta)$，即得完整目标估计及其梯度。
 
-::: math-deriv 推导分析：为什么式 (16) 自动免去了对 $Q$ 值减基线（Baseline）？
-论文指出：“This self-normalized estimator removes the need to use a baseline for the $Q$-values (note that the gradient is unchanged by adding a constant to the $Q$-values).” 我们来逐行验证这个极为优美的性质！
+::: math-deriv 推导分析：为什么式 (16) 自动免去了对 $Q$ 值减基线（Baseline）？（与式 (18) 及普通 IS 期望/样本形式直接对照）
+论文指出：“This self-normalized estimator removes the need to use a baseline for the $Q$-values (note that the gradient is unchanged by adding a constant to the $Q$-values).” 为了和 5.1 节式 (18) 中“用 $Q_{\theta_{\mathrm{old}}}(s,a)$ 替换 $A_{\theta_{\mathrm{old}}}(s,a) = Q_{\theta_{\mathrm{old}}}(s,a) - V_{\theta_{\mathrm{old}}}(s)$”完全对应，我们<strong>直接沿用原公式 $A_{\theta_{\mathrm{old}}}(s,a) = Q_{\theta_{\mathrm{old}}}(s,a) - V_{\theta_{\mathrm{old}}}(s)$</strong>，将普通重要性采样（IS）与自归一化重要性采样（SNIS）的<strong>期望形式</strong>和<strong>有限 $K$ 样本形式</strong>逐行对比：
 
-记重要性权重 $w_k(\theta) := \frac{\pi_\theta(a_{n,k}|s_n)}{\pi_{\theta_{\mathrm{old}}}(a_{n,k}|s_n)}$。假设我们对状态 $s_n$ 下的所有 $Q$ 值同时加上一个与动作 $a_{n,k}$ 和参数 $\theta$ 无关的任意常数基线 $c(s_n)$（例如令 $c(s_n) = -V_{\theta_{\mathrm{old}}}(s_n)$，就等价于把 $\hat{Q}$ 换成了优势 $\hat{A}$）。代入原文式 (16)：
+1. <strong>对照一：普通重要性采样（IS）——期望下能消掉 $V_{\theta_{\mathrm{old}}}(s)$，但有限样本下消不掉</strong>
+
+   - <em>理论期望形式</em>（对应 5.1 节式 (18) 与式 (19)）：
 
 $$
 \begin{aligned}
-\tilde{L}_n(\theta)
-    &= \frac{\sum_{k=1}^{K} w_k(\theta) \big(\hat{Q}(s_n, a_{n,k}) + c(s_n)\big)}{\sum_{k=1}^{K} w_k(\theta)} \\
-    &= \frac{\sum_{k=1}^{K} w_k(\theta) \hat{Q}(s_n, a_{n,k})}{\sum_{k=1}^{K} w_k(\theta)}
-       + c(s_n) \cdot \frac{\sum_{k=1}^{K} w_k(\theta)}{\sum_{k=1}^{K} w_k(\theta)} \\
-    &= L_n(\theta) + c(s_n).
+&\mathbb{E}_{a \sim \pi_{\theta_{\mathrm{old}}}(\cdot|s)}\left[\frac{\pi_\theta(a|s)}{\pi_{\theta_{\mathrm{old}}}(a|s)} A_{\theta_{\mathrm{old}}}(s,a)\right]
+= \mathbb{E}_{a \sim \pi_{\theta_{\mathrm{old}}}(\cdot|s)}\left[\frac{\pi_\theta(a|s)}{\pi_{\theta_{\mathrm{old}}}(a|s)}\Big(Q_{\theta_{\mathrm{old}}}(s,a) - V_{\theta_{\mathrm{old}}}(s)\Big)\right] \\
+&\qquad = \mathbb{E}_{a \sim \pi_{\theta_{\mathrm{old}}}(\cdot|s)}\left[\frac{\pi_\theta(a|s)}{\pi_{\theta_{\mathrm{old}}}(a|s)} Q_{\theta_{\mathrm{old}}}(s,a)\right]
+   - V_{\theta_{\mathrm{old}}}(s)\underbrace{\mathbb{E}_{a \sim \pi_{\theta_{\mathrm{old}}}(\cdot|s)}\left[\frac{\pi_\theta(a|s)}{\pi_{\theta_{\mathrm{old}}}(a|s)}\right]}_{=\,\sum_a \pi_\theta(a|s) \equiv\, 1}.
 \end{aligned}
 $$
 
-两边对参数 $\theta$ 求梯度，由于 $c(s_n)$ 不依赖 $\theta$，其导数为零，故：
+     在<strong>精确期望</strong>下，基线项退化为与 $\theta$ 无关的常数 $-V_{\theta_{\mathrm{old}}}(s)$，故理论公式里写 $Q_{\theta_{\mathrm{old}}}$ 与写 $A_{\theta_{\mathrm{old}}}$ 等价。
+
+   - <em>落到有限 $K$ 样本形式（除以 $K$）</em>：
 
 $$
-\nabla_\theta \tilde{L}_n(\theta) \equiv \nabla_\theta L_n(\theta)   \text{（严格恒等！）}
+\begin{aligned}
+&\frac{1}{K}\sum_{k=1}^{K}\frac{\pi_\theta(a_k|s)}{\pi_{\theta_{\mathrm{old}}}(a_k|s)}\Big(\hat{Q}_{\theta_{\mathrm{old}}}(s,a_k) - V_{\theta_{\mathrm{old}}}(s)\Big) \\
+&\qquad = \frac{1}{K}\sum_{k=1}^{K}\frac{\pi_\theta(a_k|s)}{\pi_{\theta_{\mathrm{old}}}(a_k|s)}\hat{Q}_{\theta_{\mathrm{old}}}(s,a_k)
+   - V_{\theta_{\mathrm{old}}}(s)\underbrace{\left(\frac{1}{K}\sum_{k=1}^{K}\frac{\pi_\theta(a_k|s)}{\pi_{\theta_{\mathrm{old}}}(a_k|s)}\right)}_{\text{有限样本下 }\neq 1\text{，且依赖 }\theta}.
+\end{aligned}
 $$
 
-<strong>对比普通非归一化 IS 估计器</strong> $\frac{1}{K}\sum_{k=1}^K w_k(\theta)(\hat{Q}_k + c)$：它的梯度会多出一项 $\frac{c}{K}\sum_{k=1}^K \nabla_\theta w_k(\theta)$。尽管这一项的期望为 $0$，但在有限样本 $K$ 下它并不为 $0$，会引入巨大的额外方差（例如取 $K=2$、某次抽样权重 $w_1=1.4,\; w_2=0.8$、基线 $c=100$，普通 IS 会凭空多出 $100\times\frac{1.4+0.8}{2}=110$ 这一随 $\theta$ 波动的噪声项；而 SNIS 多出的项永远是 $100\times\frac{1.4+0.8}{1.4+0.8}\equiv 100$，对 $\theta$ 求导精确为 $0$！）。因此自归一化分母 $\sum_k w_k(\theta)$ 在代数上<strong>完全消灭了任意常数基线的有限样本方差</strong>！
+     对 $\theta$ 求梯度，直接用 $\hat{Q}_{\theta_{\mathrm{old}}}$ 比用 $\hat{A}_{\theta_{\mathrm{old}}}=\hat{Q}_{\theta_{\mathrm{old}}}-V_{\theta_{\mathrm{old}}}$ 多出了非零噪声梯度：
+
+$$
+V_{\theta_{\mathrm{old}}}(s)\cdot\frac{1}{K}\sum_{k=1}^{K}\frac{\nabla_\theta \pi_\theta(a_k|s)}{\pi_{\theta_{\mathrm{old}}}(a_k|s)} \neq \mathbf{0},
+$$
+
+     虽然该项期望为 $\mathbf{0}$，但在有限样本下并不为 $\mathbf{0}$ 且方差很大，因此普通 IS 实际实现时<strong>必须减去基线 $V_{\theta_{\mathrm{old}}}(s)$</strong>。
+
+2. <strong>对照二：自归一化重要性采样（SNIS）——期望形式与有限 $K$ 样本形式下都能精确约成 $1$</strong>
+
+   - <em>理论期望形式</em>（分子分母同写成期望之商）：
+
+$$
+\begin{aligned}
+&\frac{\displaystyle \mathbb{E}_{a \sim \pi_{\theta_{\mathrm{old}}}(\cdot|s)}\left[\frac{\pi_\theta(a|s)}{\pi_{\theta_{\mathrm{old}}}(a|s)} A_{\theta_{\mathrm{old}}}(s,a)\right]}{\displaystyle \mathbb{E}_{a \sim \pi_{\theta_{\mathrm{old}}}(\cdot|s)}\left[\frac{\pi_\theta(a|s)}{\pi_{\theta_{\mathrm{old}}}(a|s)}\right]}
+= \frac{\displaystyle \mathbb{E}_{a \sim \pi_{\theta_{\mathrm{old}}}(\cdot|s)}\left[\frac{\pi_\theta(a|s)}{\pi_{\theta_{\mathrm{old}}}(a|s)}\Big(Q_{\theta_{\mathrm{old}}}(s,a) - V_{\theta_{\mathrm{old}}}(s)\Big)\right]}{\displaystyle \mathbb{E}_{a \sim \pi_{\theta_{\mathrm{old}}}(\cdot|s)}\left[\frac{\pi_\theta(a|s)}{\pi_{\theta_{\mathrm{old}}}(a|s)}\right]} \\
+&\qquad = \frac{\displaystyle \mathbb{E}_{a \sim \pi_{\theta_{\mathrm{old}}}(\cdot|s)}\left[\frac{\pi_\theta(a|s)}{\pi_{\theta_{\mathrm{old}}}(a|s)} Q_{\theta_{\mathrm{old}}}(s,a)\right]}{\displaystyle \mathbb{E}_{a \sim \pi_{\theta_{\mathrm{old}}}(\cdot|s)}\left[\frac{\pi_\theta(a|s)}{\pi_{\theta_{\mathrm{old}}}(a|s)}\right]}
+   - V_{\theta_{\mathrm{old}}}(s)\cdot\underbrace{\frac{\displaystyle \mathbb{E}_{a \sim \pi_{\theta_{\mathrm{old}}}(\cdot|s)}\left[\frac{\pi_\theta(a|s)}{\pi_{\theta_{\mathrm{old}}}(a|s)}\right]}{\displaystyle \mathbb{E}_{a \sim \pi_{\theta_{\mathrm{old}}}(\cdot|s)}\left[\frac{\pi_\theta(a|s)}{\pi_{\theta_{\mathrm{old}}}(a|s)}\right]}}_{\equiv\, 1}.
+\end{aligned}
+$$
+
+   - <em>落到有限 $K$ 样本形式（原文式 (16)，分子分母同用样本均值估计、约去 $\frac{1}{K}$）</em>：
+
+$$
+\begin{aligned}
+&\frac{\displaystyle \sum_{k=1}^{K}\frac{\pi_\theta(a_{n,k}|s_n)}{\pi_{\theta_{\mathrm{old}}}(a_{n,k}|s_n)}\Big(\hat{Q}(s_n,a_{n,k}) - V_{\theta_{\mathrm{old}}}(s_n)\Big)}{\displaystyle \sum_{k=1}^{K}\frac{\pi_\theta(a_{n,k}|s_n)}{\pi_{\theta_{\mathrm{old}}}(a_{n,k}|s_n)}} \\
+&\qquad = \underbrace{\frac{\displaystyle \sum_{k=1}^{K}\frac{\pi_\theta(a_{n,k}|s_n)}{\pi_{\theta_{\mathrm{old}}}(a_{n,k}|s_n)}\hat{Q}(s_n,a_{n,k})}{\displaystyle \sum_{k=1}^{K}\frac{\pi_\theta(a_{n,k}|s_n)}{\pi_{\theta_{\mathrm{old}}}(a_{n,k}|s_n)}}}_{=\, L_n(\theta)\text{（原文式 16）}}
+   - V_{\theta_{\mathrm{old}}}(s_n)\cdot\underbrace{\frac{\displaystyle \sum_{k=1}^{K}\frac{\pi_\theta(a_{n,k}|s_n)}{\pi_{\theta_{\mathrm{old}}}(a_{n,k}|s_n)}}{\displaystyle \sum_{k=1}^{K}\frac{\pi_\theta(a_{n,k}|s_n)}{\pi_{\theta_{\mathrm{old}}}(a_{n,k}|s_n)}}}_{\equiv\, 1\text{（对任意有限 }K\text{ 与 }\theta\text{ 恒成立）}} \\
+&\qquad = L_n(\theta) - V_{\theta_{\mathrm{old}}}(s_n).
+\end{aligned}
+$$
+
+     两边对参数 $\theta$ 求梯度，由于 $-V_{\theta_{\mathrm{old}}}(s_n)$ 不依赖 $\theta$，其导数恒为 $\mathbf{0}$——也就是说，<strong>哪怕在任意有限样本 $K$ 下，直接用 $\hat{Q}(s_n,a_{n,k})$ 与减去基线 $V_{\theta_{\mathrm{old}}}(s_n)$ 改用 $\hat{A}(s_n,a_{n,k})$ 得到的梯度严格一致</strong>，从而自动免去了减基线。
+:::
+
+::: tex-amber 数值算例：普通 IS（除以 $K$）vs. 自归一化 SNIS（除以权重之和）：机器人跑道两动作方差对比算例
+沿用 5.2 节机器人跑道行走算例（状态 $s$ 下有 2 个动作 $a_1, a_2$）：
+
+- <strong>动作价值</strong>：$Q(s,a_1) = 10$，$Q(s,a_2) = 8$（两个动作的价值均在 $[8, 10]$ 内）；
+- <strong>提议分布（旧策略）与目标分布（新策略）</strong>：$q(\cdot|s) = \pi_{\theta_{\mathrm{old}}}(\cdot|s) = (0.5,\; 0.5)$，$\pi_\theta(\cdot|s) = (0.8,\; 0.2)$；
+- <strong>理论真值与权重</strong>：
+
+$$
+\begin{aligned}
+\mu &= 0.8\times 10 + 0.2\times 8 = 8.0 + 1.6 = \mathbf{9.6}, \\
+w(a_1) &= \frac{0.8}{0.5} = \mathbf{1.6}, \qquad w(a_2) = \frac{0.2}{0.5} = \mathbf{0.4} \qquad (\mathbb{E}_q[w] = 0.5\times 1.6 + 0.5\times 0.4 = 1.0).
+\end{aligned}
+$$
+
+<strong>第 1 步：从旧策略 $q$ 独立采样 $K=2$ 个动作，列出全部 4 种等概率结果（各占 $25\%$）</strong>
+
+| <strong>样本 $(a^{(1)},a^{(2)})$</strong> | <strong>概率</strong> | <strong>权重 $(w_1,w_2)$</strong> | <strong>权重和</strong> | <strong>普通 IS（除以 $K=2$）</strong> | <strong>SNIS（除以权重和）</strong> |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| $(a_1, a_1)$ | $25\%$ | $(1.6,\, 1.6)$ | $3.2$ | $\frac{1.6\times 10 + 1.6\times 10}{2} = \mathbf{16.0}$ | $\frac{1.6\times 10 + 1.6\times 10}{3.2} = \mathbf{10.0}$ |
+| $(a_1, a_2)$ | $25\%$ | $(1.6,\, 0.4)$ | $2.0$ | $\frac{1.6\times 10 + 0.4\times 8}{2} = \mathbf{9.6}$ | $\frac{1.6\times 10 + 0.4\times 8}{2.0} = \mathbf{9.6}$ |
+| $(a_2, a_1)$ | $25\%$ | $(0.4,\, 1.6)$ | $2.0$ | $\frac{0.4\times 8 + 1.6\times 10}{2} = \mathbf{9.6}$ | $\frac{0.4\times 8 + 1.6\times 10}{2.0} = \mathbf{9.6}$ |
+| $(a_2, a_2)$ | $25\%$ | $(0.4,\, 0.4)$ | $0.8$ | $\frac{0.4\times 8 + 0.4\times 8}{2} = \mathbf{3.2}$ | $\frac{0.4\times 8 + 0.4\times 8}{0.8} = \mathbf{8.0}$ |
+
+可见，当抽到 $(a_1,a_1)$ 时权重和为 $3.2 \neq 2$，普通 IS 硬除以 $2$ 估出 $\mathbf{16.0}$（远超最高分 $10$）；抽到 $(a_2,a_2)$ 时权重和仅 $0.8$，普通 IS 又骤降至 $\mathbf{3.2}$（远低于最低分 $8$）。而 SNIS 除以实际权重和后，所有估计值均落在 $[8, 10]$ 内。
+
+<strong>第 2 步：逐项对比期望、方差与均方误差（$\mathrm{MSE} = \operatorname{Var} + \text{偏差}^2$）</strong>
+
+- <strong>普通 IS（除以 $K=2$）</strong>：
+
+$$
+\begin{aligned}
+\mathbb{E}[\hat{\mu}_{\mathrm{IS}}] &= \frac{16.0 + 9.6 + 9.6 + 3.2}{4} = \mathbf{9.6} \quad (\text{偏差 } = 0), \\
+\operatorname{Var}(\hat{\mu}_{\mathrm{IS}}) &= \frac{(16.0-9.6)^2 + 0 + 0 + (3.2-9.6)^2}{4} = \frac{40.96 + 40.96}{4} = \mathbf{20.48}, \\
+\mathrm{MSE}_{\mathrm{IS}} &= 20.48 + 0^2 = \mathbf{20.48} \quad (\text{标准差 } \approx 4.53).
+\end{aligned}
+$$
+
+- <strong>自归一化 SNIS（除以 $\sum w_k$）</strong>：
+
+$$
+\begin{aligned}
+\mathbb{E}[\hat{\mu}_{\mathrm{SNIS}}] &= \frac{10.0 + 9.6 + 9.6 + 8.0}{4} = \mathbf{9.3} \quad (\text{微小偏差 } = -0.3), \\
+\operatorname{Var}(\hat{\mu}_{\mathrm{SNIS}}) &= \frac{(10.0-9.3)^2 + 2\times(9.6-9.3)^2 + (8.0-9.3)^2}{4} = \frac{2.36}{4} = \mathbf{0.59}, \\
+\mathrm{MSE}_{\mathrm{SNIS}} &= 0.59 + (-0.3)^2 = \mathbf{0.68} \quad (\text{标准差 } \approx 0.77).
+\end{aligned}
+$$
+
+<strong>结论</strong>：在 $K=2$ 的小样本下，SNIS 仅付出了 $-0.3$ 的微小偏差，却换来了<strong>方差下降 $34.7$ 倍（$20.48 \to 0.59$）、均方误差下降 $30.1$ 倍（$20.48 \to 0.68$）</strong>的显著收益——这正是 TRPO 在连续动作 Vine 采样（原文式 16）中采用自归一化估计器的根本原因。
 :::
 
 ### 5.4 Single Path 与 Vine 的全面对比与适用场景
@@ -2260,47 +2503,268 @@ $$
 | <strong>仿真开销</strong> | 每采集 1 个 $Q$ 值样本只需 1 步前向（轨迹上所有步复用） | 为获得 1 个展开状态的局部估计需执行 $K$ 条分支展开，仿真步数开销大 |
 | <strong>典型优势场景</strong> | 样本采集受限、无法重置环境、真实机器人部署 | 高方差/强探索需求仿真任务（如 Atari Q*bert、Breakout 等） |
 
-## 6. 实用算法与高效数值求解（Practical Algorithm）
+::: math-deriv 第 1–5 章核心公式演变全景：从“最大化期望收益”到 TRPO 最终理论与样本公式
+前五章构成了 TRPO 从原始强化学习目标到可执行样本优化问题的完整推导链条。下面按逻辑顺序串联核心公式组，并标明每一步属于<strong>严格等价</strong>、<strong>理论放缩</strong>还是<strong>启发式/采样近似</strong>：
 
-第 5 节已经把抽象的理论优化问题转化为了基于样本的经验约束优化问题（式 (21) 或 Vine 形式）。然而，当策略 $\pi_\theta$ 是一个包含数万参数的神经网络时，式 (14) 的样本版依然是一个<strong>高维、非凸、带非线性不等式约束</strong>的优化难题。本节（并深度融合论文附录 C）将逐步拆解 TRPO 如何在<strong>仅比计算一次普通梯度稍多一点计算量</strong>的代价下，高效近似求解这一约束优化问题！
-
-### 6.1 TRPO 实用算法的整体框架（三步循环）
-
-无论是采用 Single Path 还是 Vine 采样方案，TRPO 实用算法在每次策略迭代中都重复执行以下三大步骤：
-
-1. <strong>采样与回报估计</strong>：使用 Single Path 或 Vine 流程收集一批状态-动作对及其蒙特卡洛 $Q$ 值（或优势值）估计。
-2. <strong>构造样本代理目标与约束</strong>：用样本均值构造原文式 (14) 的经验目标 $\hat{L}_{\theta_{\mathrm{old}}}(\theta)$ 与平均 KL 约束 $\widehat{\bar{D}_{\mathrm{KL}}}( \theta_{\mathrm{old}}, \theta) \le \delta$。
-3. <strong>近似求解约束优化以更新 $\theta$</strong>：通过“<strong>局部线性-二次近似 $\to$ 解析 FIM 与共轭梯度求方向 $\to$ 解析求最大步长 $\beta$ $\to$ 回溯线性搜索</strong>”更新参数。
-
-接下来，我们逐行推导第 3 步中每一环的精确数学原理！
-
-### 6.2 核心推导一：KL 散度的二阶泰勒展开与解析 Fisher 信息矩阵
-
-::: math-toolbox 数学工具箱：多元二阶泰勒展开与 Fisher 信息矩阵（FIM）
-
-1. <strong>多元函数的二阶泰勒展开</strong>：
-  设 $f: \mathbb{R}^d \to  \mathbb{R}$ 二阶连续可微，$\Delta\theta = \theta -  \theta_{\mathrm{old}}$ 为小位移，则：
+1. <strong>第 2 章起点：原始目标（原文式 1）$\longrightarrow$ 性能差恒等式（原文式 2）</strong>
 
 $$
-f( \theta_{\mathrm{old}} + \Delta\theta)
-        = f( \theta_{\mathrm{old}}) + \underbrace{\nabla f( \theta_{\mathrm{old}})^\top \Delta\theta}_{\text{一阶线性项}}
-          + \frac{1}{2} \underbrace{\Delta\theta^\top \nabla^2 f( \theta_{\mathrm{old}}) \Delta\theta}_{\text{二阶二次项}}
-          + o(\|\Delta\theta\|^2),
+\max_{\pi}\;\eta(\pi)
+\quad\xrightarrow{\text{严格恒等}}\quad
+\eta(\tilde{\pi}) = \eta(\pi) + \sum_{s} \rho_{\tilde{\pi}}(s)\sum_{a}\tilde{\pi}(a|s) A_\pi(s,a).
 $$
 
-  其中梯度 $\nabla f \in  \mathbb{R}^d$，海森矩阵 $H = \nabla^2 f \in  \mathbb{R}^{d\times d}$ 的元素为 $H_{ij} = \frac{\partial^2 f}{\partial\theta_i \partial\theta_j}$。
-2. <strong>Fisher 信息矩阵（Fisher Information Matrix, FIM）</strong>：
-  对参数化概率分布 $p_\theta(a)$，其对数似然梯度 $\nabla_\theta \log p_\theta(a)$ 称为<strong>得分函数</strong>。Fisher 信息矩阵定义为得分函数的外积期望：
+   <em>痛点</em>：右侧仍包含未知的新策略状态访问分布 $\rho_{\tilde{\pi}}(s)$，无法直接优化。
+
+2. <strong>第 2 章核心近似：构造局部代理目标 $L_\pi(\tilde{\pi})$（原文式 3）</strong>
 
 $$
-F(\theta) :=  \mathbb{E}_{a \sim p_\theta} \Big[ \nabla_\theta \log p_\theta(a) \, \nabla_\theta \log p_\theta(a)^\top \Big] \in  \mathbb{R}^{d\times d}.
+L_\pi(\tilde{\pi}) = \eta(\pi) + \sum_{s} \rho_{\pi}(s)\sum_{a}\tilde{\pi}(a|s) A_\pi(s,a).
 $$
 
-  它对称半正定（$v^\top F v =  \mathbb{E}[(v^\top \nabla\log p_\theta)^2] \ge 0$），且下文将证明：<strong>FIM 恰好等于 KL 散度在 $\theta= \theta_{\mathrm{old}}$ 处的二阶海森矩阵！</strong>
+   <em>使用的近似</em>：<strong>一阶局部状态分布近似</strong>——用已知的旧状态分布 $\rho_\pi$ 直接替换未知的新状态分布 $\rho_{\tilde{\pi}}$（在 $\tilde{\pi}=\pi$ 处与 $\eta(\tilde{\pi})$ 函数值及一阶梯度严格相等，但远离 $\pi$ 时误差增大）。
 
+3. <strong>第 2–3 章理论下界演变：从混合系数 $\alpha$ $\longrightarrow$ $D_{\mathrm{TV}}^{\max}$ $\longrightarrow$ $D_{\mathrm{KL}}^{\max}$（原文式 6 $\to$ 式 8 $\to$ 式 9）</strong>
+
+$$
+\begin{aligned}
+\eta(\pi_{\mathrm{new}})
+&\ge L_{\pi_{\mathrm{old}}}(\pi_{\mathrm{new}}) - \frac{2\epsilon\gamma}{(1-\gamma)^2}\,\alpha^2
+  && \text{（CPI 混合策略，式 6）} \\
+\eta(\pi_{\mathrm{new}})
+&\ge L_{\pi_{\mathrm{old}}}(\pi_{\mathrm{new}}) - \frac{4\epsilon\gamma}{(1-\gamma)^2}\,\big(D_{\mathrm{TV}}^{\max}(\pi_{\mathrm{old}},\pi_{\mathrm{new}})\big)^2
+  && \text{（}\alpha\text{-耦合，式 8）} \\
+\eta(\pi_{\mathrm{new}})
+&\ge L_{\pi_{\mathrm{old}}}(\pi_{\mathrm{new}}) - C\,D_{\mathrm{KL}}^{\max}(\pi_{\mathrm{old}},\pi_{\mathrm{new}}),
+\quad C = \frac{4\epsilon\gamma}{(1-\gamma)^2}
+  && \text{（Pinsker 放缩，式 9）}.
+\end{aligned}
+$$
+
+   <em>使用的变化与放缩</em>：先借 <strong>$\alpha$-耦合</strong>把受限的混合策略推广到任意随机策略（$\alpha\to D_{\mathrm{TV}}^{\max}$）；再借<strong>Pinsker 不等式放缩</strong>（$(D_{\mathrm{TV}}^{\max})^2\le D_{\mathrm{KL}}^{\max}$），把在 $\pi_{\mathrm{new}}=\pi_{\mathrm{old}}$ 处不可微的 $D_{\mathrm{TV}}^{\max}$ 换成二阶光滑可微的 $D_{\mathrm{KL}}^{\max}$，从而建立 MM 单调改进框架（原文式 10）。
+
+4. <strong>第 4 章实用化松弛：惩罚改约束（原文式 11）$\longrightarrow$ 最大 KL 改平均 KL（原文式 12）</strong>
+
+$$
+\max_{\theta}\; L_{\theta_{\mathrm{old}}}(\theta)\;\;\text{s.t.}\;D_{\mathrm{KL}}^{\max}(\theta_{\mathrm{old}},\theta)\le\delta
+\quad\xrightarrow{\text{启发式近似}}\quad
+\max_{\theta}\; L_{\theta_{\mathrm{old}}}(\theta)\;\;\text{s.t.}\;\bar{D}_{\mathrm{KL}}^{\rho_{\theta_{\mathrm{old}}}}(\theta_{\mathrm{old}},\theta)\le\delta.
+$$
+
+   <em>使用的两步启发式近似</em>：（i）<strong>惩罚项 $\to$ 硬约束 $\delta$</strong>：因理论惩罚系数 $C$ 过大导致步长微乎其微，改用步长超参 $\delta$ 直接限定信赖域；（ii）<strong>最大 KL $\to$ 平均 KL</strong>：高维/连续状态空间无法对所有状态施加 $\max_s D_{\mathrm{KL}} \le \delta$，改用旧状态分布下的平均 KL 散度 $\bar{D}_{\mathrm{KL}}^{\rho_{\theta_{\mathrm{old}}}}(\theta_{\mathrm{old}},\theta)=\mathbb{E}_{s\sim\rho_{\theta_{\mathrm{old}}}}[D_{\mathrm{KL}}(\pi_{\theta_{\mathrm{old}}}(\cdot|s)\|\pi_\theta(\cdot|s))]$ 近似最坏情况约束。
+
+5. <strong>第 5 章严格等价改写：解析求和（原文式 13）$\longrightarrow$ TRPO 最终理论优化公式（原文式 14）</strong>
+
+$$
+\max_{\theta} \; \mathbb{E}_{s \sim \rho_{\theta_{\mathrm{old}}},\; a \sim q}\left[\frac{\pi_\theta(a|s)}{q(a|s)} Q_{\theta_{\mathrm{old}}}(s,a)\right],
+\qquad \text{s.t. }\; \mathbb{E}_{s \sim \rho_{\theta_{\mathrm{old}}}}\Big[D_{\mathrm{KL}}\big(\pi_{\theta_{\mathrm{old}}}(\cdot|s) \| \pi_\theta(\cdot|s)\big)\Big] \le \delta.
+$$
+
+   <em>使用的变换（全部严格等价，零近似误差）</em>：删去常数 $\eta(\theta_{\mathrm{old}})$（得式 13）$\to$ 归一化状态分布省去 $\frac{1}{1-\gamma}$ $\to$ 用 $Q_{\theta_{\mathrm{old}}}$ 替换 $A_{\theta_{\mathrm{old}}}=Q_{\theta_{\mathrm{old}}}-V_{\theta_{\mathrm{old}}}$ 省去常数 $-\mathbb{E}[V_{\theta_{\mathrm{old}}}]$ $\to$ 引入固定提议分布 $q(a|s)$ 做<strong>重要性采样（IS）</strong>恒等改写。
+
+6. <strong>第 5 章样本落地：从式 (14) 到可执行样本优化（Single Path / Vine）</strong>
+
+   用<strong>蒙特卡洛样本均值</strong>替代 $\mathbb{E}[\cdot]$、用轨迹回报 $\hat{Q}$ 替代真实 $Q_{\theta_{\mathrm{old}}}$：
+
+   - <strong>Single Path（式 (21)）</strong>：取 $q=\pi_{\theta_{\mathrm{old}}}$，用完整轨迹单步复用近似（无偏、高方差，工程常减基线 $V$）；
+   - <strong>Vine 离散（原文式 15）与连续（原文式 16）</strong>：展开集均值 + 状态重置短分支 + <strong>公共随机数（CRN）</strong>压方差；连续动作再引入<strong>自归一化重要性采样（SNIS）</strong>近似（$O(1/K)$ 微小偏差、极低方差、自动免基线）。
+
+| <strong>演变环节</strong> | <strong>数学性质</strong> | <strong>核心变化 / 所用近似</strong> |
+| :--- | :--- | :--- |
+| $\eta(\pi)\to$ 式 (2) | 严格恒等 | 性能差恒等式（含未知 $\rho_{\tilde{\pi}}$） |
+| 式 (2) $\to$ 式 (3) | <strong>局部近似</strong> | 用旧状态分布 $\rho_\pi$ 近似 $\rho_{\tilde{\pi}}$，构造代理目标 $L_\pi(\tilde{\pi})$ |
+| $\alpha \to D_{\mathrm{TV}}^{\max} \to D_{\mathrm{KL}}^{\max}$（式 6–9） | <strong>理论放缩</strong> | $\alpha$-耦合推广 + Pinsker 不等式 $(D_{\mathrm{TV}}^{\max})^2\le D_{\mathrm{KL}}^{\max}$（保下界） |
+| 式 (9–10) $\to$ 式 (11) $\to$ 式 (12) | <strong>启发式近似</strong> | 惩罚系数 $C\to$ 硬约束 $\delta$；最坏状态 $D_{\mathrm{KL}}^{\max} \to$ 平均 $\bar{D}_{\mathrm{KL}}^{\rho_{\theta_{\mathrm{old}}}}$ |
+| 式 (12) $\to$ 式 (13) $\to$ 式 (14) | 严格等价 | 去常数/缩放 + $A\to Q$ + 重要性采样（<strong>TRPO 最终理论公式</strong>） |
+| 式 (14) $\to$ 式 (21) / 式 (15–16) | <strong>采样近似</strong> | 蒙特卡洛样本均值 + 轨迹 $\hat{Q}$（Vine 另加截断短分支、CRN 与 SNIS） |
 :::
 
-设单个状态 $s$ 下的条件 KL 散度为 $f_s(\theta) :=  D_{\mathrm{KL}}\big(\pi_{\theta_{\mathrm{old}}}(\cdot|s) \| \pi_\theta(\cdot|s)\big)$。我们要在 $\theta =  \theta_{\mathrm{old}}$ 处对 $f_s(\theta)$ 做二阶泰勒展开。让我们严格计算它的零阶值、一阶梯度和二阶海森矩阵！
+## 6. 实用算法与高效数值求解（Practical Algorithm）
+
+第 5 节已将抽象理论优化转化为基于样本的经验约束优化问题（式 (21) 或 Vine 形式）。当策略 $\pi_\theta$ 为包含数万参数的神经网络时，原文式 (14) 的样本版仍是<strong>高维、非凸、带非线性不等式约束</strong>的优化问题。本章结合论文附录 C，按<strong>“完整算法流程 $\to$ 各步骤落地目标 $\to$ 所需数学工具 $\to$ 详细推导”</strong>的顺序，说明 TRPO 如何以接近单次普通梯度的计算代价近似求解该约束优化问题。
+
+### 6.1 TRPO 实用算法流程与步骤拆解
+
+先列出 TRPO 实用算法的完整执行流程，以便对照后续各小节分别对应的算法行号与工程目标：
+
+::: tex-theorem 算法流程：TRPO 实用算法完整流程（综合原文第 5、6 节与附录 C）
+<strong>输入</strong>：初始策略参数 $\theta_0$，信赖域半径 $\delta$（如 $0.01$），CG 迭代次数 $k$（如 $10$），线性搜索衰减率 $\alpha \in (0,1)$，最大回溯步数 $J_{\max}$。
+
+1. <strong>For</strong> $i = 0, 1, 2, \dots$ 直至收敛 <strong>do</strong>：
+2. &nbsp;&nbsp;&nbsp;&nbsp;令 $\theta_{\mathrm{old}} \leftarrow \theta_i$。
+3. &nbsp;&nbsp;&nbsp;&nbsp;使用 <strong>Single Path</strong> 或 <strong>Vine</strong> 采样，收集样本集 $\mathcal{D} = \{(s_n, a_n, \hat{Q}_n)\}_{n=1}^N$。
+4. &nbsp;&nbsp;&nbsp;&nbsp;构造经验代理目标 $\hat{L}_{\theta_{\mathrm{old}}}(\theta)$ 与经验平均 KL 散度 $\widehat{\bar{D}_{\mathrm{KL}}}(\theta_{\mathrm{old}}, \theta)$。
+5. &nbsp;&nbsp;&nbsp;&nbsp;计算策略梯度 $g \leftarrow \left.\nabla_\theta \hat{L}_{\theta_{\mathrm{old}}}(\theta)\right|_{\theta=\theta_{\mathrm{old}}}$。
+6. &nbsp;&nbsp;&nbsp;&nbsp;（可选）从 $\mathcal{D}$ 中子采样 $10\%$ 状态用于构造解析 Fisher-向量积算子 $y \mapsto Ay$。
+7. &nbsp;&nbsp;&nbsp;&nbsp;使用 $k$ 步<strong>共轭梯度法（CG）</strong>近似求解 $A s = g$，得到搜索方向 $s \approx A^{-1} g$。
+8. &nbsp;&nbsp;&nbsp;&nbsp;计算初始最大步长 $\beta \leftarrow \sqrt{\dfrac{2\delta}{s^\top A s}}$。
+9. &nbsp;&nbsp;&nbsp;&nbsp;<strong>For</strong> $j = 0, 1, \dots, J_{\max}$ <strong>do</strong>（回溯线性搜索）：
+10. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;令候选参数 $\theta_{\mathrm{cand}} \leftarrow \theta_{\mathrm{old}} + \alpha^j \beta s$。
+11. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>If</strong> $\hat{L}_{\theta_{\mathrm{old}}}(\theta_{\mathrm{cand}}) > \hat{L}_{\theta_{\mathrm{old}}}(\theta_{\mathrm{old}})$ <strong>and</strong> $\widehat{\bar{D}_{\mathrm{KL}}}(\theta_{\mathrm{old}}, \theta_{\mathrm{cand}}) \le \delta$ <strong>then</strong>：
+12. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;接受更新：$\theta_{i+1} \leftarrow \theta_{\mathrm{cand}}$，并 <strong>break</strong>。
+13. &nbsp;&nbsp;&nbsp;&nbsp;<strong>End For</strong>
+:::
+
+对照上述算法流程，第 3–4 行（采样与构造经验目标/约束）已在第 5 节完成；本节的核心是逐一拆解<strong>第 5–13 行（如何从高维非凸约束优化中算出下一步参数 $\theta_{i+1}$）</strong>，分为环环相扣的四步：
+
+1. <strong>第 6.2 节（对应第 5–6 行）——局部近似建模</strong>：高维非凸约束优化无法直接求解，本节将其在 $\theta_{\mathrm{old}}$ 处近似为“线性目标 + 二次 KL 约束”子问题，并证明二次型矩阵 $A$ 正是解析 Fisher 信息矩阵；
+2. <strong>第 6.3 节（对应第 7–8 行）——闭式解出方向与最大步长</strong>：求解上述局部二次子问题，推导出算法第 7 行的方程 $As=g$ 与第 8 行的最大步长公式 $\beta = \sqrt{\frac{2\delta}{s^\top A s}}$；
+3. <strong>第 6.4 节（对应第 6–7 行工程落地）——免存矩阵、免求逆</strong>：解决数万参数网络存不下矩阵 $A$、算不动 $A^{-1}$ 的瓶颈，用<strong>共轭梯度（CG）+ Fisher-向量积（FVP）+ 10% 子采样</strong>高效解出 $s \approx A^{-1}g$；
+4. <strong>第 6.5 节（对应第 9–13 行）——回溯线性搜索兜底</strong>：检验真实非线性目标提升与真实 KL 约束 $\le \delta$，防止泰勒近似误差导致策略性能退化。
+
+### 6.2 步骤一：将非线性约束优化简化为局部线性-二次问题（对应算法第 5–6 行）
+
+::: tex-amber 本节目标与算法对应
+<strong>问题</strong>：第 5 节得到的经验约束优化 $\max_\theta \hat{L}_{\theta_{\mathrm{old}}}(\theta)\;\text{s.t.}\;\widehat{\bar{D}_{\mathrm{KL}}}(\theta_{\mathrm{old}},\theta)\le\delta$ 对神经网络参数 $\theta$ 高度非凸，无法直接求解析解。
+
+<strong>落地目标</strong>：在当前参数 $\theta_{\mathrm{old}}$ 附近做<strong>局部近似</strong>——对目标 $\hat{L}_{\theta_{\mathrm{old}}}(\theta)$ 做一阶线性展开（对应算法第 5 行梯度 $g$），对约束 $\widehat{\bar{D}_{\mathrm{KL}}}(\theta_{\mathrm{old}},\theta)$ 做二阶泰勒展开（对应算法第 6 行矩阵 $A$），将原问题化为<strong>局部线性-二次规划（QCQP）</strong>。下文先列出所需数学工具，再推导为何 KL 约束的零阶项与一阶项均为零，而二阶海森矩阵恰好等于 Fisher 信息矩阵 $A$。
+:::
+
+::: math-toolbox 本节所需数学工具：多元二阶泰勒展开的矩阵形式与 Fisher 信息矩阵（FIM）
+1. <strong>多元函数的二阶泰勒展开：从标量偏导逐步改写为矩阵形式</strong>
+
+   先以最直观的<strong>二维参数</strong>（$d=2$）为例，明确所有变量的含义与维度：
+
+   - 参数向量（列向量）：$\theta = \begin{pmatrix}\theta_1 \\ \theta_2\end{pmatrix} \in \mathbb{R}^{2\times 1}$，旧参数 $\theta_{\mathrm{old}} = \begin{pmatrix}\theta_{1,\mathrm{old}} \\ \theta_{2,\mathrm{old}}\end{pmatrix} \in \mathbb{R}^{2\times 1}$；
+   - 参数位移（列向量）：$\Delta\theta := \theta - \theta_{\mathrm{old}} = \begin{pmatrix}\Delta\theta_1 \\ \Delta\theta_2\end{pmatrix} \in \mathbb{R}^{2\times 1}$，其中 $\Delta\theta_1 = \theta_1 - \theta_{1,\mathrm{old}}$，$\Delta\theta_2 = \theta_2 - \theta_{2,\mathrm{old}}$；
+   - 目标标量函数：$f(\theta_1, \theta_2) \in \mathbb{R}$ 在 $\theta_{\mathrm{old}}$ 处二阶连续可微（为简洁，下述偏导均在 $\theta_{\mathrm{old}}$ 处取值）。
+
+   <strong>第一步（标量形式的二元二阶泰勒展开）</strong>：由多元微积分，
+
+$$
+\begin{aligned}
+f(\theta_{1,\mathrm{old}}+\Delta\theta_1,\; \theta_{2,\mathrm{old}}+\Delta\theta_2)
+&= f(\theta_{\mathrm{old}})
+ + \left(\frac{\partial f}{\partial \theta_1}\Delta\theta_1 + \frac{\partial f}{\partial \theta_2}\Delta\theta_2\right) \\
+&\quad + \frac{1}{2}\left(
+    \frac{\partial^2 f}{\partial \theta_1^2}\Delta\theta_1^2
+  + \frac{\partial^2 f}{\partial \theta_1 \partial \theta_2}\Delta\theta_1\Delta\theta_2
+  + \frac{\partial^2 f}{\partial \theta_2 \partial \theta_1}\Delta\theta_2\Delta\theta_1
+  + \frac{\partial^2 f}{\partial \theta_2^2}\Delta\theta_2^2
+\right)
++ o(\|\Delta\theta\|^2).
+\end{aligned}
+$$
+
+   （此处刻意将混合二阶偏导拆成对称的两项，而非合并写作 $2\frac{\partial^2 f}{\partial \theta_1\partial\theta_2}\Delta\theta_1\Delta\theta_2$，以便与矩阵乘法逐项对应。）
+
+   <strong>第二步（一阶项写成向量内积 $\nabla f(\theta_{\mathrm{old}})^\top \Delta\theta$）</strong>：将两个一阶偏导竖排成<strong>梯度列向量</strong> $\nabla f(\theta_{\mathrm{old}}) \in \mathbb{R}^{2\times 1}$，其转置 $\nabla f(\theta_{\mathrm{old}})^\top \in \mathbb{R}^{1\times 2}$ 为行向量：
+
+$$
+\nabla f(\theta_{\mathrm{old}}) := \begin{pmatrix} \dfrac{\partial f}{\partial \theta_1} \\[8pt] \dfrac{\partial f}{\partial \theta_2} \end{pmatrix}, \qquad
+\nabla f(\theta_{\mathrm{old}})^\top = \begin{pmatrix} \dfrac{\partial f}{\partial \theta_1} & \dfrac{\partial f}{\partial \theta_2} \end{pmatrix}.
+$$
+
+   按矩阵乘法“$(1\times 2)$ 行向量乘 $(2\times 1)$ 列向量得 $(1\times 1)$ 标量”展开：
+
+$$
+\nabla f(\theta_{\mathrm{old}})^\top \Delta\theta
+= \begin{pmatrix} \dfrac{\partial f}{\partial \theta_1} & \dfrac{\partial f}{\partial \theta_2} \end{pmatrix}
+  \begin{pmatrix} \Delta\theta_1 \\ \Delta\theta_2 \end{pmatrix}
+= \frac{\partial f}{\partial \theta_1}\Delta\theta_1 + \frac{\partial f}{\partial \theta_2}\Delta\theta_2,
+$$
+
+   与第一步的一阶项完全一致。
+
+   <strong>第三步（二阶项写成二次型矩阵形式 $\Delta\theta^\top \nabla^2 f(\theta_{\mathrm{old}})\,\Delta\theta$）</strong>：将 4 个二阶偏导按“第 $i$ 行、第 $j$ 列为 $\frac{\partial^2 f}{\partial \theta_i \partial \theta_j}$”排成 $2\times 2$ <strong>海森矩阵（Hessian Matrix）</strong> $H := \nabla^2 f(\theta_{\mathrm{old}}) \in \mathbb{R}^{2\times 2}$：
+
+$$
+H = \nabla^2 f(\theta_{\mathrm{old}}) := \begin{pmatrix}
+    \dfrac{\partial^2 f}{\partial \theta_1^2} & \dfrac{\partial^2 f}{\partial \theta_1 \partial \theta_2} \\[10pt]
+    \dfrac{\partial^2 f}{\partial \theta_2 \partial \theta_1} & \dfrac{\partial^2 f}{\partial \theta_2^2}
+\end{pmatrix}.
+$$
+
+   先算右侧矩阵乘列向量 $H\Delta\theta$（维度 $(2\times 2)(2\times 1) = 2\times 1$）：
+
+$$
+H\Delta\theta
+= \begin{pmatrix}
+    \dfrac{\partial^2 f}{\partial \theta_1^2} & \dfrac{\partial^2 f}{\partial \theta_1 \partial \theta_2} \\[10pt]
+    \dfrac{\partial^2 f}{\partial \theta_2 \partial \theta_1} & \dfrac{\partial^2 f}{\partial \theta_2^2}
+  \end{pmatrix}
+  \begin{pmatrix} \Delta\theta_1 \\ \Delta\theta_2 \end{pmatrix}
+= \begin{pmatrix}
+    \dfrac{\partial^2 f}{\partial \theta_1^2}\Delta\theta_1 + \dfrac{\partial^2 f}{\partial \theta_1 \partial \theta_2}\Delta\theta_2 \\[10pt]
+    \dfrac{\partial^2 f}{\partial \theta_2 \partial \theta_1}\Delta\theta_1 + \dfrac{\partial^2 f}{\partial \theta_2^2}\Delta\theta_2
+  \end{pmatrix}.
+$$
+
+   再左乘行向量 $\Delta\theta^\top = \begin{pmatrix}\Delta\theta_1 & \Delta\theta_2\end{pmatrix}$（维度 $(1\times 2)(2\times 1) = 1\times 1$ 标量）：
+
+$$
+\begin{aligned}
+\Delta\theta^\top H \Delta\theta
+&= \begin{pmatrix}\Delta\theta_1 & \Delta\theta_2\end{pmatrix}
+   \begin{pmatrix}
+      \dfrac{\partial^2 f}{\partial \theta_1^2}\Delta\theta_1 + \dfrac{\partial^2 f}{\partial \theta_1 \partial \theta_2}\Delta\theta_2 \\[10pt]
+      \dfrac{\partial^2 f}{\partial \theta_2 \partial \theta_1}\Delta\theta_1 + \dfrac{\partial^2 f}{\partial \theta_2^2}\Delta\theta_2
+   \end{pmatrix} \\
+&= \Delta\theta_1\left(\frac{\partial^2 f}{\partial \theta_1^2}\Delta\theta_1 + \frac{\partial^2 f}{\partial \theta_1 \partial \theta_2}\Delta\theta_2\right)
+ + \Delta\theta_2\left(\frac{\partial^2 f}{\partial \theta_2 \partial \theta_1}\Delta\theta_1 + \frac{\partial^2 f}{\partial \theta_2^2}\Delta\theta_2\right) \\
+&= \frac{\partial^2 f}{\partial \theta_1^2}\Delta\theta_1^2
+ + \frac{\partial^2 f}{\partial \theta_1 \partial \theta_2}\Delta\theta_1\Delta\theta_2
+ + \frac{\partial^2 f}{\partial \theta_2 \partial \theta_1}\Delta\theta_2\Delta\theta_1
+ + \frac{\partial^2 f}{\partial \theta_2^2}\Delta\theta_2^2,
+\end{aligned}
+$$
+
+   与第一步的二阶项逐项完全一致。
+
+   <strong>推广到一般 $d$ 维参数 $\theta \in \mathbb{R}^{d\times 1}$</strong>：记 $\nabla f(\theta_{\mathrm{old}}) \in \mathbb{R}^{d\times 1}$ 的第 $i$ 个分量为 $\frac{\partial f}{\partial \theta_i}$，海森矩阵 $H = \nabla^2 f(\theta_{\mathrm{old}}) \in \mathbb{R}^{d\times d}$ 的第 $(i,j)$ 个元素为 $H_{ij} = \frac{\partial^2 f}{\partial \theta_i \partial \theta_j}$，则二阶泰勒展开统一写作：
+
+$$
+f(\theta_{\mathrm{old}} + \Delta\theta)
+= f(\theta_{\mathrm{old}}) + \underbrace{\nabla f(\theta_{\mathrm{old}})^\top \Delta\theta}_{\text{一阶线性项（标量）}}
+  + \frac{1}{2} \underbrace{\Delta\theta^\top \nabla^2 f(\theta_{\mathrm{old}}) \Delta\theta}_{\text{二阶二次项（标量）}}
+  + o(\|\Delta\theta\|^2).
+$$
+
+2. <strong>向量外积与 Fisher 信息矩阵（Fisher Information Matrix, FIM）</strong>
+
+   对参数化概率分布 $p_\theta(a)$（$\theta \in \mathbb{R}^{d\times 1}$），其对数似然梯度称为<strong>得分函数（列向量）</strong>：
+
+$$
+u := \nabla_\theta \log p_\theta(a)
+= \begin{pmatrix}
+    \dfrac{\partial \log p_\theta(a)}{\partial \theta_1} &
+    \cdots &
+    \dfrac{\partial \log p_\theta(a)}{\partial \theta_d}
+  \end{pmatrix}^\top \in \mathbb{R}^{d\times 1},
+$$
+
+   其转置 $u^\top \in \mathbb{R}^{1\times d}$ 为行向量。转置位置不同，乘法结果维度完全不同：
+
+   - <strong>内积 $u^\top u$</strong>：$(1\times d)(d\times 1) \to 1\times 1$ <strong>标量</strong>，即 $u^\top u = \sum_{i=1}^d u_i^2$；
+   - <strong>外积 $u u^\top$</strong>：$(d\times 1)(1\times d) \to d\times d$ <strong>方阵</strong>，第 $(i,j)$ 个元素为 $u_i u_j = \frac{\partial \log p_\theta(a)}{\partial \theta_i}\frac{\partial \log p_\theta(a)}{\partial \theta_j}$。
+
+   仍以<strong>二维参数</strong> $\theta = (\theta_1, \theta_2)^\top$ 为例，记 $u_1 := \frac{\partial \log p_\theta(a)}{\partial \theta_1}$，$u_2 := \frac{\partial \log p_\theta(a)}{\partial \theta_2}$，按矩阵乘法“第 $i$ 行乘第 $j$ 列”逐步展开外积 $u u^\top$：
+
+$$
+\begin{aligned}
+\nabla_\theta \log p_\theta(a)\,\nabla_\theta \log p_\theta(a)^\top
+&= u u^\top
+= \begin{pmatrix} u_1 \\ u_2 \end{pmatrix} \begin{pmatrix} u_1 & u_2 \end{pmatrix}
+= \begin{pmatrix} u_1 \cdot u_1 & u_1 \cdot u_2 \\ u_2 \cdot u_1 & u_2 \cdot u_2 \end{pmatrix} \\
+&= \begin{pmatrix}
+    \left(\dfrac{\partial \log p_\theta(a)}{\partial \theta_1}\right)^2 &
+    \dfrac{\partial \log p_\theta(a)}{\partial \theta_1}\dfrac{\partial \log p_\theta(a)}{\partial \theta_2} \\[10pt]
+    \dfrac{\partial \log p_\theta(a)}{\partial \theta_2}\dfrac{\partial \log p_\theta(a)}{\partial \theta_1} &
+    \left(\dfrac{\partial \log p_\theta(a)}{\partial \theta_2}\right)^2
+  \end{pmatrix} \in \mathbb{R}^{2\times 2}.
+\end{aligned}
+$$
+
+   对上述 $d\times d$ 外积矩阵关于 $a \sim p_\theta$ 取期望，即定义为 <strong>Fisher 信息矩阵</strong>：
+
+$$
+F(\theta) := \mathbb{E}_{a \sim p_\theta} \Big[ \nabla_\theta \log p_\theta(a) \, \nabla_\theta \log p_\theta(a)^\top \Big] \in \mathbb{R}^{d\times d}.
+$$
+
+   它对称半正定（对任意 $v \in \mathbb{R}^{d\times 1}$，有 $v^\top F(\theta) v = \mathbb{E}_{a\sim p_\theta}[(v^\top u)^2] \ge 0$），且下文将证明：<strong>FIM 恰好等于 KL 散度在 $\theta=\theta_{\mathrm{old}}$ 处的二阶海森矩阵</strong>。
+:::
+
+设单个状态 $s$ 下的条件 KL 散度为 $f_s(\theta) := D_{\mathrm{KL}}\big(\pi_{\theta_{\mathrm{old}}}(\cdot|s) \| \pi_\theta(\cdot|s)\big)$。下面在 $\theta = \theta_{\mathrm{old}}$ 处逐阶计算它的零阶值、一阶梯度和二阶海森矩阵：
 
 <strong>1. 零阶值（函数值）</strong> 
 当 $\theta =  \theta_{\mathrm{old}}$ 时，两个分布完全相同：
@@ -2335,8 +2799,48 @@ $$
 
 （几何上这也显而易见：因为 $f_s(\theta) \ge 0$ 且在 $\theta_{\mathrm{old}}$ 处取得全局最小值 $0$，所以 $\theta_{\mathrm{old}}$ 必然是驻点，一阶梯度为零！）
 
-<strong>3. 二阶海森矩阵（严格等于 Fisher 信息矩阵！）</strong> 
-对式 (23) 再次关于 $\theta$ 求梯度（注意 $\nabla_\theta \big(\frac{\nabla_\theta \pi}{\pi}\big) = \frac{\nabla_\theta^2 \pi}{\pi} - \frac{\nabla_\theta \pi \nabla_\theta \pi^\top}{\pi^2} = \frac{\nabla_\theta^2 \pi}{\pi} - \nabla_\theta\log\pi \nabla_\theta\log\pi^\top$）：
+<strong>3. 二阶海森矩阵（严格等于 Fisher 信息矩阵）</strong> 
+
+对式 (23) 再关于 $\theta$ 求一次导，关键在于计算对数概率的海森矩阵 $\nabla_\theta^2 \log \pi_\theta(a|s) \in \mathbb{R}^{d\times d}$。下面先按分量逐步推导（为简洁，暂简记 $\pi_\theta := \pi_\theta(a|s)$）：
+
+- <strong>步骤 3.1（单个元素 $(i,j)$ 的二阶偏导）</strong>：先对 $\theta_i$ 求一阶偏导，得 $\frac{\partial \log \pi_\theta}{\partial \theta_i} = \frac{1}{\pi_\theta}\frac{\partial \pi_\theta}{\partial \theta_i}$；再对 $\theta_j$ 求偏导，按一元商的求导法则 $\big(\frac{u}{v}\big)' = \frac{u' v - u v'}{v^2}$ 展开：
+
+$$
+\begin{aligned}
+\frac{\partial^2 \log \pi_\theta}{\partial \theta_i \partial \theta_j}
+&= \frac{\partial}{\partial \theta_j}\left(\frac{\frac{\partial \pi_\theta}{\partial \theta_i}}{\pi_\theta}\right)
+ = \frac{\frac{\partial^2 \pi_\theta}{\partial \theta_i \partial \theta_j}\cdot \pi_\theta - \frac{\partial \pi_\theta}{\partial \theta_i}\cdot \frac{\partial \pi_\theta}{\partial \theta_j}}{\pi_\theta^2} \\
+&= \frac{1}{\pi_\theta}\frac{\partial^2 \pi_\theta}{\partial \theta_i \partial \theta_j}
+ - \left(\frac{1}{\pi_\theta}\frac{\partial \pi_\theta}{\partial \theta_i}\right)\left(\frac{1}{\pi_\theta}\frac{\partial \pi_\theta}{\partial \theta_j}\right) \\
+&= \frac{1}{\pi_\theta}\frac{\partial^2 \pi_\theta}{\partial \theta_i \partial \theta_j}
+ - \frac{\partial \log \pi_\theta}{\partial \theta_i}\frac{\partial \log \pi_\theta}{\partial \theta_j}.
+\end{aligned}
+$$
+
+- <strong>步骤 3.2（以二维参数 $\theta=(\theta_1,\theta_2)^\top$ 排成 $2\times 2$ 矩阵）</strong>：将 $i,j \in \{1,2\}$ 对应的 4 个分量按矩阵位置 $(i,j)$ 填入：
+
+$$
+\nabla_\theta^2 \log \pi_\theta
+= \frac{1}{\pi_\theta}
+  \begin{pmatrix}
+      \dfrac{\partial^2 \pi_\theta}{\partial \theta_1^2} & \dfrac{\partial^2 \pi_\theta}{\partial \theta_1 \partial \theta_2} \\[10pt]
+      \dfrac{\partial^2 \pi_\theta}{\partial \theta_2 \partial \theta_1} & \dfrac{\partial^2 \pi_\theta}{\partial \theta_2^2}
+  \end{pmatrix}
+- \begin{pmatrix}
+      \left(\dfrac{\partial \log \pi_\theta}{\partial \theta_1}\right)^2 & \dfrac{\partial \log \pi_\theta}{\partial \theta_1}\dfrac{\partial \log \pi_\theta}{\partial \theta_2} \\[10pt]
+      \dfrac{\partial \log \pi_\theta}{\partial \theta_2}\dfrac{\partial \log \pi_\theta}{\partial \theta_1} & \left(\dfrac{\partial \log \pi_\theta}{\partial \theta_2}\right)^2
+  \end{pmatrix}.
+$$
+
+  对照本节数学工具箱中的海森矩阵与外积定义可知，上式第一项即 $\frac{\nabla_\theta^2 \pi_\theta}{\pi_\theta}$，第二项即得分函数外积 $\nabla_\theta \log \pi_\theta\,\nabla_\theta \log \pi_\theta^\top$。因此对一般 $d$ 维参数均成立：
+
+$$
+\nabla_\theta^2 \log \pi_\theta(a|s)
+= \frac{\nabla_\theta^2 \pi_\theta(a|s)}{\pi_\theta(a|s)}
+  - \nabla_\theta \log \pi_\theta(a|s)\,\nabla_\theta \log \pi_\theta(a|s)^\top.
+$$
+
+将上式代入 $\nabla_\theta^2 f_s(\theta) = -\sum_a \pi_{\theta_{\mathrm{old}}}(a|s)\,\nabla_\theta^2 \log \pi_\theta(a|s)$：
 
 $$
 \begin{aligned}
@@ -2368,6 +2872,26 @@ A_{ij}( \theta_{\mathrm{old}})
     \approx \frac{1}{N} \sum_{n=1}^{N} \left. \frac{\partial^2}{\partial \theta_i \partial \theta_j}  D_{\mathrm{KL}}\big(\pi_{\theta_{\mathrm{old}}}(\cdot|s_n) \| \pi_\theta(\cdot|s_n)\big) \right|_{\theta= \theta_{\mathrm{old}}}. \tag{26}
 $$
 
+<strong>4. 汇总：得到局部线性-二次规划（QCQP）子问题</strong>
+
+记策略梯度向量 $g := \left.\nabla_\theta L_{\theta_{\mathrm{old}}}(\theta)\right|_{\theta=\theta_{\mathrm{old}}} \in \mathbb{R}^d$（对应算法第 5 行），参数更新步长为 $\Delta\theta := \theta - \theta_{\mathrm{old}} \in \mathbb{R}^d$。利用式 (22)、(24) 和 (25)，目标一阶展开与约束二阶展开分别为：
+
+$$
+\begin{aligned}
+L_{\theta_{\mathrm{old}}}(\theta_{\mathrm{old}} + \Delta\theta) &\approx L_{\theta_{\mathrm{old}}}(\theta_{\mathrm{old}}) + g^\top \Delta\theta, \\
+\bar{D}_{\mathrm{KL}}(\theta_{\mathrm{old}}, \theta_{\mathrm{old}} + \Delta\theta) &\approx 0 + \mathbf{0}^\top \Delta\theta + \frac{1}{2} \Delta\theta^\top A \Delta\theta = \frac{1}{2} \Delta\theta^\top A \Delta\theta.
+\end{aligned}
+$$
+
+删去常数 $L_{\theta_{\mathrm{old}}}(\theta_{\mathrm{old}})$，原文式 (14) 在局部就转化为规整的<strong>二次约束线性规划（QCQP）</strong>：
+
+$$
+\begin{aligned}
+    \max_{\Delta\theta \in \mathbb{R}^d}   & g^\top \Delta\theta \\
+    \text{subject to}   & \frac{1}{2} \Delta\theta^\top A \Delta\theta \le \delta.
+\end{aligned} \tag{27}
+$$
+
 ::: math-deriv 原文第 6 节关键细节：解析 FIM（Analytic FIM）vs 经验 FIM（Empirical FIM）
 根据式 (25)，估计矩阵 $A_{ij}$ 似乎有两种天然途径：
 
@@ -2382,35 +2906,19 @@ $$
 <strong>为什么 TRPO 坚持使用解析 FIM？</strong>
 
 1. <strong>消除动作采样方差</strong>：解析 KL 公式内部已经把动作 $a$ 精确积分/求和掉了，不依赖随机采样的单个动作 $a_n$，估计精度更高；
-2. <strong>大规模计算与内存优势</strong>：经验 FIM 若要算矩阵-向量积，需要逐样本存储所有策略梯度（否则无法直接算每个样本的梯度外积再求和），在数万参数网络和大批量样本下内存开销巨大；而解析 FIM 可以直接把 $N$ 个状态的标量 KL 均值求出来，只需一次标准自动微分（或 $J^\top M J$）就能算出矩阵-向量积，既省内存又快！
+2. <strong>大规模计算与内存优势</strong>：经验 FIM 若要算矩阵-向量积，需要逐样本存储所有策略梯度（否则无法直接算每个样本的梯度外积再求和），在数万参数网络和大批量样本下内存开销巨大；而解析 FIM 可以直接把 $N$ 个状态的标量 KL 均值求出来，只需一次标准自动微分（或 $J^\top M J$）就能算出矩阵-向量积，既省内存又快。
 
 :::
 
-### 6.3 核心推导二：局部线性-二次子问题的闭式求解（方向 $s$ 与最大步长 $\beta$）
+### 6.3 步骤二：求解局部子问题，确定搜索方向 $s$ 与最大步长 $\beta$（对应算法第 7–8 行）
 
-::: math-toolbox 数学工具箱：拉格朗日乘子法与 KKT 条件
-求解不等式约束优化 $\max_x f(x) \text{s.t. } g(x) \le \delta$ 时，构造拉格朗日函数 $\mathcal{L}(x, \lambda) = f(x) - \lambda(g(x)-\delta)$（$\lambda \ge 0$）。在最优解处满足：(i) 驻点条件 $\nabla_x \mathcal{L} = 0$；(ii) 原始可行性 $g(x)\le \delta$；(iii) 互补松弛性 $\lambda(g(x)-\delta)=0$。
+::: tex-amber 本节目标与算法对应
+<strong>落地目标</strong>：在 6.2 节已将原优化问题化为局部二次约束子问题 (27) 的基础上，算法第 7–8 行需要求解：<strong>（1）最优更新方向 $s$；（2）在二次椭球约束 $\delta$ 内的最大允许步长 $\beta$</strong>。下文先列出带不等式约束的求解工具（拉格朗日乘子法与 KKT 条件），再推导出算法第 7–8 行的闭式公式。
 :::
 
-现在我们将经验代理目标 $L_{\theta_{\mathrm{old}}}(\theta)$ 在 $\theta_{\mathrm{old}}$ 处做<strong>一阶线性展开</strong>，将平均 KL 约束 $\bar{D}_{\mathrm{KL}}( \theta_{\mathrm{old}}, \theta)$ 在 $\theta_{\mathrm{old}}$ 处做<strong>二阶二次展开</strong>。
-
-记策略梯度向量 $g := \left.\nabla_\theta L_{\theta_{\mathrm{old}}}(\theta)\right|_{\theta= \theta_{\mathrm{old}}} \in  \mathbb{R}^d$，参数更新步长为 $\Delta\theta := \theta -  \theta_{\mathrm{old}} \in  \mathbb{R}^d$。利用式 (22)、(24) 和 (25)，我们有：
-
-$$
-\begin{aligned}
-L_{\theta_{\mathrm{old}}}( \theta_{\mathrm{old}} + \Delta\theta) &\approx L_{\theta_{\mathrm{old}}}( \theta_{\mathrm{old}}) + g^\top \Delta\theta, \\
-     \bar{D}_{\mathrm{KL}}( \theta_{\mathrm{old}},  \theta_{\mathrm{old}} + \Delta\theta) &\approx 0 + \mathbf{0}^\top \Delta\theta + \frac{1}{2} \Delta\theta^\top A \Delta\theta = \frac{1}{2} \Delta\theta^\top A \Delta\theta.
-\end{aligned}
-$$
-
-删去常数 $L_{\theta_{\mathrm{old}}}( \theta_{\mathrm{old}})$，原文式 (14) 在局部就转化为一个极其规整的<strong>二次约束线性规划（QCQP）</strong>：
-
-$$
-\begin{aligned}
-        \max_{\Delta\theta \in  \mathbb{R}^d}   & g^\top \Delta\theta \\
-        \text{subject to}   & \frac{1}{2} \Delta\theta^\top A \Delta\theta \le \delta.
-    \end{aligned} \tag{27}
-$$
+::: math-toolbox 本节所需数学工具：拉格朗日乘子法与 KKT 条件
+求解不等式约束优化 $\max_x f(x) \text{ s.t. } g(x) \le \delta$ 时，构造拉格朗日函数 $\mathcal{L}(x, \lambda) = f(x) - \lambda(g(x)-\delta)$（$\lambda \ge 0$）。在最优解处满足：(i) 驻点条件 $\nabla_x \mathcal{L} = 0$；(ii) 原始可行性 $g(x)\le \delta$；(iii) 互补松弛性 $\lambda(g(x)-\delta)=0$。
+:::
 
 ::: math-deriv 证明：用拉格朗日乘子法严格求解式 (27)
 假设 $A$ 对称正定（实践中若半正定可加微小阻尼项 $A + \epsilon_{\mathrm{damp}} I$ 保证正定性，如 $\epsilon_{\mathrm{damp}} = 10^{-2}$），且 $g \neq \mathbf{0}$。
@@ -2440,7 +2948,7 @@ $$
 \frac{1}{2} (\Delta\theta^*)^\top A (\Delta\theta^*) = \delta.
 $$
 
-记搜索方向（即未缩放的自然梯度方向）为：
+记搜索方向（即未缩放的自然梯度方向，对应算法第 7 行）为：
 
 $$
 s := A^{-1} g   \Longleftrightarrow   A s = g, \tag{29}
@@ -2452,7 +2960,7 @@ $$
 \frac{1}{2} (\beta s)^\top A (\beta s) = \frac{1}{2} \beta^2 (s^\top A s) = \delta.
 $$
 
-因为 $A$ 正定且 $s\neq\mathbf{0}$，故 $s^\top A s > 0$，直接解出<strong>最大允许步长 $\beta$</strong>（对应论文附录 C）：
+因为 $A$ 正定且 $s\neq\mathbf{0}$，故 $s^\top A s > 0$，直接解出<strong>最大允许步长 $\beta$</strong>（对应算法第 8 行与论文附录 C）：
 
 $$
 \beta = \sqrt{\frac{2\delta}{s^\top A s}} = \sqrt{\frac{2\delta}{g^\top A^{-1} g}}. \tag{30}
@@ -2465,14 +2973,23 @@ $$
 $$
 :::
 
-### 6.4 核心推导三：大规模网络的高效求解方法——共轭梯度（CG）与 Fisher-向量积（附录 C & C.1）
+### 6.4 步骤三：免存矩阵、免求逆——共轭梯度与 Fisher-向量积（对应算法第 6–7 行工程落地）
 
-::: math-toolbox 数学工具箱：共轭梯度法（CG）与海森/Fisher-向量积（HVP / FVP）
+::: tex-amber 本节目标与算法对应
+<strong>工程瓶颈</strong>：6.3 节给出闭式解 $s = A^{-1}g$，但对深度神经网络无法直接计算。以论文第 8.2 节的 Atari 卷积网络（$d = 33{,}500$ 参数）为例：
+
+- 矩阵 $A \in \mathbb{R}^{d \times d}$ 有 $d^2 \approx 1.12 \times 10^9$ 个浮点数，仅单精度存储即需约 <strong>4.5 GB 显存/内存</strong>；
+- 直接求逆 $A^{-1}$ 需 $O(d^3) \approx 3.7 \times 10^{13}$ 次浮点运算，单次迭代耗时数小时。
+
+<strong>落地目标</strong>：实现算法第 6–7 行——<strong>不显式构造或存储矩阵 $A$、不做矩阵求逆</strong>，仅通过“输入向量 $y$、输出乘积 $Ay$”的黑箱算子（FVP）配合 $k=10$ 步共轭梯度（CG）与 10% 数据子采样，以约 1 次普通梯度的代价算出近似方向 $s \approx A^{-1}g$。
+:::
+
+::: math-toolbox 本节所需数学工具：共轭梯度法（CG）与海森/Fisher-向量积（HVP / FVP）
 
 1. <strong>共轭梯度法（Conjugate Gradient, CG）</strong>：
-  用于求解大型对称正定线性方程组 $A x = g$（$A\in \mathbb{R}^{d\times d}$，$d$ 可达数万）。直接求逆 $A^{-1}$ 需 $O(d^3)$ 时间与 $O(d^2)$ 内存；而 CG 只需提供计算<strong>矩阵-向量积</strong> $y \mapsto Ay$ 的函数，沿两两 $A$-共轭方向迭代搜索，<strong>无需显式构造或存储矩阵 $A$</strong>，通常仅迭代 $k \approx 10$ 步就能获得高精度近似解 $x \approx A^{-1}g$！
+  用于求解大型对称正定线性方程组 $A x = g$（$A\in \mathbb{R}^{d\times d}$，$d$ 可达数万）。直接求逆 $A^{-1}$ 需 $O(d^3)$ 时间与 $O(d^2)$ 内存；而 CG 只需提供计算<strong>矩阵-向量积</strong> $y \mapsto Ay$ 的函数，沿两两 $A$-共轭方向迭代搜索，<strong>无需显式构造或存储矩阵 $A$</strong>，通常仅迭代 $k \approx 10$ 步就能获得高精度近似解 $x \approx A^{-1}g$。
 2. <strong>反向模式自动微分与海森/Fisher-向量积（HVP / FVP）</strong>：
-  计算海森矩阵 $H = \nabla^2 h(\theta)$ 与任意常向量 $y\in \mathbb{R}^d$ 的乘积 $Hy$，无需先算 $H$ 再乘 $y$！利用恒等式
+  计算海森矩阵 $H = \nabla^2 h(\theta)$ 与任意常向量 $y\in \mathbb{R}^d$ 的乘积 $Hy$，无需先算 $H$ 再乘 $y$。利用恒等式
 
 $$
 H y = \nabla_\theta^2 h(\theta) \, y = \nabla_\theta \Big( \nabla_\theta h(\theta)^\top y \Big),
@@ -2482,15 +2999,7 @@ $$
 
 :::
 
-由式 (31) 的闭式解自然引出一个数值计算问题：在实际优化中，能否直接构造矩阵 $A$ 并求逆计算 $A^{-1}g$？
-我们来算一笔账：论文第 8.2 节的 Atari 卷积网络包含 $d = 33{,}500$ 个参数。
-
-- 矩阵 $A \in  \mathbb{R}^{d \times d}$ 有 $d^2 \approx 1.12 \times 10^9$ 个浮点数，仅存储一个单精度矩阵就需要约 <strong>4.5 GB 显存/内存</strong>；
-- 对 $A$ 求逆的计算复杂度是 $O(d^3) \approx 3.7 \times 10^{13}$ 次浮点运算，单次策略迭代就需要数小时甚至数天！如果换成百万参数网络，更是天方夜谭。
-
-TRPO 的工程精髓就在这里：<strong>我们根本不需要矩阵 $A$ 本身，我们只需要线性方程组 $As = g$ 的近似解 $s$！</strong>
-
-#### 1. 用共轭梯度法（CG）免求逆解 $As = g$
+#### 1. 用共轭梯度法（CG）免求逆解 $As = g$（算法第 7 行）
 
 由于 $A$ 是对称正定矩阵，求解线性方程组 $As = g$ 严格等价于最小化凸二次函数 $\phi(x) = \frac{1}{2}x^\top A x - g^\top x$（令 $\nabla\phi(x) = Ax - g = 0$）。共轭梯度法从 $x_0 = \mathbf{0}$、残差 $r_0 = g$、初始共轭方向 $p_0 = r_0$ 出发，每一步只需调用一次黑箱子程序计算<strong>Fisher-向量积</strong> $z_k = A p_k$：
 
@@ -2504,7 +3013,7 @@ $$
 
 虽然理论上最多 $d$ 步得到精确解，但论文发现对于 TRPO，<strong>仅运行 $k = 10$ 步 CG 迭代</strong>得到的近似方向 $s = x_{10} \approx A^{-1}g$ 就已经完全足够有效，继续增加 $k$ 并不会加快策略提升！并且，$s^\top A s$ 也可以通过一次额外的矩阵-向量积（或直接利用 CG 中间结果）轻松算得。
 
-#### 2. 如何不构造 $A$ 而高效计算 Fisher-向量积 $y \mapsto Ay$？（原文附录 C.1）
+#### 2. 不构造 $A$ 而计算 Fisher-向量积 $y \mapsto Ay$（算法第 6 行，原文附录 C.1）
 
 论文附录 C.1 给出了两种计算 $y \mapsto Ay$ 的方法，我们来详细推导其中最精妙的<strong>高斯-牛顿 / 雅可比分解法（原文式 56–57）</strong>！
 
@@ -2568,61 +3077,44 @@ $$
 
 虽然没有跳过二阶导数计算略慢一点，但只需两行自动微分代码，实现极为简洁！
 
-<strong>10% 数据子采样加速（Appendix C.1 末尾）</strong> 
-如果执行 $k = 10$ 步 CG，每次都要在全部样本上算一次 FVP（每次 FVP 耗时约等于算一次梯度 $g$），那 90% 以上的时间都会耗在 CG 上。论文提出了一个极其聪明的加速技巧：由于 Fisher 信息矩阵 $A$ 仅仅充当参数空间中的<strong>局部几何度量（Metric）</strong>，对噪声并不像一阶梯度 $g$ 那样敏感，因此可以只<strong>随机子采样 10% 的数据</strong>来计算每次 FVP！这样 10 次 FVP 的总计算量就约等于 $10 \times 10\% = 1$ 次全量梯度计算，使得求解自然梯度步长 $A^{-1}g$ 的总额外耗时几乎与计算普通策略梯度 $g$ 持平！
+<strong>10% 数据子采样加速（算法第 6 行，Appendix C.1 末尾）</strong> 
+如果执行 $k = 10$ 步 CG，每次都要在全部样本上算一次 FVP（每次 FVP 耗时约等于算一次梯度 $g$），那 90% 以上的时间都会耗在 CG 上。论文提出了一个高效的加速技巧：由于 Fisher 信息矩阵 $A$ 仅仅充当参数空间中的<strong>局部几何度量（Metric）</strong>，对噪声并不像一阶梯度 $g$ 那样敏感，因此可以只<strong>随机子采样 10% 的数据</strong>来计算每次 FVP。这样 10 次 FVP 的总计算量就约等于 $10 \times 10\% = 1$ 次全量梯度计算，使得求解自然梯度步长 $A^{-1}g$ 的总额外耗时几乎与计算普通策略梯度 $g$ 持平。
 
-### 6.5 核心推导四：回溯线性搜索（Backtracking Line Search）
+### 6.5 步骤四：回溯线性搜索——用真实非线性检验为更新兜底（对应算法第 9–13 行）
 
-::: math-toolbox 数学工具箱：回溯线性搜索（Backtracking Line Search）
+::: tex-amber 本节目标与算法对应
+<strong>为何不能直接使用第 7–8 行算出的 $\theta_{\mathrm{old}} + \beta s$？</strong>因为方向 $s$ 与步长 $\beta$ 均基于<strong>线性近似的目标</strong>和<strong>二次近似的 KL 约束</strong>。对于深度神经网络，真实的 $\hat{L}_{\theta_{\mathrm{old}}}(\theta)$ 与 $\widehat{\bar{D}_{\mathrm{KL}}}(\theta_{\mathrm{old}}, \theta)$ 高度非线性，高阶泰勒余项在步长较大时可能导致：（1）真实平均 KL 散度超过 $\delta$（超出信赖域）；（2）真实代理目标反而下降 $\hat{L}_{\theta_{\mathrm{old}}}(\theta_{\mathrm{old}}+\beta s) < \hat{L}_{\theta_{\mathrm{old}}}(\theta_{\mathrm{old}})$（导致性能退化）。
+
+<strong>落地目标</strong>：实现算法第 9–13 行的<strong>回溯线性搜索</strong>，沿方向 $s$ 从最大步长 $\beta$ 开始按指数衰减试探，用<strong>真实非线性目标与真实 KL 散度</strong>做最终校验。
+:::
+
+::: math-toolbox 本节所需数学工具：回溯线性搜索（Backtracking Line Search）
 沿求得的搜索方向 $s$，从初始最大步长 $\beta$ 出发，按指数比例 $\beta, \alpha\beta, \alpha^2\beta, \dots$（如 $\alpha=0.5$）逐步缩短步长，直到真正满足非线性目标提升且不违反真实非线性约束为止。
 :::
 
-即使我们精确求解了局部近似子问题 (27) 得到全步更新 $\theta_{\mathrm{full}} =  \theta_{\mathrm{old}} + \beta s$，论文在附录 C 中着重警告：<strong>绝不能直接接受 $\theta_{\mathrm{full}}$！</strong>
-
-原因在于：$\beta s$ 是基于<strong>线性近似的目标</strong>和<strong>二次近似的 KL 约束</strong>算出来的。而对于深度神经网络，真实的 $\hat{L}_{\theta_{\mathrm{old}}}(\theta)$ 与 $\widehat{\bar{D}_{\mathrm{KL}}}( \theta_{\mathrm{old}}, \theta)$ 都是高度非线性的，高阶泰勒余项在步子稍大时可能导致：
-
-1. 真实平均 KL 散度实际上超过了阈值 $\delta$（违反信赖域）；
-2. 甚至真实代理目标 $\hat{L}_{\theta_{\mathrm{old}}}(\theta_{\mathrm{full}}) < \hat{L}_{\theta_{\mathrm{old}}}( \theta_{\mathrm{old}})$（直接导致剧烈性能崩溃）。
-
-因此，TRPO 在求出方向 $s$ 和初始最大步长 $\beta$ 后，在如下带硬约束指示惩罚的目标上执行<strong>指数衰减回溯线性搜索</strong>：
+具体地，TRPO 在求出方向 $s$ 和初始最大步长 $\beta$ 后，在如下带硬约束指示惩罚的目标上执行<strong>指数衰减回溯线性搜索</strong>：
 
 $$
-\hat{L}_{\theta_{\mathrm{old}}}(\theta) - \mathcal{X}\Big[ \widehat{\bar{D}_{\mathrm{KL}}}( \theta_{\mathrm{old}}, \theta) \le \delta \Big],
-      \text{其中 } \mathcal{X}[\text{真}] = 0,\; \mathcal{X}[\text{假}] = +\infty.
+\hat{L}_{\theta_{\mathrm{old}}}(\theta) - \mathcal{X}\Big[ \widehat{\bar{D}_{\mathrm{KL}}}(\theta_{\mathrm{old}}, \theta) \le \delta \Big],
+      \qquad \text{其中 } \mathcal{X}[\text{真}] = 0,\; \mathcal{X}[\text{假}] = +\infty.
 $$
 
-具体地，选定衰减因子 $\alpha \in (0,1)$（常用 $\alpha = 0.5$），依次尝试候选参数：
+选定衰减因子 $\alpha \in (0,1)$（常用 $\alpha = 0.5$），依次尝试候选参数：
 
 $$
-\theta^{(j)} =  \theta_{\mathrm{old}} + \alpha^j \beta s,   j = 0, 1, 2, \dots, J_{\max},
+\theta^{(j)} = \theta_{\mathrm{old}} + \alpha^j \beta s, \qquad j = 0, 1, 2, \dots, J_{\max},
 $$
 
 取<strong>第一个同时满足以下两条检验条件</strong>的 $\theta^{(j)}$ 作为 $\theta_{\mathrm{new}}$：
 
 $$
 \begin{aligned}
-    &\text{(1) 真实代理目标严格提升：} \hat{L}_{\theta_{\mathrm{old}}}(\theta^{(j)}) > \hat{L}_{\theta_{\mathrm{old}}}( \theta_{\mathrm{old}}), \\
-    &\text{(2) 真实 KL 约束满足：} \widehat{\bar{D}_{\mathrm{KL}}}( \theta_{\mathrm{old}}, \theta^{(j)}) \le \delta.
-\end{aligned} \tag{33}
+    &\text{(1) 真实代理目标严格提升：} \hat{L}_{\theta_{\mathrm{old}}}(\theta^{(j)}) > \hat{L}_{\theta_{\mathrm{old}}}(\theta_{\mathrm{old}}), \\
+    &\text{(2) 真实 KL 约束满足：} \widehat{\bar{D}_{\mathrm{KL}}}(\theta_{\mathrm{old}}, \theta^{(j)}) \le \delta.
+\end{aligned} \tag{32}
 $$
 
-若搜索至 $J_{\max}$ 仍找不到满足条件的点，则放弃本次更新（保持 $\theta_{\mathrm{new}} =  \theta_{\mathrm{old}}$），确保万无一失！
-
-::: tex-theorem 算法流程：TRPO 实用算法完整流程（综合原文第 5、6 节与附录 C）
-- <strong>输入</strong>：初始策略参数 $\theta_0$，信赖域半径 $\delta$（如 $0.01$），CG 迭代次数 $k$（如 $10$），线性搜索衰减率 $\alpha \in (0,1)$，最大回溯步数 $J_{\max}$。
-- <strong>For</strong> $i = 0, 1, 2, \dots$ 直至收敛 <strong>do</strong>：
-- 令 $\theta_{\mathrm{old}} \leftarrow \theta_i$。
-- 使用 <strong>Single Path</strong> 或 <strong>Vine</strong> 采样，收集样本集 $\mathcal{D} = \{(s_n, a_n, \hat{Q}_n)\}_{n=1}^N$。
-- 构造经验代理目标 $\hat{L}_{\theta_{\mathrm{old}}}(\theta)$ 与经验平均 KL 散度 $\widehat{\bar{D}_{\mathrm{KL}}}( \theta_{\mathrm{old}}, \theta)$。
-- 计算策略梯度 $g \leftarrow \left.\nabla_\theta \hat{L}_{\theta_{\mathrm{old}}}(\theta)\right|_{\theta= \theta_{\mathrm{old}}}$。
-- （可选）从 $\mathcal{D}$ 中子采样 $10\%$ 状态用于构造解析 Fisher-向量积算子 $y \mapsto Ay$。
-- 使用 $k$ 步<strong>共轭梯度法（CG）</strong>近似求解 $A s = g$，得到搜索方向 $s \approx A^{-1} g$。
-- 计算初始最大步长 $\beta \leftarrow \sqrt{\dfrac{2\delta}{s^\top A s}}$。
-- <strong>For</strong> $j = 0, 1, \dots, J_{\max}$ <strong>do</strong>：
-- 令候选参数 $\theta_{\mathrm{cand}} \leftarrow  \theta_{\mathrm{old}} + \alpha^j \beta s$。
-- <strong>If</strong> $\hat{L}_{\theta_{\mathrm{old}}}(\theta_{\mathrm{cand}}) > \hat{L}_{\theta_{\mathrm{old}}}( \theta_{\mathrm{old}})$ <strong>and</strong> $\widehat{\bar{D}_{\mathrm{KL}}}( \theta_{\mathrm{old}}, \theta_{\mathrm{cand}}) \le \delta$ <strong>then</strong>：
-- 接受更新：$\theta_{i+1} \leftarrow \theta_{\mathrm{cand}}$，并 <strong>break</strong>。
-:::
+若搜索至 $J_{\max}$ 仍找不到满足条件的点，则放弃本次更新（保持 $\theta_{\mathrm{new}} = \theta_{\mathrm{old}}$），确保更新安全。
 
 ### 6.6 回顾反思：从第 3 节严格理论到第 6 节实用算法的三处近似
 
