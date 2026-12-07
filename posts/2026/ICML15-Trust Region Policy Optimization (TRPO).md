@@ -2392,7 +2392,7 @@ $$
 \end{aligned}
 $$
 
-     在<strong>精确期望</strong>下，基线项退化为与 $\theta$ 无关的常数 $-V_{\theta_{\mathrm{old}}}(s)$，故理论公式里写 $Q_{\theta_{\mathrm{old}}}$ 与写 $A_{\theta_{\mathrm{old}}}$ 等价。
+   在<strong>精确期望</strong>下，基线项退化为与 $\theta$ 无关的常数 $-V_{\theta_{\mathrm{old}}}(s)$，故理论公式里写 $Q_{\theta_{\mathrm{old}}}$ 与写 $A_{\theta_{\mathrm{old}}}$ 等价。
 
    - <em>落到有限 $K$ 样本形式（除以 $K$）</em>：
 
@@ -2404,13 +2404,13 @@ $$
 \end{aligned}
 $$
 
-     对 $\theta$ 求梯度，直接用 $\hat{Q}_{\theta_{\mathrm{old}}}$ 比用 $\hat{A}_{\theta_{\mathrm{old}}}=\hat{Q}_{\theta_{\mathrm{old}}}-V_{\theta_{\mathrm{old}}}$ 多出了非零噪声梯度：
+   对 $\theta$ 求梯度，直接用 $\hat{Q}_{\theta_{\mathrm{old}}}$ 比用 $\hat{A}_{\theta_{\mathrm{old}}}=\hat{Q}_{\theta_{\mathrm{old}}}-V_{\theta_{\mathrm{old}}}$ 多出了非零噪声梯度：
 
 $$
 V_{\theta_{\mathrm{old}}}(s)\cdot\frac{1}{K}\sum_{k=1}^{K}\frac{\nabla_\theta \pi_\theta(a_k|s)}{\pi_{\theta_{\mathrm{old}}}(a_k|s)} \neq \mathbf{0},
 $$
 
-     虽然该项期望为 $\mathbf{0}$，但在有限样本下并不为 $\mathbf{0}$ 且方差很大，因此普通 IS 实际实现时<strong>必须减去基线 $V_{\theta_{\mathrm{old}}}(s)$</strong>。
+   虽然该项期望为 $\mathbf{0}$，但在有限样本下并不为 $\mathbf{0}$ 且方差很大，因此普通 IS 实际实现时<strong>必须减去基线 $V_{\theta_{\mathrm{old}}}(s)$</strong>。
 
 2. <strong>对照二：自归一化重要性采样（SNIS）——期望形式与有限 $K$ 样本形式下都能精确约成 $1$</strong>
 
@@ -2436,7 +2436,7 @@ $$
 \end{aligned}
 $$
 
-     两边对参数 $\theta$ 求梯度，由于 $-V_{\theta_{\mathrm{old}}}(s_n)$ 不依赖 $\theta$，其导数恒为 $\mathbf{0}$——也就是说，<strong>哪怕在任意有限样本 $K$ 下，直接用 $\hat{Q}(s_n,a_{n,k})$ 与减去基线 $V_{\theta_{\mathrm{old}}}(s_n)$ 改用 $\hat{A}(s_n,a_{n,k})$ 得到的梯度严格一致</strong>，从而自动免去了减基线。
+   两边对参数 $\theta$ 求梯度，由于 $-V_{\theta_{\mathrm{old}}}(s_n)$ 不依赖 $\theta$，其导数恒为 $\mathbf{0}$——也就是说，<strong>哪怕在任意有限样本 $K$ 下，直接用 $\hat{Q}(s_n,a_{n,k})$ 与减去基线 $V_{\theta_{\mathrm{old}}}(s_n)$ 改用 $\hat{A}(s_n,a_{n,k})$ 得到的梯度严格一致</strong>，从而自动免去了减基线。
 :::
 
 ::: tex-amber 数值算例：普通 IS（除以 $K$）vs. 自归一化 SNIS（除以权重之和）：机器人跑道两动作方差对比算例
