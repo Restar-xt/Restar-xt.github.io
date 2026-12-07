@@ -253,7 +253,7 @@ export const themeConfig = {
     siteData: {
       enable: true,
       // 这些域名的访问也归入 siteMeta.site 对应的统计。
-      aliasOrigins: ["https://restar-xt.github.io"],
+      aliasOrigins: ["https://www.starbling.blog", "https://restar-xt.github.io"],
     },
   },
   // 图片灯箱

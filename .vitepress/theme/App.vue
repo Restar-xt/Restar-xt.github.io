@@ -42,7 +42,7 @@ import { mainStore } from "@/store";
 import { calculateScroll, specialDayGray } from "@/utils/helper";
 import { useI18n } from "@/i18n";
 import { useSiteArea } from "@/composables/useSiteArea";
-import { recordPageView } from "@/utils/siteTraffic";
+import { getCachedSiteTraffic, recordPageView } from "@/utils/siteTraffic";
 import FeatureHost from "@/features/FeatureHost.vue";
 
 const route = useRoute();
@@ -157,6 +157,8 @@ onMounted(() => {
   if (import.meta.env.PROD && enable) {
     const site = new URL(theme.value.siteMeta.site);
     if (location.origin === site.origin || aliasOrigins.includes(location.origin)) {
+      const cached = getCachedSiteTraffic();
+      if (cached) store.siteTraffic = cached;
       let trafficRequest = Promise.resolve();
       watch(
         [() => route.path, () => page.value.isNotFound],
@@ -168,7 +170,7 @@ onMounted(() => {
             try {
               store.siteTraffic = await recordPageView(url.href);
             } catch {
-              store.siteTraffic = null;
+              // 请求超时或瞬时失败时保留已有统计值，避免闪回 "—"
             }
           });
         },
