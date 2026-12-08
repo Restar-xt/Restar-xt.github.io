@@ -607,28 +607,79 @@ $$
 
 观察图 5 易产生疑问：单步函数 $L_t^{\mathrm{CLIP}}(r)$ 在改善方向仅趋于水平而不下降，但原文 Figure 2 沿 PPO 更新方向插值时，总目标 $L^{\mathrm{CLIP}}(\theta)$ 在插值因子大于 $1$ 后明显下降，呈现类似 KL 惩罚的单峰形态。
 
-该现象源于<strong>多样本求和效应（Summing Many Terms）</strong>。设线性插值射线 $\theta(\alpha) = (1-\alpha)\theta_{\mathrm{old}} + \alpha\theta_{\mathrm{new}}$（$\alpha=0$ 为旧参数，$\alpha=1$ 为 PPO 更新点）。因神经网络参数 $\theta$ 在整批样本间共享，当沿方向 $\Delta\theta = \theta_{\mathrm{new}} - \theta_{\mathrm{old}}$ 步长过大（$\alpha > 1$）时：
-- <strong>同向改善样本</strong>：其 $r_t(\theta(\alpha))$ 越过 $1+\varepsilon$（$\hat{A}_t > 0$）或 $1-\varepsilon$（$\hat{A}_t < 0$）后被 $L^{\mathrm{CLIP}}$ 截断封顶，正向贡献不再增长；
-- <strong>反向冲突样本</strong>：由于不同状态-动作对的梯度存在竞争，部分样本的 $r_t(\theta(\alpha))$ 沿目标恶化方向越界（正优势动作跌破 $1-\varepsilon$，或负优势动作超过 $1+\varepsilon$）。由表 2 可知，外层 $\min$ 对此类样本<strong>不截断</strong>，随 $\alpha$ 增大其负向惩罚持续增长。
+该现象源于<strong>多样本求和效应（Summing Many Terms）</strong>。设线性插值射线 $\theta(\alpha) = (1-\alpha)\theta_{\mathrm{old}} + \alpha\theta_{\mathrm{new}}$（$\alpha=0$ 为旧参数，$\alpha=1$ 为 PPO 更新点，$\alpha > 1$ 表示沿同一更新方向步幅过大）。由于策略网络参数 $\theta$ 在整批样本间共享，且同一状态下各动作概率之和恒为 $1$（提高部分动作概率必然压低其余动作概率），沿 $\Delta\theta = \theta_{\mathrm{new}} - \theta_{\mathrm{old}}$ 移动参数时，整批样本自然分化为两类：
+- <strong>同向改善样本（主流）</strong>：其 $r_t(\theta(\alpha))$ 沿目标改善方向移动，越过 $1+\varepsilon$（$\hat{A}_t > 0$）或 $1-\varepsilon$（$\hat{A}_t < 0$）后被 $L^{\mathrm{CLIP}}$ 截断封顶，正向贡献不再增长（斜率归零）；
+- <strong>反向冲突样本（少数）</strong>：受参数共享或概率归一化的耦合影响，其 $r_t(\theta(\alpha))$ 沿目标恶化方向越界（正优势动作跌破 $1-\varepsilon$，或负优势动作超过 $1+\varepsilon$）。由表 2 可知，外层 $\min$ 对此类样本<strong>不施加截断</strong>，随 $\alpha$ 增大其负向惩罚持续扩大（斜率恒为负）。
 
-两者叠加后，在 $\alpha\in[0,1]$ 内改善样本占主导使总目标上升；当 $\alpha > 1$ 后改善样本陆续触顶而冲突样本惩罚持续扩大，导致总目标 $L^{\mathrm{CLIP}}(\theta(\alpha))$ 下降（见图 6）。
+::: tex-amber 数值算例：两样本求和演示单步“趋平”如何叠加出整批“先升后降”
+设 $\varepsilon = 0.2$，批次包含两条样本（$N=2$），考察沿某更新方向步长 $\alpha \ge 0$ 增大时的均值目标 $L^{\mathrm{CLIP}}(\alpha) = \frac{1}{2}\big(L_1^{\mathrm{CLIP}}(\alpha) + L_2^{\mathrm{CLIP}}(\alpha)\big)$：
+- <strong>样本 1（改善样本）</strong>：$\hat{A}_1 = +1$，比率随 $\alpha$ 上升：$r_1(\alpha) = 1 + 0.3\alpha$。当 $\alpha \le \frac{2}{3}$ 时 $r_1 \le 1.2$，$L_1^{\mathrm{CLIP}}(\alpha) = 1 + 0.3\alpha$（斜率 $+0.3$）；当 $\alpha > \frac{2}{3}$ 后 $r_1 > 1.2$，被截断为常数 $1.2$（斜率为 $0$）。
+- <strong>样本 2（冲突样本）</strong>：$\hat{A}_2 = -1$，受参数共享耦合影响，比率随 $\alpha$ 反向升高：$r_2(\alpha) = 1 + 0.15\alpha$。因处于恶化方向，$\min$ 始终保留未截断项 $L_2^{\mathrm{CLIP}}(\alpha) = -(1 + 0.15\alpha)$（斜率恒为 $-0.15$）。
+
+对两项求均值，总目标呈现清晰的分段斜率变化：
+- <strong>小步长区间（$0 \le \alpha \le \frac{2}{3}$）</strong>：改善样本占主导，总斜率为 $\frac{+0.3 + (-0.15)}{2} = +0.075 > 0$，总目标上升；
+- <strong>大步长区间（$\alpha > \frac{2}{3}$）</strong>：改善样本已被截断（斜率为 $0$），冲突样本仍持续贡献负向惩罚，总斜率转为 $\frac{0 + (-0.15)}{2} = -0.075 < 0$，总目标随之下降。
+
+<strong>对比纯 $\operatorname{clip}$</strong>：若去掉外层 $\min$ 仅保留纯 $\operatorname{clip}$，当 $\alpha > \frac{4}{3}$ 时样本 2 亦会被截断为常数 $-1.2$，两项斜率同时归零，总目标仅趋平而不再下降，从而丧失对过大步长的惩罚作用。
+:::
+
+在包含数千条样本的实际任务中，上述机制同样成立：在 $\alpha\in[0,1]$ 内改善样本占主导使总目标上升；当 $\alpha > 1$ 后改善样本陆续触顶而冲突样本惩罚持续扩大，导致总目标 $L^{\mathrm{CLIP}}(\theta(\alpha))$ 在峰值后回落（见图 6）。
 
 ![图 6：沿 PPO 更新方向线性插值时各代理目标与 KL 散度的变化趋势（复刻并解析自原文 Figure 2）](/images/reading-notes/ppo/fig06_ppo_fig2.png)
 
 ### 3.4 隐式信赖域视角：$L^{\mathrm{CLIP}}$ 与 KL 散度的定量联系
 
-考察新旧策略在状态 $s$ 处的 KL 散度，记 $r(a) = \frac{\pi_\theta(a\mid s)}{\pi_{\theta_{\mathrm{old}}}(a\mid s)}$。当 $r(a)$ 接近 $1$ 时，利用二阶泰勒展开 $\log r \approx (r-1) - \frac{1}{2}(r-1)^2$ 以及 $\mathbb{E}_{a\sim\pi_{\theta_{\mathrm{old}}}}[r(a)-1] = \sum_a \pi_\theta(a\mid s) - 1 = 0$：
+从信息几何视角看，TRPO 与 $L^{\mathrm{CLIP}}$ 具有内在一致性：在二阶局部近似意义下，限制概率比率 $r(a) = \frac{\pi_\theta(a\mid s)}{\pi_{\theta_{\mathrm{old}}}(a\mid s)}$ 围绕 $1$ 的偏离幅度，等价于隐式控制新旧策略间的 KL 散度：
 
 $$
-\begin{aligned}
 \mathrm{KL}\big[\pi_{\theta_{\mathrm{old}}}(\cdot\mid s),\, \pi_\theta(\cdot\mid s)\big]
-&= \mathbb{E}_{a\sim\pi_{\theta_{\mathrm{old}}}}\!\left[-\log r(a)\right] \\
-&\approx \mathbb{E}_{a\sim\pi_{\theta_{\mathrm{old}}}}\!\left[-(r(a)-1) + \frac{1}{2}\big(r(a)-1\big)^2\right]
-= \frac{1}{2}\,\mathbb{E}_{a\sim\pi_{\theta_{\mathrm{old}}}}\!\Big[\big(r(a)-1\big)^2\Big].
-\end{aligned}
+\approx \frac{1}{2}\,\mathbb{E}_{a\sim\pi_{\theta_{\mathrm{old}}}(\cdot\mid s)}\!\Big[\big(r(a)-1\big)^2\Big].
 $$
 
-当多数采样动作的比率被控制在 $|r_t(\theta) - 1| \le \varepsilon$ 附近时，单步平均 KL 散度大致处于 $\frac{1}{2}\varepsilon^2$ 量级（如 $\varepsilon=0.2$ 对应 $\frac{1}{2}(0.2)^2 = 0.02$，与图 6 所示实验观测值 $\mathrm{KL}\approx 0.02$ 吻合）。
+::: math-deriv 详细推导：从 KL 散度原始定义到二阶近似 $\mathrm{KL}\approx\frac{1}{2}\mathbb{E}[(r-1)^2]$
+<strong>第一步（KL 散度定义）</strong>：采用自然对数 $\log\equiv\ln$，从分布 $P$ 到 $Q$ 的 KL 散度定义为 $D_{\mathrm{KL}}(P\|Q)=\mathbb{E}_{x\sim P}\big[\log\frac{P(x)}{Q(x)}\big]$。给定状态 $s$，取 $P(\cdot)=\pi_{\theta_{\mathrm{old}}}(\cdot\mid s)$、$Q(\cdot)=\pi_\theta(\cdot\mid s)$，以离散动作空间为例（连续空间将 $\sum_a$ 替换为 $\int_{\mathcal{A}}\mathrm{d}a$ 即可）：
+
+$$
+\mathrm{KL}\big[\pi_{\theta_{\mathrm{old}}}(\cdot \mid s),\, \pi_\theta(\cdot \mid s)\big]
+= \sum_{a} \pi_{\theta_{\mathrm{old}}}(a \mid s) \log \frac{\pi_{\theta_{\mathrm{old}}}(a \mid s)}{\pi_\theta(a \mid s)}.
+$$
+
+<strong>第二步（以概率比率改写）</strong>：记 $r(a) \triangleq \frac{\pi_\theta(a\mid s)}{\pi_{\theta_{\mathrm{old}}}(a\mid s)}$，则 $\frac{\pi_{\theta_{\mathrm{old}}}(a\mid s)}{\pi_\theta(a\mid s)} = r(a)^{-1}$。利用 $\log(r^{-1}) = -\log r$，有：
+
+$$
+\mathrm{KL}\big[\pi_{\theta_{\mathrm{old}}}(\cdot \mid s),\, \pi_\theta(\cdot \mid s)\big]
+= \sum_{a} \pi_{\theta_{\mathrm{old}}}(a \mid s)\big(-\log r(a)\big)
+= \mathbb{E}_{a \sim \pi_{\theta_{\mathrm{old}}}(\cdot \mid s)}\!\big[-\log r(a)\big].
+$$
+
+<strong>第三步（在 $r=1$ 处作二阶泰勒展开）</strong>：令 $f(r) = -\log r$，计算各阶导数得 $f(1)=0$，$f'(r)=-\frac{1}{r}\Rightarrow f'(1)=-1$，$f''(r)=\frac{1}{r^2}\Rightarrow f''(1)=1$，故：
+
+$$
+-\log r = -(r - 1) + \frac{1}{2}(r - 1)^2 + \mathcal{O}\big((r - 1)^3\big).
+$$
+
+<strong>第四步（证明一阶项恒为零）</strong>：代入期望并忽略高阶小量，按期望线性性拆为两项：
+
+$$
+\mathrm{KL}\big[\pi_{\theta_{\mathrm{old}}}(\cdot \mid s),\, \pi_\theta(\cdot \mid s)\big]
+\approx -\,\mathbb{E}_{a \sim \pi_{\theta_{\mathrm{old}}}(\cdot \mid s)}\!\big[r(a) - 1\big]
++ \frac{1}{2}\,\mathbb{E}_{a \sim \pi_{\theta_{\mathrm{old}}}(\cdot \mid s)}\!\Big[\big(r(a) - 1\big)^2\Big].
+$$
+
+由概率分布归一化条件 $\sum_a \pi_\theta(a\mid s) = 1$，第一项严格为零：
+
+$$
+\mathbb{E}_{a \sim \pi_{\theta_{\mathrm{old}}}(\cdot \mid s)}\!\big[r(a) - 1\big]
+= \sum_{a} \pi_{\theta_{\mathrm{old}}}(a \mid s)\cdot \frac{\pi_\theta(a \mid s)}{\pi_{\theta_{\mathrm{old}}}(a \mid s)} - 1
+= \sum_{a} \pi_\theta(a \mid s) - 1 = 0.
+$$
+
+由此得 $\mathrm{KL}\big[\pi_{\theta_{\mathrm{old}}}(\cdot\mid s),\, \pi_\theta(\cdot\mid s)\big] \approx \frac{1}{2}\,\mathbb{E}_{a\sim\pi_{\theta_{\mathrm{old}}}}[(r(a)-1)^2]$。
+
+<strong>补充说明（反向 KL 的二阶一致性）</strong>：反向 KL 散度 $\mathrm{KL}[\pi_\theta(\cdot\mid s), \pi_{\theta_{\mathrm{old}}}(\cdot\mid s)] = \mathbb{E}_{a\sim\pi_{\theta_{\mathrm{old}}}}[r(a)\log r(a)]$。对 $g(r)=r\log r$ 在 $r=1$ 处二阶展开有 $g(1)=0, g'(1)=1, g''(1)=1$，即 $r\log r \approx (r-1) + \frac{1}{2}(r-1)^2$，取期望后一阶项同样为零，故二阶近似与正向 KL 完全一致。
+:::
+
+由此建立与 $L^{\mathrm{CLIP}}$ 截断区间的定量联系：当多数采样动作的比率被控制在 $|r_t(\theta) - 1| \le \varepsilon$ 内时，$(r_t - 1)^2 \le \varepsilon^2$，单步平均 KL 散度大致位于 $\frac{1}{2}\varepsilon^2$ 量级（例如 $\varepsilon=0.2$ 对应 $\frac{1}{2}(0.2)^2 = 0.02$，与图 6 所示实验观测值 $\mathrm{KL}\approx 0.02$ 吻合）。
 
 ::: math-deriv 理论边界说明：$L^{\mathrm{CLIP}}$ 属于“隐式软约束”而非严格硬信赖域
 上述 $\mathrm{KL}\approx \frac{1}{2}\varepsilon^2$ 为启发式近似而非严格数学上界：$L^{\mathrm{CLIP}}$ 仅对当前采样到的动作 $a_t$ 施加比率截断，且在多轮 Adam 更新中，动量项与未截断样本仍可能使部分样本的 $r_t$ 越出 $[1-\varepsilon, 1+\varepsilon]$。因此工程实践中（如 OpenAI Baselines / Spinning Up）常配合较小的学习率（或线性退火）与 KL 早停（Early Stopping）作为辅助保障。
@@ -693,25 +744,132 @@ $$
 
 ### 5.1 联合目标函数：参数共享与熵探索（原文式 9）
 
-当策略网络（Actor）与价值网络（Critic）<strong>共享底层参数</strong>（如在 Atari 任务中共享前端卷积特征提取层）时，需将策略代理目标、价值函数回归误差与策略熵奖励合并为统一标量目标，每次迭代近似最大化（<strong>原文式 9</strong>）：
+::: tex-amber 背景补充：Atari 视觉基准任务与 Actor–Critic 闭环交互
+在深度强化学习评测中，<strong>Atari 2600 基准</strong>（Arcade Learning Environment, ALE；PPO 原文第 6 节评测了 49 款游戏，如 *Breakout*、*Pong* 等）是代表性的高维视觉离散控制平台。智能体每步接收连续 4 帧 $84\times 84$ 灰度图像堆叠构成的状态 $s_t \in \mathbb{R}^{84\times 84\times 4}$（用于编码目标运动速度与方向），输出 $4\sim 18$ 个离散动作，并接收单步得分增量 $r_t = \Delta\text{Score}$。
+
+以 *Breakout* 为例，策略网络（Actor）与价值网络（Critic）在一轮 PPO 迭代中的交互闭环如下图所示：
+
+![Atari 视觉任务中共享主干的 Actor–Critic 闭环交互示意图](/images/reading-notes/ppo/fig08a_atari_ac_loop.png)
+
+其中四项交互环节直接对应原文式 (9) 的结构设计：
+1. <strong>交互采样与状态估值</strong>：Actor 依据 $\pi_{\theta_{\mathrm{old}}}(a\mid s_t)$ 执行动作并产生轨迹与即时奖励 $r_t$；Critic 同步输出当前状态的期望累积回报估值 $V_{\theta_{\mathrm{old}}}(s_t)$。
+2. <strong>优势信号驱动策略更新</strong>：将实际观测奖励 $r_t$ 与 Critic 估值结合得到优势估计 $\hat{A}_t$。当 $\hat{A}_t > 0$（实际表现优于价值网络预期）时，$L_t^{\mathrm{CLIP}}$ 提高该动作概率；当 $\hat{A}_t < 0$ 时则降低其概率。同时引入熵奖励 $+c_2 S[\pi_\theta]$（Atari 取 $c_2=0.01$）抑制策略在训练初期过早收敛至单一动作。
+3. <strong>实测轨迹校准价值网络</strong>：利用 Actor 采样得到的轨迹构造目标价值 $V_t^{\mathrm{targ}} = \hat{A}_t + V_{\theta_{\mathrm{old}}}(s_t)$，通过极小化均方误差 $L_t^{\mathrm{VF}}$ 持续校准 Critic 估值，使其随策略更新同步适应新的状态分布。
+4. <strong>共享主干的梯度耦合</strong>：在 Atari 中 Actor 与 Critic 共享前端 CNN，两路损失的梯度将同时反传至共享卷积层，因此需要将三项合并为统一标量目标，并通过权重系数 $c_1$ 平衡两路梯度的量级。
+:::
+
+当策略网络（Actor）与价值网络（Critic）<strong>共享底层参数</strong>时，需将策略代理目标、价值函数回归误差与策略熵奖励合并为统一标量目标，每次迭代近似最大化（<strong>原文式 9</strong>）：
 
 $$
 L_t^{\mathrm{CLIP+VF+S}}(\theta) = \hat{\mathbb{E}}_t \Big[ L_t^{\mathrm{CLIP}}(\theta) - c_1 L_t^{\mathrm{VF}}(\theta) + c_2 S[\pi_\theta](s_t) \Big], \tag{原文 9}
 $$
 
-其中 $c_1, c_2 > 0$ 为权重超参数（Atari 实验中取 $c_1 = 1,\; c_2 = 0.01$；若策略与价值网络独立不共享参数，如原文 MuJoCo 实验，则 $c_1$ 不影响策略更新，且可取 $c_2 = 0$）。三项组成如下：
+其中 $c_1, c_2 > 0$ 为权重超参数（Atari 实验中取 $c_1 = 1,\; c_2 = 0.01$；若策略与价值网络独立不共享参数，如原文 MuJoCo 实验，则 $c_1$ 对策略更新无影响，且可取 $c_2 = 0$）。
+
+::: tex-amber 数值算例：联合目标同时包含 $-c_1 L^{\mathrm{VF}}$ 与 $+c_2 S$ 的必要性
+1. <strong>引入 $-c_1 L^{\mathrm{VF}}$ 的必要性（保障优势估计 $\hat{A}_t$ 的符号与精度）</strong>：
+   设 $\gamma = 0.9$，状态 $s_t$ 的真实价值 $V_\pi(s_t) = 10.0$；执行较优动作 $a_t$ 获得 $r_t = +1.0$ 并转移至 $s_{t+1}$（真实价值 $V_\pi(s_{t+1}) = 12.0$）。
+   - <strong>真实优势</strong>：$A_\pi(s_t, a_t) = 1.0 + 0.9\times 12.0 - 10.0 = +1.8 > 0$（应提高该动作概率）。
+   - <strong>缺少 $-c_1 L^{\mathrm{VF}}$ 时</strong>：若未充分训练的 Critic 给出偏差较大的估值 $V_\theta(s_t) = 5.0$、$V_\theta(s_{t+1}) = 2.0$，则代入 $L^{\mathrm{CLIP}}$ 的优势估计为 $\hat{A}_t = 1.0 + 0.9\times 2.0 - 5.0 = -2.2 < 0$，与真实优势符号相反，导致策略沿错误方向更新。
+   - <strong>加入 $-c_1 L_t^{\mathrm{VF}} = -c_1(V_\theta(s_t) - V_t^{\mathrm{targ}})^2$ 后</strong>：目标回报 $V_t^{\mathrm{targ}} = 11.8$，最大化 $-c_1 L_t^{\mathrm{VF}}$ 对 $V_\theta(s_t)$ 产生正梯度 $\frac{\partial(-c_1 L_t^{\mathrm{VF}})}{\partial V_\theta} = -2c_1(5.0 - 11.8) = +13.6\,c_1 > 0$，驱动 $V_\theta(s_t)$ 逼近 $11.8$。
+2. <strong>引入 $+c_2 S[\pi_\theta](s_t)$ 的必要性（抑制策略过早收敛至局部次优）</strong>：
+   设状态 $s_t$ 存在 3 个离散动作：`静止`（$a_1$）、`左移`（$a_2$，回报 $+1$，局部次优）、`右移`（$a_3$，回报 $+10$，全局最优）。若初期仅采样到 `左移` 获得正优势：
+   - <strong>无熵项（$c_2 = 0$）</strong>：持续最大化 $L^{\mathrm{CLIP}}$ 会使分布迅速坍缩至 $\pi_A = [0.001,\, 0.998,\, 0.001]$，最优动作 `右移` 仅剩 $0.1\%$ 的采样概率，难以被探索。
+   - <strong>加入熵项（$+c_2 S[\pi_\theta]$）</strong>：由香农熵 $S = -\sum_a \pi(a)\ln\pi(a)$ 算得 $S[\pi_A] \approx 0.016$，而保留探索的分布 $\pi_B = [0.10,\, 0.80,\, 0.10]$ 对应 $S[\pi_B] \approx 0.639$。最大化 $+c_2 S[\pi_\theta]$ 可抑制分布过早退化为确定性策略，维持对高回报动作的探索概率。
+:::
+
+式 (9) 的三项组成如下：
 
 1. <strong>策略截断代理项 $L_t^{\mathrm{CLIP}}(\theta)$（正号，最大化）</strong>：在截断约束下提升正优势动作概率、降低负优势动作概率。
-2. <strong>价值函数均方误差项 $-c_1 L_t^{\mathrm{VF}}(\theta)$（负号，极小化误差）</strong>：定义为 $L_t^{\mathrm{VF}}(\theta) = \big(V_\theta(s_t) - V_t^{\mathrm{targ}}\big)^2$。因总目标为最大化而均方误差需极小化，故系数取负号。实践中目标价值通常由 GAE 优势估计加回旧价值预测构造：$V_t^{\mathrm{targ}} = \hat{A}_t + V_{\theta_{\mathrm{old}}}(s_t)$。
-3. <strong>策略熵奖励项 $+c_2 S[\pi_\theta](s_t)$（正号，最大化熵）</strong>：沿用 Williams (1992) 与 A3C 的做法，引入策略分布信息熵以防止策略过早坍缩至局部次优确定性解：
+2. <strong>价值函数均方误差项 $-c_1 L_t^{\mathrm{VF}}(\theta)$（负号，极小化误差）</strong>：定义为 $L_t^{\mathrm{VF}}(\theta) = \big(V_\theta(s_t) - V_t^{\mathrm{targ}}\big)^2$。因总目标为最大化而均方误差需极小化，故系数取负号。
+3. <strong>策略熵奖励项 $+c_2 S[\pi_\theta](s_t)$（正号，最大化熵）</strong>：沿用 Williams (1992) 与 A3C 的做法，引入策略分布的香农信息熵以维持探索。
+
+::: math-toolbox 数学工具箱：价值函数均方误差 $L_t^{\mathrm{VF}}(\theta)$ 的符号辨析、期望分解与梯度截断
+<strong>一、五类价值/回报符号的区分</strong>
+
+| 符号 | 名称 | 含义与是否参与对 $\theta$ 求导 |
+| :--- | :--- | :--- |
+| $V_\pi(s_t)$ | 理论真实状态价值 | 未知真值，$V_\pi(s_t)\triangleq \mathbb{E}[G_t \mid s_t]$，为 Critic 逼近目标（非网络输出） |
+| $G_t$ | 理论随机累计回报 | 从 $s_t$ 出发的完整折扣回报 $r_t + \gamma r_{t+1} + \cdots$，其条件期望等于 $V_\pi(s_t)$ |
+| $V_\theta(s_t)$ | 当前 Critic 预测值 | 待训练价值网络的实时输出，**唯一对 $\theta$ 求导的量** |
+| $V_{\theta_{\mathrm{old}}}(s_t)$ | 旧 Critic 预测值 | 采样阶段以旧参数计算的估值，本轮更新中**冻结为常数** |
+| $V_t^{\mathrm{targ}}$ | 工程回归目标标签 | 有限片段内对 $G_t$ 的低方差近似（$V_t^{\mathrm{targ}} = \hat{A}_t + V_{\theta_{\mathrm{old}}}(s_t)$），**冻结不求导** |
+
+<strong>二、期望分解：为何极小化 $(V_\theta(s_t) - G_t)^2$ 等价于逼近未知真值 $V_\pi(s_t)$？</strong>
+
+在给定状态 $s_t$ 下，对 $V_\theta(s_t) - G_t$ 插入并减去未知真值 $V_\pi(s_t)$ 并展开：
 
 $$
-S[\pi_\theta](s_t) =
-\begin{cases}
--\displaystyle\sum_{a \in \mathcal{A}} \pi_\theta(a\mid s_t)\log \pi_\theta(a\mid s_t), & \text{离散动作空间}, \\[10pt]
-\dfrac{1}{2}\log\big(2\pi e\,\sigma_\theta^2(s_t)\big), & \text{一维高斯策略 }\mathcal{N}(\mu_\theta, \sigma_\theta^2).
-\end{cases}
+\begin{aligned}
+\mathbb{E}\!\left[\big(V_\theta(s_t) - G_t\big)^2 \;\middle|\; s_t\right]
+&= \mathbb{E}\!\left[\Big(\big(V_\theta(s_t) - V_\pi(s_t)\big) + \big(V_\pi(s_t) - G_t\big)\Big)^2 \;\middle|\; s_t\right] \\
+&= \big(V_\theta(s_t) - V_\pi(s_t)\big)^2
+  + 2\big(V_\theta(s_t) - V_\pi(s_t)\big)\underbrace{\mathbb{E}\!\big[V_\pi(s_t) - G_t \mid s_t\big]}_{=\,0}
+  + \underbrace{\mathbb{E}\!\left[\big(V_\pi(s_t) - G_t\big)^2 \;\middle|\; s_t\right]}_{=\,\operatorname{Var}(G_t \mid s_t)}.
+\end{aligned}
 $$
+
+由于交叉项因 $\mathbb{E}[G_t\mid s_t]=V_\pi(s_t)$ 恒为零，且 $\operatorname{Var}(G_t\mid s_t)$ 与参数 $\theta$ 无关，因此关于 $\theta$ 极小化条件均方误差当且仅当 $V_\theta(s_t) = V_\pi(s_t)$ 时取得全局最小值。
+
+<strong>三、有限片段回归目标与梯度截断（Stop-Gradient）</strong>
+
+在长度为 $T$ 的片段采样中无法直接观测无穷时域的 $G_t$，故以 $V_t^{\mathrm{targ}} \triangleq \hat{A}_t + V_{\theta_{\mathrm{old}}}(s_t)$ 作为监督回归标签，反向传播时对 $V_t^{\mathrm{targ}}$ 断开梯度（Stop-Gradient），仅对预测值 $V_\theta(s_t)$ 求导：
+
+$$
+\nabla_\theta L_t^{\mathrm{VF}}(\theta) = 2\big(V_\theta(s_t) - V_t^{\mathrm{targ}}\big)\nabla_\theta V_\theta(s_t),
+$$
+
+以防止回归目标随网络参数同步漂移导致训练不稳定。
+:::
+
+::: math-toolbox 数学工具箱：从香农信息熵出发推导离散策略熵与高斯微分熵
+随机变量 $X \sim P$ 的香农信息熵定义为 $H(P) \triangleq \mathbb{E}_{x\sim P}[-\log P(x)]$，用于度量概率分布的不确定性。将 $P(\cdot) = \pi_\theta(\cdot\mid s_t)$ 代入：
+
+1. <strong>离散动作空间（如 Atari）</strong>：
+
+$$
+S[\pi_\theta](s_t) = -\sum_{a \in \mathcal{A}} \pi_\theta(a \mid s_t)\log \pi_\theta(a \mid s_t).
+$$
+
+   约定 $0\log 0 = 0$。当策略退化为确定性分布时 $S = 0$（最小熵）；当策略在 $|\mathcal{A}|$ 个动作上均匀分布时 $S = \log|\mathcal{A}|$（最大熵），故 $0 \le S[\pi_\theta](s_t) \le \log|\mathcal{A}|$。
+
+2. <strong>一维高斯连续策略（如 MuJoCo 单关节控制）</strong>：设 $p(a) = \mathcal{N}(a;\,\mu,\sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\big(-\frac{(a-\mu)^2}{2\sigma^2}\big)$，取负自然对数得 $-\log p(a) = \frac{1}{2}\log(2\pi\sigma^2) + \frac{(a-\mu)^2}{2\sigma^2}$。利用 $\mathbb{E}[(a-\mu)^2] = \sigma^2$ 与 $\frac{1}{2} = \frac{1}{2}\log e$：
+
+$$
+S[\pi_\theta](s_t)
+= \mathbb{E}_{a\sim p}\big[-\log p(a)\big]
+= \frac{1}{2}\log\big(2\pi\sigma^2\big) + \frac{\sigma^2}{2\sigma^2}
+= \frac{1}{2}\log\big(2\pi e\,\sigma_\theta^2(s_t)\big).
+$$
+
+   对于 $d$ 维各向独立高斯策略，总熵为各维熵之和 $\sum_{i=1}^d \frac{1}{2}\log(2\pi e\,\sigma_{\theta,i}^2(s_t))$。由于高斯微分熵仅依赖标准差 $\sigma_\theta$ 而与均值 $\mu_\theta$ 无关，最大化 $+c_2 S[\pi_\theta]$ 会沿 $\frac{\partial S}{\partial\sigma} = \frac{1}{\sigma} > 0$ 方向提供正梯度，抑制 $\sigma_\theta$ 在训练早期过快收缩至 $0$。
+:::
+
+#### 参数共享机制：网络结构、梯度汇合与 $c_1$ 的作用
+
+图 8 对比了独立双网络架构（如 MuJoCo 低维状态任务）与参数共享架构（如 Atari 高维图像任务）在前向计算与反向梯度路径上的差异。
+
+![图 8：独立双网络架构（a）与参数共享架构（b）的前向计算及反向梯度路径对比](/images/reading-notes/ppo/fig08b_param_sharing.png)
+
+对照图 8，参数共享的数学与工程机制可归纳为四点：
+
+1. <strong>前向特征共享</strong>：输入状态 $s_t$ 经共享主干 $f_{\theta_{\mathrm{shared}}}$ 映射为低维特征向量 $h_t = f_{\theta_{\mathrm{shared}}}(s_t)$，随后分别送入两个线性输出头：
+
+$$
+\pi_\theta(\cdot \mid s_t) = \mathrm{Softmax}\big(W_{\mathrm{actor}}\,h_t + b_{\mathrm{actor}}\big),
+\qquad
+V_\theta(s_t) = w_{\mathrm{critic}}^\top h_t + b_{\mathrm{critic}}.
+$$
+
+2. <strong>适用场景选择</strong>：高维图像任务（Atari）中卷积层计算开销占主导，共享主干可将特征提取计算量接近减半，同时价值回归的稠密误差信号可辅助视觉表征学习；低维物理状态任务（MuJoCo）中小规模 MLP 计算成本较低，采用独立双网络可避免策略梯度与价值梯度在隐藏层相互干扰。
+3. <strong>反向梯度汇合</strong>：对式 (9) 分别求三组参数的偏导，两个输出头仅接收各自支路的梯度，而共享主干 $\theta_{\mathrm{shared}}$ 通过特征节点 $h_t$ 接收两路梯度之和：
+
+$$
+\nabla_{\theta_{\mathrm{shared}}} L^{\mathrm{CLIP+VF+S}}(\theta)
+= \hat{\mathbb{E}}_t \!\left[ \left(\underbrace{\frac{\partial L_t^{\mathrm{CLIP}}}{\partial h_t} + c_2\frac{\partial S[\pi_\theta](s_t)}{\partial h_t}}_{\text{策略支路梯度 } g_\pi} \;-\; c_1\underbrace{\frac{\partial L_t^{\mathrm{VF}}}{\partial h_t}}_{\text{价值支路梯度 } g_V}\right)\frac{\partial h_t}{\partial \theta_{\mathrm{shared}}} \right].
+$$
+
+4. <strong>系数 $c_1$ 的敏感性差异</strong>：在共享参数架构中，两路梯度在 $h_t$ 处按 $g_\pi - c_1 g_V$ 叠加，$c_1$ 直接决定策略梯度与价值梯度在共享主干上的相对权重（过大则主干更新被价值回归主导，过小则价值拟合偏慢）；而在独立双网络中，$c_1$ 不进入 $\nabla_{\theta_{\mathrm{actor}}}$，且对 $\theta_{\mathrm{critic}}$ 的常数缩放会在 Adam 的逐维自适应归一化 $\hat{m}_k/(\sqrt{\hat{v}_k}+\epsilon_{\mathrm{adam}})$ 中近似抵消，故几乎无影响。
 
 ::: math-deriv 工程实现细节：最大化目标与梯度下降框架的符号转换
 原文式 (9) 为<strong>最大化</strong>目标，而 PyTorch/TensorFlow 中的优化器（如 `Adam.step()`）默认执行<strong>最小化（梯度下降）</strong>，因此实现时须对式 (9) 整体取负号：
@@ -724,36 +882,111 @@ $$
 最小化 $\mathcal{L}_{\mathrm{code}}$ 等价于最大化 $L^{\mathrm{CLIP}}$、最小化均方误差 $L^{\mathrm{VF}}$ 并最大化策略熵 $S$。三项损失处于同一标量计算图中，单次反向传播即可协同更新共享主干参数，这正是 PPO 兼容参数共享的结构原因。
 :::
 
-图 8 展示了共享底层特征网络的 Actor-Critic 架构与统一标量损失的反向传播数据流。
+图 9 展示了共享底层特征网络的 Actor-Critic 架构与统一标量损失的反向传播数据流。
 
-![图 8：PPO 共享参数 Actor-Critic 网络的前向计算与联合损失反向传播示意图](/images/reading-notes/ppo/fig08_shared_arch.png)
+![图 9：PPO 共享参数 Actor-Critic 网络的前向计算与联合损失反向传播示意图](/images/reading-notes/ppo/fig08_shared_arch.png)
 
 ### 5.2 固定长度轨迹片段与截断广义优势估计（原文式 10–12）
 
-在长回合或含循环神经网络（RNN/LSTM）的任务中，等待完整回合结束再计算蒙特卡洛回报效率较低。PPO 沿用 A3C/A2C 的<strong>固定长度轨迹片段（Fixed-Length Trajectory Segments）</strong>范式：每个并行 Actor 运行固定 $T$ 步（通常 $T$ 远小于完整回合长度，如 Atari 中 $T=128$），收集 $(s_0, a_0, r_0, \dots, s_{T-1}, a_{T-1}, r_{T-1}, s_T)$ 后立即用于更新。相应地，优势估计器仅依赖片段内信息：
+在长回合或含循环神经网络（RNN/LSTM）的任务中，等待完整回合结束再计算蒙特卡洛回报效率较低。PPO 沿用 A3C/A2C 的<strong>固定长度轨迹片段（Fixed-Length Trajectory Segments）</strong>范式：每个并行 Actor 运行固定 $T$ 步（通常 $T$ 远小于完整回合长度，如 Atari 中 $T=128$），收集 $(s_0, a_0, r_0, \dots, s_{T-1}, a_{T-1}, r_{T-1}, s_T)$ 后立即用于更新。下面从 Bellman 期望方程出发，依次推导单步 TD 残差（式 12）、$k$-步与有限时域 $T$-步优势估计器（式 10）及截断广义优势估计（式 11）。
 
-#### 1. 有限时域 $T$-步优势估计器（原文式 10）
+#### 1. 基础起点：从 Bellman 方程到单步 TD 残差（原文式 12）
 
-累加片段内至第 $T-1$ 步的折扣奖励，并以第 $T$ 步的状态价值 $V(s_T)$ 进行自举截断（Bootstrapping），再减去当前状态基线 $V(s_t)$：
+由 Bellman 期望方程 $Q_\pi(s_t, a_t) = \mathbb{E}_{r_t, s_{t+1}}[r_t + \gamma V_\pi(s_{t+1}) \mid s_t, a_t]$ 与优势函数定义 $A_\pi(s_t, a_t) \triangleq Q_\pi(s_t, a_t) - V_\pi(s_t)$，给定近似价值网络 $V(\cdot)$，定义第 $t$ 步的<strong>单步时序差分残差（1-step TD Residual，原文式 12）</strong>：
+
+$$
+\delta_t = \underbrace{r_t + \gamma V(s_{t+1})}_{\text{时刻 }t+1\text{ 的单步 TD 目标}} - \underbrace{V(s_t)}_{\text{时刻 }t\text{ 的原估值}}. \tag{原文 12}
+$$
+
+其中 $s_t$ 与 $s_{t+1}$ 分别表示执行动作 $a_t$ 前后相邻两时刻的状态，$V(\cdot)$ 为同一价值网络对两状态的估值。用时刻 $t+1$ 结合真实奖励 $r_t$ 得到的更新估计减去时刻 $t$ 的原预测，所得差值即为“时序差分残差”。
+
+::: math-deriv 概念与偏差分析：自举（Bootstrapping）机制与单步 TD 残差的偏差表达式
+1. <strong>自举（Bootstrapping）</strong>：不等待回合结束收集后续全部真实奖励，而是以当前价值网络对后续状态的估值 $\gamma^k V(s_{t+k})$ 替代第 $t+k$ 步之后的未来折扣奖励之和 $\sum_{i=k}^{\infty}\gamma^i r_{t+i}$。例如 $\gamma=0.9$、3 步奖励 $(r_0,r_1,r_2)=(2,4,10)$ 时，完整蒙特卡洛回报 $G_0=13.7$；若在 $s_1$ 处采用 $1$-步自举且网络低估 $V(s_1)=10.0$（真值 $13.0$），则自举估计为 $2 + 0.9\times 10.0 = 11.0$，引入 $-2.7 = 0.9\times(10.0-13.0)$ 的自举偏差。
+2. <strong>$\delta_t$ 的无偏条件与偏差表达式</strong>：当 $V = V_\pi$ 时，$\mathbb{E}[\delta_t\mid s_t, a_t] = \mathbb{E}[r_t + \gamma V_\pi(s_{t+1})\mid s_t, a_t] - V_\pi(s_t) = A_\pi(s_t, a_t)$，即 $\delta_t$ 严格无偏。当 $V \neq V_\pi$ 时，偏差为：
+
+$$
+\begin{aligned}
+\operatorname{Bias}(\delta_t \mid s_t, a_t)
+&\triangleq \mathbb{E}[\delta_t \mid s_t, a_t] - A_\pi(s_t, a_t) \\
+&= \gamma\,\mathbb{E}_{s_{t+1}}\!\big[V(s_{t+1}) - V_\pi(s_{t+1}) \mid s_t, a_t\big] - \big(V(s_t) - V_\pi(s_t)\big).
+\end{aligned}
+$$
+
+   可见即时奖励期望 $\mathbb{E}[r_t\mid s_t, a_t]$ 相互抵消，偏差完全来源于价值网络在 $s_{t+1}$ 与 $s_t$ 处的逼近误差。
+:::
+
+#### 2. 从 $1$-步推广到 $k$-步优势估计器与有限时域 $T$-步估计（原文式 10）
+
+为削弱价值网络误差引入的自举偏差，可累积前 $k$ 步真实奖励并在第 $t+k$ 步用 $V(s_{t+k})$ 自举截断，定义 <strong>$k$-步优势估计器</strong> $\hat{A}_t^{(k)}$。依次插入并减去中间项 $\gamma^l V(s_{t+l})$（$l=1,\dots,k-1$），可将其化为折扣 TD 残差之和：
+
+$$
+\begin{aligned}
+\hat{A}_t^{(1)} &= -V(s_t) + r_t + \gamma V(s_{t+1}) = \delta_t, \\
+\hat{A}_t^{(2)} &= -V(s_t) + r_t + \gamma r_{t+1} + \gamma^2 V(s_{t+2}) = \delta_t + \gamma\delta_{t+1}, \\
+&\;\;\vdots \\
+\hat{A}_t^{(k)} &= -V(s_t) + \sum_{l=0}^{k-1}\gamma^l r_{t+l} + \gamma^k V(s_{t+k}) = \sum_{l=0}^{k-1} \gamma^l \delta_{t+l}.
+\end{aligned}
+$$
+
+在长度为 $T$ 的轨迹片段内取 $k = T - t$，即得到 A3C/PPO 中的<strong>有限时域 $T$-步优势估计器（原文式 10）</strong>：
 
 $$
 \hat{A}_t = -V(s_t) + r_t + \gamma r_{t+1} + \cdots + \gamma^{T-t-1} r_{T-1} + \gamma^{T-t} V(s_T), \tag{原文 10，修正指数}
 $$
 
-其中 $t \in \{0, 1, \dots, T-1\}$。若片段在某步 $k < T$ 提前到达回合终止状态，则该终止状态之后不再自举（令 $V(s_{\mathrm{done}})=0$）。
+其中 $t \in \{0, 1, \dots, T-1\}$。若片段在某步 $k < T$ 提前到达回合终止状态，则终止状态之后不再自举（令 $V(s_{\mathrm{done}})=0$）。
 
-#### 2. 截断广义优势估计（Truncated GAE，原文式 11–12）
-
-为在偏差与方差间提供更细粒度的调节，PPO 采用 Schulman 等人提出的广义优势估计（GAE）的截断版本（<strong>原文式 11–12</strong>）：
+::: math-deriv 偏差与方差分析：为何固定步数 $k=1$ 偏差较大而 $k=T-t$ 方差较大？
+1. <strong>偏差随 $k$ 指数衰减</strong>：将真实优势 $A_\pi(s_t, a_t)$ 按 $k$ 步 Bellman 期望方程展开并与 $\mathbb{E}[\hat{A}_t^{(k)}\mid s_t, a_t]$ 相减，各步奖励期望完全抵消，得：
 
 $$
-\begin{align}
-\hat{A}_t &= \delta_t + (\gamma\lambda)\delta_{t+1} + \cdots + (\gamma\lambda)^{T-t-1}\delta_{T-1}, \tag{原文 11，修正指数} \\
-\text{where}\quad \delta_t &= r_t + \gamma V(s_{t+1}) - V(s_t), \tag{原文 12}
-\end{align}
+\operatorname{Bias}\!\big(\hat{A}_t^{(k)} \mid s_t, a_t\big)
+= \underbrace{\gamma^k\,\mathbb{E}\!\big[V(s_{t+k}) - V_\pi(s_{t+k}) \mid s_t, a_t\big]}_{\text{依赖动作 }a_t\text{，决定策略梯度偏差}}
+  - \underbrace{\big(V(s_t) - V_\pi(s_t)\big)}_{\text{仅依赖 }s_t\text{，代入策略梯度后期望为 }0}.
 $$
 
-其中 $\delta_t$ 为第 $t$ 步的单步时序差分残差（1-step TD Residual），$\lambda\in[0,1]$ 为 GAE 衰减系数（论文各实验均取 $\lambda = 0.95$）。
+   由第 2.1 节恒等式 B，第二项仅依赖 $s_t$，代入策略梯度后期望为零；真正引入策略梯度偏差的是第一项，其系数 $\gamma^k$（$0<\gamma<1$）随 $k$ 增大指数衰减（如 $\gamma=0.99$ 时，$\gamma^1=0.99$ 而 $\gamma^{128}\approx 0.28$）。故 $k=1$ 时偏差较大，$k=T-t$ 时偏差较小。
+2. <strong>方差随 $k$ 单调递增</strong>：$k=1$ 仅含单步转移 $(r_t, s_{t+1})$ 的随机性；而 $k=T-t$ 累加了连续 $k$ 步的随机奖励与状态转移噪声。若近似视各步奖励方差均为 $\sigma_r^2$ 且弱相关，由等比数列求和得：
+
+$$
+\operatorname{Var}\!\left(\sum_{l=0}^{k-1}\gamma^l r_{t+l}\right)
+\approx \sigma_r^2 \sum_{l=0}^{k-1} (\gamma^2)^l
+= \sigma_r^2\,\frac{1 - \gamma^{2k}}{1 - \gamma^2},
+$$
+
+   该方差随 $k$ 单调递增，故 $k=T-t$ 时估计方差较大。
+:::
+
+#### 3. 广义优势估计（GAE）的定义与截断版本推导（原文式 11）
+
+由于单一固定步数 $k$ 难以同时兼顾低偏差与低方差，Schulman 等人（2016）提出<strong>广义优势估计（GAE）</strong>，对所有 $k$-步优势估计器 $\hat{A}_t^{(1)}, \hat{A}_t^{(2)}, \dots$ 按归一化几何权重 $(1-\lambda)\lambda^{k-1}$（$\lambda\in[0,1)$）取指数加权平均：
+
+$$
+\hat{A}_t^{\mathrm{GAE}(\gamma,\lambda)} \triangleq (1-\lambda)\sum_{k=1}^{\infty} \lambda^{k-1} \hat{A}_t^{(k)} = \sum_{l=0}^{\infty} (\gamma\lambda)^l \delta_{t+l}.
+$$
+
+::: math-deriv 详细推导：由几何加权平均导出 $\sum_{l=0}^{\infty}(\gamma\lambda)^l\delta_{t+l}$
+将 $\hat{A}_t^{(k)} = \sum_{l=0}^{k-1}\gamma^l\delta_{t+l}$ 代入无限时域 GAE 定义，并按 $\delta_{t+l}$ 合并同类项：
+
+$$
+\begin{aligned}
+\hat{A}_t^{\mathrm{GAE}(\gamma,\lambda)}
+&= (1-\lambda)\Big[\delta_t + \lambda(\delta_t + \gamma\delta_{t+1}) + \lambda^2(\delta_t + \gamma\delta_{t+1} + \gamma^2\delta_{t+2}) + \cdots\Big] \\
+&= (1-\lambda)\sum_{l=0}^{\infty}\gamma^l \delta_{t+l}\underbrace{\left(\sum_{m=l}^{\infty}\lambda^m\right)}_{=\,\frac{\lambda^l}{1-\lambda}}
+= \sum_{l=0}^{\infty} (\gamma\lambda)^l \delta_{t+l}.
+\end{aligned}
+$$
+
+归一化因子 $(1-\lambda)$ 与几何级数求和分母 $(1-\lambda)$ 相互消去，即得指数衰减的 TD 残差和。
+:::
+
+在 PPO 的固定长度 $T$ 步轨迹片段中，将上述无穷级数截断至片段末端（$l = 0, 1, \dots, T-t-1$），即得<strong>截断广义优势估计（Truncated GAE，原文式 11）</strong>：
+
+$$
+\hat{A}_t = \delta_t + (\gamma\lambda)\delta_{t+1} + \cdots + (\gamma\lambda)^{T-t-1}\delta_{T-1}, \tag{原文 11，修正指数}
+$$
+
+其中 $\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$（原文式 12），衰减超参数 $\lambda\in[0,1]$ 在论文各实验中均取 $\lambda = 0.95$。
 
 ::: math-deriv 原文印刷指数勘误与 $\lambda=1$ 望远镜相消严格证明
 <strong>1. 原文印刷笔误说明</strong>：PPO 原文第 5 页式 (10) 印作 $\gamma^{T-t+1} r_{T-1}$，式 (11) 印作 $(\gamma\lambda)^{T-t+1}\delta_{T-1}$，这是一处已知印刷笔误，正确指数应为 $T-t-1$。边界检验：取末步 $t=T-1$，修正后式 (10) 得 $\hat{A}_{T-1} = -V(s_{T-1}) + \gamma^0 r_{T-1} + \gamma^1 V(s_T) = \delta_{T-1}$，与修正后式 (11) 的 $(\gamma\lambda)^0 \delta_{T-1} = \delta_{T-1}$ 严格一致；而原印刷指数会给出不合理的 $\gamma^2 r_{T-1}$，与末项 $\gamma^1 V(s_T)$ 折扣阶次矛盾。
@@ -782,25 +1015,26 @@ $$
 与式 (10) 完全一致。证毕。
 :::
 
-::: math-toolbox 数学工具箱：GAE 的偏差-方差权衡与 $O(T)$ 逆序递推
+::: math-toolbox 数学工具箱：GAE 的偏差-方差权衡、$O(T)$ 逆序递推与终止掩码（Done Mask）
 1. <strong>$\lambda \in [0, 1]$ 对偏差-方差的调节作用</strong>：
-   - $\lambda = 0$：退化为单步 TD 残差 $\hat{A}_t = \delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$，方差较低，但受价值估计误差影响较大（偏差较高）；
+   - $\lambda = 0$：退化为单步 TD 残差 $\hat{A}_t = \delta_t$，方差较低，但受价值估计误差影响较大（偏差较高）；
    - $\lambda = 1$：退化为多步自举式 (10)，仅在末端 $s_T$ 自举一次，偏差较低，但累积随机奖励导致方差较高；
-   - 折中取值（如 $\lambda = 0.95$）：等价于对 $1$-步、$2$-步、$\dots$、$(T-t)$-步优势估计取指数加权平均，在显著降低方差的同时仅引入较小偏差。
-2. <strong>$O(T)$ 逆序递推实现</strong>：
-   按定义逐项求和的复杂度为 $O(T^2)$。利用嵌套结构：
+   - 折中取值（如 $\lambda = 0.95$）：对 $1$-步至 $(T-t)$-步优势估计取指数加权平均，在显著降低方差的同时仅引入较小偏差。
+2. <strong>$O(T)$ 逆序递推与回合终止掩码（Done Mask）</strong>：
+   按定义逐项求和的复杂度为 $O(T^2)$，利用嵌套关系可得线性时间递推 $\hat{A}_t = \delta_t + (\gamma\lambda)\hat{A}_{t+1}$。实际采样中，长度为 $T$ 的片段可能跨越回合终止边界，引入非终止掩码 $m_t \in \{0, 1\}$（若 $s_{t+1}$ 为回合终止状态则 $m_t = 0$，否则 $m_t = 1$），即可阻断跨回合的回报泄漏：
 
 $$
-\hat{A}_t = \delta_t + (\gamma\lambda)\underbrace{\Big(\delta_{t+1} + (\gamma\lambda)\delta_{t+2} + \cdots + (\gamma\lambda)^{T-t-2}\delta_{T-1}\Big)}_{=\,\hat{A}_{t+1}}
-= \delta_t + (\gamma\lambda)\hat{A}_{t+1}.
+\delta_t = r_t + \gamma\, m_t\, V(s_{t+1}) - V(s_t),
+\qquad
+\hat{A}_t = \delta_t + (\gamma\lambda)\, m_t\, \hat{A}_{t+1}.
 $$
 
-   初始化 $\hat{A}_T = 0$，从 $t=T-1$ 逆序递推至 $t=0$，即可在线性时间 $O(T)$ 内求得整段优势估计。
+   初始化 $\hat{A}_T = 0$，从 $t=T-1$ 逆序递推至 $t=0$，即可在 $O(T)$ 时间内完成含跨回合边界片段的优势计算。
 :::
 
-图 9 展示了长度为 $T$ 的轨迹片段上单步 TD 残差的构造以及 $O(T)$ 逆序递推的数据流。
+图 10 展示了长度为 $T$ 的轨迹片段上单步 TD 残差的构造以及 $O(T)$ 逆序递推的数据流。
 
-![图 9：固定长度 T 步轨迹片段上的截断 GAE 构造与 O(T) 逆序递推示意图](/images/reading-notes/ppo/fig09_truncated_gae.png)
+![图 10：固定长度 T 步轨迹片段上的截断 GAE 构造与 O(T) 逆序递推示意图](/images/reading-notes/ppo/fig09_truncated_gae.png)
 
 ::: tex-amber 数值算例：截断 GAE 手算示例（$T=3,\; \gamma=0.9,\; \lambda=0.95$）
 设长度为 $T=3$ 的轨迹片段观测奖励为 $r_0=1,\; r_1=2,\; r_2=0$，价值网络输出为 $V(s_0)=2.0,\; V(s_1)=2.5,\; V(s_2)=1.0,\; V(s_3)=1.0$。记 $\gamma\lambda = 0.9\times 0.95 = 0.855$：
@@ -816,20 +1050,66 @@ $$
    $V_0^{\mathrm{targ}} = 3.5189,\; V_1^{\mathrm{targ}} = 2.8145,\; V_2^{\mathrm{targ}} = 0.900$。随后即可将 $(s_t, a_t, \log\pi_{\theta_{\mathrm{old}}}(a_t\mid s_t), \hat{A}_t, V_t^{\mathrm{targ}})$ 组装为训练批次送入多轮 Adam 优化。
 :::
 
-### 5.3 Actor-Critic 风格 PPO 完整算法（Algorithm 1）与超参数配置
+### 5.3 Actor-Critic 风格 PPO 完整算法（Algorithm 1）与工程底层原理
 
-将上述组件组合即得论文第 5 节的完整算法流程：
+将上述组件组合即得论文第 5 节的完整算法流程，每轮外循环划分为<strong>采样冻结（Rollout）</strong>与<strong>多轮小批量更新（Optimization）</strong>两个阶段：
 
 ::: tex-theorem 算法 1：PPO, Actor-Critic Style（对应原文 Algorithm 1）
 1. **for** $\text{iteration} = 1, 2, \dots$ **do**
-2. 　**for** $\text{actor} = 1, 2, \dots, N$ **do**（可并行执行 $N$ 个环境采样器）
-3. 　　使用当前旧策略 $\pi_{\theta_{\mathrm{old}}}$ 在环境中运行 $T$ 个时间步，收集片段数据；
-4. 　　基于价值网络 $V_{\theta_{\mathrm{old}}}$ 计算截断 GAE 优势估计 $\hat{A}_1, \dots, \hat{A}_T$（原文式 11–12）；
+2. 　**for** $\text{actor} = 1, 2, \dots, N$ **do**（并行执行 $N$ 个独立环境采样器）
+3. 　　使用当前旧策略 $\pi_{\theta_{\mathrm{old}}}$ 在环境中运行 $T$ 个时间步，收集片段数据 $(s_t, a_t, r_t, m_t)$；
+4. 　　基于旧价值网络 $V_{\theta_{\mathrm{old}}}$ 计算截断 GAE 优势 $\hat{A}_0, \dots, \hat{A}_{T-1}$（式 11–12）及回归目标 $V_t^{\mathrm{targ}} = \hat{A}_t + V_{\theta_{\mathrm{old}}}(s_t)$；
 5. 　**end for**
-6. 　在汇总的 $NT$ 条样本上，以小批量大小 $M \le NT$，使用 Adam/SGD 对联合代理目标 $L(\theta)$ 优化 $K$ 个 Epoch；
-7. 　同步旧策略参数：$\theta_{\mathrm{old}} \leftarrow \theta$；
-8. **end for**
+6. 　冻结本轮缓存 $\mathcal{D} = \{(s_i, a_i, \log\pi_{\theta_{\mathrm{old}}}(a_i\mid s_i), \hat{A}_i, V_i^{\mathrm{targ}})\}_{i=1}^{NT}$；
+7. 　在 $\mathcal{D}$ 上重复 $K$ 个 Epoch：每轮随机打乱并切分为大小为 $M \le NT$ 的小批量，使用 Adam 最大化联合目标 $L^{\mathrm{CLIP+VF+S}}(\theta)$；
+8. 　同步旧策略参数：$\theta_{\mathrm{old}} \leftarrow \theta$；
+9. **end for**
 :::
+
+#### Algorithm 1 背后的四项关键数学与工程原理
+
+1. <strong>并行采样与随机打乱（降低相关性与方差缩减）</strong>：
+   单条轨迹内相邻时间步 $(s_t, s_{t+1})$ 高度相关，按时序直接更新违背随机梯度下降的独立同分布（i.i.d.）假设。开启 $N$ 个独立并行环境采集 $NT$ 条数据并随机打乱成小批量 $M$，既可削弱时序相关性，又能将梯度方差缩减为单环境的 $\frac{1}{N}$：设各独立环境梯度估计 $\hat{g}^{(i)}$ 独立同分布，则
+
+$$
+\operatorname{Var}\!\left(\frac{1}{N}\sum_{i=1}^{N}\hat{g}^{(i)}\right)
+= \frac{1}{N^2}\sum_{i=1}^{N}\operatorname{Var}\!\big(\hat{g}^{(i)}\big)
+= \frac{1}{N}\,\operatorname{Var}\!\big(\hat{g}^{(1)}\big).
+$$
+
+2. <strong>两阶段隔离与对数域数值稳定计算</strong>：
+   在 $K$ 个 Epoch（共 $K\cdot\frac{NT}{M}$ 次小批量更新）期间，缓存中的旧对数概率 $\log\pi_{\theta_{\mathrm{old}}}(a_i\mid s_i)$、优势 $\hat{A}_i$ 与目标价值 $V_i^{\mathrm{targ}}$ 均冻结为常数，仅重新前向计算当前参数 $\theta$ 下的 $\log\pi_\theta(a_i\mid s_i)$、$V_\theta(s_i)$ 与熵 $S[\pi_\theta](s_i)$。工程上在对数域作差再取指数计算概率比率：
+
+$$
+r_i(\theta) = \frac{\pi_\theta(a_i \mid s_i)}{\pi_{\theta_{\mathrm{old}}}(a_i \mid s_i)}
+= \exp\!\Big(\log\pi_\theta(a_i \mid s_i) - \log\pi_{\theta_{\mathrm{old}}}(a_i \mid s_i)\Big),
+$$
+
+   以避免高维动作空间下概率密度过小引发的浮点下溢。在第 1 个 Epoch 的第 1 个小批量中，$\theta = \theta_{\mathrm{old}}$ 故 $r_i(\theta)\equiv 1$（梯度与标准策略梯度一致）；从第 2 个小批量起 $\theta \neq \theta_{\mathrm{old}}$，$L^{\mathrm{CLIP}}$ 的截断约束开始生效。
+
+3. <strong>优势标准化（Advantage Normalization）</strong>：
+   尽管原文伪代码未显式列出，OpenAI Baselines 等标准实现均在小批量（或整批 $NT$ 样本）上对优势估计执行零均值、单位方差标准化：
+
+$$
+\tilde{A}_i = \frac{\hat{A}_i - \mu_{\hat{A}}}{\sigma_{\hat{A}} + 10^{-8}},
+\qquad
+\mu_{\hat{A}} = \frac{1}{M}\sum_{j=1}^{M}\hat{A}_j,
+\qquad
+\sigma_{\hat{A}} = \sqrt{\frac{1}{M}\sum_{j=1}^{M}\big(\hat{A}_j - \mu_{\hat{A}}\big)^2}.
+$$
+
+   除以正标量 $\sigma_{\hat{A}}$ 保持优势相对排序不变，同时将策略梯度尺度规范在 $O(1)$ 量级以减弱不同任务或训练阶段奖励幅度漂移的影响；减去均值 $\mu_{\hat{A}}$ 则起到小批量级基线居中作用。
+
+4. <strong>Adam 自适应优化器与学习率/截断系数线性退火</strong>：
+   PPO 默认采用 Adam 优化器，维护小批量梯度 $g_k = \nabla_\theta L^{\mathrm{CLIP+VF+S}}(\theta_{k-1})$ 的一阶矩 $m_k = \beta_1 m_{k-1} + (1-\beta_1)g_k$ 与二阶矩 $v_k = \beta_2 v_{k-1} + (1-\beta_2)g_k^{\odot 2}$，经零偏修正 $\hat{m}_k = \frac{m_k}{1-\beta_1^k}$、$\hat{v}_k = \frac{v_k}{1-\beta_2^k}$ 后执行梯度上升：
+
+$$
+\theta_k = \theta_{k-1} + \eta\,\frac{\hat{m}_k}{\sqrt{\hat{v}_k} + \epsilon_{\mathrm{adam}}}.
+$$
+
+   分母 $\sqrt{\hat{v}_k}$ 按各参数历史梯度幅值进行逐维归一化，适配共享 CNN 中卷积层、策略头与价值头梯度尺度差异较大的场景；配合后期将学习率 $\eta$ 与截断半径 $\varepsilon$ 线性退火至 $0$，可进一步抑制收敛末期的参数波动。
+
+#### 附录 A 核心超参数设置规律
 
 结合原文附录 A（Table 3–5），Algorithm 1 中关键超参数的设置规律如下：
 - <strong>每轮总样本量 $NT$</strong>：MuJoCo 连续控制取 $N=1, T=2048$（共 $2048$ 步）；Atari 视觉游戏取 $N=8, T=128$（共 $1024$ 步）；3D Humanoid 机器人取 $N=32\sim 128, T=512$。增大批量可降低优势估计方差并提高并行吞吐。
