@@ -8,25 +8,27 @@
       <div v-for="(year, index) in theme.archivesData.year" :key="index" class="year-list">
         <span class="year">{{ year }}</span>
         <div class="posts">
-          <div
+          <a
             v-for="(post, postIndex) in theme.archivesData.data[year].articles"
             :key="postIndex"
+            :href="withBase(post.regularPath)"
+            target="_blank"
+            rel="noopener noreferrer"
             class="posts-item s-card hover"
-            @click="router.go(post.regularPath)"
           >
             <span class="title">{{ trPostTitle(post) }}</span>
             <div class="tags">
-              <a
+              <span
                 v-for="(tags, tagsIndex) in post.tags"
                 :key="tagsIndex"
-                :href="`/pages/tags/${tags}`"
                 class="type-item"
+                @click.prevent.stop="router.go(`/pages/tags/${tags}`)"
               >
                 <i class="iconfont icon-hashtag" />
                 <span class="name">{{ trCat(tags) }}</span>
-              </a>
+              </span>
             </div>
-          </div>
+          </a>
         </div>
       </div>
     </div>
@@ -34,6 +36,7 @@
 </template>
 
 <script setup>
+import { withBase } from "vitepress";
 import { useI18n } from "@/i18n";
 
 const { theme } = useData();
@@ -83,6 +86,7 @@ const { t, trPostTitle, trCat } = useI18n();
       }
       .posts {
         .posts-item {
+          display: block;
           padding: 20px;
           margin-bottom: 1rem;
           .title {
@@ -122,6 +126,7 @@ const { t, trPostTitle, trCat } = useI18n();
             margin-bottom: 0;
           }
           &:hover {
+            color: var(--main-font-color);
             .title {
               color: var(--main-color);
             }

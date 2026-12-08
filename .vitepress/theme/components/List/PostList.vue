@@ -5,9 +5,12 @@
     :class="{ 'layout-grid': !compact && !simple && layoutType === 'twoColumns', 'is-compact': compact }"
     :style="!compact && !simple ? gridStyle : {}"
   >
-    <div
+    <a
       v-for="(item, index) in listData"
       :key="index"
+      :href="withBase(item.regularPath)"
+      target="_blank"
+      rel="noopener noreferrer"
       :class="[
         'post-item',
         's-card',
@@ -20,7 +23,6 @@
         },
       ]"
       :style="compact ? {} : { animationDelay: `${0.2 + index / 12}s` }"
-      @click="toPost(item.regularPath)"
     >
       <div
         v-if="!simple && !compact && showCover(item)"
@@ -63,7 +65,7 @@
               v-for="tag in item?.tags"
               :key="tag"
               class="tags-name"
-              @click.stop="router.go(`/pages/tags/${tag}`)"
+              @click.prevent.stop="router.go(`/pages/tags/${tag}`)"
             >
               <i class="iconfont icon-hashtag" />
               {{ trCat(tag) }}
@@ -72,16 +74,15 @@
           <span class="post-time">{{ formatTimestamp(item?.date, isEn) }}</span>
         </div>
       </div>
-    </div>
+    </a>
   </div>
 </template>
 
 <script setup>
-import { mainStore } from "@/store";
+import { withBase } from "vitepress";
 import { formatTimestamp } from "@/utils/helper";
 import { useI18n } from "@/i18n";
 
-const store = mainStore();
 const router = useRouter();
 const { t, trPostTitle, trPostDesc, trCat, isEn } = useI18n();
 
@@ -153,14 +154,6 @@ const getCover = (item) => {
     return cover.showCover.defaultCover[idx];
   }
   return false;
-};
-
-// 前往文章
-const toPost = (path) => {
-  if (typeof window !== "undefined") {
-    store.lastScrollY = window.scrollY;
-  }
-  router.go(path);
 };
 </script>
 
@@ -376,6 +369,7 @@ const toPost = (path) => {
     }
 
     &:hover {
+      color: var(--main-font-color);
       .post-cover img {
         filter: brightness(0.85);
         transform: scale(1.04);
