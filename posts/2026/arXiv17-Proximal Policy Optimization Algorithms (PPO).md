@@ -351,10 +351,10 @@ $$
 第 2.2 节直接承接 [TRPO 论文阅读笔记](/posts/2026/ICML15-Trust%20Region%20Policy%20Optimization%20(TRPO)) 第 4–6 节的结论。TRPO 将策略更新建模为带平均 KL 散度约束的代理目标最大化问题（原文式 3–4）：
 
 $$
-\begin{aligned}
+\begin{align}
 \operatorname*{maximize}_{\theta} \quad & \hat{\mathbb{E}}_t \left[ \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\mathrm{old}}}(a_t \mid s_t)}\, \hat{A}_t \right] \tag{原文 3} \\
 \text{subject to} \quad & \hat{\mathbb{E}}_t \Big[ \mathrm{KL}\big[\pi_{\theta_{\mathrm{old}}}(\cdot \mid s_t),\, \pi_\theta(\cdot \mid s_t)\big] \Big] \le \delta, \tag{原文 4}
-\end{aligned}
+\end{align}
 $$
 
 其中 $\theta_{\mathrm{old}}$ 为更新前的旧策略参数向量。
@@ -747,10 +747,10 @@ $$
 为在偏差与方差间提供更细粒度的调节，PPO 采用 Schulman 等人提出的广义优势估计（GAE）的截断版本（<strong>原文式 11–12</strong>）：
 
 $$
-\begin{aligned}
+\begin{align}
 \hat{A}_t &= \delta_t + (\gamma\lambda)\delta_{t+1} + \cdots + (\gamma\lambda)^{T-t-1}\delta_{T-1}, \tag{原文 11，修正指数} \\
 \text{where}\quad \delta_t &= r_t + \gamma V(s_{t+1}) - V(s_t), \tag{原文 12}
-\end{aligned}
+\end{align}
 $$
 
 其中 $\delta_t$ 为第 $t$ 步的单步时序差分残差（1-step TD Residual），$\lambda\in[0,1]$ 为 GAE 衰减系数（论文各实验均取 $\lambda = 0.95$）。
@@ -844,7 +844,7 @@ $$
 | :--- | :--- | :--- |
 | **理论出发点** | 单调改进下界 $\eta(\theta)\ge L_{\theta_{\mathrm{old}}}(\theta)-C D_{\mathrm{KL}}^{\max}$ | 继承悲观下界思想，以一阶优化近似复现单调改进特性 |
 | **核心代理目标** | 未截断重要性采样目标 $L^{\mathrm{CPI}}(\theta)=\hat{\mathbb{E}}_t[r_t(\theta)\hat{A}_t]$ | 截断悲观下界 $L^{\mathrm{CLIP}}(\theta)=\hat{\mathbb{E}}_t[\min(r_t\hat{A}_t, \operatorname{clip}(r_t)\hat{A}_t)]$（或自适应 $L^{\mathrm{KLPEN}}$） |
-| **信赖域保护机制** | 显式平均 KL 硬约束 $\bar{D}_{\mathrm{KL}}(\theta_{\mathrm{old}},\theta)\le\delta$ + 回溯线搜 | 隐式比率截断 $|r_t-1|\le\varepsilon$（主推）或反馈式自适应 KL 惩罚 |
+| **信赖域保护机制** | 显式平均 KL 硬约束 $\bar{D}_{\mathrm{KL}}(\theta_{\mathrm{old}},\theta)\le\delta$ + 回溯线搜 | 隐式比率截断 $\lvert r_t-1\rvert\le\varepsilon$（主推）或反馈式自适应 KL 惩罚 |
 | **优化器与阶数** | **二阶近似**：Fisher-向量积 + 共轭梯度（CG）求解 $As=g$ | **纯一阶**：直接调用标准 SGD / Adam 优化器 |
 | **单批数据利用率** | 每批数据仅执行 **1 次**自然梯度更新 | 每批 $NT$ 数据执行 **$K$ 个 Epoch** 的多轮 minibatch 更新 |
 | **网络架构兼容性** | 难以兼容 Dropout 噪声层、RNN 及 Actor-Critic 参数共享 | **完全兼容**：统一标量目标 $L^{\mathrm{CLIP+VF+S}}$ 支持 CNN/RNN 参数共享与噪声层 |
