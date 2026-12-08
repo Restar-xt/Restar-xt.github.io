@@ -34,7 +34,14 @@
       </div>
 
       <h3 class="note-title">
-        <a v-if="note.post" :href="note.post">{{ tr(note.title) }}</a>
+        <a
+          v-if="note.post"
+          :href="withBase(note.post)"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {{ tr(note.title) }}
+        </a>
         <span v-else>{{ tr(note.title) }}</span>
       </h3>
 
@@ -43,7 +50,13 @@
       <p v-if="note.summary" class="note-summary">{{ tr(note.summary) }}</p>
 
       <div class="note-actions">
-        <a v-if="note.post" :href="note.post" class="pill-btn primary">
+        <a
+          v-if="note.post"
+          :href="withBase(note.post)"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pill-btn primary"
+        >
           <span aria-hidden="true">📖</span>
           <span>{{ t("reading.readNote") }}</span>
         </a>
@@ -63,6 +76,7 @@
 </template>
 
 <script setup>
+import { withBase } from "vitepress";
 import { useI18n } from "@/i18n";
 
 const { t, tr } = useI18n();

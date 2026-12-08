@@ -46,9 +46,9 @@
       <h3 class="paper-title">
         <a
           v-if="primaryLink"
-          :href="primaryLink"
-          :target="isPrimaryExternal ? '_blank' : null"
-          :rel="isPrimaryExternal ? 'noopener noreferrer' : null"
+          :href="isPrimaryExternal ? primaryLink : withBase(primaryLink)"
+          target="_blank"
+          rel="noopener noreferrer"
           :class="isPrimaryExternal ? 'paper-link' : ''"
         >
           {{ displayTitle }}
@@ -154,7 +154,13 @@
         >
           {{ showAbstract ? t("pub.hideAbstract") : t("pub.abstract") }}
         </button>
-        <a v-if="paper.links?.post" :href="paper.links.post" class="pill-btn note-btn">
+        <a
+          v-if="paper.links?.post"
+          :href="withBase(paper.links.post)"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pill-btn note-btn"
+        >
           <span aria-hidden="true">📖</span>
           <span>{{ t("pub.postNote") }}</span>
         </a>
@@ -171,6 +177,7 @@
 </template>
 
 <script setup>
+import { withBase } from "vitepress";
 import { me } from "@/data/publications.mjs";
 import { useI18n } from "@/i18n";
 
