@@ -89,7 +89,7 @@ references:
 
 ![图 2：传统多层雷达吸波涂层（Conventional RACs）的典型分层构型、吸波机制及核心工程局限示意图](/images/reading-notes/drl-emwa/fig02_conventional_rac.png)
 
-2. **超表面吸波结构（Metasurfaces）**：为突破传统均匀涂层的厚度–带宽制约，超表面通过在介质层表面引入人工设计的亚波长周期性微结构，利用单个**单元胞（unit-cell）的几何构型**与**二维空间排布（拓扑图案）**，在亚波长尺度上对电磁波的传播、散射及界面能量耗散实施调控，从而在较薄厚度下激发多重局域谐振并提升宽带吸收能力。然而，这种高自由度带来了两项突出的工程与计算瓶颈：一方面，基底材料选型、涂层厚度、单元胞周期与二维图案拓扑彼此强耦合，导致**“材料–几何–拓扑”联合设计空间维度急剧膨胀**；另一方面，精确评估候选结构的电磁反射损耗仍高度依赖数值求解麦克斯韦方程组的**全波电磁仿真**（如 CST），单次仿真计算代价较高，难以对庞大的多维组合空间开展穷举探索（构型与瓶颈见图 3）。
+2. **超表面吸波结构（Metasurfaces）**：为突破传统均匀涂层的厚度–带宽制约，超表面通过在介质层表面引入人工设计的亚波长周期性微结构，利用单个**单元胞（unit-cell）的几何构型**与**二维空间排布（拓扑图案）**，在亚波长尺度上对电磁波的传播、散射及界面能量耗散实施调控，从而在较薄厚度下激发多重局域谐振并提升宽带吸收能力。然而，这种高自由度带来了两项突出的工程与计算瓶颈：一方面，基底材料选型、涂层厚度、单元胞周期与二维图案拓扑彼此强耦合，导致<strong>“材料–几何–拓扑”联合设计空间维度急剧膨胀</strong>；另一方面，精确评估候选结构的电磁反射损耗仍高度依赖数值求解麦克斯韦方程组的**全波电磁仿真**（如 CST），单次仿真计算代价较高，难以对庞大的多维组合空间开展穷举探索（构型与瓶颈见图 3）。
 
 ![图 3：亚波长超表面吸波结构（Metasurface Absorber）的剖面构型、单元胞二维拓扑排布及核心设计瓶颈示意图](/images/reading-notes/drl-emwa/fig03_metasurface_absorber.png)
 
@@ -132,7 +132,7 @@ references:
 围绕上述统一框架，正文界定了**两大核心任务**，并在支撑材料（SI 第 IV 节）中补充了一项**纯解析物理环境下的算法复现基准任务**（三者变量空间与环境对比汇总于表 4）：
 
 1. **任务一（正向性能优化）：宽带单层超表面吸波体自主优化**
-   在薄层约束下，以最大化 $8\text{--}18\,\mathrm{GHz}$ 频段宽带吸波性能并维持红外低发射率所需的金属覆盖率为目标开展自主寻优（工作流程见图 6），最终寻得生成材料 $\mathrm{M2/Pt}$ 超表面，在 $1.30\,\mathrm{mm}$ 厚度下经 CST 全波验证实现 $6.32\,\mathrm{GHz}$ 有效吸收带宽（$RL_{\min}=-17.63\,\mathrm{dB}$）。该任务的**优化变量（共 28 维混合空间）**包括：
+   在薄层约束下，以最大化 $8\text{--}18\,\mathrm{GHz}$ 频段宽带吸波性能并维持红外低发射率所需的金属覆盖率为目标开展自主寻优（工作流程见图 6），最终寻得生成材料 $\mathrm{M2/Pt}$ 超表面，在 $1.30\,\mathrm{mm}$ 厚度下经 CST 全波验证实现 $6.32\,\mathrm{GHz}$ 有效吸收带宽（$RL_{\min}=-17.63\,\mathrm{dB}$）。该任务的<strong>优化变量（共 28 维混合空间）</strong>包括：
    - **连续几何变量（2 维）**：单层吸波介质厚度 $d \in [1.00, 1.30]\,\mathrm{mm}$（寻优上限收紧至 $1.30\,\mathrm{mm}$）；超表面单胞周期 $P \in [0.30, 0.90]\,\mathrm{mm}$；
    - **离散材料变量（1 维）**：单层基底材料编号 $m \in \{1,\dots,9\}$（从 4 种实测母体与 5 种生成材料中 9 选 1）；
    - **二值拓扑变量（25 维）**：左上象限 $5\times 5$ 二值金属图案矩阵 $\boldsymbol{p} \in \{0,1\}^{25}$（经双轴镜像展开为 $10\times 10$ 单胞，受 $C_{\mathrm{pt}} \ge 40\%$ 软约束）。
@@ -140,7 +140,7 @@ references:
 ![图 6：原论文 Figure 3(a)——任务一（宽带单层超表面吸波体自主优化）工作流程图。PSO–PPO 输出候选结构后，由预训练 PFF 代理评估反射损耗，并经超表面图案分类器前置过滤](/images/reading-notes/drl-emwa/fig06_fig3a_task1_workflow.png)
 
 2. **任务二（按需逆向设计）：目标光谱驱动的多层超构结构逆向设计**
-   面向预设单峰高斯吸收目标谱（中心频率分别位于 $10.0\,\mathrm{GHz}$、$12.0\,\mathrm{GHz}$ 与 $16.0\,\mathrm{GHz}$，目标最低反射损耗约 $-20\,\mathrm{dB}$），借助传输线理论将三层基底等效后接入 PFF 代理环境完成闭环逆向寻优（工作流程见图 7），实现 $1.64\text{--}2.19\,\mathrm{dB}$ 的光谱 MAE。原文明确界定了该任务的适用边界：当前工作定位于**单峰目标吸收谱的概念验证（proof-of-concept）**，更复杂的双频段或平坦超宽带逆向设计目标留待后续拓展。该任务的**优化变量（共 32 维混合空间）**包括：
+   面向预设单峰高斯吸收目标谱（中心频率分别位于 $10.0\,\mathrm{GHz}$、$12.0\,\mathrm{GHz}$ 与 $16.0\,\mathrm{GHz}$，目标最低反射损耗约 $-20\,\mathrm{dB}$），借助传输线理论将三层基底等效后接入 PFF 代理环境完成闭环逆向寻优（工作流程见图 7），实现 $1.64\text{--}2.19\,\mathrm{dB}$ 的光谱 MAE。原文明确界定了该任务的适用边界：当前工作定位于**单峰目标吸收谱的概念验证（proof-of-concept）**，更复杂的双频段或平坦超宽带逆向设计目标留待后续拓展。该任务的<strong>优化变量（共 32 维混合空间）</strong>包括：
    - **连续几何变量（4 维）**：三层介质各自厚度 $d_1, d_2, d_3$（总厚度 $d = d_1+d_2+d_3 \approx 1.50\,\mathrm{mm}$）；顶面超表面单胞周期 $P \in [0.30, 0.90]\,\mathrm{mm}$；
    - **离散材料变量（3 维）**：三层介质有序材料序列 $(m_1, m_2, m_3)$；
    - **二值拓扑变量（25 维）**：顶面超表面 $5\times 5$ 二值金属图案矩阵 $\boldsymbol{p} \in \{0,1\}^{25}$。
@@ -148,7 +148,7 @@ references:
 ![图 7：原论文 Figure 4(a)——任务二（目标光谱驱动的多层超构结构逆向设计）工作流程图。三层介质先经传输线理论等效为等效介质与总厚，再输入 PSO–PPO 与 PFF 代理环境依据目标谱偏差反馈迭代](/images/reading-notes/drl-emwa/fig07_fig4a_task2_workflow.png)
 
 3. **补充验证基准（SI 第 IV 节）：三层梯度 MXene–PVA 吸波结构无代理复现**
-   为在剥离代理模型误差的纯解析物理环境中检验 PSO–PPO 的收敛稳定性与物理一致性，SI 第 IV 节采用多层传输线理论（TLT）直接作为评估环境（工作流程见图 8），对文献报道的三层梯度 $\mathrm{Ti_3C_2T_x}$ MXene–PVA 涂层从零寻优，并与离散 DQN 基线对比，最终自发重构出“由表及里梯度阻抗匹配”物理构型（有效带宽 $4.00\,\mathrm{GHz}$ 覆盖整个 X 波段，$RL_{\min}=-79.17\,\mathrm{dB}$）。该任务的**优化变量（共 6 维混合空间，无表面图案）**包括：
+   为在剥离代理模型误差的纯解析物理环境中检验 PSO–PPO 的收敛稳定性与物理一致性，SI 第 IV 节采用多层传输线理论（TLT）直接作为评估环境（工作流程见图 8），对文献报道的三层梯度 $\mathrm{Ti_3C_2T_x}$ MXene–PVA 涂层从零寻优，并与离散 DQN 基线对比，最终自发重构出“由表及里梯度阻抗匹配”物理构型（有效带宽 $4.00\,\mathrm{GHz}$ 覆盖整个 X 波段，$RL_{\min}=-79.17\,\mathrm{dB}$）。该任务的<strong>优化变量（共 6 维混合空间，无表面图案）</strong>包括：
    - **连续几何变量（3 维）**：三层均匀介质各自厚度 $d_1, d_2, d_3$（离散动作对比组以 $20\,\mu\mathrm{m}$ 精细步长与 $100\,\mu\mathrm{m}$ 粗调步长调节，连续动作组直接连续寻优；最优复现解为 $4.00 / 3.56 / 2.46\,\mathrm{mm}$）；
    - **离散材料变量（3 维）**：三层介质材料编号 $(m_1, m_2, m_3) \in \{1,\dots,6\}^3$（从 PVA、1M、3M、5M、7M、10M 六种配比中独立选取）。
 
@@ -228,7 +228,7 @@ $$
 
 ### 2.1 器件工程设计：微波/红外跨波段隐身机理、铂（Pt）选材与对称性优势
 
-现代隐身飞行器通常同时面临**主动雷达探测（微波波段）**与**被动红外热成像探测（热红外波段）**两类探测手段。理解本文为何选用耐高温贵金属铂（Pt）并施加 $40\%$ 覆盖率约束，需要先明确吸波涂层在这两个波段上相反的电磁调控需求（见表 5）。
+现代隐身飞行器通常同时面临<strong>主动雷达探测（微波波段）</strong>与<strong>被动红外热成像探测（热红外波段）</strong>两类探测手段。理解本文为何选用耐高温贵金属铂（Pt）并施加 $40\%$ 覆盖率约束，需要先明确吸波涂层在这两个波段上相反的电磁调控需求（见表 5）。
 
 **表 5：雷达/红外多波段兼容隐身涂层在微波与热红外两个波段的物理需求对比**
 
@@ -278,7 +278,7 @@ $$
 \varepsilon_{\mathrm{syn}}(f) = \sum_{k=1}^{9} w_k \, \varepsilon_k(f), \qquad \sum_{k=1}^{9} w_k = 1,\;\; w_k \ge 0, \tag{5}
 $$
 
-   并在合成后施加**低通平滑滤波器（Low-pass Smoothing Filter）**滤除高频测量噪声，额外生成 16 种平滑谱（PCA 空间分布见图 12）。最终对全部 **25 种材料**在厚度 $T \in [1.0, 1.5]\,\mathrm{mm}$、周期 $P \in [0.3, 0.9]\,\mathrm{mm}$ 及随机二值图案下运行 CST Microwave Studio 全波仿真，构建了总规模约 **30,000 条**的全波反射损耗谱数据集。
+   并在合成后施加<strong>低通平滑滤波器（Low-pass Smoothing Filter）</strong>滤除高频测量噪声，额外生成 16 种平滑谱（PCA 空间分布见图 12）。最终对全部 **25 种材料**在厚度 $T \in [1.0, 1.5]\,\mathrm{mm}$、周期 $P \in [0.3, 0.9]\,\mathrm{mm}$ 及随机二值图案下运行 CST Microwave Studio 全波仿真，构建了总规模约 **30,000 条**的全波反射损耗谱数据集。
 
 ![图 12：原文支撑材料 Figure S15——25 种材料在复介电特征空间中的主成分分析（PCA）投影分布。红星代表 9 种初始候选材料，蓝菱形代表由稀疏非负凸组合扩增的 16 种合成材料（Mat-1 至 Mat-16）](/images/reading-notes/drl-emwa/fig12_figs15_material_pca.png)
 
@@ -315,7 +315,7 @@ $$
 4. **自编码器（Autoencoder, AE）、潜在向量与权重冻结（Freeze）**：AE 由编码器与解码器组成，通过最小化重构误差无监督学习数据的紧凑表示。本文先独立训练 1D-CNN 自编码器将 $1002$ 维复介电谱压缩为 $32$ 维紧凑潜在向量，再**冻结**编码器权重（训练 PFF 时不再更新其参数）以提供稳定的材料表征。
 5. **批归一化（BN）、激活函数（GELU / ReLU）与残差块（ResidualBlock / ResNet）**：`BN` 对小批量特征做标准化以稳定梯度；`GELU`（平滑高斯误差线性单元，常用于连续回归）与 `ReLU` 为网络提供非线性表达；`ResidualBlock` 引入跳跃连接（$\boldsymbol{y} = F(\boldsymbol{x}) + \boldsymbol{x}$），缓解深层网络梯度消失与退化问题。
 6. **Dropout、MC-Dropout 与 Optuna 超参数寻优**：`Dropout` 在训练时随机置零部分神经元以抑制过拟合；测试推理阶段保持 Dropout 开启并多次前向采样（**MC-Dropout**），其采样方差可用于量化模型认知不确定度。**Optuna** 是基于贝叶斯采样的自动化超参数调优框架。
-7. **SmoothL1Loss（Huber 损失）与欧拉示性数（Euler Number）**：`SmoothL1Loss` 在误差较小时呈二次平滑（类似 MSE），误差较大时呈线性增长（类似 L1），有助于缓解尖锐谐振深谷处大残差引起的梯度波动。**欧拉示性数**是二维二值图像的拓扑不变量，定义为 $\chi = \text{连通分量数 } C - \text{内部孔洞数 } H$，用于刻画超表面金属图案的连通规整度。
+7. **SmoothL1Loss（Huber 损失）与欧拉示性数（Euler Number）**：`SmoothL1Loss` 在误差较小时呈二次平滑（类似 MSE），误差较大时呈线性增长（类似 L1），有助于缓解尖锐谐振深谷处大残差引起的梯度波动。**欧拉示性数**是二维二值图像的拓扑不变量，定义为 $\chi = C - H$（其中 $C$ 为连通分量数，$H$ 为内部孔洞数），用于刻画超表面金属图案的连通规整度。
 :::
 
 ### 4.1 PFF 渐进式特征融合代理网络完整拆解（复现 SI Tables S1–S8）
@@ -326,22 +326,22 @@ $$
 
 | 所属阶段与子表 | 网络层名称 | 精确算子结构（激活函数统一采用 GELU） | 输出张量形状 |
 | :--- | :--- | :--- | :--- |
-| **Table S1: 几何分支** ($\boldsymbol{e}_g$) | Input Concat | $\mathrm{cat}(P, T)$ 拼接单胞周期与介质层厚度 | $(B, 2)$ |
-| **Table S1: 几何分支** ($\boldsymbol{e}_g$) | FC Layers 1–2 | $2 \times [\mathrm{Linear}(2\to 64 \to 64) + \mathrm{BN} + \mathrm{GELU} + \mathrm{Dropout}]$ | $(B, 64)$ |
-| **Table S1: 几何分支** ($\boldsymbol{e}_g$) | Geom Embedding | $\mathrm{Linear}(64 \to 32) + \mathrm{BN}$ | $(B, 32)$ |
-| **Table S2: 拓扑图案分支** ($\boldsymbol{e}_p$) | Reshape & Mirror | $25\mathrm{D} \to (B,1,5,5) \xrightarrow{\text{水平+垂直双轴镜像展开}} (B, 1, 10, 10)$ | $(B, 1, 10, 10)$ |
-| **Table S2: 拓扑图案分支** ($\boldsymbol{e}_p$) | Conv Layers 1–2 | $\mathrm{Conv2d}(1\to 16, 3\times 3, p=1) \to \mathrm{Conv2d}(16\to 32, 3\times 3, p=1)$（+BN+GELU） | $(B, 32, 10, 10)$ |
-| **Table S2: 拓扑图案分支** ($\boldsymbol{e}_p$) | Pool & Conv 3 | $\mathrm{MaxPool2d}(2\times 2) \to (B,32,5,5) \to \mathrm{Conv2d}(32\to 64, 3\times 3, p=1)$ | $(B, 64, 5, 5)$ |
-| **Table S2: 拓扑图案分支** ($\boldsymbol{e}_p$) | Flatten & FC 1 | $\mathrm{Flatten}(64\times 5\times 5 = 1600) \to \mathrm{Linear}(1600 \to 128) + \mathrm{BN} + \mathrm{GELU} + \mathrm{Dropout}$ | $(B, 128)$ |
-| **Table S2: 拓扑图案分支** ($\boldsymbol{e}_p$) | Pattern Embedding | $\mathrm{Linear}(128 \to 32) + \mathrm{BN}$ | $(B, 32)$ |
-| **Table S3: 介电谱分支** ($\boldsymbol{e}_m$) | **预训练冻结 AE 编码器** | 4 层 $\mathrm{Conv1d}(2\to 16\to 32\to 64\to 128)$ + 全局平均池化 GAP + $\mathrm{Linear}(128\to 32)$ | $(B, 32)$ |
-| **Table S3: 介电谱分支** ($\boldsymbol{e}_m$) | FC 1 & Embedding | $\mathrm{Linear}(32\to 64) + \mathrm{BN} + \mathrm{GELU} + \mathrm{Dropout} \to \mathrm{Linear}(64\to 32) + \mathrm{BN}$ | $(B, 32)$ |
-| **Table S4: Stage B 中层融合** | Structural Concat | $\mathrm{cat}(\boldsymbol{e}_g, \boldsymbol{e}_p)$ 先融合强相关的结构尺寸与二维拓扑图案 | $(B, 64)$ |
-| **Table S4: Stage B 中层融合** | Fusion + ResBlock | $\mathrm{Linear}(64\to 64)$ + $\mathrm{ResidualBlock}(64)$（双线性层+BN+GELU+Dropout+恒等跳连） | $(B, 64)$ |
-| **Table S5: Stage C 全局融合** | Global Concat | $\mathrm{cat}(\boldsymbol{f}_{\mathrm{mid}}, \boldsymbol{e}_m)$ 引入材料复介电特征对结构谐振作频率调制 | $(B, 96)$ |
-| **Table S5: Stage C 全局融合** | Fusion + ResBlock | $\mathrm{Linear}(96\to 128) + \mathrm{BN} + \mathrm{GELU} + \mathrm{Dropout}$ + $\mathrm{ResidualBlock}(128)$ | $(B, 128)$ |
-| **Table S6: 光谱解码器** | Decoder FC 1–2 | $\mathrm{Linear}(128\to 512) \to \mathrm{Linear}(512\to 512)$（均含 BN + GELU + Dropout） | $(B, 512)$ |
-| **Table S6: 光谱解码器** | Spectral Output | $\mathrm{Linear}(512 \to 501)$ 直接输出 $8\text{--}18\,\mathrm{GHz}$ 共 $501$ 个频点的 $S_{11}(f)$ (dB) | $(B, 501)$ |
+| **Table S1: 几何分支** ($\boldsymbol{e}_g$) | Input Concat | `cat(P, T)` 拼接单胞周期与介质层厚度 | `(B, 2)` |
+| **Table S1: 几何分支** ($\boldsymbol{e}_g$) | FC Layers 1–2 | `2 × [Linear(2 → 64 → 64) + BN + GELU + Dropout]` | `(B, 64)` |
+| **Table S1: 几何分支** ($\boldsymbol{e}_g$) | Geom Embedding | `Linear(64 → 32) + BN` | `(B, 32)` |
+| **Table S2: 拓扑图案分支** ($\boldsymbol{e}_p$) | Reshape & Mirror | `25D → (B, 1, 5, 5)`，经水平 + 垂直双轴镜像展开至 `(B, 1, 10, 10)` | `(B, 1, 10, 10)` |
+| **Table S2: 拓扑图案分支** ($\boldsymbol{e}_p$) | Conv Layers 1–2 | `Conv2d(1 → 16, 3×3, p=1)` → `Conv2d(16 → 32, 3×3, p=1)`（均含 `BN + GELU`） | `(B, 32, 10, 10)` |
+| **Table S2: 拓扑图案分支** ($\boldsymbol{e}_p$) | Pool & Conv 3 | `MaxPool2d(2×2)` → `(B, 32, 5, 5)` → `Conv2d(32 → 64, 3×3, p=1)` | `(B, 64, 5, 5)` |
+| **Table S2: 拓扑图案分支** ($\boldsymbol{e}_p$) | Flatten & FC 1 | `Flatten(64×5×5 = 1600)` → `Linear(1600 → 128) + BN + GELU + Dropout` | `(B, 128)` |
+| **Table S2: 拓扑图案分支** ($\boldsymbol{e}_p$) | Pattern Embedding | `Linear(128 → 32) + BN` | `(B, 32)` |
+| **Table S3: 介电谱分支** ($\boldsymbol{e}_m$) | **预训练冻结 AE 编码器** | 4 层 `Conv1d(2 → 16 → 32 → 64 → 128)` + 全局平均池化 `GAP` + `Linear(128 → 32)` | `(B, 32)` |
+| **Table S3: 介电谱分支** ($\boldsymbol{e}_m$) | FC 1 & Embedding | `Linear(32 → 64) + BN + GELU + Dropout` → `Linear(64 → 32) + BN` | `(B, 32)` |
+| **Table S4: Stage B 中层融合** | Structural Concat | $\mathrm{cat}(\boldsymbol{e}_g, \boldsymbol{e}_p)$ 先融合强相关的结构尺寸与二维拓扑图案 | `(B, 64)` |
+| **Table S4: Stage B 中层融合** | Fusion + ResBlock | `Linear(64 → 64)` + `ResidualBlock(64)`（双线性层 + `BN + GELU + Dropout` + 恒等跳连） | `(B, 64)` |
+| **Table S5: Stage C 全局融合** | Global Concat | $\mathrm{cat}(\boldsymbol{f}_{\mathrm{mid}}, \boldsymbol{e}_m)$ 引入材料复介电特征对结构谐振作频率调制 | `(B, 96)` |
+| **Table S5: Stage C 全局融合** | Fusion + ResBlock | `Linear(96 → 128) + BN + GELU + Dropout` + `ResidualBlock(128)` | `(B, 128)` |
+| **Table S6: 光谱解码器** | Decoder FC 1–2 | `Linear(128 → 512)` → `Linear(512 → 512)`（均含 `BN + GELU + Dropout`） | `(B, 512)` |
+| **Table S6: 光谱解码器** | Spectral Output | `Linear(512 → 501)` 直接输出 $8\text{--}18\,\mathrm{GHz}$ 共 $501$ 个频点的 $S_{11}(f)$ (dB) | `(B, 501)` |
 
 **表 9：原文支撑材料 Table S7（PFF 训练与 Optuna 调优配置）与 Table S8（独立测试集评估指标）复现**
 
@@ -372,7 +372,7 @@ $$
 
 #### 4.2.2 ResNet 逐层网络架构与残差块内部算子拆解（Table S9）
 
-由于输入网格尺寸仅为 $5\times 5$，常规图像分类网络中的多次最大池化下采样会迅速破坏像素级拓扑位置信息。因此，SI `Table S9` 设计了**“全程保持 $5\times 5$ 空间分辨率 + 通道数三级倍增（$1\to 32\to 64\to 128\to 256$）+ 末端全局平均池化”**的紧凑 ResNet 架构（见图 14 与表 10）：
+由于输入网格尺寸仅为 $5\times 5$，常规图像分类网络中的多次最大池化下采样会迅速破坏像素级拓扑位置信息。因此，SI `Table S9` 设计了<strong>“全程保持 $5\times 5$ 空间分辨率 + 通道数三级倍增（$1\to 32\to 64\to 128\to 256$）+ 末端全局平均池化”</strong>的紧凑 ResNet 架构（见图 14 与表 10）：
 
 1. **输入特征提取层**：$\mathrm{Conv2d}(1\to 32,\, 3\times 3,\, \mathrm{pad}=1) + \mathrm{BN} + \mathrm{ReLU}$，通过 $\mathrm{padding}=1$ 保持输出张量形状为 $(B, 32, 5, 5)$。
 2. **三级残差块堆叠（ResidualBlock 1–3）**：通道数依次由 $32\to 64\to 128\to 256$ 逐级翻倍，空间尺寸始终维持 $5\times 5$。每个 `ResidualBlock` 包含主分支（双 $3\times 3$ 卷积 + BN + ReLU）与捷径跳连分支（采用 **$1\times 1$ 卷积**完成通道维度线性对齐），两支路逐元素相加后再经 $\mathrm{ReLU}$ 激活。
@@ -388,11 +388,11 @@ $$
 
 | Table S9 层名称 | 算子结构 | 输出形状 | Table S10 分类评价指标 | 实测数值（总误判 3 例） |
 | :--- | :--- | :--- | :--- | :--- |
-| Input Layer | $\mathrm{Conv2d}(1\to 32, 3\times 3, p=1) + \mathrm{BN} + \mathrm{ReLU}$ | $(B, 32, 5, 5)$ | 测试准确率 Accuracy | **97.67%**（正文约记 98%） |
-| ResBlock 1 | $\mathrm{ResidualBlock}(32 \to 64)$（含 $1\times 1$ 跳连） | $(B, 64, 5, 5)$ | 精确率 Precision | **97.44%**（$38 / (38+1)$） |
-| ResBlock 2 | $\mathrm{ResidualBlock}(64 \to 128)$（含 $1\times 1$ 跳连） | $(B, 128, 5, 5)$ | 召回率 Recall | **95.00%**（$38 / (38+2)$） |
-| ResBlock 3 | $\mathrm{ResidualBlock}(128 \to 256)$（含 $1\times 1$ 跳连） | $(B, 256, 5, 5)$ | F1 分数 F1-Score | **96.20%** |
-| GAP + Drop + FC | $\mathrm{AdaptiveAvgPool2d}(1) \to \mathrm{Drop}(0.3) \to \mathrm{Linear}(256\to 2)$ | $(B, 2)$ | **ROC-AUC** / Loss | **99.72%** / $0.092$ |
+| Input Layer | `Conv2d(1 → 32, 3×3, p=1) + BN + ReLU` | `(B, 32, 5, 5)` | 测试准确率 Accuracy | **97.67%**（正文约记 98%） |
+| ResBlock 1 | `ResidualBlock(32 → 64)`（含 `1×1` 跳连） | `(B, 64, 5, 5)` | 精确率 Precision | **97.44%**（$38 / (38+1)$） |
+| ResBlock 2 | `ResidualBlock(64 → 128)`（含 `1×1` 跳连） | `(B, 128, 5, 5)` | 召回率 Recall | **95.00%**（$38 / (38+2)$） |
+| ResBlock 3 | `ResidualBlock(128 → 256)`（含 `1×1` 跳连） | `(B, 256, 5, 5)` | F1 分数 F1-Score | **96.20%** |
+| GAP + Drop + FC | `AdaptiveAvgPool2d(1)` → `Drop(0.3)` → `Linear(256 → 2)` | `(B, 2)` | **ROC-AUC** / Loss | **99.72%** / $0.092$ |
 
 ![图 15：原文支撑材料 Figure S8——ResNet 图案分类器在独立测试集（129 样本：89 个 Bad Pattern + 40 个 Good Pattern）上的混淆矩阵（88 例劣质图案被拦截，38 例有效图案被放行）](/images/reading-notes/drl-emwa/fig16_figs8_confusion_matrix.png)
 
@@ -407,17 +407,17 @@ $$
 ::: math-toolbox 数学工具箱：本章核心强化学习与群体智能术语速解
 在展开混合动作 PSO–PPO 的数学推导之前，先统一界定本章使用的六组强化学习与群体智能概念：
 
-1. **Actor-Critic 架构（策略网络与价值网络）**：智能体由两个协同神经网络构成——**Actor（策略网络 $\pi_\theta$）**根据当前状态 $\boldsymbol{s}_t$ 输出修改结构的动作概率分布；**Critic（价值网络 $V_\phi$）**估计当前状态的期望累计回报，用于评估动作优劣并提供优势估计 $\hat{A}_t$。
+1. **Actor-Critic 架构（策略网络与价值网络）**：智能体由两个协同神经网络构成——<strong>Actor（策略网络 $\pi_\theta$）</strong>根据当前状态 $\boldsymbol{s}_t$ 输出修改结构的动作概率分布；<strong>Critic（价值网络 $V_\phi$）</strong>估计当前状态的期望累计回报，用于评估动作优劣并提供优势估计 $\hat{A}_t$。
 2. **混合动作空间与三分支条件独立策略**：当一次决策同时包含连续变量（厚度 $d$、周期 $P$）、无序离散分类变量（9 类材料）与高维二值变量（25 位像素）时，即构成混合动作空间。共享特征主干分出三个条件独立动作头，因此联合动作概率等于三分支概率之积，联合对数似然等于三者对数似然之和。
 3. **高斯绝对值策略、Softmax 分类分布与伯努利异或翻转（XOR Flip）**：连续头输出高斯分布均值 $\boldsymbol{\mu}$ 与对数标准差 $\log\boldsymbol{\sigma}$，直接采样目标参数的归一化**绝对值**（支持跨材料大步跳变）；材料头经 `Softmax` 输出概率向量并按分类分布采样；图案头对 25 个像素分别输出翻转概率 $q_k$，按伯努利分布独立决定是否执行 $0\leftrightarrow 1$ 异或翻转，以局部微调保护已有优良谐振结构。
-4. **优势函数（Advantage $A_t$）、GAE 与 PPO-Clip 截断比率**：优势函数 $A_t$ 衡量某次动作回报相对当前状态平均期望的增益；**GAE（广义优势估计）**通过折扣因子 $\lambda$ 平衡估计的偏差与方差。**PPO-Clip** 将新旧策略概率比 $r_t(\theta)=\pi_\theta/\pi_{\theta_{\mathrm{old}}}$ 截断在 $[1-\epsilon, 1+\epsilon]$ 区间内，防止单步策略更新幅度过大（详见 [PPO 论文阅读笔记](/posts/2026/arXiv17-Proximal%20Policy%20Optimization%20Algorithms%20(PPO))）。
+4. **优势函数（Advantage $A_t$）、GAE 与 PPO-Clip 截断比率**：优势函数 $A_t$ 衡量某次动作回报相对当前状态平均期望的增益；<strong>GAE（广义优势估计）</strong>通过折扣因子 $\lambda$ 平衡估计的偏差与方差。**PPO-Clip** 将新旧策略概率比 $r_t(\theta)=\pi_\theta/\pi_{\theta_{\mathrm{old}}}$ 截断在 $[1-\epsilon, 1+\epsilon]$ 区间内，防止单步策略更新幅度过大（详见 [PPO 论文阅读笔记](/posts/2026/arXiv17-Proximal%20Policy%20Optimization%20Algorithms%20(PPO))）。
 5. **策略熵（Policy Entropy）与熵退火（Entropy Annealing）**：策略熵度量动作分布的随机性；在损失函数中加入熵正则项可鼓励智能体前期广泛探索不同材料与图案，随后逐步衰减熵权重（**熵退火**），使策略平滑收敛至较确定性的高性能设计。
 6. **粒子群优化（PSO）、惯性权重与权重空间协同**：PSO 按“惯性项 + 个体历史最优牵引 $\boldsymbol{p}_{\mathrm{best},i}$ + 群体全局最优牵引 $\boldsymbol{g}_{\mathrm{best}}$”更新粒子速度与位置。本文不在离散结构空间直接运行 PSO，而是将 5 个并行智能体的**策略网络权重展平为连续高维粒子**，在神经网络权重空间中实施跨智能体协同演化。
 :::
 
 ### 5.1 粒子群优化算法（PSO）数学原理及其在混合设计空间中的局限
 
-在介绍核心求解器 **PSO–PPO** 之前，先回顾经典**粒子群优化算法（Particle Swarm Optimization, PSO）**的数学形式，并通过数值算例说明：为何直接作用于物理结构参数空间的传统 PSO 在“连续尺寸 + 无序分类材料 + 二值拓扑”混合问题中容易陷入早熟停滞（对应正文与 SI 消融实验中纯 PSO 在第 69 回合即停滞在 $3.55$ 分的现象）。
+在介绍核心求解器 **PSO–PPO** 之前，先回顾经典<strong>粒子群优化算法（Particle Swarm Optimization, PSO）</strong>的数学形式，并通过数值算例说明：为何直接作用于物理结构参数空间的传统 PSO 在“连续尺寸 + 无序分类材料 + 二值拓扑”混合问题中容易陷入早熟停滞（对应正文与 SI 消融实验中纯 PSO 在第 69 回合即停滞在 $3.55$ 分的现象）。
 
 #### 5.1.1 经典粒子群算法（Kennedy & Eberhart, 1995）的三力合成模型
 
@@ -526,7 +526,7 @@ $$
 $$
 
 3. **分支三：二值拓扑头——25 维伯努利逐位异或翻转（Bernoulli XOR-Flipping Branch）**
-   - 经 Sigmoid 输出 25 个像素各自的翻转概率 $\boldsymbol{q}(\boldsymbol{s}_t) \in (0, 1)^{25}$，独立采样翻转掩码 $f_{t,k} \sim \mathrm{Bernoulli}(q_k)$，并对旧图案 $\boldsymbol{p}_t \in \{0,1\}^{25}$ 执行**逐位异或（XOR）**生成新图案：
+   - 经 Sigmoid 输出 25 个像素各自的翻转概率 $\boldsymbol{q}(\boldsymbol{s}_t) \in (0, 1)^{25}$，独立采样翻转掩码 $f_{t,k} \sim \mathrm{Bernoulli}(q_k)$，并对旧图案 $\boldsymbol{p}_t \in \{0,1\}^{25}$ 执行<strong>逐位异或（XOR）</strong>生成新图案：
 
 $$
 p_{t+1, k} = p_{t, k} \oplus f_{t, k} = \lvert p_{t,k} - f_{t,k}\rvert, \qquad k = 1, 2, \dots, 25. \tag{11}
@@ -747,7 +747,10 @@ $$
    - **分支一（高斯绝对值采样）**：Actor 输出 $\boldsymbol{\mu} = [0.90, 0.95]^\top$，$\boldsymbol{\sigma} = [0.10, 0.10]^\top$（$\ln\sigma_j = -2.3026$）。采样得归一化绝对值 $\tilde{\boldsymbol{a}}_t^{\mathrm{cont}} = [1.00, 1.00]^\top$，映射回物理上界 $d_{t+1} = 1.30\,\mathrm{mm},\; P_{t+1} = 0.90\,\mathrm{mm}$。代入式 (9)：
 
 $$
-\log\pi^{\mathrm{cont}} = -\frac{1}{2}\left[\frac{(1.00-0.90)^2}{0.10^2} + \frac{(1.00-0.95)^2}{0.10^2} + 4(-2.3026) + 2\ln(2\pi)\right] = -\frac{1}{2}[1.00 + 0.25 - 9.210 + 3.676] = +2.142.
+\begin{aligned}
+\log\pi^{\mathrm{cont}} &= -\frac{1}{2}\left[\frac{(1.00-0.90)^2}{0.10^2} + \frac{(1.00-0.95)^2}{0.10^2} + 4(-2.3026) + 2\ln(2\pi)\right] \\
+&= -\frac{1}{2}[1.00 + 0.25 - 9.210 + 3.676] = +2.142.
+\end{aligned}
 $$
 
    - **分支二（9 类材料采样）**：Softmax 输出中第 5 号材料（`M2`）概率为 $p_{\mathrm{mat}, 5} = 0.45$。采样抽中 $a_t^{\mathrm{mat}} = 5$，由式 (10) 得 $\log\pi^{\mathrm{mat}} = \ln(0.45) = -0.799$。
@@ -771,7 +774,10 @@ $$
    100 回合结束后，考察策略网络中某一代表性标量权重分量：设智能体 2 经 PPO 更新后该权重为 $x_2 = 0.12$，旧速度 $v_2 = 0.02$，个体历史最优 $p_{\mathrm{best},2} = 0.18$，智能体 1 刷新全局最优权重 $g_{\mathrm{best}} = 0.46$。取 $w = 0.6$，$c_1 = c_2 = 1.5$，$r_1 = 0.4, r_2 = 0.5$，代入式 (17)–(18)：
 
 $$
-v_2^{\mathrm{new}} = 0.6(0.02) + 1.5(0.4)(0.18 - 0.12) + 1.5(0.5)(0.46 - 0.12) = 0.012 + 0.036 + 0.255 = +0.303 \;\Longrightarrow\; x_2^{\mathrm{new}} = 0.12 + 0.303 = 0.423.
+\begin{aligned}
+v_2^{\mathrm{new}} &= 0.6(0.02) + 1.5(0.4)(0.18 - 0.12) + 1.5(0.5)(0.46 - 0.12) = 0.012 + 0.036 + 0.255 = +0.303, \\
+x_2^{\mathrm{new}} &= 0.12 + 0.303 = 0.423.
+\end{aligned}
 $$
 
    原本停留在次优材料区域的智能体 2 由此向 `M2` 高分区域权重迁移。
@@ -849,7 +855,7 @@ SI 第 VIII–XI 节从算法消融、文献对比、多随机种子复现性与
 
 ## 9. 方法论迁移：从混合动作 PSO–PPO 到复杂光学镜头设计
 
-复杂光学成像系统（如玻塑混合非球面镜头、折衍混合镜头或超构透镜混合系统）同样属于典型的**“连续几何 + 离散材料 + 二元结构开关”多模态强耦合优化问题**。本文及支撑材料中的多项架构设计可对应迁移至光学镜头强化学习设计任务：
+复杂光学成像系统（如玻塑混合非球面镜头、折衍混合镜头或超构透镜混合系统）同样属于典型的<strong>“连续几何 + 离散材料 + 二元结构开关”多模态强耦合优化问题</strong>。本文及支撑材料中的多项架构设计可对应迁移至光学镜头强化学习设计任务：
 
 1. **复用“高斯绝对值 + Softmax 分类 + 伯努利异或翻转”三分支条件独立 Actor**：
    在多片式混合镜头设计中，可在共享特征主干下设置三个条件独立动作头：（a）**连续高斯绝对值头**直接预测各面曲率 $c_j$ 与空气间隔 $d_j$ 的归一化绝对值，当某片透镜由冕牌玻璃切换为高折射率火石玻璃时，曲率可同步调整到位，缓解增量步进导致的“换材即全反射”失配问题；（b）**Softmax 分类头**从标准光学玻璃库（如 CDGM / Schott）中直接抽选离散牌号；（c）**伯努利翻转头**控制二元结构开关（如非球面高次项启用、二元衍射面 DOE 配置或厚透镜分裂开关），三项对数似然按式 (13) 求和即可直接接入 PPO-Clip 更新。
