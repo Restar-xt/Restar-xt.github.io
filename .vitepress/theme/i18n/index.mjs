@@ -32,6 +32,8 @@ const categoryEnMap = {
   混合动作空间: "Mixed Action Space",
   代理模型: "Surrogate Model",
   电磁吸波涂层: "EM Absorbing Coatings",
+  传输矩阵法: "Transfer Matrix Method",
+  热光伏滤波器: "TPV Filter",
 };
 
 export const useI18n = () => {

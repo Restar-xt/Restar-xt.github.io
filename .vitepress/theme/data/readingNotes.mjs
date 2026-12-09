@@ -1,6 +1,32 @@
 // 论文阅读笔记（独立于个人 Publications 板块；期刊名不带年份，IEEE Trans 使用简写）
 export const readingNotes = [
   {
+    id: "note-acsami2026-drl-tpv-filter",
+    year: 2026,
+    venue: "ACS Appl. Mater. Interfaces",
+    badge: "ACS AMI",
+    title: {
+      en: "Reinforcement Learning Approach to High-Efficiency Thermophotovoltaic Filter Design",
+      zh: "热光伏多层光学滤波器的强化学习设计（Actor-Critic + L-BFGS-B）",
+    },
+    authors: "Paulina V. Escobar, Hang Wang, Junshan Zhang, Jeremy N. Munday*",
+    image: "/images/reading-notes/drl-tpv-filter/paper_fig01.png",
+    tags: [
+      { en: "Deep RL", zh: "深度强化学习" },
+      { en: "Actor-Critic", zh: "Actor-Critic" },
+      { en: "L-BFGS-B", zh: "L-BFGS-B" },
+      { en: "Transfer Matrix Method", zh: "传输矩阵法" },
+      { en: "TPV Filter", zh: "热光伏滤波器" },
+    ],
+    summary: {
+      zh: "逐节逐式精读 ACS Applied Materials & Interfaces (2026) 热光伏多层滤波器逆向设计论文：推导一维相干传输矩阵法（TMM）与圆柱发射体–硅电池细平衡效率模型（式 1–6），证明理想平顶最优通带宽度折中规律，拆解 Actor-Critic 离散材料/膜厚全局搜索（含相邻异质掩码与黑体能量加权防退化奖励式 7）及 L-BFGS-B 连续膜厚精修流程，并结合 4 层手算推演解析 80 层膜系的效率突破与镀膜公差鲁棒性。",
+      en: "In-depth study note on Escobar et al. (UC Davis, ACS Applied Materials & Interfaces, 2026): deriving the 1D coherent TMM and cylindrical-emitter detailed-balance efficiency model (Eqs. 1–6), proving the ideal top-hat bandwidth trade-off, detailing Actor-Critic discrete material/thickness exploration (with heterogeneity mask and blackbody-weighted reward Eq. 7) plus L-BFGS-B continuous refinement, worked 4-layer numerical walkthrough, and 80-layer efficiency and tolerance analyses.",
+    },
+    doi: "10.1021/acsami.5c17466",
+    post: "/posts/2026/ACSAMI26-Reinforcement Learning Approach to High-Efficiency Thermophotovoltaic Filter Design",
+    noteDate: "2026.12",
+  },
+  {
     id: "note-acsml2026-drl-emwa",
     year: 2026,
     venue: "ACS Mater. Lett.",
