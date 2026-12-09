@@ -1,6 +1,32 @@
 // 论文阅读笔记（独立于个人 Publications 板块；期刊名不带年份，IEEE Trans 使用简写）
 export const readingNotes = [
   {
+    id: "note-acsml2026-drl-emwa",
+    year: 2026,
+    venue: "ACS Mater. Lett.",
+    badge: "ACS Mater. Lett.",
+    title: {
+      en: "Deep Reinforcement Learning-Guided Design of Broadband Electromagnetic Wave Absorbing Coatings",
+      zh: "宽带电磁波吸收超表面涂层的深度强化学习设计（PSO-PPO）",
+    },
+    authors: "Sirui Fan, Da Wan, Qi Zou, ..., Peng Kang*, Lei Zheng*, Hong-Bo Guo*, Huibin Xu",
+    image: "/images/reading-notes/drl-emwa/paper_fig01.png",
+    tags: [
+      { en: "Deep RL", zh: "深度强化学习" },
+      { en: "PSO-PPO", zh: "PSO-PPO" },
+      { en: "Mixed Action Space", zh: "混合动作空间" },
+      { en: "Surrogate Model", zh: "代理模型" },
+      { en: "EM Absorbing Coatings", zh: "电磁吸波涂层" },
+    ],
+    summary: {
+      zh: "整合 ACS Materials Letters (2026) 正文与 34 页 SI（Sections I–XI，Tables S1–S13）：梳理宽带吸波超表面物理基础与三级材料库构建，拆解 PFF 渐进式特征融合光谱代理与 ResNet 退化图案前置过滤器，推导“高斯绝对值 + 9 类 Softmax + 25 维伯努利异或翻转”三分支混合动作 PPO-Clip 及 5 智能体权重空间 PSO 协同机制，并总结三大任务验证与向复杂光学镜头设计的迁移路径。",
+      en: "Integrated study note covering the main text and 34-page SI of Fan et al. (ACS Materials Letters, 2026): EM absorbing physics and 3-tier permittivity library, PFF spectral surrogate and ResNet degenerate-pattern pre-filter, three-branch mixed-action PPO-Clip with 5-agent weight-space PSO coordination, three validation tasks, and methodology transfer to optical lens design.",
+    },
+    doi: "10.1021/acsmaterialslett.6c00473",
+    post: "/posts/2026/ACSML26-Deep Reinforcement Learning-Guided Design of Broadband Electromagnetic Wave Absorbing Coatings",
+    noteDate: "2026.12",
+  },
+  {
     id: "note-arxiv2017-ppo",
     year: 2017,
     venue: "arXiv 2017",

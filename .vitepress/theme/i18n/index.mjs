@@ -27,6 +27,11 @@ const categoryEnMap = {
   自然策略梯度: "Natural Policy Gradient",
   截断代理目标: "Clipped Surrogate Objective",
   广义优势估计: "Generalized Advantage Estimation",
+  强化学习交叉应用: "Cross-Disciplinary RL Applications",
+  粒子群优化: "Particle Swarm Optimization",
+  混合动作空间: "Mixed Action Space",
+  代理模型: "Surrogate Model",
+  电磁吸波涂层: "EM Absorbing Coatings",
 };
 
 export const useI18n = () => {
