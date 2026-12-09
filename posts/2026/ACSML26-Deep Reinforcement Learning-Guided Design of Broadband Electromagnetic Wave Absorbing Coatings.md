@@ -5,9 +5,9 @@ readingNote: true
 tags: [强化学习, PPO, 粒子群优化, 混合动作空间, 代理模型, 电磁吸波涂层]
 categories: [强化学习交叉应用]
 date: 2026-12-09
-description: "Sirui Fan 等（北京航空航天大学, ACS Materials Letters 2026）正文与 34 页 SI 整合阅读笔记：双代理高速仿真环境（PFF 与 ResNet 过滤器）、三分支条件独立混合动作 PSO-PPO 协同优化推导、三大设计任务验证及面向光学镜头设计的迁移思路。"
-descriptionEn: "Comprehensive study note integrating the main text and 34-page Supporting Information of Fan et al. (ACS Materials Letters, 2026): PFF surrogate and ResNet pattern pre-filter, three-branch mixed-action PSO-PPO in weight space, three absorber design tasks, and methodology transfer to optical lens design."
-articleGPT: "本文为北京航空航天大学郭洪波、郑磊、康鹏团队发表于 ACS Materials Letters (2026) 的论文《Deep Reinforcement Learning-Guided Design of Broadband Electromagnetic Wave Absorbing Coatings》的正文与 34 页支撑材料（SI Sections I–XI）整合学习笔记。笔记系统梳理了雷达/红外兼容吸波超表面的物理基础与三级材料库构建，逐层拆解了渐进式特征融合（PFF）光谱预测代理与 ResNet 退化图案前置过滤器（完整复现 Tables S1–S10），推导了“高斯绝对值 + 9 类 Softmax + 25 维伯努利异或翻转”三分支混合动作 PPO-Clip 及 5 智能体神经网络权重空间 PSO 协同机制，给出了完整算法流程与手算数值推演，并结合正文与 SI 全部实验结果探讨了该方法向复杂混合变量光学镜头设计的迁移路径。"
+description: "Sirui Fan 等（北京航空航天大学, ACS Materials Letters 2026）正文与 34 页 SI 整合阅读笔记：双代理高速仿真环境（PFF 与 ResNet 过滤器）、三分支条件独立混合动作 PSO-PPO 协同优化推导及三大设计任务验证。"
+descriptionEn: "Comprehensive study note integrating the main text and 34-page Supporting Information of Fan et al. (ACS Materials Letters, 2026): PFF surrogate and ResNet pattern pre-filter, three-branch mixed-action PSO-PPO in weight space, and three absorber design validation tasks."
+articleGPT: "本文为北京航空航天大学郭洪波、郑磊、康鹏团队发表于 ACS Materials Letters (2026) 的论文《Deep Reinforcement Learning-Guided Design of Broadband Electromagnetic Wave Absorbing Coatings》的正文与 34 页支撑材料（SI Sections I–XI）整合学习笔记。笔记系统梳理了雷达/红外兼容吸波超表面的物理基础与三级材料库构建，逐层拆解了渐进式特征融合（PFF）光谱预测代理与 ResNet 退化图案前置过滤器（完整复现 Tables S1–S10），推导了“高斯绝对值 + 9 类 Softmax + 25 维伯努利异或翻转”三分支混合动作 PPO-Clip 及 5 智能体神经网络权重空间 PSO 协同机制，并结合完整算法流程、微缩手算数值推演与正文及 SI 全部实验结果进行系统解析。"
 references:
   - title: "Deep Reinforcement Learning-Guided Design of Broadband Electromagnetic Wave Absorbing Coatings"
     author: "Sirui Fan, Da Wan, Qi Zou, Peng Kang, Lei Zheng, Hong-Bo Guo, Huibin Xu"
@@ -49,7 +49,7 @@ references:
 | 正文 p. 2596 + SI Sec. I (S3–S10) | Fig. 1c, 2a, S1–S7, Tables S1–S8 | 第 4.1 节 | 关键术语速解；完整复现 PFF 六大模块层表、Optuna 调参表、测试集五指标与 MC-Dropout 不确定度 |
 | 正文 p. 2597 + SI Sec. II (S11–S13) | Fig. 2b–c, S8–S10, Tables S9–S10 | 第 4.2 节 | 辨析 `near_zero_ratio >= 0.95` 统计标签本质，复现 ResNet 层表与欧拉示性数相关性分析 |
 | 正文 p. 2597 + SI Sec. III (S14–S16) | Fig. 1a, 3a | 第 5、6、7 节 | RL/PSO 术语速解；推导三分支混合似然、混合熵与权重空间 PSO 方程，并给出微缩手算推演 |
-| 正文 pp. 2597–2600 + SI Sec. VII–XI | Figs. 3–4, S16–S20, Tables S12–S13 | 第 8、9 节 | 场点迁移机理、三层高斯逆向设计、MXene 复现、3 种子复现性、斜入射稳定性与光学镜头设计迁移 |
+| 正文 pp. 2597–2600 + SI Sec. VII–XI | Figs. 3–4, S16–S20, Tables S12–S13 | 第 8 节 | 场点迁移机理、三层高斯逆向设计、MXene 复现、七算法消融、3 种子复现性与斜入射稳定性 |
 
 **表 2：全篇核心电磁吸波物理符号、代理网络符号与混合动作 PSO-PPO 符号速查表**
 
@@ -851,19 +851,6 @@ SI 第 VIII–XI 节从算法消融、文献对比、多随机种子复现性与
 
 ![图 26：原文支撑材料 Figure S20——最优 M2/Pt 中心对称超表面吸波体在 8–18 GHz 与 0°–90° 斜入射角下的 CST 全波反射损耗热力图（红色实线为 -10 dB 有效吸收边界，蓝色虚线为 -5 dB 边界）](/images/reading-notes/drl-emwa/fig26_figs20_angular_stability.png)
 
----
-
-## 9. 方法论迁移：从混合动作 PSO–PPO 到复杂光学镜头设计
-
-复杂光学成像系统（如玻塑混合非球面镜头、折衍混合镜头或超构透镜混合系统）同样属于典型的<strong>“连续几何 + 离散材料 + 二元结构开关”多模态强耦合优化问题</strong>。本文及支撑材料中的多项架构设计可对应迁移至光学镜头强化学习设计任务：
-
-1. **复用“高斯绝对值 + Softmax 分类 + 伯努利异或翻转”三分支条件独立 Actor**：
-   在多片式混合镜头设计中，可在共享特征主干下设置三个条件独立动作头：（a）**连续高斯绝对值头**直接预测各面曲率 $c_j$ 与空气间隔 $d_j$ 的归一化绝对值，当某片透镜由冕牌玻璃切换为高折射率火石玻璃时，曲率可同步调整到位，缓解增量步进导致的“换材即全反射”失配问题；（b）**Softmax 分类头**从标准光学玻璃库（如 CDGM / Schott）中直接抽选离散牌号；（c）**伯努利翻转头**控制二元结构开关（如非球面高次项启用、二元衍射面 DOE 配置或厚透镜分裂开关），三项对数似然按式 (13) 求和即可直接接入 PPO-Clip 更新。
-2. **引入光线追迹前置“轻量级退化光路拦截器（Ray-Failure Pre-Filter）”**：
-   在镜头探索初期，大量随机曲率与间隔组合会在多视场全孔径光线追迹（或波动光学衍射 PSF 计算）中发生全内反射（TIR）、光线漏交（Missed Surface）或严重渐晕退化。借鉴本文 `Table S9` 的前置过滤思路，训练轻量级分类器提前拦截退化光路构型并赋予固定负惩罚，可显著削减无效追迹耗时。
-3. **结合“渐进式多模态特征融合代理（PFF）”与“权重空间 PSO 协同”**：
-   当光学评估涉及计算代价较高的宽光谱衍射 MTF 积分、杂散光分析或超构表面 RCWA 相位库耦合时，可参考 `Tables S1–S6` 按“结构几何与拓扑先融合 $\to$ 再融合材料色散曲线（1D-CNN 压缩 Sellmeier 色散谱）”构建分层代理模型；同时结合多智能体权重空间 PSO 协同更新，在多极值光学像差景观中兼顾 PPO 的局部收敛稳定性与跨构型全局跳出能力。
-
 ::: tex-amber 笔记小结
-本文通过“**物理分层代理（PFF）+ 统计退化前置过滤（ResNet）+ 权重空间 PSO–PPO 混合策略优化**”三层解耦设计，较好地缓解了电磁吸波超表面联合“材料–几何–拓扑”优化中的算力瓶颈与离散–连续混合空间寻优难题。其中，将无梯度粒子群优化从破碎的物理设计空间提升至连续光滑的策略神经网络权重空间，以及依据物理耦合特性为连续尺寸采用“绝对值预测”、为高维二值图案采用“异或局部翻转”的差异化动作建模思路，对光学镜头设计等广义跨学科逆向设计任务具有直接参考价值。
+本文通过“<strong>物理分层代理（PFF）+ 统计退化前置过滤（ResNet）+ 权重空间 PSO–PPO 混合策略优化</strong>”三层解耦设计，较好地缓解了电磁吸波超表面联合“材料–几何–拓扑”优化中的算力瓶颈与离散–连续混合空间寻优难题。其中，将无梯度粒子群优化从离散破碎的物理设计空间提升至连续光滑的策略神经网络权重空间，以及依据物理耦合特性为连续尺寸采用“绝对值预测”、为高维二值图案采用“异或局部翻转”的差异化动作建模思路，为复杂混合变量物理结构逆向设计提供了清晰的方法参考。
 :::
