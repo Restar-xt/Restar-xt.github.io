@@ -39,6 +39,7 @@
           :href="withBase(note.post)"
           target="_blank"
           rel="noopener noreferrer"
+          class="post-link"
         >
           {{ tr(note.title) }}
         </a>
@@ -55,7 +56,7 @@
           :href="withBase(note.post)"
           target="_blank"
           rel="noopener noreferrer"
-          class="pill-btn primary"
+          class="pill-btn primary post-link"
         >
           <span aria-hidden="true">📖</span>
           <span>{{ t("reading.readNote") }}</span>

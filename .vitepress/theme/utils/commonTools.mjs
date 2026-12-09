@@ -118,8 +118,8 @@ export const jumpRedirect = (html, themeConfig, isDom = false) => {
             return false;
           }
           const linkHref = link.getAttribute("href");
-          // 存在链接且非中转页
-          if (linkHref && !linkHref.includes(redirectPage)) {
+          // 仅拦截外链（http/https），站内相对路径直接放行
+          if (linkHref && /^https?:\/\//i.test(linkHref) && !linkHref.includes(redirectPage)) {
             // Base64
             const encodedHref = btoa(linkHref);
             const redirectLink = `${redirectPage}?url=${encodedHref}`;
@@ -143,8 +143,8 @@ export const jumpRedirect = (html, themeConfig, isDom = false) => {
         if (excludeClass.some((className) => classes.includes(className))) {
           return;
         }
-        // 存在链接且非中转页
-        if (href && !href.includes(redirectPage)) {
+        // 仅拦截外链（http/https），站内相对路径直接放行
+        if (href && /^https?:\/\//i.test(href) && !href.includes(redirectPage)) {
           // Base64 编码 href
           const encodedHref = Buffer.from(href, "utf-8").toString("base64");
           // 获取所有属性
