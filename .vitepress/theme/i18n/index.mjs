@@ -34,6 +34,9 @@ const categoryEnMap = {
   电磁吸波涂层: "EM Absorbing Coatings",
   传输矩阵法: "Transfer Matrix Method",
   热光伏滤波器: "TPV Filter",
+  进化算法: "Evolutionary Algorithm",
+  宏单元布局: "Macro Placement",
+  EDA: "EDA",
 };
 
 export const useI18n = () => {

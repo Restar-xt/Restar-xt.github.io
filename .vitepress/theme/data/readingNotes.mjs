@@ -1,6 +1,33 @@
 // 论文阅读笔记（独立于个人 Publications 板块；期刊名不带年份，IEEE Trans 使用简写）
 export const readingNotes = [
   {
+    id: "note-tevc2026-erlplace",
+    year: 2026,
+    venue: "IEEE TEVC",
+    badge: "IEEE TEVC",
+    title: {
+      en: "An Evolutionary Reinforcement Learning Framework for Macro Placement Optimization",
+      zh: "宏单元布局优化的进化强化学习框架（ERLPlace）",
+    },
+    authors:
+      "Qingling Zhu, Ziyang Hu, Qiuzhen Lin, Carlos A. Coello Coello, Junfa Mao, Jianqiang Li*",
+    image: "/images/reading-notes/erl-mp/paper_fig01.png",
+    tags: [
+      { en: "Reinforcement Learning", zh: "强化学习" },
+      { en: "Evolutionary Algorithm", zh: "进化算法" },
+      { en: "PPO", zh: "PPO" },
+      { en: "Macro Placement", zh: "宏单元布局" },
+      { en: "EDA", zh: "EDA" },
+    ],
+    summary: {
+      zh: "逐节梳理 IEEE Transactions on Evolutionary Computation (2026) 芯片宏单元布局论文 ERLPlace：剖析 VLSI 后端物理设计流程与零重叠/拥塞约束形式化（式 1–4），构建 HPWL、PositionMask/WireMask、即时奖励与 Critic 状态价值四级评价体系，拆解同构 U-Net 种群、精英逐元素权重交叉与退化回滚（Alg. 1 & 4）、双分区统一共享经验池（Alg. 3）及全员 PPO-Clip 局部更新（Alg. 2），并复现解析 ISPD2005 六大电路实验与消融结果。",
+      en: "In-depth study note on Zhu et al. (IEEE TEVC, 2026, ERLPlace): VLSI macro placement formulation (Eqs. 1–4), four-level evaluation hierarchy (HPWL, PositionMask/WireMask, step rewards, and Critic value), homogeneous U-Net population with elite element-wise weight crossover and rollback (Algs. 1 & 4), dual-partition unified replay buffer (Alg. 3), shared-buffer PPO-Clip updates (Alg. 2), and ISPD2005 benchmark and ablation analyses.",
+    },
+    doi: "10.1109/TEVC.2026.3740954",
+    post: "/posts/2026/TEVC26-An Evolutionary Reinforcement Learning Framework for Macro Placement Optimization",
+    noteDate: "2026.12",
+  },
+  {
     id: "note-acsami2026-drl-tpv-filter",
     year: 2026,
     venue: "ACS Appl. Mater. Interfaces",
