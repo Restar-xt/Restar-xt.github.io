@@ -36,8 +36,8 @@ test("Empty parallelBrushIds array does not filter out papers or count as active
   assert.equal(filterPapers(papers, nonEmpty, eras).length, 1);
 });
 
-test("Every paper in the 75-paper corpus maps to a venue definition in pal-vocab.json", () => {
-  assert.equal(papers.length, 75);
+test("Every paper in the 74-paper corpus maps to a venue definition in pal-vocab.json", () => {
+  assert.equal(papers.length, 74);
   assert.ok(Array.isArray(vocab.venues) && vocab.venues.length >= 20);
   const unmatched = papers.filter((p) => {
     const raw = p.venueNorm || p.venue || "";

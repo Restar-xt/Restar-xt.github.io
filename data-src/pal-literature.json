@@ -9347,183 +9347,6 @@
       }
     },
     {
-      "id": "wang2019-design-of-high",
-      "zoteroKey": "9JNDRNKJ",
-      "doi": "10.1117/12.2547629",
-      "url": "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/11338/2547629/Design-of-high-resolution-panoramic-annular-lens-system/10.1117/12.2547629.full",
-      "patentNo": null,
-      "title": "Design of high resolution panoramic annular lens system",
-      "titleZh": "高分辨率全景环带镜头系统设计",
-      "authors": [
-        {
-          "name": "Jia Wang",
-          "authorId": "jiawang"
-        },
-        {
-          "name": "Xiao Huang",
-          "authorId": "xiaohuang"
-        },
-        {
-          "name": "Jian Bai",
-          "authorId": "bai-jian"
-        },
-        {
-          "name": "KaiWei Wang",
-          "authorId": "wang-kaiwei"
-        },
-        {
-          "name": "Yongxiao Hua",
-          "authorId": "yongxiaohua"
-        }
-      ],
-      "affiliations": [
-        {
-          "name": "Zhejiang University",
-          "normId": "zju",
-          "country": "CN"
-        }
-      ],
-      "year": 2019,
-      "venue": "AOPC 2019: Optical Sensing and Imaging Technology",
-      "venueNorm": "Proceedings of SPIE",
-      "venueType": "conference",
-      "language": "en",
-      "scope": "core",
-      "abstract": null,
-      "digest": {
-        "zh": "面向 4K 高清安防监控与 5G 实时数据处理，设计由全景头部单元与中继镜组构成的 6 组 9 片紧凑型高分辨率 PAL 系统，适配约 2430 万像素（4K×6K）传感器，全视场 F-theta 畸变 < 1%，130 lp/mm 奈奎斯特频率处全视场 MTF > 0.5。",
-        "en": "Designs a compact 6-group, 9-element high-resolution PAL system matched to ~24.3M-pixel (4K×6K) sensors for HD surveillance and 5G real-time processing, achieving <1% f-theta distortion and MTF > 0.5 at 130 lp/mm across all fields."
-      },
-      "keywords": [
-        "Panoramic annular lens",
-        "Ultra-Wide FOV & Large Aperture"
-      ],
-      "keywordsNorm": [
-        "ultra-wide-fov-large-aperture",
-        "ultra-wide-fov"
-      ],
-      "architecture": "unverified",
-      "threads": [
-        "wide-fov-fast",
-        "miniaturization"
-      ],
-      "spectrum": [
-        "vis"
-      ],
-      "applications": [
-        "security"
-      ],
-      "paperType": "design",
-      "paradigm": "pure-optical",
-      "painPoints": [
-        "resolution"
-      ],
-      "manufacturing": [],
-      "designTools": [],
-      "specs": {
-        "azimuthFov": 360,
-        "elementCount": 9,
-        "distortion": 1,
-        "distortionModel": "f-theta",
-        "mtf": {
-          "value": 0.5,
-          "freq": 130,
-          "field": "all",
-          "condition": "> 0.5 at 130 lp/mm for all fields"
-        }
-      },
-      "specsMeta": {
-        "azimuthFov": {
-          "confidence": "medium",
-          "note": "Verified against published abstract (no local PDF; full-text table pending).",
-          "src": "SPIE/ResearchGate Abstract, DOI 10.1117/12.2547629",
-          "method": "reported"
-        },
-        "elementCount": {
-          "confidence": "medium",
-          "note": "Verified against published abstract (no local PDF; full-text table pending).",
-          "src": "SPIE/ResearchGate Abstract, DOI 10.1117/12.2547629",
-          "method": "reported"
-        },
-        "distortion": {
-          "confidence": "medium",
-          "note": "Verified against published abstract (no local PDF; full-text table pending).",
-          "src": "SPIE/ResearchGate Abstract, DOI 10.1117/12.2547629",
-          "method": "reported"
-        },
-        "distortionModel": {
-          "confidence": "medium",
-          "note": "Verified against published abstract (no local PDF; full-text table pending).",
-          "src": "SPIE/ResearchGate Abstract, DOI 10.1117/12.2547629",
-          "method": "reported"
-        },
-        "mtf": {
-          "confidence": "medium",
-          "note": "Verified against published abstract (no local PDF; full-text table pending).",
-          "src": "SPIE/ResearchGate Abstract, DOI 10.1117/12.2547629",
-          "method": "reported"
-        }
-      },
-      "summary": {
-        "problem": {
-          "zh": "传统全景环带镜头难以满足现代 4K×6K 高像素传感器的高空间频率解析力与低畸变要求。",
-          "en": "Conventional PAL designs fall short of the high spatial-frequency resolution and low distortion required by modern 4K×6K (~24.3M-pixel) image sensors."
-        },
-        "innovation": {
-          "zh": "采用 6 组 9 片紧凑结构将 360° 柱面视场投影至二维平面环带，在适配 4K×6K 高像素探测器的同时将全视场 F-theta 畸变控制在 1% 以内，且全视场在 130 lp/mm 处 MTF 均高于 0.5。",
-          "en": "Uses a compact 6-group, 9-lens layout projecting a 360° cylindrical FOV onto a 2D annular plane, keeping f-theta distortion under 1% and MTF above 0.5 at 130 lp/mm for 4K×6K sensors."
-        },
-        "limitation": {
-          "zh": "本地缺少 SPIE 全文 PDF，极角视场范围、焦距、F 数、总长及头部单元是否胶合等细节尚未能从原文核实。",
-          "en": "Local full-text SPIE PDF is unavailable; vertical FOV angles, focal length, F-number, TTL, and head-block construction could not be verified beyond the publisher abstract."
-        },
-        "notes": {
-          "zh": "",
-          "en": ""
-        }
-      },
-      "relations": [],
-      "citesInternal": [],
-      "isOwnWork": false,
-      "readingNoteId": null,
-      "zmxLensId": null,
-      "zoteroCollections": [
-        "02 全景架构与系统设计"
-      ],
-      "review": {
-        "status": "human-checked",
-        "reviewedAt": "2026-12-03",
-        "notes": "已对照出版商记录与摘要核实（本地无 PDF）"
-      },
-      "classificationDraft": {
-        "architecture": "fcp-classic",
-        "threads": [
-          "wide-fov-fast"
-        ],
-        "applications": [
-          "other"
-        ],
-        "manufacturing": [
-          "grind-polish"
-        ],
-        "designTools": [
-          "unknown"
-        ]
-      },
-      "classificationStatus": "verified",
-      "blockType": "unknown",
-      "channel": "single",
-      "surfaces": [],
-      "tagsMeta": {
-        "applications": {
-          "security": {
-            "src": "Publisher record, DOI 10.1117/12.2547629",
-            "status": "verified"
-          }
-        }
-      }
-    },
-    {
       "id": "wang2019-extremely-wide-angle",
       "zoteroKey": "HYSGX5X4",
       "doi": "10.1364/ao.58.004381",
@@ -10514,7 +10337,6 @@
         "niu2007-design-of-a",
         "wang2015-design-of-a",
         "wang2015-design-of-panoramic",
-        "wang2019-design-of-high",
         "wang2019-extremely-wide-angle",
         "yao2012-design-of-a",
         "zhang2020-design-of-a",
@@ -12168,7 +11990,6 @@
         "ma2011-design-of-a",
         "matthys1991-endoscopic-measurement-using",
         "niu2007-design-of-a",
-        "wang2019-design-of-high",
         "wang2019-extremely-wide-angle",
         "yao2012-design-of-a",
         "zhang2020-design-of-a"
@@ -15081,7 +14902,6 @@
         "pan2023-athermal-panoramic-annular",
         "pan2023-design-of-a",
         "wang2015-design-of-panoramic",
-        "wang2019-design-of-high",
         "wang2022-design-of-stereo",
         "yang2023-design-of-a",
         "yao2012-design-of-a",

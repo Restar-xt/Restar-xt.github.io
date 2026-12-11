@@ -203,10 +203,12 @@ const archPool = computed(() =>
   filterPapers(store.papers, { ...filters.value, architectures: [] }, eras.value),
 );
 const archOptions = computed(() =>
-  (vocab.value?.architectures || []).map((a) => ({
-    ...a,
-    count: archPool.value.filter((p) => p.architecture === a.id).length,
-  })),
+  (vocab.value?.architectures || [])
+    .map((a) => ({
+      ...a,
+      count: archPool.value.filter((p) => p.architecture === a.id).length,
+    }))
+    .filter((a) => a.id !== "unverified" || a.count > 0),
 );
 
 const threadPool = computed(() =>
